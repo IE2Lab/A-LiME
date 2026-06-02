@@ -1,0 +1,30 @@
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 2.370000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 20.472000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 16.602000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 4.314000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 15.977000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 19.830000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 3.516000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 13.884000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 22.668000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+INFO       in _base_client.py     --> Retrying request to /chat/completions in 2.844000 seconds
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO       in _client.py          --> HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"

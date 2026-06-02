@@ -6,18 +6,18 @@ A-LiME (Automated Literature Mining Engine) is a package to perform automated mi
 
 ### 1. Create a Python 3.10 virtual environment
 
-`bash
+```bash
 uv venv --python 3.10
-`
+```
 
 ### 2. Activate virtual environment
 
-`bash
+```bash
 source .venv/bin/activate
-`
+```
 
 ### 3. Install the packages from requirements file
 
-`bash
+```bash
 uv pip install -r requirements.txt
-`
+```
