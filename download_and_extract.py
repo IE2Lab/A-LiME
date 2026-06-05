@@ -155,10 +155,10 @@ if __name__ == "__main__":
     
     # Example DOI of an open-access paper published with Elsevier
     # SAMPLE_DOI = "10.1016/j.joule.2025.101823" ## 0 figures found!
-    # SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
+    SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
     # SAMPLE_DOI = "10.1016/j.jpowsour.2014.08.011" ## works but no cycling images
     # SAMPLE_DOI = "10.1016/j.egyr.2023.01.121" ## works but no cycling images
-    SAMPLE_DOI = "10.1016/j.ensm.2025.104848" ## works but no cycling images
+    # SAMPLE_DOI = "10.1016/j.ensm.2025.104848" ## works but no cycling images
 
     if not ELSEVIER_API_KEY or not OPENAI_API_KEY:
         print("Please ensure ELSEVIER_API_KEY and OPENAI_API_KEY are configured in your .env file.")
