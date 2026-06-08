@@ -12,6 +12,7 @@ from libs.caption.Caption_miner import CaptionMiner
 from libs.result.Result_miner import ResultMiner
 from libs.experimental.Experimental_miner import All_ExperimentalMiner
 from libs.merge.Cell_merge import Merge
+from libs.figure.graph_digitizer import digitize_figure
 
 def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
     """
@@ -31,7 +32,7 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
     paper_image_dir = image_dir / doi_safe
     paper_image_dir.mkdir(exist_ok=True, parents=True)
     
-    print(f"[1/5] Downloading XML for DOI: {doi} ...")
+    print(f"[1/6] Downloading XML for DOI: {doi} ...")
     try:
         elsevier_text_download(elsevier_api_key, doi, output=str(xml_path))
         print(f"-> Saved XML successfully: {xml_path}")
@@ -39,7 +40,7 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
         print(f"Error downloading XML: {e}")
         return
 
-    print(f"[2/5] Parsing figure info and downloading images ...")
+    print(f"[2/6] Parsing figure info and downloading images ...")
     figures = get_figure_info(str(xml_path))
     print(f"-> Found {len(figures)} figures to process.")
     
@@ -103,12 +104,12 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
         json.dump(captions, f, indent=4)
     print("-> Successfully prepared captions.json and figure images.")
 
-    print(f"[3/5] Preprocessing paper text and tables ...")
+    print(f"[3/6] Preprocessing paper text and tables ...")
     pp = Preprocessing(str(xml_path))
     print(f"-> Extracted Title: {pp.metadata.get('title', 'N/A')}")
     print(f"-> Total paragraphs parsed: {len(pp.texts)}")
 
-    print(f"[4/5] Running CaptionMiner and ResultMiner ...")
+    print(f"[4/6] Running CaptionMiner and ResultMiner ...")
     # Step 4a: Run CaptionMiner to find the target figure indices
     cm = CaptionMiner(pp.caption, openai_api_key)
     if cm.cycle_figure_index is None or not cm.index:
@@ -119,30 +120,81 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
     rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key)
     print("-> ResultMiner complete.")
 
-    print(f"[5/5] Extracting experimental details and merging ...")
+    # ── NEW STEP: Graph digitization via MatGD ──────────────────────────
+    print(f"[5/6] Digitizing cycling-performance figures with MatGD ...")
+    graph_digitization = {}
+    for figure_num, graph_label in cm.index:
+        fig_filename = f"Figure{figure_num}.png"
+        fig_path = paper_image_dir / fig_filename
+        if not fig_path.exists():
+            print(f"   Warning: {fig_filename} not found, skipping digitization.")
+            continue
+
+        # Create a sub-directory for digitization outputs per figure
+        digitize_out_dir = paper_image_dir / f"digitized_Figure{figure_num}"
+        digitize_out_dir.mkdir(exist_ok=True, parents=True)
+
+        print(f"   Digitizing {fig_filename} (target panel: {graph_label}) ...")
+        dig_result = digitize_figure(
+            image_path=fig_path,
+            output_dir=digitize_out_dir,
+            method="auto",
+            use_ocr=True,
+        )
+
+        if dig_result is not None:
+            n_series = len(dig_result.get("series", []))
+            n_warnings = len(dig_result.get("warnings", []))
+            print(f"   -> Extracted {n_series} data series ({n_warnings} warnings).")
+            key = f"Figure{figure_num}"
+            # If multiple panels in the same figure are targeted, collect them
+            if key not in graph_digitization:
+                graph_digitization[key] = {
+                    "target_panels": [],
+                    "source": fig_filename,
+                    **dig_result,
+                }
+            graph_digitization[key]["target_panels"].append(graph_label)
+        else:
+            print(f"   -> Digitization failed or MatGD unavailable for {fig_filename}.")
+
+    if graph_digitization:
+        print(f"-> Graph digitization complete for {len(graph_digitization)} figure(s).")
+    else:
+        print("-> No figures were successfully digitized.")
+
+    print(f"[6/6] Extracting experimental details and merging ...")
     if pp.experimental_texts is None:
         print("-> No experimental sections detected. Returning basic summaries.")
-        result = rm.caption_result_summary
+        text_result = rm.caption_result_summary
     else:
-        # Step 4c: Mine experimental parameters
+        # Mine experimental parameters
         em = All_ExperimentalMiner(pp.experimental_texts, rm.caption_result_summary, openai_api_key=openai_api_key)
         
         if not em.material and not em.measurement:
             print("-> No details matched in experimental sections. Returning basic summaries.")
-            result = rm.caption_result_summary
+            text_result = rm.caption_result_summary
         else:
-            # Step 4d: Merge battery properties and experimental conditions
+            # Merge battery properties and experimental conditions
             mg = Merge(em.cell_summary, em.summary_dict)
-            result = mg.merge_summary
-            
+            text_result = mg.merge_summary
+
+    # ── Combine text extraction + graph digitization into final output ──
+    final_output = {
+        "doi": doi,
+        "title": pp.metadata.get("title", "N/A"),
+        "text_extraction": text_result,
+        "graph_digitization": graph_digitization,
+    }
+
     print("\n================= EXTRACTED A-LiME DATA =================\n")
-    print(json.dumps(result, indent=4, ensure_ascii=False))
+    print(json.dumps(final_output, indent=4, ensure_ascii=False))
     print("\n=========================================================\n")
 
     # Save the final extracted data to a JSON file
     output_json_path = paper_image_dir / "extracted_data.json"
     with open(output_json_path, 'w', encoding='utf-8') as f:
-        json.dump(result, f, indent=4, ensure_ascii=False)
+        json.dump(final_output, f, indent=4, ensure_ascii=False)
     print(f"-> Extracted data successfully saved to: {output_json_path}\n")
 
 
@@ -155,10 +207,11 @@ if __name__ == "__main__":
     
     # Example DOI of an open-access paper published with Elsevier
     # SAMPLE_DOI = "10.1016/j.joule.2025.101823" ## 0 figures found!
-    SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
+    # SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
     # SAMPLE_DOI = "10.1016/j.jpowsour.2014.08.011" ## works but no cycling images
     # SAMPLE_DOI = "10.1016/j.egyr.2023.01.121" ## works but no cycling images
     # SAMPLE_DOI = "10.1016/j.ensm.2025.104848" ## works but no cycling images
+    SAMPLE_DOI = "10.1016/j.est.2023.108706"
 
     if not ELSEVIER_API_KEY or not OPENAI_API_KEY:
         print("Please ensure ELSEVIER_API_KEY and OPENAI_API_KEY are configured in your .env file.")
