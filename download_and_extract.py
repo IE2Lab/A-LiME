@@ -7,64 +7,64 @@ from dotenv import load_dotenv
 
 # Import existing crawler and miner modules from A-LiME
 from crawling.elsevier_download import elsevier_text_download, elsevier_image_download, get_figure_info
+from crawling.provider_detect import detect_provider
+from crawling.springer_download import (
+    springer_text_download, get_springer_figure_info, springer_image_download,
+)
+from crawling.wiley_download import (
+    wiley_pdf_download, extract_figures_from_pdf, get_wiley_figure_info,
+    extract_captions_from_pdf,
+)
+
 from libs.Preprocess import Preprocessing
 from libs.caption.Caption_miner import CaptionMiner
 from libs.result.Result_miner import ResultMiner
 from libs.experimental.Experimental_miner import All_ExperimentalMiner
 from libs.merge.Cell_merge import Merge
 from libs.figure.graph_digitizer import digitize_figure
+from libs.figure.figure_classifier import is_relevant_plot
 
-def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
-    """
-    Downloads a single paper (XML and associated figures) from Elsevier using the API,
-    preprocesses the extracted elements, and runs the A-LiME data extraction pipeline.
-    """
-    # 1. Setup target directory names (matches the default A-LiME expectations)
-    xml_dir = Path('./elsevier_LMB_xml')
-    image_dir = Path('./elsevier_LMB_image')
-    
-    xml_dir.mkdir(exist_ok=True, parents=True)
-    image_dir.mkdir(exist_ok=True, parents=True)
-    
-    # Safe filename string for DOI
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Provider-specific download helpers
+# ═══════════════════════════════════════════════════════════════════════════
+
+def _download_elsevier(doi, api_key, xml_dir, image_dir):
+    """Download XML + images from Elsevier and return (content_path, image_dir)."""
     doi_safe = doi.replace("/", "_")
     xml_path = xml_dir / f"{doi_safe}.xml"
     paper_image_dir = image_dir / doi_safe
     paper_image_dir.mkdir(exist_ok=True, parents=True)
-    
-    print(f"[1/6] Downloading XML for DOI: {doi} ...")
-    try:
-        elsevier_text_download(elsevier_api_key, doi, output=str(xml_path))
-        print(f"-> Saved XML successfully: {xml_path}")
-    except Exception as e:
-        print(f"Error downloading XML: {e}")
-        return
+
+    print(f"[1/6] Downloading XML for DOI: {doi} (Elsevier) ...")
+    elsevier_text_download(api_key, doi, output=str(xml_path))
+    print(f"-> Saved XML successfully: {xml_path}")
 
     print(f"[2/6] Parsing figure info and downloading images ...")
     figures = get_figure_info(str(xml_path))
     print(f"-> Found {len(figures)} figures to process.")
-    
+
     # Save the original metadata file
     with open(paper_image_dir / 'metadata.json', 'w') as f:
         json.dump(figures, f, indent=4)
-        
+
     captions = []
     for figure in figures:
         ref = figure['locator']
         label = figure['label']
         caption_text = figure['caption']
-        
+
         # Resolve file format suffix
         mimetype = 'gif'
         if figure['mimetype']:
             mimetype = figure['mimetype'][0].split('/')[-1]
-            
+
         temp_img_path = paper_image_dir / f"{ref}.{mimetype}"
-        
+
         print(f"   Downloading image {label} ({ref}) ...")
         try:
             elsevier_image_download(
-                api_key=elsevier_api_key,
+                api_key=api_key,
                 DOI=doi,
                 ref=ref,
                 output=str(temp_img_path),
@@ -82,7 +82,7 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
             match = re.search(r'(\d+)', ref)
             if match:
                 index = match.group(0)
-                
+
         if index:
             final_img_path = paper_image_dir / f"Figure{index}.png"
             if temp_img_path.exists():
@@ -98,37 +98,208 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
             'label': label,
             'caption': caption_text
         })
-        
+
     # Save captions.json required by the Preprocessing class
     with open(paper_image_dir / 'captions.json', 'w') as f:
         json.dump(captions, f, indent=4)
     print("-> Successfully prepared captions.json and figure images.")
 
+    return str(xml_path), paper_image_dir
+
+
+def _download_springer(doi, api_key, xml_dir, image_dir):
+    """Download JATS XML + images from Springer Nature and return (content_path, image_dir)."""
+    doi_safe = doi.replace("/", "_")
+    xml_path = xml_dir / f"{doi_safe}.xml"
+    paper_image_dir = image_dir / doi_safe
+    paper_image_dir.mkdir(exist_ok=True, parents=True)
+
+    print(f"[1/6] Downloading JATS XML for DOI: {doi} (Springer Nature) ...")
+    springer_text_download(api_key, doi, output=str(xml_path))
+    print(f"-> Saved JATS XML successfully: {xml_path}")
+
+    print(f"[2/6] Parsing figure info and downloading images ...")
+    figures = get_springer_figure_info(str(xml_path))
+    print(f"-> Found {len(figures)} figures to process.")
+
+    # Save the original metadata file
+    with open(paper_image_dir / 'metadata.json', 'w') as f:
+        json.dump(figures, f, indent=4)
+
+    captions = []
+    for figure in figures:
+        label = figure['label']
+        caption_text = figure['caption']
+        graphic_url = figure.get('graphic_url', '')
+
+        # Determine Figure index
+        numbers_from_label = re.findall(r'\d+', label)
+        index = ''.join(numbers_from_label)
+        if not index:
+            locator = figure.get('locator', '')
+            match = re.search(r'(\d+)', locator)
+            if match:
+                index = match.group(0)
+
+        if index and graphic_url:
+            final_img_path = paper_image_dir / f"Figure{index}.png"
+            print(f"   Downloading image {label} ...")
+            try:
+                img = springer_image_download(graphic_url, output=str(final_img_path))
+                if img:
+                    # Ensure PNG format
+                    img.convert('RGBA').save(final_img_path, 'PNG')
+            except Exception as e:
+                print(f"   Warning: Could not download image {label}: {e}")
+        elif index:
+            print(f"   Warning: No graphic URL for {label}, skipping image download.")
+
+        captions.append({
+            'label': label,
+            'caption': caption_text
+        })
+
+    # Save captions.json
+    with open(paper_image_dir / 'captions.json', 'w') as f:
+        json.dump(captions, f, indent=4)
+    print("-> Successfully prepared captions.json and figure images.")
+
+    return str(xml_path), paper_image_dir
+
+
+def _download_wiley(doi, api_key, pdf_dir, image_dir):
+    """Download PDF from Wiley, extract text and figures, return (content_path, image_dir)."""
+    doi_safe = doi.replace("/", "_")
+    paper_pdf_dir = pdf_dir / doi_safe
+    paper_pdf_dir.mkdir(exist_ok=True, parents=True)
+    paper_image_dir = image_dir / doi_safe
+    paper_image_dir.mkdir(exist_ok=True, parents=True)
+
+    print(f"[1/6] Downloading PDF for DOI: {doi} (Wiley) ...")
+    pdf_path = wiley_pdf_download(api_key, doi, output_dir=paper_pdf_dir)
+    print(f"-> Saved PDF successfully: {pdf_path}")
+
+    print(f"[2/6] Extracting figures and captions from PDF ...")
+    # Extract embedded images
+    extracted_images = extract_figures_from_pdf(pdf_path, paper_image_dir)
+    print(f"-> Extracted {len(extracted_images)} figure images.")
+
+    # Extract captions from PDF text
+    captions = extract_captions_from_pdf(pdf_path)
+    print(f"-> Extracted {len(captions)} captions.")
+
+    # Save figure metadata
+    figure_info = get_wiley_figure_info(pdf_path)
+    with open(paper_image_dir / 'metadata.json', 'w') as f:
+        json.dump(figure_info, f, indent=4)
+
+    # Save captions.json
+    with open(paper_image_dir / 'captions.json', 'w') as f:
+        json.dump(captions, f, indent=4)
+    print("-> Successfully prepared captions.json and figure images.")
+
+    return str(pdf_path), paper_image_dir
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Main pipeline
+# ═══════════════════════════════════════════════════════════════════════════
+
+def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, use_vlm_filter=True):
+    """
+    Downloads a single paper and runs the full A-LiME extraction pipeline.
+
+    Supports Elsevier (XML), Springer Nature (JATS XML), and Wiley (PDF).
+
+    Parameters
+    ----------
+    doi : str
+        The DOI of the paper to process.
+    api_keys : dict
+        Mapping of provider names to API keys, e.g.
+        ``{'elsevier': '...', 'wiley': '...', 'springer': '...'}``.
+    openai_api_key : str
+        OpenAI API key for the LLM mining steps.
+    provider : str or None
+        Force a specific provider (``'elsevier'``, ``'wiley'``, ``'springer'``).
+        If None, auto-detected from the DOI.
+    use_vlm_filter : bool
+        If True (default), use a Vision-Language Model to pre-screen
+        extracted figures and reject non-plot images (icons, logos, photos)
+        before sending them to MatGD for digitization.
+    """
+    # 0. Detect provider
+    if provider is None:
+        provider = detect_provider(doi)
+    print(f"Detected provider: {provider}")
+
+    api_key = api_keys.get(provider)
+    if not api_key:
+        print(f"Error: No API key configured for provider '{provider}'. "
+              f"Please set the appropriate key in your .env file.")
+        return
+
+    # 1–2. Download content + figures (provider-specific)
+    content_dir = Path(f'./{provider}_LMB_xml')
+    image_dir = Path(f'./{provider}_LMB_image')
+    content_dir.mkdir(exist_ok=True, parents=True)
+    image_dir.mkdir(exist_ok=True, parents=True)
+
+    try:
+        if provider == 'elsevier':
+            content_path, paper_image_dir = _download_elsevier(
+                doi, api_key, content_dir, image_dir
+            )
+        elif provider == 'springer':
+            content_path, paper_image_dir = _download_springer(
+                doi, api_key, content_dir, image_dir
+            )
+        elif provider == 'wiley':
+            content_path, paper_image_dir = _download_wiley(
+                doi, api_key, content_dir, image_dir
+            )
+        else:
+            print(f"Error: Unsupported provider '{provider}'.")
+            return
+    except Exception as e:
+        print(f"Error during download: {e}")
+        return
+
+    # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
-    pp = Preprocessing(str(xml_path))
+    pp = Preprocessing(content_path, provider=provider, image_base_dir=image_dir, paper_image_dir=paper_image_dir)
     print(f"-> Extracted Title: {pp.metadata.get('title', 'N/A')}")
     print(f"-> Total paragraphs parsed: {len(pp.texts)}")
 
+    # 4. CaptionMiner + ResultMiner (publisher-agnostic)
     print(f"[4/6] Running CaptionMiner and ResultMiner ...")
-    # Step 4a: Run CaptionMiner to find the target figure indices
     cm = CaptionMiner(pp.caption, openai_api_key)
     if cm.cycle_figure_index is None or not cm.index:
         print("CaptionMiner: No target figures/graphs were found to mine in this paper. Terminating.")
         return
-        
-    # Step 4b: Run ResultMiner to extract battery property data
+
     rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key)
     print("-> ResultMiner complete.")
 
-    # ── NEW STEP: Graph digitization via MatGD ──────────────────────────
+    # 5. Graph digitization via MatGD (publisher-agnostic)
     print(f"[5/6] Digitizing cycling-performance figures with MatGD ...")
     graph_digitization = {}
+    skipped_vlm = 0
     for figure_num, graph_label in cm.index:
         fig_filename = f"Figure{figure_num}.png"
         fig_path = paper_image_dir / fig_filename
         if not fig_path.exists():
             print(f"   Warning: {fig_filename} not found, skipping digitization.")
             continue
+
+        # --- VLM pre-screening ---
+        if use_vlm_filter:
+            print(f"   Checking {fig_filename} with VLM classifier ...")
+            if not is_relevant_plot(fig_path, use_vlm=True, confidence_mode="permissive"):
+                print(f"   -> {fig_filename} classified as non-plot (icon/logo/photo). Skipping.")
+                skipped_vlm += 1
+                continue
+            print(f"   -> {fig_filename} classified as relevant plot. Proceeding.")
 
         # Create a sub-directory for digitization outputs per figure
         digitize_out_dir = paper_image_dir / f"digitized_Figure{figure_num}"
@@ -147,7 +318,6 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
             n_warnings = len(dig_result.get("warnings", []))
             print(f"   -> Extracted {n_series} data series ({n_warnings} warnings).")
             key = f"Figure{figure_num}"
-            # If multiple panels in the same figure are targeted, collect them
             if key not in graph_digitization:
                 graph_digitization[key] = {
                     "target_panels": [],
@@ -158,30 +328,32 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
         else:
             print(f"   -> Digitization failed or MatGD unavailable for {fig_filename}.")
 
+    if skipped_vlm > 0:
+        print(f"-> VLM filter skipped {skipped_vlm} non-plot image(s).")
     if graph_digitization:
         print(f"-> Graph digitization complete for {len(graph_digitization)} figure(s).")
     else:
         print("-> No figures were successfully digitized.")
 
+    # 6. Extract experimental details and merge (publisher-agnostic)
     print(f"[6/6] Extracting experimental details and merging ...")
     if pp.experimental_texts is None:
         print("-> No experimental sections detected. Returning basic summaries.")
         text_result = rm.caption_result_summary
     else:
-        # Mine experimental parameters
         em = All_ExperimentalMiner(pp.experimental_texts, rm.caption_result_summary, openai_api_key=openai_api_key)
-        
+
         if not em.material and not em.measurement:
             print("-> No details matched in experimental sections. Returning basic summaries.")
             text_result = rm.caption_result_summary
         else:
-            # Merge battery properties and experimental conditions
             mg = Merge(em.cell_summary, em.summary_dict)
             text_result = mg.merge_summary
 
     # ── Combine text extraction + graph digitization into final output ──
     final_output = {
         "doi": doi,
+        "provider": provider,
         "title": pp.metadata.get("title", "N/A"),
         "text_extraction": text_result,
         "graph_digitization": graph_digitization,
@@ -201,19 +373,31 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
 if __name__ == "__main__":
     # Load environment variables from .env file
     load_dotenv()
-    
-    ELSEVIER_API_KEY = os.getenv("ELSEVIER_API_KEY")
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    
-    # Example DOI of an open-access paper published with Elsevier
-    # SAMPLE_DOI = "10.1016/j.joule.2025.101823" ## 0 figures found!
-    # SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
-    # SAMPLE_DOI = "10.1016/j.jpowsour.2014.08.011" ## works but no cycling images
-    # SAMPLE_DOI = "10.1016/j.egyr.2023.01.121" ## works but no cycling images
-    # SAMPLE_DOI = "10.1016/j.ensm.2025.104848" ## works but no cycling images
-    SAMPLE_DOI = "10.1016/j.est.2023.108706"
 
-    if not ELSEVIER_API_KEY or not OPENAI_API_KEY:
-        print("Please ensure ELSEVIER_API_KEY and OPENAI_API_KEY are configured in your .env file.")
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+    # Collect all provider API keys
+    API_KEYS = {
+        'elsevier': os.getenv("ELSEVIER_API_KEY"),
+        'wiley': os.getenv("TDM_API_KEY"),
+        'springer': os.getenv("SPRINGER_API_KEY"),
+    }
+
+    # ── Choose a DOI to process ──────────────────────────────────────────
+    # Elsevier examples:
+    # SAMPLE_DOI = "10.1016/j.est.2023.108706"
+
+    # Springer Nature examples:
+    # SAMPLE_DOI = "10.1007/s10008-020-04517-x"
+
+    # Wiley examples:
+    SAMPLE_DOI = "10.1002/batt.202300080"
+    # SAMPLE_DOI = "10.1002/batt.70329"
+
+    # SAMPLE_DOI = "10.1016/j.est.2023.108706"
+
+    if not OPENAI_API_KEY:
+        print("Please ensure OPENAI_API_KEY is configured in your .env file.")
     else:
-        run_download_and_extraction(SAMPLE_DOI, ELSEVIER_API_KEY, OPENAI_API_KEY)
+        # Set use_vlm_filter=True to pre-screen figures with a VLM before digitization
+        run_download_and_extraction(SAMPLE_DOI, API_KEYS, OPENAI_API_KEY, use_vlm_filter=True)

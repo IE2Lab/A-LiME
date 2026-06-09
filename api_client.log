@@ -1,0 +1,206 @@
+2026-06-08 20:12:14,546 - INFO - Making request to: https://api.springernature.com/openaccess/json with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 20, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-08 20:13:20,866 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 20, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-08 20:13:22,925 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=liquid+electrolytes+lithium+metal+battery&p=20&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-06-08 20:14:06,072 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 20, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-08 20:14:07,588 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=liquid+electrolytes+lithium+metal+battery&p=20&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-06-08 20:20:04,098 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-08 20:20:05,786 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=liquid+electrolytes+lithium+metal+battery&p=5&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-06-08 20:36:39,287 - INFO - Downloading to: wiley_LMB_xml
+2026-06-08 20:36:39,919 - INFO - Your public IP address, (only) used to check entitlements: 122.168.90.25
+2026-06-08 20:36:46,789 - INFO - DOI: 10.1002/batt.202300080 - Success
+2026-06-08 20:36:46,789 - INFO - Downloaded Wiley PDF: 10.1002/batt.202300080 → wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:36:46,915 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure1.png (661x659)
+2026-06-08 20:36:46,916 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure2.png (157x147)
+2026-06-08 20:36:46,918 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure3.png (383x374)
+2026-06-08 20:36:47,038 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure4.png (1214x448)
+2026-06-08 20:36:47,107 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure5.png (886x848)
+2026-06-08 20:36:47,252 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure6.png (1402x3461)
+2026-06-08 20:36:47,323 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure7.png (942x1600)
+2026-06-08 20:36:47,403 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure8.png (1872x767)
+2026-06-08 20:36:47,604 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure9.png (928x1520)
+2026-06-08 20:36:47,684 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure10.png (928x1520)
+2026-06-08 20:36:47,756 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure11.png (1852x767)
+2026-06-08 20:36:47,883 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure12.png (2252x608)
+2026-06-08 20:36:47,963 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure13.png (884x1520)
+2026-06-08 20:36:48,072 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure14.png (2920x1182)
+2026-06-08 20:36:48,244 - INFO - Extracted 14 figure(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:36:49,143 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:36:50,052 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:42:22,800 - INFO - Downloading to: wiley_LMB_xml
+2026-06-08 20:42:23,370 - INFO - Your public IP address, (only) used to check entitlements: 122.168.90.25
+2026-06-08 20:42:24,010 - INFO - DOI: 10.1002/batt.202300080 - Existing File
+2026-06-08 20:43:08,041 - INFO - Downloading to: wiley_LMB_xml
+2026-06-08 20:43:08,676 - INFO - Your public IP address, (only) used to check entitlements: 122.168.90.25
+2026-06-08 20:43:15,259 - INFO - DOI: 10.1002/batt.202300080 - Success
+2026-06-08 20:43:15,260 - INFO - Downloaded Wiley PDF: 10.1002/batt.202300080 → wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:43:15,370 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure1.png (661x659)
+2026-06-08 20:43:15,371 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure2.png (157x147)
+2026-06-08 20:43:15,373 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure3.png (383x374)
+2026-06-08 20:43:15,494 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure4.png (1214x448)
+2026-06-08 20:43:15,564 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure5.png (886x848)
+2026-06-08 20:43:15,708 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure6.png (1402x3461)
+2026-06-08 20:43:15,780 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure7.png (942x1600)
+2026-06-08 20:43:15,859 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure8.png (1872x767)
+2026-06-08 20:43:16,060 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure9.png (928x1520)
+2026-06-08 20:43:16,140 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure10.png (928x1520)
+2026-06-08 20:43:16,213 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure11.png (1852x767)
+2026-06-08 20:43:16,341 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure12.png (2252x608)
+2026-06-08 20:43:16,422 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure13.png (884x1520)
+2026-06-08 20:43:16,531 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure14.png (2920x1182)
+2026-06-08 20:43:16,700 - INFO - Extracted 14 figure(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:43:17,605 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:43:18,515 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-08 20:43:27,894 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:43:53,067 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:44:07,864 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:44:08,527 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:44:08,529 - INFO - Retrying request to /chat/completions in 8.694000 seconds
+2026-06-08 20:44:35,204 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:44:35,580 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:44:35,580 - INFO - Retrying request to /chat/completions in 9.816000 seconds
+2026-06-08 20:45:06,443 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:45:21,659 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:45:22,441 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:45:22,442 - INFO - Retrying request to /chat/completions in 30.696000 seconds
+2026-06-08 20:45:54,100 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:45:54,102 - INFO - Retrying request to /chat/completions in 2.676000 seconds
+2026-06-08 20:46:10,882 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:46:11,397 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:46:11,399 - INFO - Retrying request to /chat/completions in 10.566000 seconds
+2026-06-08 20:46:22,759 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:46:22,760 - INFO - Retrying request to /chat/completions in 3.222000 seconds
+2026-06-08 20:46:35,482 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-08 20:46:35,883 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:46:35,884 - INFO - Retrying request to /chat/completions in 14.970000 seconds
+2026-06-08 20:46:51,731 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-08 20:46:51,732 - INFO - Retrying request to /chat/completions in 3.084000 seconds
+2026-06-08 20:47:09,737 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 15:56:29,403 - INFO - Downloading to: wiley_LMB_xml
+2026-06-09 15:56:29,838 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-09 15:56:31,692 - ERROR - DOI: 10.1002/batt.70363 - Access Denied
+2026-06-09 15:59:17,007 - INFO - Downloading to: wiley_LMB_xml
+2026-06-09 15:59:17,449 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-09 15:59:22,567 - INFO - DOI: 10.1002/batt.70329 - Success
+2026-06-09 15:59:22,567 - INFO - Downloaded Wiley PDF: 10.1002/batt.70329 → wiley_LMB_xml/10.1002-batt.70329.pdf
+2026-06-09 15:59:22,578 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-09 15:59:22,684 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure1.png (1426x867, page 3)
+2026-06-09 15:59:23,233 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure2.png (2010x1097, page 3)
+2026-06-09 15:59:23,278 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure3.png (1917x625, page 4)
+2026-06-09 15:59:23,390 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure4.png (1842x1677, page 5)
+2026-06-09 15:59:23,405 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure5.png (605x396, page 6)
+2026-06-09 15:59:23,411 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.70329/Figure6.png (605x359, page 6)
+2026-06-09 15:59:23,412 - INFO - Extracted 6 figure(s) from wiley_LMB_xml/10.1002-batt.70329.pdf
+2026-06-09 15:59:23,872 - INFO - Extracted 5 caption(s) from wiley_LMB_xml/10.1002-batt.70329.pdf
+2026-06-09 15:59:24,252 - INFO - Extracted 5 caption(s) from wiley_LMB_xml/10.1002-batt.70329.pdf
+2026-06-09 15:59:29,541 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 15:59:46,396 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:00:01,935 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:00:18,127 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:00:18,548 - INFO - Loading VLM classifier model: openai/clip-vit-base-patch32 (this may take a moment on first run) ...
+2026-06-09 16:00:18,946 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:00:18,957 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/config.json "HTTP/1.1 200 OK"
+2026-06-09 16:00:19,222 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-06-09 16:00:19,464 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32 "HTTP/1.1 200 OK"
+2026-06-09 16:00:19,612 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-09 16:00:19,752 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/main "HTTP/1.1 200 OK"
+2026-06-09 16:00:19,876 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-09 16:00:20,031 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/discussions?p=0 "HTTP/1.1 200 OK"
+2026-06-09 16:00:20,223 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:00:20,388 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/refs%2Fpr%2F66 "HTTP/1.1 200 OK"
+2026-06-09 16:00:20,519 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:00:20,521 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-09 16:00:20,530 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-09 16:00:20,655 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:00:20,804 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:00:20,909 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors "HTTP/1.1 302 Found"
+2026-06-09 16:00:21,078 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:00:21,171 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-09 16:00:21,660 - INFO - VLM classifier loaded successfully.
+2026-06-09 16:00:21,906 - INFO - VLM: Figure4.png → GRAPH (confidence 0.985)
+2026-06-09 16:00:24,481 - INFO - VLM: Figure4.png → GRAPH (confidence 0.985)
+2026-06-09 16:00:26,563 - INFO - VLM: Figure4.png → GRAPH (confidence 0.985)
+2026-06-09 16:10:08,438 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': '6084a47ac5b1dac5ab30ecdb88865c94'}
+2026-06-09 16:10:10,823 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=liquid+electrolytes+lithium+metal+battery&p=5&s=1&api_key=6084a47ac5b1dac5ab30ecdb88865c94
+2026-06-09 16:14:42,168 - INFO - Making request to: https://api.springernature.com/openaccess/json with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': 'YOUR_NEW_KEY'}
+2026-06-09 16:14:42,988 - ERROR - API Error: 401 Client Error: Unauthorized for url: https://api.springernature.com/openaccess/json?q=liquid+electrolytes+lithium+metal+battery&p=5&s=1&api_key=YOUR_NEW_KEY
+2026-06-09 16:15:58,479 - INFO - Making request to: https://api.springernature.com/openaccess/json with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': '6084a47ac5b1dac5ab30ecdb88865c94'}
+2026-06-09 16:18:23,997 - INFO - Downloading to: wiley_LMB_xml
+2026-06-09 16:18:24,670 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-09 16:18:25,418 - INFO - DOI: 10.1002/batt.202300080 - Existing File
+2026-06-09 16:18:35,786 - INFO - Making request to: https://api.springernature.com/openaccess/json with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-09 16:19:44,292 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'liquid electrolytes lithium metal battery', 'p': 5, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-06-09 16:19:45,875 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=liquid+electrolytes+lithium+metal+battery&p=5&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-06-09 16:21:24,391 - INFO - Downloading to: wiley_LMB_xml
+2026-06-09 16:21:24,777 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-09 16:21:29,093 - INFO - DOI: 10.1002/batt.202300080 - Success
+2026-06-09 16:21:29,093 - INFO - Downloaded Wiley PDF: 10.1002/batt.202300080 → wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-09 16:21:29,102 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-09 16:21:29,145 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure1.png (1214x448, page 3)
+2026-06-09 16:21:29,168 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure2.png (886x848, page 4)
+2026-06-09 16:21:29,286 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure3.png (1402x3461, page 5)
+2026-06-09 16:21:29,318 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure4.png (942x1600, page 6)
+2026-06-09 16:21:29,357 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure5.png (1872x767, page 7)
+2026-06-09 16:21:29,397 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure6.png (928x1520, page 9)
+2026-06-09 16:21:29,443 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure7.png (928x1520, page 10)
+2026-06-09 16:21:29,475 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure8.png (1852x767, page 11)
+2026-06-09 16:21:29,559 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure9.png (2252x608, page 12)
+2026-06-09 16:21:29,600 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure10.png (884x1520, page 13)
+2026-06-09 16:21:29,673 - INFO - Extracted figure → wiley_LMB_image/10.1002_batt.202300080/Figure11.png (2920x1182, page 14)
+2026-06-09 16:21:29,677 - INFO - Extracted 11 figure(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-09 16:21:30,618 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-09 16:21:31,546 - INFO - Extracted 11 caption(s) from wiley_LMB_xml/10.1002-batt.202300080.pdf
+2026-06-09 16:21:36,585 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:22:00,992 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:22:19,772 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:22:20,207 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:22:20,208 - INFO - Retrying request to /chat/completions in 4.068000 seconds
+2026-06-09 16:22:25,291 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:22:25,292 - INFO - Retrying request to /chat/completions in 5.364000 seconds
+2026-06-09 16:22:50,556 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:22:50,916 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:22:50,917 - INFO - Retrying request to /chat/completions in 7.920000 seconds
+2026-06-09 16:23:16,293 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:23:16,612 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:23:16,613 - INFO - Retrying request to /chat/completions in 12.918000 seconds
+2026-06-09 16:23:30,235 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:23:30,236 - INFO - Retrying request to /chat/completions in 5.310000 seconds
+2026-06-09 16:23:46,865 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:23:47,197 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:23:47,199 - INFO - Retrying request to /chat/completions in 19.050000 seconds
+2026-06-09 16:24:07,038 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:24:07,039 - INFO - Retrying request to /chat/completions in 3.222000 seconds
+2026-06-09 16:24:23,116 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:24:23,413 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:24:23,413 - INFO - Retrying request to /chat/completions in 15.810000 seconds
+2026-06-09 16:24:47,706 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:24:48,146 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-09 16:24:48,148 - INFO - Retrying request to /chat/completions in 20.094000 seconds
+2026-06-09 16:25:16,459 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-09 16:25:16,705 - INFO - Loading VLM classifier model: openai/clip-vit-base-patch32 (this may take a moment on first run) ...
+2026-06-09 16:25:18,035 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:25:18,046 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/config.json "HTTP/1.1 200 OK"
+2026-06-09 16:25:18,306 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-06-09 16:25:18,566 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32 "HTTP/1.1 200 OK"
+2026-06-09 16:25:18,813 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-09 16:25:18,823 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/main "HTTP/1.1 200 OK"
+2026-06-09 16:25:19,083 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-09 16:25:19,119 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/discussions?p=0 "HTTP/1.1 200 OK"
+2026-06-09 16:25:19,453 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:25:19,454 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-09 16:25:19,456 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/refs%2Fpr%2F66 "HTTP/1.1 200 OK"
+2026-06-09 16:25:19,699 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:25:19,706 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:25:19,719 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-09 16:25:19,978 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors "HTTP/1.1 302 Found"
+2026-06-09 16:25:19,985 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-09 16:25:20,225 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-09 16:25:20,237 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-09 16:25:20,836 - INFO - VLM classifier loaded successfully.
+2026-06-09 16:25:21,055 - INFO - VLM: Figure3.png → GRAPH (confidence 0.950)
+2026-06-09 16:25:22,488 - INFO - VLM: Figure3.png → GRAPH (confidence 0.950)
+2026-06-09 16:25:23,610 - INFO - VLM: Figure3.png → GRAPH (confidence 0.950)
+2026-06-09 16:25:24,647 - INFO - VLM: Figure2.png → GRAPH (confidence 0.970)
+2026-06-09 16:25:25,992 - INFO - VLM: Figure5.png → GRAPH (confidence 0.967)
+2026-06-09 16:25:27,890 - INFO - VLM: Figure5.png → GRAPH (confidence 0.967)
+2026-06-09 16:25:29,744 - INFO - VLM: Figure7.png → GRAPH (confidence 0.970)
+2026-06-09 16:25:30,876 - INFO - VLM: Figure7.png → GRAPH (confidence 0.970)

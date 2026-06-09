@@ -33,6 +33,16 @@ matplotlib>=3.7,<3.9
 tqdm>=4.66,<5.0
 pytesseract>=0.3.10
 
+# PDF figure extraction (replaces pdfminer image extraction for Wiley)
+PyMuPDF>=1.24.0
+
+# VLM-based figure relevance classifier (Florence-2)
+transformers>=4.40.0
+torch>=2.0.0
+
+# different journals/services
+wiley-tdm
+springernature-api-client
 # Note: pytesseract requires the Tesseract binary:
 #   macOS: brew install tesseract
 #   Ubuntu: sudo apt install tesseract-ocr

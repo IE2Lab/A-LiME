@@ -1,19 +1,46 @@
 ## Wiley 
+from urllib import response
 from wiley_tdm import TDMClient
-
-# Uses TDM_API_TOKEN from environment
-tdm = TDMClient()
-
-print("Wiley TDM Client initialized.")
-#tdm.download_pdfs(["10.1111/jtsb.12390", "10.1111/jlse.12141"])
-#tdm.download_pdfs(["10.1002/aenm.201702097", "10.1002/adfm.202001285"])
-tdm.download_pdfs(["10.1002/batt.202300080"])
+from dotenv import load_dotenv
+import os
 
 ## Springer Nature
-# import springernature_api_client.metadata as metadata
-# import springernature_api_client.openaccess as openaccess
-# import springernature_api_client.meta as meta
-# import springernature_api_client.tdm as tdm
+import springernature_api_client.metadata as metadata
+import springernature_api_client.openaccess as openaccess
+import springernature_api_client.meta as meta
+import springernature_api_client.tdm as tdm
+
+if __name__ == '__main__':
+    load_dotenv()
+    # TDM_API_KEY = os.getenv('TDM_API_KEY')
+
+    # # Uses TDM_API_TOKEN from environment
+    # tdm = TDMClient(TDM_API_KEY)
+
+    # print("Wiley TDM Client initialized.")
+    # #tdm.download_pdfs(["10.1111/jtsb.12390", "10.1111/jlse.12141"])
+    # #tdm.download_pdfs(["10.1002/aenm.201702097", "10.1002/adfm.202001285"])
+    # tdm.download_pdfs(["10.1002/batt.202300080"])
+
+    springer_api = os.getenv('SPRINGER_API_KEY')
+    openaccess_client = openaccess.OpenAccessAPI(api_key=springer_api)
+    meta_client = meta.MetaAPI(api_key=springer_api)
+    metadata_client = metadata.MetadataAPI(api_key=springer_api)
+    tdm_client = tdm.TDMAPI(api_key=springer_api)
+    response = tdm_client.search(q="liquid electrolytes lithium metal battery", p=5, s=1, fetch_all=False, is_premium=False)
+    print(response)
+    file_path = tdm_client.save_xml(response, "output_tdm.xml")
+    # from springernature_api_client.openaccess import OpenAccessAPI
+
+    # client = OpenAccessAPI(api_key=springer_api)
+    # response = client.search(
+    #     q="liquid electrolytes lithium metal battery",
+    #     p=5,
+    #     s=1,
+    #     fetch_all=False,
+    #     is_premium=False
+    # )
+    # print(response)
 
 # springer_api=""
 # openaccess_client = openaccess.OpenAccessAPI(api_key=springer_api)

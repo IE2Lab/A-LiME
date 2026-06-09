@@ -2,13 +2,23 @@
 
 A-LiME (Automated Literature Mining Engine) is a package to perform automated mining of information from scientific literature, with integrated graph digitization for extracting numerical data from battery cycling plots.
 
+## Supported Publishers
+
+| Publisher | Content Format | Figure Source | API Key Variable |
+|---|---|---|---|
+| **Elsevier** (ScienceDirect) | XML (Elsevier DTD) | Dedicated image API | `ELSEVIER_API_KEY` |
+| **Springer Nature** (Nature, BMC, etc.) | JATS XML (TDM API) | `<graphic>` tags in XML | `SPRINGER_API_KEY` |
+| **Wiley** (Wiley-VCH, Wiley-Blackwell) | PDF (TDM API) | Extracted from PDF | `TDM_API_KEY` |
+
+The pipeline automatically detects the publisher from the DOI prefix and routes to the appropriate download and parsing logic.
+
 ## Pipeline Overview
 
 The full pipeline proceeds in 6 steps:
 
-1. **Download** — Fetch paper XML and figure images from Elsevier via API
+1. **Download** — Fetch paper content (XML or PDF) and figure images from the publisher API
 2. **Parse figures** — Extract figure metadata, captions, and convert images to PNG
-3. **Preprocess text** — Parse paragraphs, headings, and experimental sections from XML
+3. **Preprocess text** — Parse paragraphs, headings, and experimental sections from XML/PDF
 4. **Identify cycling figures** — LLM-based CaptionMiner identifies which figures show cycling performance; ResultMiner extracts battery metadata from text
 5. **Digitize plots** — MatGD graph digitizer extracts numerical (x, y) data series from the identified cycling figure images using OpenCV + OCR
 6. **Extract & merge** — Mine experimental conditions and merge everything into a unified JSON output
@@ -58,7 +68,11 @@ Create a `.env` file in the project root with:
 ```
 OPENAI_API_KEY=sk-...
 ELSEVIER_API_KEY=...
+TDM_API_KEY=...          # Wiley TDM API token (UUID)
+SPRINGER_API_KEY=...     # Springer Nature API key
 ```
+
+You only need the API keys for the publishers you intend to query.
 
 ## Usage
 
@@ -66,15 +80,27 @@ ELSEVIER_API_KEY=...
 python download_and_extract.py
 ```
 
-Edit the `SAMPLE_DOI` variable in `download_and_extract.py` to target a specific paper.
+Edit the `SAMPLE_DOI` variable in `download_and_extract.py` to target a specific paper. The publisher is auto-detected from the DOI prefix:
+
+```python
+# Elsevier
+SAMPLE_DOI = "10.1016/j.est.2023.108706"
+
+# Springer Nature
+SAMPLE_DOI = "10.1007/s10008-020-04517-x"
+
+# Wiley
+SAMPLE_DOI = "10.1002/batt.202300080"
+```
 
 ## Output Format
 
-The pipeline produces an `extracted_data.json` in `elsevier_LMB_image/<doi_safe>/` with two main sections:
+The pipeline produces an `extracted_data.json` in `<provider>_LMB_image/<doi_safe>/` with:
 
 ```json
 {
   "doi": "10.1016/...",
+  "provider": "elsevier",
   "title": "Paper Title",
   "text_extraction": {
     "...": "LLM-extracted battery metadata (cells, materials, C-rates, etc.)"
@@ -83,14 +109,14 @@ The pipeline produces an `extracted_data.json` in `elsevier_LMB_image/<doi_safe>
     "Figure3": {
       "target_panels": ["b"],
       "source": "Figure3.png",
-      "x_axis": {"label": "Cycle Number", "unit": null, "scale": "linear", ...},
-      "y_axis": {"label": "Specific Capacity", "unit": "mAh/g", ...},
+      "x_axis": {"label": "Cycle Number", "unit": null, "scale": "linear", "...": ""},
+      "y_axis": {"label": "Specific Capacity", "unit": "mAh/g", "...": ""},
       "series": [
         {
           "label": "blue_markers",
           "color": [50, 100, 200],
-          "points": [[1.0, 150.2], [2.0, 148.5], ...],
-          "pixel_points": [[120, 300], [135, 305], ...],
+          "points": [[1.0, 150.2], [2.0, 148.5]],
+          "pixel_points": [[120, 300], [135, 305]],
           "confidence": 0.95
         }
       ],
@@ -109,6 +135,8 @@ Each digitized figure also produces:
 
 ## Known Limitations
 
-- **Multi-panel figures**: Elsevier serves composite figures (e.g., Figure 3 with panels a–d). MatGD processes the full image; sub-panel cropping is not yet implemented.
+- **Multi-panel figures**: Publishers serve composite figures (e.g., Figure 3 with panels a–d). MatGD processes the full image; sub-panel cropping is not yet implemented.
 - **OCR accuracy**: Axis tick labels may be misread on low-resolution images or unusual fonts.
 - **Log scales**: Not currently supported by MatGD.
+- **Wiley figure extraction**: Since Wiley only provides PDFs, figure extraction relies on embedded image extraction from pdfminer.six, which may miss some figures or produce lower quality compared to XML-based pipelines.
+- **Springer image availability**: Some Springer Nature articles may not include downloadable graphic URLs in their TDM XML, limiting figure extraction.
