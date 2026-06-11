@@ -1,0 +1,18 @@
+[project]
+name = "matgd"
+version = "0.1.0"
+description = "A MatGD-style scientific graph digitizer for materials plots."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+matgd = "matgd.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["matgd*"]

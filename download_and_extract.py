@@ -22,6 +22,7 @@ from libs.result.Result_miner import ResultMiner
 from libs.experimental.Experimental_miner import All_ExperimentalMiner
 from libs.merge.Cell_merge import Merge
 from libs.figure.graph_digitizer import digitize_figure
+from libs.figure.vlm_digitizer import digitize_figure_vlm
 from libs.figure.figure_classifier import is_relevant_plot
 
 
@@ -205,7 +206,9 @@ def _download_wiley(doi, api_key, pdf_dir, image_dir):
 # Main pipeline
 # ═══════════════════════════════════════════════════════════════════════════
 
-def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, use_vlm_filter=True):
+def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None,
+                                use_vlm_filter=True, digitization_method="ocr",
+                                vlm_model="openai/gpt-4o"):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -226,7 +229,19 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, us
     use_vlm_filter : bool
         If True (default), use a Vision-Language Model to pre-screen
         extracted figures and reject non-plot images (icons, logos, photos)
-        before sending them to MatGD for digitization.
+        before sending them for digitization.
+    digitization_method : str
+        Method for extracting data from scientific plots:
+        ``"ocr"`` (default) — traditional CV + Tesseract OCR via MatGD.
+        ``"vlm"`` — send the plot image directly to a Vision-Language
+        Model for end-to-end visual data extraction (no OCR needed).
+    vlm_model : str
+        ``litellm``-compatible model identifier used when
+        ``digitization_method="vlm"``.  Examples:
+        ``"openai/gpt-4o"``, ``"openai/gpt-4o-mini"``,
+        ``"gemini/gemini-2.0-flash"``,
+        ``"anthropic/claude-sonnet-4-20250514"``.
+        Ignored when ``digitization_method="ocr"``.
     """
     # 0. Detect provider
     if provider is None:
@@ -281,8 +296,26 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, us
     rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key)
     print("-> ResultMiner complete.")
 
-    # 5. Graph digitization via MatGD (publisher-agnostic)
-    print(f"[5/6] Digitizing cycling-performance figures with MatGD ...")
+    # 5. Graph digitization (publisher-agnostic)
+    method_label = "VLM" if digitization_method == "vlm" else "MatGD (OCR)"
+    print(f"[5/6] Digitizing cycling-performance figures with {method_label} ...")
+
+    # Load captions to pass context to VLM digitizer
+    captions_for_vlm = {}
+    if digitization_method == "vlm":
+        captions_json_path = paper_image_dir / "captions.json"
+        if captions_json_path.exists():
+            try:
+                with open(captions_json_path, "r", encoding="utf-8") as f:
+                    captions_list = json.load(f)
+                for cap in captions_list:
+                    # Map "Figure 3" -> caption text
+                    nums = re.findall(r'\d+', cap.get('label', ''))
+                    if nums:
+                        captions_for_vlm[nums[0]] = cap.get('caption', '')
+            except Exception as e:
+                print(f"   Warning: Could not load captions.json for VLM: {e}")
+
     graph_digitization = {}
     skipped_vlm = 0
     for figure_num, graph_label in cm.index:
@@ -292,7 +325,7 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, us
             print(f"   Warning: {fig_filename} not found, skipping digitization.")
             continue
 
-        # --- VLM pre-screening ---
+        # --- VLM pre-screening (runs regardless of digitization method) ---
         if use_vlm_filter:
             print(f"   Checking {fig_filename} with VLM classifier ...")
             if not is_relevant_plot(fig_path, use_vlm=True, confidence_mode="permissive"):
@@ -306,12 +339,23 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, us
         digitize_out_dir.mkdir(exist_ok=True, parents=True)
 
         print(f"   Digitizing {fig_filename} (target panel: {graph_label}) ...")
-        dig_result = digitize_figure(
-            image_path=fig_path,
-            output_dir=digitize_out_dir,
-            method="auto",
-            use_ocr=True,
-        )
+
+        # ── Branch: OCR-based (MatGD) vs VLM-based digitization ──
+        if digitization_method == "vlm":
+            caption_text = captions_for_vlm.get(str(figure_num), "")
+            dig_result = digitize_figure_vlm(
+                image_path=fig_path,
+                output_dir=digitize_out_dir,
+                vlm_model=vlm_model,
+                caption_text=caption_text,
+            )
+        else:
+            dig_result = digitize_figure(
+                image_path=fig_path,
+                output_dir=digitize_out_dir,
+                method="auto",
+                use_ocr=True,
+            )
 
         if dig_result is not None:
             n_series = len(dig_result.get("series", []))
@@ -326,7 +370,7 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None, us
                 }
             graph_digitization[key]["target_panels"].append(graph_label)
         else:
-            print(f"   -> Digitization failed or MatGD unavailable for {fig_filename}.")
+            print(f"   -> Digitization failed for {fig_filename} ({method_label}).")
 
     if skipped_vlm > 0:
         print(f"-> VLM filter skipped {skipped_vlm} non-plot image(s).")
@@ -391,13 +435,38 @@ if __name__ == "__main__":
     # SAMPLE_DOI = "10.1007/s10008-020-04517-x"
 
     # Wiley examples:
-    SAMPLE_DOI = "10.1002/batt.202300080"
+    # SAMPLE_DOI = "10.1002/batt.202300080"
     # SAMPLE_DOI = "10.1002/batt.70329"
+    SAMPLE_DOI = "10.1002/adma.202515906"
 
     # SAMPLE_DOI = "10.1016/j.est.2023.108706"
+
+    # ── VLM pre-screening (CLIP classifier) ──────────────────────────────
+    # Set to True to use CLIP to filter out non-plot images (icons, logos,
+    # photos) before digitization. Set to False to skip pre-screening
+    # and digitize all target figures directly.
+    USE_VLM_FILTER = False
+
+    # ── Digitization method ────────────────────────────────────────────
+    # Choose how to extract data from scientific plots:
+    #   "ocr" — traditional CV + Tesseract OCR via MatGD (default)
+    #   "vlm" — end-to-end visual extraction via a Vision-Language Model
+    DIGITIZATION_METHOD = "vlm"
+
+    # Only used when DIGITIZATION_METHOD = "vlm".
+    # Any litellm-compatible model string works, e.g.:
+    #   "openai/gpt-4o", "openai/gpt-4o-mini",
+    #   "gemini/gemini-2.0-flash",
+    #   "anthropic/claude-sonnet-4-20250514"
+    # VLM_MODEL = "openai/gpt-4o"
+    VLM_MODEL = "openai/gpt-5-mini"
 
     if not OPENAI_API_KEY:
         print("Please ensure OPENAI_API_KEY is configured in your .env file.")
     else:
-        # Set use_vlm_filter=True to pre-screen figures with a VLM before digitization
-        run_download_and_extraction(SAMPLE_DOI, API_KEYS, OPENAI_API_KEY, use_vlm_filter=True)
+        run_download_and_extraction(
+            SAMPLE_DOI, API_KEYS, OPENAI_API_KEY,
+            use_vlm_filter=USE_VLM_FILTER,
+            digitization_method=DIGITIZATION_METHOD,
+            vlm_model=VLM_MODEL,
+        )

@@ -204,3 +204,299 @@
 2026-06-09 16:25:27,890 - INFO - VLM: Figure5.png → GRAPH (confidence 0.967)
 2026-06-09 16:25:29,744 - INFO - VLM: Figure7.png → GRAPH (confidence 0.970)
 2026-06-09 16:25:30,876 - INFO - VLM: Figure7.png → GRAPH (confidence 0.970)
+2026-06-10 15:14:08,748 - INFO - Downloading to: wiley_LMB_xml
+2026-06-10 15:14:09,756 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-10 15:14:44,892 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-10 15:14:44,893 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:14:44,909 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-10 15:14:44,975 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-10 15:14:45,034 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-10 15:14:45,117 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-10 15:14:45,235 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-10 15:14:45,356 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-10 15:14:45,492 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-10 15:14:45,614 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-10 15:14:45,615 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:14:46,101 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:14:46,512 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:14:51,703 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:15:05,858 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:15:06,382 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:15:06,383 - INFO - Retrying request to /chat/completions in 1.134000 seconds
+2026-06-10 15:15:21,124 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:15:22,109 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:15:22,111 - INFO - Retrying request to /chat/completions in 21.000000 seconds
+2026-06-10 15:15:59,865 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:16:00,502 - INFO - Loading VLM classifier model: openai/clip-vit-base-patch32 (this may take a moment on first run) ...
+2026-06-10 15:16:01,957 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:16:01,958 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-10 15:16:01,967 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/config.json "HTTP/1.1 200 OK"
+2026-06-10 15:16:02,481 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-06-10 15:16:03,005 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32 "HTTP/1.1 200 OK"
+2026-06-10 15:16:03,529 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/main "HTTP/1.1 200 OK"
+2026-06-10 15:16:03,530 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-10 15:16:04,053 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-10 15:16:04,055 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/discussions?p=0 "HTTP/1.1 200 OK"
+2026-06-10 15:16:04,581 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/refs%2Fpr%2F66 "HTTP/1.1 200 OK"
+2026-06-10 15:16:04,583 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:16:05,103 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:16:05,104 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:16:05,120 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:16:05,627 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:16:05,627 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors "HTTP/1.1 302 Found"
+2026-06-10 15:16:06,150 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:16:06,161 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:16:06,817 - INFO - VLM classifier loaded successfully.
+2026-06-10 15:16:07,056 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:16:10,282 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:16:13,178 - INFO - VLM: Figure6.png → GRAPH (confidence 0.700)
+2026-06-10 15:17:43,992 - INFO - Downloading to: wiley_LMB_xml
+2026-06-10 15:17:44,333 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-10 15:17:55,099 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-10 15:17:55,099 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:17:55,110 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-10 15:17:55,177 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-10 15:17:55,236 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-10 15:17:55,318 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-10 15:17:55,436 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-10 15:17:55,557 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-10 15:17:55,695 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-10 15:17:55,817 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-10 15:17:55,817 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:17:56,302 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:17:56,715 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:18:00,131 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:18:13,447 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:18:13,786 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:18:13,787 - INFO - Retrying request to /chat/completions in 2.592000 seconds
+2026-06-10 15:18:32,367 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:18:33,068 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:18:33,070 - INFO - Retrying request to /chat/completions in 19.266000 seconds
+2026-06-10 15:19:06,294 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:19:06,511 - INFO - Loading VLM classifier model: openai/clip-vit-base-patch32 (this may take a moment on first run) ...
+2026-06-10 15:19:06,838 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:19:06,840 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-10 15:19:06,852 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/config.json "HTTP/1.1 200 OK"
+2026-06-10 15:19:07,115 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-06-10 15:19:07,384 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32 "HTTP/1.1 200 OK"
+2026-06-10 15:19:07,503 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-10 15:19:07,640 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/main "HTTP/1.1 200 OK"
+2026-06-10 15:19:07,772 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-10 15:19:07,918 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/discussions?p=0 "HTTP/1.1 200 OK"
+2026-06-10 15:19:08,115 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:19:08,196 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/refs%2Fpr%2F66 "HTTP/1.1 200 OK"
+2026-06-10 15:19:08,361 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:19:08,372 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:19:08,446 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:19:08,630 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:19:08,695 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors "HTTP/1.1 302 Found"
+2026-06-10 15:19:08,878 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:19:08,889 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:19:09,369 - INFO - VLM classifier loaded successfully.
+2026-06-10 15:19:09,483 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:19:09,483 - ERROR - litellm is not installed.  Run:  pip install litellm
+2026-06-10 15:19:09,569 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:19:09,570 - ERROR - litellm is not installed.  Run:  pip install litellm
+2026-06-10 15:19:09,710 - INFO - VLM: Figure6.png → GRAPH (confidence 0.700)
+2026-06-10 15:19:09,710 - ERROR - litellm is not installed.  Run:  pip install litellm
+2026-06-10 15:36:33,928 - INFO - Downloading to: wiley_LMB_xml
+2026-06-10 15:36:34,714 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-10 15:36:39,537 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-10 15:36:39,537 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:36:39,555 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-10 15:36:39,621 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-10 15:36:39,682 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-10 15:36:39,764 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-10 15:36:39,882 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-10 15:36:40,003 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-10 15:36:40,141 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-10 15:36:40,282 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-10 15:36:40,283 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:36:40,769 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:36:41,182 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-10 15:36:44,885 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:36:58,186 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:36:59,208 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:36:59,210 - INFO - Retrying request to /chat/completions in 1.818000 seconds
+2026-06-10 15:37:13,606 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:37:13,933 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:37:13,935 - INFO - Retrying request to /chat/completions in 18.006000 seconds
+2026-06-10 15:37:32,491 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-10 15:37:32,493 - INFO - Retrying request to /chat/completions in 4.482000 seconds
+2026-06-10 15:37:48,770 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-10 15:37:48,989 - INFO - Loading VLM classifier model: openai/clip-vit-base-patch32 (this may take a moment on first run) ...
+2026-06-10 15:37:49,327 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:37:49,339 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/config.json "HTTP/1.1 200 OK"
+2026-06-10 15:37:49,616 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-06-10 15:37:49,617 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-10 15:37:49,866 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32 "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,046 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-10 15:37:50,148 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/main "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,306 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,428 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/discussions?p=0 "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,665 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:37:50,727 - INFO - HTTP Request: GET https://huggingface.co/api/models/openai/clip-vit-base-patch32/commits/refs%2Fpr%2F66 "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,911 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:37:50,922 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:37:50,976 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:37:51,183 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-06-10 15:37:51,228 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/refs%2Fpr%2F66/model.safetensors "HTTP/1.1 302 Found"
+2026-06-10 15:37:51,438 - INFO - HTTP Request: HEAD https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-10 15:37:51,450 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai/clip-vit-base-patch32/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-06-10 15:37:52,044 - INFO - VLM classifier loaded successfully.
+2026-06-10 15:37:52,245 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:37:59,226 - INFO - 
+LiteLLM completion() model= gpt-4o; provider = openai
+2026-06-10 15:38:03,638 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-10 15:38:03,641 - INFO - VLM extracted 2 series from Figure3.png (model: openai/gpt-4o)
+2026-06-10 15:38:03,767 - INFO - VLM: Figure3.png → GRAPH (confidence 0.748)
+2026-06-10 15:38:03,812 - INFO - 
+LiteLLM completion() model= gpt-4o; provider = openai
+2026-06-10 15:38:15,190 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-10 15:38:15,194 - INFO - VLM extracted 2 series from Figure3.png (model: openai/gpt-4o)
+2026-06-10 15:38:15,366 - INFO - VLM: Figure6.png → GRAPH (confidence 0.700)
+2026-06-10 15:38:15,420 - INFO - 
+LiteLLM completion() model= gpt-4o; provider = openai
+2026-06-10 15:38:17,486 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-10 15:38:17,490 - INFO - VLM extracted 0 series from Figure6.png (model: openai/gpt-4o)
+2026-06-11 15:53:35,374 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 15:53:35,750 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 15:53:36,120 - INFO - DOI: 10.1002/adma.202515906 - Existing File
+2026-06-11 15:54:25,957 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 15:54:26,280 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 15:54:33,376 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-11 15:54:33,376 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:54:33,388 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-11 15:54:33,456 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-11 15:54:33,514 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-11 15:54:33,597 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-11 15:54:33,715 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-11 15:54:33,836 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-11 15:54:33,973 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-11 15:54:34,093 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-11 15:54:34,094 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:54:34,575 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:54:34,980 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:54:39,362 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:55:03,227 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:55:15,682 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:55:16,029 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 15:55:16,029 - INFO - Retrying request to /chat/completions in 15.834000 seconds
+2026-06-11 15:55:42,866 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:55:44,490 - INFO - 
+LiteLLM completion() model= gpt-5-nano; provider = openai
+2026-06-11 15:55:44,496 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure3.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 15:55:44,543 - INFO - 
+LiteLLM completion() model= gpt-5-nano; provider = openai
+2026-06-11 15:55:44,545 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure3.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 15:55:44,605 - INFO - 
+LiteLLM completion() model= gpt-5-nano; provider = openai
+2026-06-11 15:55:44,608 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure6.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 15:57:28,832 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 15:57:30,017 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 15:57:35,558 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-11 15:57:35,558 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:57:35,573 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-11 15:57:35,640 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-11 15:57:35,702 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-11 15:57:35,786 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-11 15:57:35,905 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-11 15:57:36,028 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-11 15:57:36,168 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-11 15:57:36,291 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-11 15:57:36,292 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:57:36,783 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:57:37,199 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 15:57:42,118 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:57:54,453 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:57:54,787 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 15:57:54,788 - INFO - Retrying request to /chat/completions in 2.058000 seconds
+2026-06-11 15:58:10,085 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:58:10,405 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 15:58:10,406 - INFO - Retrying request to /chat/completions in 22.038000 seconds
+2026-06-11 15:58:46,484 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 15:58:53,656 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 15:58:53,661 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure3.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 15:58:53,707 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 15:58:53,709 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure3.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 15:58:53,767 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 15:58:53,770 - ERROR - VLM call failed for wiley_LMB_image/10.1002_adma.202515906/Figure6.png: litellm.UnsupportedParamsError: gpt-5 models (including gpt-5-codex) don't support temperature=0.1. Only temperature=1 is supported. For gpt-5.1, temperature is supported when reasoning_effort='none' (or not specified, as it defaults to 'none'). To drop unsupported params set `litellm.drop_params = True`
+2026-06-11 16:11:42,757 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 16:11:43,134 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 16:11:47,845 - INFO - DOI: 10.1002/adma.202515906 - Success
+2026-06-11 16:11:47,845 - INFO - Downloaded Wiley PDF: 10.1002/adma.202515906 → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:11:47,853 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-11 16:11:47,920 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure1.png (2986x728, page 2)
+2026-06-11 16:11:47,979 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure2.png (1750x935, page 4)
+2026-06-11 16:11:48,060 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure3.png (1500x1864, page 5)
+2026-06-11 16:11:48,178 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure4.png (2050x2082, page 7)
+2026-06-11 16:11:48,297 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure5.png (2050x1690, page 8)
+2026-06-11 16:11:48,442 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure6.png (2050x1697, page 9)
+2026-06-11 16:11:48,560 - INFO - Extracted figure → wiley_LMB_image/10.1002_adma.202515906/Figure7.png (2050x1728, page 11)
+2026-06-11 16:11:48,561 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:11:49,042 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:11:49,456 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:11:52,749 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:12:05,320 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:12:05,856 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:12:05,857 - INFO - Retrying request to /chat/completions in 3.174000 seconds
+2026-06-11 16:12:20,912 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:12:21,394 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:12:21,395 - INFO - Retrying request to /chat/completions in 18.558000 seconds
+2026-06-11 16:12:41,307 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:12:41,307 - INFO - Retrying request to /chat/completions in 3.342000 seconds
+2026-06-11 16:12:55,961 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:12:58,917 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:13:34,883 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:13:34,887 - INFO - VLM extracted 2 series from Figure3.png (model: openai/gpt-5-mini)
+2026-06-11 16:13:34,948 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:14:08,544 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:14:08,550 - INFO - VLM extracted 2 series from Figure3.png (model: openai/gpt-5-mini)
+2026-06-11 16:14:08,638 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:16:37,228 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:16:37,235 - INFO - VLM extracted 48 series from Figure6.png (model: openai/gpt-5-mini)
+2026-06-11 16:33:45,141 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 16:33:47,165 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 16:33:47,683 - INFO - DOI: 10.1002/adma.202515906 - Existing File
+2026-06-11 16:35:30,031 - INFO - Downloading to: wiley_LMB_xml
+2026-06-11 16:35:30,493 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-11 16:35:30,700 - INFO - DOI: 10.1002/adma.202515906 - Existing File
+2026-06-11 16:35:30,700 - INFO - Wiley PDF download result: Existing File → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:35:30,701 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-11 16:35:30,925 - INFO - Extracted figure → Figure1.png (1750x935, from page 4, matched via caption page 4)
+2026-06-11 16:35:30,998 - INFO - Extracted figure → Figure2.png (1500x1864, from page 5, matched via caption page 5)
+2026-06-11 16:35:31,101 - INFO - Extracted figure → Figure3.png (2050x2082, from page 7, matched via caption page 7)
+2026-06-11 16:35:31,211 - INFO - Extracted figure → Figure4.png (2050x1690, from page 8, matched via caption page 8)
+2026-06-11 16:35:31,336 - INFO - Extracted figure → Figure5.png (2050x1697, from page 9, matched via caption page 9)
+2026-06-11 16:35:31,451 - INFO - Extracted figure → Figure6.png (2050x1728, from page 11, matched via caption page 11)
+2026-06-11 16:35:31,451 - INFO - Extracted 6 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:35:31,939 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:35:32,352 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-11 16:35:36,939 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:35:50,566 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:35:50,911 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:35:50,912 - INFO - Retrying request to /chat/completions in 1.074000 seconds
+2026-06-11 16:36:04,863 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:36:05,188 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:36:05,189 - INFO - Retrying request to /chat/completions in 17.724000 seconds
+2026-06-11 16:36:23,414 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-11 16:36:23,415 - INFO - Retrying request to /chat/completions in 4.116000 seconds
+2026-06-11 16:36:40,004 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-11 16:36:42,568 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:38:09,839 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:38:09,842 - INFO - VLM extracted 12 series from Figure3.png (model: openai/gpt-5-mini)
+2026-06-11 16:38:09,922 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:39:15,757 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:39:15,761 - INFO - VLM extracted 6 series from Figure3.png (model: openai/gpt-5-mini)
+2026-06-11 16:39:15,840 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-11 16:40:04,345 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-11 16:40:04,349 - INFO - VLM extracted 6 series from Figure6.png (model: openai/gpt-5-mini)

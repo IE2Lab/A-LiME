@@ -40,6 +40,9 @@ PyMuPDF>=1.24.0
 transformers>=4.40.0
 torch>=2.0.0
 
+# VLM-based graph digitizer (alternative to MatGD + OCR)
+litellm>=1.40.0
+
 # different journals/services
 wiley-tdm
 springernature-api-client

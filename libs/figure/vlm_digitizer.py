@@ -1,0 +1,259 @@
+"""
+VLM-based graph digitizer — extracts data from scientific plots using
+a Vision-Language Model instead of traditional CV + OCR.
+
+Uses ``litellm`` as a unified API layer so you can choose any
+vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
+simply passing a different ``vlm_model`` string.
+
+This module is a drop-in alternative to ``graph_digitizer.py`` (MatGD)
+and returns a compatible dict structure so the rest of the A-LiME
+pipeline can consume either output identically.
+
+Usage
+-----
+>>> from libs.figure.vlm_digitizer import digitize_figure_vlm
+>>> result = digitize_figure_vlm(
+...     image_path="path/to/graph.png",
+...     output_dir="path/to/output",
+...     vlm_model="openai/gpt-4o",          # or "gemini/gemini-2.0-flash", etc.
+...     caption_text="Figure 3a. Cycling ...",
+... )
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+# ── Default VLM extraction prompt ──────────────────────────────────────────
+
+_EXTRACTION_PROMPT = """\
+You are a scientific data extraction assistant specialising in reading \
+quantitative data from scientific graphs and charts.
+
+Analyse the image of a scientific figure provided below and extract ALL \
+data series visible in the plot.
+
+{caption_block}
+
+**Instructions**:
+1. Identify every distinct data series in the plot (different markers, \
+   colours, line styles, or legend entries).
+2. For each data series, extract every data point you can resolve from \
+   the plotted positions.
+3. Use the axis tick marks and gridlines as reference. Interpolate \
+   between neighbouring ticks for points that fall between labels.
+4. Do NOT snap values to "nice numbers" (multiples of 5, 10, 50, etc.) \
+   unless the point clearly lies exactly on such a value.
+5. Report axis labels and units exactly as shown on the axes.
+
+**Output format** — return valid JSON and nothing else:
+{{
+  "axes": {{
+    "x_label": "<x-axis label as shown>",
+    "x_unit": "<x-axis unit or empty string>",
+    "y_label": "<y-axis label as shown>",
+    "y_unit": "<y-axis unit or empty string>"
+  }},
+  "series": [
+    {{
+      "label": "<legend label or descriptive name>",
+      "data_points": [
+        {{"x": <number>, "y": <number>}},
+        ...
+      ]
+    }},
+    ...
+  ],
+  "warnings": ["<any extraction caveats>"]
+}}
+
+If no numeric data is extractable from the image, return:
+{{"axes": {{}}, "series": [], "warnings": ["No extractable data found"]}}
+"""
+
+
+def digitize_figure_vlm(
+    image_path: str | Path,
+    output_dir: str | Path,
+    vlm_model: str = "openai/gpt-4o",
+    caption_text: str = "",
+    max_image_side: int = 1600,
+) -> dict[str, Any] | None:
+    """Run a VLM on a single figure image and return extracted data.
+
+    Parameters
+    ----------
+    image_path : str or Path
+        Path to the PNG/JPEG figure image.
+    output_dir : str or Path
+        Directory where the JSON result will be written.
+    vlm_model : str
+        ``litellm``-compatible model identifier.  Examples:
+        ``"openai/gpt-4o"``, ``"openai/gpt-4o-mini"``,
+        ``"gemini/gemini-2.0-flash"``, ``"anthropic/claude-sonnet-4-20250514"``.
+    caption_text : str
+        Optional figure caption to give the VLM extra context.
+    max_image_side : int
+        Resize images with a side larger than this before encoding
+        (to stay within model token/pixel limits).
+
+    Returns
+    -------
+    dict or None
+        A dict with keys ``axes``, ``series``, ``warnings``, and
+        ``method`` (always ``"vlm"``), or ``None`` if extraction fails.
+    """
+    image_path = Path(image_path)
+    output_dir = Path(output_dir)
+
+    if not image_path.exists():
+        logger.warning("Image file does not exist: %s", image_path)
+        return None
+
+    # ── Lazy-import litellm ────────────────────────────────────────────
+    try:
+        import litellm
+        litellm.drop_params = True
+    except ImportError:
+        logger.error(
+            "litellm is not installed.  "
+            "Run:  pip install litellm"
+        )
+        return None
+
+    # ── Encode the image to base64 ─────────────────────────────────────
+    try:
+        from PIL import Image as PILImage
+        import io
+
+        img = PILImage.open(image_path).convert("RGB")
+
+        # Resize if too large
+        w, h = img.size
+        if max(w, h) > max_image_side:
+            scale = max_image_side / max(w, h)
+            img = img.resize((int(w * scale), int(h * scale)), PILImage.LANCZOS)
+
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=90)
+        b64_image = base64.b64encode(buf.getvalue()).decode("utf-8")
+        mime_type = "image/jpeg"
+    except Exception as e:
+        logger.warning("Could not open/encode image %s: %s", image_path, e)
+        return None
+
+    # ── Build the prompt ───────────────────────────────────────────────
+    if caption_text:
+        caption_block = f'**Figure caption**: "{caption_text}"'
+    else:
+        caption_block = ""
+
+    prompt_text = _EXTRACTION_PROMPT.format(caption_block=caption_block)
+
+    # ── Call the VLM ───────────────────────────────────────────────────
+    try:
+        response = litellm.completion(
+            model=vlm_model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt_text},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:{mime_type};base64,{b64_image}"
+                            },
+                        },
+                    ],
+                }
+            ],
+            temperature=0.1,
+            drop_params=True,
+        )
+        raw_text = response.choices[0].message.content.strip()
+    except Exception as e:
+        logger.error("VLM call failed for %s: %s", image_path, e)
+        return None
+
+    # ── Parse the JSON response ────────────────────────────────────────
+    parsed = _parse_vlm_json(raw_text)
+
+    if parsed is None:
+        logger.error(
+            "Could not parse VLM JSON response for %s. "
+            "First 500 chars: %s",
+            image_path,
+            raw_text[:500],
+        )
+        return None
+
+    # Ensure expected top-level keys exist with sensible defaults
+    result: dict[str, Any] = {
+        "axes": parsed.get("axes", {}),
+        "series": parsed.get("series", []),
+        "warnings": parsed.get("warnings", []),
+        "method": "vlm",
+        "model": vlm_model,
+    }
+
+    # ── Write JSON to output directory ─────────────────────────────────
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stem = image_path.stem
+    json_path = output_dir / f"{stem}_vlm.json"
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2, ensure_ascii=False)
+
+    logger.info(
+        "VLM extracted %d series from %s (model: %s)",
+        len(result["series"]),
+        image_path.name,
+        vlm_model,
+    )
+
+    return result
+
+
+# ── Helper: robust JSON extraction from LLM text ──────────────────────────
+
+def _parse_vlm_json(raw: str) -> dict | None:
+    """Try to extract a JSON dict from potentially messy VLM output."""
+
+    # 1. Direct parse
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        pass
+
+    # 2. Strip markdown code fences
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        # Remove opening fence (with optional language tag)
+        first_newline = cleaned.index("\n") if "\n" in cleaned else len(cleaned)
+        cleaned = cleaned[first_newline + 1:]
+    if cleaned.endswith("```"):
+        cleaned = cleaned[:-3]
+    cleaned = cleaned.strip()
+
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        pass
+
+    # 3. Brace search — find the outermost { ... }
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        try:
+            return json.loads(cleaned[start:end + 1])
+        except json.JSONDecodeError:
+            pass
+
+    return None

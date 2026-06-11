@@ -56,8 +56,8 @@ def wiley_pdf_download(api_key: str, doi: str, output_dir: str | Path) -> Path:
     client = TDMClient(api_token=api_key, download_dir=output_dir)
     result = client.download_pdf(doi)
 
-    if result.status == DownloadStatus.SUCCESS:
-        logger.info("Downloaded Wiley PDF: %s → %s", doi, result.path)
+    if result.status in (DownloadStatus.SUCCESS, DownloadStatus.EXISTING_FILE):
+        logger.info("Wiley PDF download result: %s → %s", result.status, result.path)
         return Path(result.path)
     else:
         raise WileyDownloadError(
@@ -95,20 +95,13 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    extracted = []
-    img_counter = 0
-
-    # Track already-seen xref IDs to avoid duplicating the same image
-    # that appears on multiple pages (e.g. watermarks, headers).
+    candidate_images = []
     seen_xrefs = set()
 
     doc = fitz.open(str(pdf_path))
     try:
         for page_num in range(len(doc)):
             # Skip images on the title/cover page (page 0).
-            # Wiley title pages embed decorative images (VIP badges,
-            # open-access icons, journal logos) that are not scientific
-            # figures and pollute the extraction numbering.
             if page_num == 0:
                 logger.info("Skipping page 1 (title page) for image extraction.")
                 continue
@@ -148,8 +141,6 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
                         continue
 
                     # --- Colour-uniformity check ---
-                    # Logos / badges tend to have very few unique colours
-                    # (<= 32) whereas scientific plots have many.
                     try:
                         small = img.convert("RGB").resize((64, 64))
                         colors = small.getcolors(maxcolors=256)
@@ -159,21 +150,77 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
                     except Exception:
                         pass  # If colour check fails, keep the image
 
-                    img_counter += 1
-                    out_path = output_dir / f"Figure{img_counter}.png"
-                    img.convert("RGBA").save(out_path, "PNG")
-                    extracted.append(out_path)
-                    logger.info(
-                        "Extracted figure → %s (%dx%d, page %d)",
-                        out_path, width, height, page_num + 1,
-                    )
-
+                    candidate_images.append({
+                        'page': page_num,
+                        'xref': xref,
+                        'width': width,
+                        'height': height,
+                        'img': img
+                    })
                 except Exception as e:
                     logger.warning(
                         "Failed to extract image xref=%d from page %d: %s",
                         xref, page_num + 1, e,
                     )
                     continue
+
+        # Extract captions page-by-page to match page numbers
+        caption_pattern = re.compile(r'\b(?:Figure|Fig\.?)\s*(\d+)[.:\s\u200b-\u200d\ufeff]', re.IGNORECASE)
+        captions = []
+        seen_figs = set()
+        for page_num in range(len(doc)):
+            text = doc[page_num].get_text()
+            text_clean = re.sub(r'\s+', ' ', text)
+            matches = caption_pattern.findall(text_clean)
+            for m in matches:
+                try:
+                    fig_num = int(m)
+                    if fig_num not in seen_figs:
+                        seen_figs.add(fig_num)
+                        captions.append((page_num, fig_num))
+                except ValueError:
+                    pass
+
+        extracted = []
+        # If we successfully parsed figure captions and candidate images, use the closest page matching logic
+        if captions and candidate_images:
+            image_pages = sorted(list(set(img['page'] for img in candidate_images)))
+            fig_to_image = {}
+            for cap_page, fig_num in sorted(captions):
+                if not image_pages:
+                    break
+                # Find closest image page
+                closest_page = min(
+                    image_pages,
+                    key=lambda p: (abs(p - cap_page), 0 if p == cap_page else (1 if p < cap_page else 2))
+                )
+                page_images = [img for img in candidate_images if img['page'] == closest_page]
+                # If there are multiple images on the same page, map them in order of appearance
+                already_mapped = sum(1 for f, img in fig_to_image.items() if img['page'] == closest_page)
+                if already_mapped < len(page_images):
+                    fig_to_image[fig_num] = page_images[already_mapped]
+                else:
+                    fig_to_image[fig_num] = page_images[-1]
+
+            for fig_num, matched_img in sorted(fig_to_image.items()):
+                out_path = output_dir / f"Figure{fig_num}.png"
+                matched_img['img'].convert("RGBA").save(out_path, "PNG")
+                extracted.append(out_path)
+                logger.info(
+                    "Extracted figure → %s (%dx%d, from page %d, matched via caption page %d)",
+                    out_path.name, matched_img['width'], matched_img['height'], matched_img['page'] + 1,
+                    [c[0] for c in captions if c[1] == fig_num][0] + 1
+                )
+        else:
+            # Fallback to sequential naming
+            for idx, c_img in enumerate(candidate_images):
+                out_path = output_dir / f"Figure{idx + 1}.png"
+                c_img['img'].convert("RGBA").save(out_path, "PNG")
+                extracted.append(out_path)
+                logger.info(
+                    "Extracted fallback figure → %s (%dx%d, page %d)",
+                    out_path.name, c_img['width'], c_img['height'], c_img['page'] + 1,
+                )
     finally:
         doc.close()
 
