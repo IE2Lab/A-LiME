@@ -6,6 +6,8 @@
 
 elsevier_LMB_xml/*
 elsevier_LMB_image/*
+wiley_LMB_xml/*
+wiley_LMB_image/*
 
 libs/**/__pycache__/*
 crawling/**/__pycache__/*
