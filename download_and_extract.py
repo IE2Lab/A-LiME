@@ -3,6 +3,7 @@ import re
 import json
 from pathlib import Path
 from PIL import Image
+from dotenv import load_dotenv
 
 # Import existing crawler and miner modules from A-LiME
 from crawling.elsevier_download import elsevier_text_download, elsevier_image_download, get_figure_info
@@ -138,17 +139,28 @@ def run_download_and_extraction(doi, elsevier_api_key, openai_api_key):
     print(json.dumps(result, indent=4, ensure_ascii=False))
     print("\n=========================================================\n")
 
+    # Save the final extracted data to a JSON file
+    output_json_path = paper_image_dir / "extracted_data.json"
+    with open(output_json_path, 'w', encoding='utf-8') as f:
+        json.dump(result, f, indent=4, ensure_ascii=False)
+    print(f"-> Extracted data successfully saved to: {output_json_path}\n")
+
 
 if __name__ == "__main__":
-    # Setup your API keys here or retrieve them from environment variables
-    # Elsevier Developer Portal: https://dev.elsevier.com/
-    ELSEVIER_API_KEY = os.environ.get("ELSEVIER_API_KEY", "YOUR_ELSEVIER_API_KEY")
-    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "YOUR_OPENAI_API_KEY")
+    # Load environment variables from .env file
+    load_dotenv()
     
-    # Example DOI of a battery paper published with Elsevier
-    SAMPLE_DOI = "10.1016/j.jpowsour.2020.228512" 
+    ELSEVIER_API_KEY = os.getenv("ELSEVIER_API_KEY")
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    
+    # Example DOI of an open-access paper published with Elsevier
+    # SAMPLE_DOI = "10.1016/j.joule.2025.101823" ## 0 figures found!
+    SAMPLE_DOI = "10.1016/j.ensm.2025.104271" ## 0 figures found!
+    # SAMPLE_DOI = "10.1016/j.jpowsour.2014.08.011" ## works but no cycling images
+    # SAMPLE_DOI = "10.1016/j.egyr.2023.01.121" ## works but no cycling images
+    # SAMPLE_DOI = "10.1016/j.ensm.2025.104848" ## works but no cycling images
 
-    if ELSEVIER_API_KEY == "YOUR_ELSEVIER_API_KEY" or OPENAI_API_KEY == "YOUR_OPENAI_API_KEY":
-        print("Please replace/configure the API key placeholders in the script before running.")
+    if not ELSEVIER_API_KEY or not OPENAI_API_KEY:
+        print("Please ensure ELSEVIER_API_KEY and OPENAI_API_KEY are configured in your .env file.")
     else:
         run_download_and_extraction(SAMPLE_DOI, ELSEVIER_API_KEY, OPENAI_API_KEY)
