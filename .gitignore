@@ -14,3 +14,21 @@ crawling/**/__pycache__/*
 __pycache__/*
 
 .DS_Store
+
+elsevier_LMB_xml/*
+elsevier_LMB_image/*
+wiley_LMB_xml/*
+wiley_LMB_image/*
+springer_LMB_xml/*
+springer_LMB_image/*
+
+libs/**/__pycache__/*
+crawling/**/__pycache__/*
+MatGD-main/**/__pycache__/*
+MatGD-main/matgd.egg-info/*
+
+__pycache__/*
+
+.DS_Store
+
+ComProScanner
