@@ -437,7 +437,8 @@ if __name__ == "__main__":
     # Wiley examples:
     # SAMPLE_DOI = "10.1002/batt.202300080"
     # SAMPLE_DOI = "10.1002/batt.70329"
-    SAMPLE_DOI = "10.1002/adma.202515906"
+    # SAMPLE_DOI = "10.1002/adma.202515906"
+    SAMPLE_DOI = "10.1002/bte2.20240002"
 
     # SAMPLE_DOI = "10.1016/j.est.2023.108706"
 

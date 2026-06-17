@@ -21,3 +21,9 @@ __pycache__/*
 .DS_Store
 
 ComProScanner
+
+search-paper/raw_json
+search-paper/processed
+search-paper/__pycache__/*
+
+api_client.log

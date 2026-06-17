@@ -1,6 +1,7 @@
 # Convert to SMILES (PubChem base) 
 import pubchempy as pcp
 import json
+import os
 
 class Get_smiles:
     def __init__(self, name_list):
@@ -53,7 +54,12 @@ class Get_smiles:
         return smiles_list, smiles_dict, none_smiles_name_list
     
 def get_exception_smiles_dict():
-    with open('SMILES/smiles_dict.json', 'r') as file:
-        exception_smiles_dict = json.load(file)
-    exception_smiles_dict_lower = {key.lower(): value for key, value in exception_smiles_dict.items()}
-    return exception_smiles_dict_lower
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    json_path = os.path.join(current_dir, 'smiles_dict.json')
+    try:
+        with open(json_path, 'r') as file:
+            exception_smiles_dict = json.load(file)
+        exception_smiles_dict_lower = {key.lower(): value for key, value in exception_smiles_dict.items()}
+        return exception_smiles_dict_lower
+    except FileNotFoundError:
+        return {}

@@ -500,3 +500,254 @@ LiteLLM completion() model= gpt-5-mini; provider = openai
 LiteLLM completion() model= gpt-5-mini; provider = openai
 2026-06-11 16:40:04,345 - INFO - Wrapper: Completed Call, calling success_handler
 2026-06-11 16:40:04,349 - INFO - VLM extracted 6 series from Figure6.png (model: openai/gpt-5-mini)
+2026-06-16 15:39:29,308 - INFO - Downloading to: wiley_LMB_xml
+2026-06-16 15:39:29,836 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-16 15:39:30,166 - INFO - DOI: 10.1002/adma.202515906 - Existing File
+2026-06-16 15:39:30,166 - INFO - Wiley PDF download result: Existing File → wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-16 15:39:30,178 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-16 15:39:30,431 - INFO - Extracted figure → Figure1.png (1750x935, from page 4, matched via caption page 4)
+2026-06-16 15:39:30,505 - INFO - Extracted figure → Figure2.png (1500x1864, from page 5, matched via caption page 5)
+2026-06-16 15:39:30,610 - INFO - Extracted figure → Figure3.png (2050x2082, from page 7, matched via caption page 7)
+2026-06-16 15:39:30,721 - INFO - Extracted figure → Figure4.png (2050x1690, from page 8, matched via caption page 8)
+2026-06-16 15:39:30,848 - INFO - Extracted figure → Figure5.png (2050x1697, from page 9, matched via caption page 9)
+2026-06-16 15:39:30,958 - INFO - Extracted figure → Figure6.png (2050x1728, from page 11, matched via caption page 11)
+2026-06-16 15:39:30,960 - INFO - Extracted 6 figure(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-16 15:39:31,461 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-16 15:39:31,882 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-adma.202515906.pdf
+2026-06-16 15:39:35,995 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:39:41,932 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:39:42,254 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:39:42,254 - INFO - Retrying request to /chat/completions in 1.554000 seconds
+2026-06-16 15:39:44,488 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:39:44,488 - INFO - Retrying request to /chat/completions in 2.808000 seconds
+2026-06-16 15:39:52,577 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:39:53,139 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:39:53,140 - INFO - Retrying request to /chat/completions in 26.952000 seconds
+2026-06-16 15:40:21,045 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:40:21,047 - INFO - Retrying request to /chat/completions in 2.460000 seconds
+2026-06-16 15:40:39,534 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:40:39,885 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:40:39,886 - INFO - Retrying request to /chat/completions in 16.500000 seconds
+2026-06-16 15:40:57,167 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:40:57,168 - INFO - Retrying request to /chat/completions in 3.840000 seconds
+2026-06-16 15:41:19,414 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:41:19,735 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:41:19,736 - INFO - Retrying request to /chat/completions in 19.158000 seconds
+2026-06-16 15:41:39,875 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:41:39,876 - INFO - Retrying request to /chat/completions in 0.798687 seconds
+2026-06-16 15:41:54,512 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-16 15:41:54,835 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:41:54,836 - INFO - Retrying request to /chat/completions in 0.421647 seconds
+2026-06-16 15:41:55,764 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:41:55,766 - INFO - Retrying request to /chat/completions in 18.954000 seconds
+2026-06-16 15:42:15,403 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:42:15,963 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:42:15,964 - INFO - Retrying request to /chat/completions in 0.425311 seconds
+2026-06-16 15:42:16,706 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 15:42:16,708 - INFO - Retrying request to /chat/completions in 0.839880 seconds
+2026-06-16 15:42:17,865 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 16:24:02,511 - INFO - Downloading to: wiley_LMB_xml
+2026-06-16 16:24:02,926 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-16 16:24:14,737 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-16 16:24:14,737 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-16 16:24:14,749 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-16 16:24:14,984 - INFO - Extracted figure → Figure1.png (1346x480, from page 8, matched via caption page 3)
+2026-06-16 16:24:14,994 - INFO - Extracted figure → Figure2.png (1380x501, from page 8, matched via caption page 5)
+2026-06-16 16:24:15,003 - INFO - Extracted figure → Figure3.png (1380x501, from page 8, matched via caption page 6)
+2026-06-16 16:24:15,013 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-16 16:24:15,022 - INFO - Extracted figure → Figure5.png (1380x501, from page 8, matched via caption page 8)
+2026-06-16 16:24:15,032 - INFO - Extracted figure → Figure6.png (1380x501, from page 8, matched via caption page 9)
+2026-06-16 16:24:15,215 - INFO - Extracted figure → Figure7.png (1500x1936, from page 11, matched via caption page 11)
+2026-06-16 16:24:15,261 - INFO - Extracted figure → Figure8.png (1356x838, from page 12, matched via caption page 12)
+2026-06-16 16:24:15,386 - INFO - Extracted figure → Figure9.png (1800x1261, from page 13, matched via caption page 13)
+2026-06-16 16:24:15,396 - INFO - Extracted figure → Figure10.png (1360x484, from page 14, matched via caption page 14)
+2026-06-16 16:24:15,396 - INFO - Extracted 10 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-16 16:24:16,871 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-16 16:24:18,286 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-16 16:24:23,659 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 16:24:23,660 - INFO - Retrying request to /chat/completions in 0.461079 seconds
+2026-06-16 16:24:24,683 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-16 16:24:24,684 - INFO - Retrying request to /chat/completions in 0.913232 seconds
+2026-06-16 16:24:25,914 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 10:49:26,453 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 10:49:26,875 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 10:49:33,936 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-17 10:49:33,937 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 10:49:33,950 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 10:49:34,193 - INFO - Extracted figure → Figure1.png (1346x480, from page 8, matched via caption page 3)
+2026-06-17 10:49:34,203 - INFO - Extracted figure → Figure2.png (1380x501, from page 8, matched via caption page 5)
+2026-06-17 10:49:34,213 - INFO - Extracted figure → Figure3.png (1380x501, from page 8, matched via caption page 6)
+2026-06-17 10:49:34,222 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 10:49:34,232 - INFO - Extracted figure → Figure5.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 10:49:34,242 - INFO - Extracted figure → Figure6.png (1380x501, from page 8, matched via caption page 9)
+2026-06-17 10:49:34,426 - INFO - Extracted figure → Figure7.png (1500x1936, from page 11, matched via caption page 11)
+2026-06-17 10:49:34,472 - INFO - Extracted figure → Figure8.png (1356x838, from page 12, matched via caption page 12)
+2026-06-17 10:49:34,600 - INFO - Extracted figure → Figure9.png (1800x1261, from page 13, matched via caption page 13)
+2026-06-17 10:49:34,610 - INFO - Extracted figure → Figure10.png (1360x484, from page 14, matched via caption page 14)
+2026-06-17 10:49:34,610 - INFO - Extracted 10 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 10:49:36,055 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 10:49:37,428 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 10:49:44,278 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 10:49:55,775 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 10:50:04,958 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 10:50:06,468 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 10:50:13,545 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 10:50:13,552 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 10:50:13,564 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 10:50:21,298 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 10:50:21,301 - INFO - VLM extracted 0 series from Figure10.png (model: openai/gpt-5-mini)
+2026-06-17 11:02:22,684 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 11:02:23,071 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 11:02:31,717 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-17 11:02:31,717 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:02:31,731 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 11:02:31,976 - INFO - Extracted figure → Figure1.png (1346x480, from page 8, matched via caption page 3)
+2026-06-17 11:02:31,986 - INFO - Extracted figure → Figure2.png (1380x501, from page 8, matched via caption page 5)
+2026-06-17 11:02:31,996 - INFO - Extracted figure → Figure3.png (1380x501, from page 8, matched via caption page 6)
+2026-06-17 11:02:32,005 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:02:32,015 - INFO - Extracted figure → Figure5.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:02:32,025 - INFO - Extracted figure → Figure6.png (1380x501, from page 8, matched via caption page 9)
+2026-06-17 11:02:32,212 - INFO - Extracted figure → Figure7.png (1500x1936, from page 11, matched via caption page 11)
+2026-06-17 11:02:32,258 - INFO - Extracted figure → Figure8.png (1356x838, from page 12, matched via caption page 12)
+2026-06-17 11:02:32,385 - INFO - Extracted figure → Figure9.png (1800x1261, from page 13, matched via caption page 13)
+2026-06-17 11:02:32,395 - INFO - Extracted figure → Figure10.png (1360x484, from page 14, matched via caption page 14)
+2026-06-17 11:02:32,396 - INFO - Extracted 10 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:02:33,883 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:02:35,296 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:02:40,757 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:02:52,893 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:03:06,088 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:03:07,269 - INFO - 
+LiteLLM completion() model= gpt-5.4-mini; provider = openai
+2026-06-17 11:03:11,221 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:03:16,239 - INFO - 'PUGREST.NotFound: No CID found that matches the given name'
+2026-06-17 11:03:16,879 - INFO - 'PUGREST.NotFound: No CID found that matches the given name'
+2026-06-17 11:03:16,881 - INFO - VLM extracted 3 series from Figure5.png (model: openai/gpt-5.4-mini)
+2026-06-17 11:03:16,895 - INFO - 
+LiteLLM completion() model= gpt-5.4-mini; provider = openai
+2026-06-17 11:03:19,449 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:03:19,452 - INFO - VLM extracted 2 series from Figure10.png (model: openai/gpt-5.4-mini)
+2026-06-17 11:27:32,812 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 11:27:33,204 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 11:27:33,473 - INFO - DOI: 10.1002/bte2.20240002 - Existing File
+2026-06-17 11:27:33,474 - INFO - Wiley PDF download result: Existing File → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:27:33,488 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 11:27:33,745 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-06-17 11:27:33,755 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:27:33,955 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-06-17 11:27:34,142 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-06-17 11:27:34,189 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-06-17 11:27:34,316 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-06-17 11:27:34,327 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-06-17 11:27:34,327 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:27:35,821 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:27:37,227 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:27:43,242 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:27:58,270 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:28:07,134 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:28:08,462 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:28:14,176 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:28:14,182 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 11:28:14,191 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:28:24,854 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:28:24,857 - INFO - VLM extracted 0 series from Figure10.png (model: openai/gpt-5-mini)
+2026-06-17 11:32:23,078 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 11:32:23,408 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 11:32:27,282 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-17 11:32:27,282 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:32:27,293 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 11:32:27,532 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-06-17 11:32:27,542 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:32:27,746 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-06-17 11:32:27,945 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-06-17 11:32:27,993 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-06-17 11:32:28,130 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-06-17 11:32:28,140 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-06-17 11:32:28,141 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:32:29,626 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:32:31,033 - INFO - Extracted 7 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:32:36,508 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:32:48,573 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:32:56,409 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:32:57,664 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:33:03,253 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:33:03,259 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 11:45:19,999 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 11:45:20,545 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 11:45:24,481 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-17 11:45:24,482 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:45:24,493 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 11:45:24,726 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-06-17 11:45:24,736 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:45:24,931 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-06-17 11:45:25,125 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-06-17 11:45:25,173 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-06-17 11:45:25,303 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-06-17 11:45:25,313 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-06-17 11:45:25,314 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:45:26,814 - INFO - Extracted 0 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:45:28,222 - INFO - Extracted 0 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:45:34,059 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:52:09,943 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 11:52:10,332 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 11:52:17,182 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-06-17 11:52:17,183 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:52:17,195 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 11:52:17,429 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-06-17 11:52:17,439 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-06-17 11:52:17,624 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-06-17 11:52:17,805 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-06-17 11:52:17,851 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-06-17 11:52:17,977 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-06-17 11:52:17,987 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-06-17 11:52:17,987 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:52:19,431 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:52:20,803 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-06-17 11:52:27,873 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:52:41,976 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:52:54,386 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:52:54,678 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:52:54,679 - INFO - Retrying request to /chat/completions in 12.648000 seconds
+2026-06-17 11:53:16,774 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:53:17,295 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:53:17,296 - INFO - Retrying request to /chat/completions in 19.902000 seconds
+2026-06-17 11:53:46,221 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:53:46,520 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:53:46,521 - INFO - Retrying request to /chat/completions in 19.386000 seconds
+2026-06-17 11:54:06,681 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:54:06,682 - INFO - Retrying request to /chat/completions in 3.102000 seconds
+2026-06-17 11:54:20,916 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:54:21,282 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:54:21,283 - INFO - Retrying request to /chat/completions in 22.446000 seconds
+2026-06-17 11:54:55,123 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:54:55,432 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:54:55,433 - INFO - Retrying request to /chat/completions in 13.734000 seconds
+2026-06-17 11:55:09,815 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:55:09,816 - INFO - Retrying request to /chat/completions in 4.596000 seconds
+2026-06-17 11:55:26,775 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:55:27,299 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 11:55:27,300 - INFO - Retrying request to /chat/completions in 16.176000 seconds
+2026-06-17 11:55:52,235 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 11:55:53,421 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:56:24,695 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:56:25,211 - INFO - 'PUGREST.NotFound: No CID found that matches the given name'
+2026-06-17 11:56:28,887 - INFO - VLM extracted 6 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 11:56:28,901 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:56:59,606 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:57:01,282 - INFO - 'PUGREST.NotFound: No CID found that matches the given name'
+2026-06-17 11:57:04,539 - INFO - VLM extracted 3 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 11:57:04,636 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:57:09,462 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:57:09,465 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 11:57:09,538 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 11:57:15,826 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 11:57:15,830 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)

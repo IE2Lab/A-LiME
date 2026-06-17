@@ -184,23 +184,30 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
         extracted = []
         # If we successfully parsed figure captions and candidate images, use the closest page matching logic
         if captions and candidate_images:
-            image_pages = sorted(list(set(img['page'] for img in candidate_images)))
+            images_by_page = {}
+            for img in candidate_images:
+                images_by_page.setdefault(img['page'], []).append(img)
+
             fig_to_image = {}
             for cap_page, fig_num in sorted(captions):
-                if not image_pages:
+                available_pages = [p for p, imgs in images_by_page.items() if imgs]
+                if not available_pages:
                     break
                 # Find closest image page
                 closest_page = min(
-                    image_pages,
+                    available_pages,
                     key=lambda p: (abs(p - cap_page), 0 if p == cap_page else (1 if p < cap_page else 2))
                 )
-                page_images = [img for img in candidate_images if img['page'] == closest_page]
-                # If there are multiple images on the same page, map them in order of appearance
-                already_mapped = sum(1 for f, img in fig_to_image.items() if img['page'] == closest_page)
-                if already_mapped < len(page_images):
-                    fig_to_image[fig_num] = page_images[already_mapped]
-                else:
-                    fig_to_image[fig_num] = page_images[-1]
+                
+                # Heuristic: if the closest available image is more than 2 pages away, 
+                # it's probably not the right image (e.g. the actual image wasn't extracted).
+                if abs(closest_page - cap_page) > 2:
+                    continue
+                
+                # If there are multiple images on the closest page, map them in order of appearance
+                # and remove them from availability to prevent duplication.
+                matched_img = images_by_page[closest_page].pop(0)
+                fig_to_image[fig_num] = matched_img
 
             for fig_num, matched_img in sorted(fig_to_image.items()):
                 out_path = output_dir / f"Figure{fig_num}.png"
@@ -249,15 +256,15 @@ def extract_captions_from_pdf(pdf_path: str | Path) -> list[dict]:
 
     # Pattern: "Figure N" or "Fig. N" followed by caption text until the next
     # figure label, a double newline, or end of text.
+    # We include F\s*I\s*G\s*U\s*R\s*E to catch spaced-out text in some Wiley PDFs.
     pattern = re.compile(
-        r'((?:Figure|Fig\.?)\s*(\d+))[.:\s]+'        # label + number
+        r'^\s*((?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*(\d+))[.:\s]+'      # label + number at start of line
         r'(.*?)'                                       # caption text (lazy)
-        r'(?=(?:Figure|Fig\.?)\s*\d+[.:\s]|\n\n|\Z)',  # lookahead: next figure or end
-        re.IGNORECASE | re.DOTALL,
+        r'(?=\n\s*(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*\d+[.:\s]|\n\n|\Z)',  # lookahead: next figure or end
+        re.IGNORECASE | re.DOTALL | re.MULTILINE,
     )
 
-    captions = []
-    seen_numbers = set()
+    captions_dict = {}
     for match in pattern.finditer(text):
         label = match.group(1).strip()
         fig_num = match.group(2)
@@ -266,20 +273,29 @@ def extract_captions_from_pdf(pdf_path: str | Path) -> list[dict]:
         # Normalise label
         label = re.sub(r'\s+', ' ', label)
 
-        # De-duplicate (same figure may appear in main text and references)
-        if fig_num in seen_numbers:
-            continue
-        seen_numbers.add(fig_num)
-
         # Clean up caption text: collapse whitespace, trim
         caption_text = re.sub(r'\s+', ' ', caption_text).strip()
         if len(caption_text) > 2000:
             caption_text = caption_text[:2000] + '…'
 
-        captions.append({
-            'label': f'Figure {fig_num}',
-            'caption': caption_text,
-        })
+        # Check if the text snippet starts with a lowercase letter
+        is_lower = bool(caption_text and caption_text[0].islower())
+
+        # Prefer matches that start with an uppercase letter (likely true captions)
+        # over those that start with a lowercase letter (likely in-text citations).
+        # If both are uppercase (or both lowercase), prefer the longer text snippet.
+        if fig_num in captions_dict:
+            curr_is_lower = captions_dict[fig_num]['is_lower']
+            if curr_is_lower and not is_lower:
+                captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+            elif curr_is_lower == is_lower:
+                if len(caption_text) > len(captions_dict[fig_num]['caption']):
+                    captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+        else:
+            captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+
+    # Sort numerically by figure number
+    captions = [{'label': v['label'], 'caption': v['caption']} for k, v in sorted(captions_dict.items(), key=lambda item: int(item[0]))]
 
     logger.info("Extracted %d caption(s) from %s", len(captions), pdf_path)
     return captions

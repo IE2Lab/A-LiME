@@ -38,7 +38,8 @@ You are a scientific data extraction assistant specialising in reading \
 quantitative data from scientific graphs and charts.
 
 Analyse the image of a scientific figure provided below and extract ALL \
-data series visible in the plot.
+data series visible in the plot. Also, extract any contextual metadata \
+such as cycling conditions and electrolyte details from the image and caption.
 
 {caption_block}
 
@@ -52,9 +53,24 @@ data series visible in the plot.
 4. Do NOT snap values to "nice numbers" (multiples of 5, 10, 50, etc.) \
    unless the point clearly lies exactly on such a value.
 5. Report axis labels and units exactly as shown on the axes.
+6. Extract contextual metadata. Check the legend, text within the plot, \
+   and the caption for cycling conditions (C-rate, voltage range, temperature) \
+   and electrolyte details (solvents, salts, additives with their amounts/concentrations).
 
 **Output format** — return valid JSON and nothing else:
 {{
+  "metadata": {{
+    "cycling_conditions": {{
+      "C_rate": "<number or string>",
+      "voltage_range": "<string>",
+      "temperature": "<string>"
+    }},
+    "electrolyte_details": {{
+      "solvents": [{{"name": "<string>", "amount": "<string>"}}],
+      "salts": [{{"name": "<string>", "concentration": "<string>"}}],
+      "additives": [{{"name": "<string>", "amount": "<string>"}}]
+    }}
+  }},
   "axes": {{
     "x_label": "<x-axis label as shown>",
     "x_unit": "<x-axis unit or empty string>",
@@ -75,7 +91,7 @@ data series visible in the plot.
 }}
 
 If no numeric data is extractable from the image, return:
-{{"axes": {{}}, "series": [], "warnings": ["No extractable data found"]}}
+{{"metadata": {{}}, "axes": {{}}, "series": [], "warnings": ["No extractable data found"]}}
 """
 
 
@@ -196,7 +212,30 @@ def digitize_figure_vlm(
         return None
 
     # Ensure expected top-level keys exist with sensible defaults
+    metadata = parsed.get("metadata", {})
+    
+    # ── Fetch SMILES for extracted chemicals ───────────────────────────
+    try:
+        from SMILES.get_smiles import Get_smiles
+        ed = metadata.get("electrolyte_details", {})
+        names_to_lookup = []
+        for cat in ["solvents", "salts", "additives"]:
+            for item in ed.get(cat, []):
+                if isinstance(item, dict) and item.get("name"):
+                    names_to_lookup.append(item["name"])
+        
+        if names_to_lookup:
+            smiles_helper = Get_smiles(names_to_lookup)
+            smiles_dict = smiles_helper.smiles_dict
+            for cat in ["solvents", "salts", "additives"]:
+                for item in ed.get(cat, []):
+                    if isinstance(item, dict) and item.get("name"):
+                        item["SMILES"] = smiles_dict.get(item["name"])
+    except Exception as e:
+        logger.warning("Could not fetch SMILES for electrolyte details: %s", e)
+
     result: dict[str, Any] = {
+        "metadata": metadata,
         "axes": parsed.get("axes", {}),
         "series": parsed.get("series", []),
         "warnings": parsed.get("warnings", []),
