@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Cavity-driven attractive interactions in quantum materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W4401307043",
+    "doi": "https://doi.org/10.1038/s41586-026-10609-1",
+    "pdf_url": "https://arxiv.org/pdf/2408.00189",
+    "cited_by_count": 1,
+    "publication_date": "2026-05-27"
+  },
+  {
+    "title": "Emergent Robustness in Hierarchical Quantum Dot Ensembles: A Unified Model of Self-Healing Materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7154722149",
+    "doi": "https://doi.org/10.5281/zenodo.19625147",
+    "pdf_url": null,
+    "cited_by_count": 2,
+    "publication_date": "2026-04-17"
+  },
+  {
+    "title": "Beyond diamond: Interpretable machine learning reveals design principles for quantum defect host materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W4415332839",
+    "doi": "https://doi.org/10.1103/bt3b-hp18",
+    "pdf_url": "https://arxiv.org/pdf/2506.03844",
+    "cited_by_count": 1,
+    "publication_date": "2026-05-11"
+  },
+  {
+    "title": "Computing band gaps of periodic materials via sample-based quantum diagonalization",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W4417281725",
+    "doi": "https://doi.org/10.1038/s41524-026-02059-0",
+    "pdf_url": "https://www.nature.com/articles/s41524-026-02059-0_reference.pdf",
+    "cited_by_count": 1,
+    "publication_date": "2026-05-22"
+  },
+  {
+    "title": "Fast Mueller matrix infrared ellipsometry using quantum cascade laser: Applications in material characterization",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7151500532",
+    "doi": "https://doi.org/10.1063/5.0318193",
+    "pdf_url": null,
+    "cited_by_count": 1,
+    "publication_date": "2026-04-07"
+  },
+  {
+    "title": "Quantum Dots for Biomedical Biosensing, NIR‐II Bioimaging, and Phototherapy: Materials Design, Signal Transduction, and Translational Barriers",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7158787043",
+    "doi": "https://doi.org/10.1002/advs.75491",
+    "pdf_url": null,
+    "cited_by_count": 1,
+    "publication_date": "2026-04-30"
+  },
+  {
+    "title": "Fluctuation engineering in cavity quantum materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7154427645",
+    "doi": null,
+    "pdf_url": "https://arxiv.org/pdf/2604.08666",
+    "cited_by_count": 0,
+    "publication_date": "2026-04-09"
+  },
+  {
+    "title": "Fluctuation engineering in cavity quantum materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7154122185",
+    "doi": "https://doi.org/10.48550/arxiv.2604.08666",
+    "pdf_url": null,
+    "cited_by_count": 0,
+    "publication_date": "2026-04-09"
+  },
+  {
+    "title": "On quantum K-groups of partial flag manifolds",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W2949422542",
+    "doi": "https://doi.org/10.1016/j.matpur.2026.103916",
+    "pdf_url": "https://arxiv.org/pdf/1906.09343",
+    "cited_by_count": 11,
+    "publication_date": "2026-04-30"
+  },
+  {
+    "title": "Topological spin freezing in frustrated quantum materials",
+    "year": 2026,
+    "openalex_id": "https://openalex.org/W7160727207",
+    "doi": null,
+    "pdf_url": "https://arxiv.org/pdf/2605.06069",
+    "cited_by_count": 0,
+    "publication_date": "2026-05-07"
+  }
+]

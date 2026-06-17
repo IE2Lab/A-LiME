@@ -10,7 +10,7 @@ CONFIG = {
     
     # Research topics
     "topics": [
-        " sulfur battery",
+        " sulfur battery, sodium battery, electrolyte, ",
 
     ],
     
@@ -22,8 +22,8 @@ CONFIG = {
     ],
     
     # Year range
-    "start_year": 2018,
-    "end_year": 2024,
+    "start_year": 2020,
+    "end_year": 2026,
     
     # Results per topic
     "rows_per_topic": 1000,
