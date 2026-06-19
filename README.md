@@ -66,13 +66,23 @@ uv pip install pytesseract>=0.3.10
 Create a `.env` file in the project root with:
 
 ```
+# Text LLM. Either use OPENAI_API_KEY, or configure A_LIME_LLM_* below.
 OPENAI_API_KEY=sk-...
+
+# Optional OpenAI-compatible local/hosted backend.
+A_LIME_LLM_BACKEND=openai-compatible
+A_LIME_LLM_MODEL=gpt-4
+A_LIME_LLM_BASE_URL=
+A_LIME_LLM_API_KEY=
+
 ELSEVIER_API_KEY=...
 TDM_API_KEY=...          # Wiley TDM API token (UUID)
 SPRINGER_API_KEY=...     # Springer Nature API key
 ```
 
 You only need the API keys for the publishers you intend to query.
+Text extraction can also use an OpenClaw command bridge via
+`A_LIME_LLM_BACKEND=command`; see `docs/openclaw_llm.md`.
 
 ## Usage
 

@@ -751,3 +751,155 @@ LiteLLM completion() model= gpt-5-mini; provider = openai
 LiteLLM completion() model= gpt-5-mini; provider = openai
 2026-06-17 11:57:15,826 - INFO - Wrapper: Completed Call, calling success_handler
 2026-06-17 11:57:15,830 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 12:29:51,104 - INFO - Unknown DOI prefix 10.26868 — trying CrossRef lookup
+2026-06-17 12:29:51,925 - WARNING - CrossRef returned unknown publisher: ibpsa
+2026-06-17 12:29:51,926 - INFO - Unknown DOI prefix 10.1080 — trying CrossRef lookup
+2026-06-17 12:29:52,679 - WARNING - CrossRef returned unknown publisher: informa uk limited
+2026-06-17 12:29:52,681 - INFO - Unknown DOI prefix 10.1039 — trying CrossRef lookup
+2026-06-17 12:29:53,435 - WARNING - CrossRef returned unknown publisher: royal society of chemistry (rsc)
+2026-06-17 12:29:53,436 - INFO - Unknown DOI prefix 10.1039 — trying CrossRef lookup
+2026-06-17 12:29:54,180 - WARNING - CrossRef returned unknown publisher: royal society of chemistry (rsc)
+2026-06-17 12:29:54,182 - INFO - Unknown DOI prefix 10.54097 — trying CrossRef lookup
+2026-06-17 12:29:54,956 - WARNING - CrossRef returned unknown publisher: darcy & roy press co. ltd.
+2026-06-17 12:29:54,957 - INFO - Unknown DOI prefix 10.3390 — trying CrossRef lookup
+2026-06-17 12:29:55,984 - WARNING - CrossRef returned unknown publisher: mdpi ag
+2026-06-17 12:29:55,985 - INFO - Unknown DOI prefix 10.5162 — trying CrossRef lookup
+2026-06-17 12:29:56,729 - WARNING - CrossRef returned unknown publisher: ama service gmbh, von-münchhausen-str. 49, 31515 wunstorf, germany
+2026-06-17 12:29:56,731 - INFO - Unknown DOI prefix 10.1039 — trying CrossRef lookup
+2026-06-17 12:29:57,484 - WARNING - CrossRef returned unknown publisher: royal society of chemistry (rsc)
+2026-06-17 12:29:57,486 - INFO - Unknown DOI prefix 10.31593 — trying CrossRef lookup
+2026-06-17 12:29:58,231 - WARNING - CrossRef returned unknown publisher: international journal of energy applications and technologies
+2026-06-17 12:29:58,233 - INFO - Unknown DOI prefix 10.61173 — trying CrossRef lookup
+2026-06-17 12:29:59,054 - WARNING - CrossRef returned unknown publisher: dean & francis press
+2026-06-17 12:29:59,060 - INFO - Unknown DOI prefix 10.5650 — trying CrossRef lookup
+2026-06-17 12:29:59,815 - WARNING - CrossRef returned unknown publisher: japan oil chemists' society
+2026-06-17 12:29:59,817 - INFO - Unknown DOI prefix 10.3390 — trying CrossRef lookup
+2026-06-17 12:30:00,571 - WARNING - CrossRef returned unknown publisher: mdpi ag
+2026-06-17 12:30:00,573 - INFO - Unknown DOI prefix 10.2139 — trying CrossRef lookup
+2026-06-17 12:30:01,339 - INFO - Unknown DOI prefix 10.2139 — trying CrossRef lookup
+2026-06-17 12:30:02,130 - INFO - Unknown DOI prefix 10.2139 — trying CrossRef lookup
+2026-06-17 12:30:02,903 - INFO - Unknown DOI prefix 10.2139 — trying CrossRef lookup
+2026-06-17 12:30:03,660 - INFO - Unknown DOI prefix 10.3390 — trying CrossRef lookup
+2026-06-17 12:30:04,410 - WARNING - CrossRef returned unknown publisher: mdpi ag
+2026-06-17 12:30:04,413 - INFO - Unknown DOI prefix 10.7185 — trying CrossRef lookup
+2026-06-17 12:30:05,320 - WARNING - CrossRef returned unknown publisher: european association of geochemistry
+2026-06-17 12:30:05,322 - INFO - Unknown DOI prefix 10.21275 — trying CrossRef lookup
+2026-06-17 12:30:06,067 - WARNING - CrossRef returned unknown publisher: international journal of science and research
+2026-06-17 12:42:34,589 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 12:42:34,999 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 12:42:41,868 - INFO - DOI: 10.1002/bte2.20230074 - Success
+2026-06-17 12:42:41,869 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20230074.pdf
+2026-06-17 12:42:41,883 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 12:42:42,110 - INFO - Extracted figure → Figure1.png (1800x917, from page 3, matched via caption page 3)
+2026-06-17 12:42:42,159 - INFO - Extracted figure → Figure2.png (1800x1462, from page 4, matched via caption page 4)
+2026-06-17 12:42:42,267 - INFO - Extracted figure → Figure3.png (2100x1717, from page 5, matched via caption page 5)
+2026-06-17 12:42:42,325 - INFO - Extracted figure → Figure4.png (2100x1099, from page 7, matched via caption page 7)
+2026-06-17 12:42:42,379 - INFO - Extracted figure → Figure5.png (2089x944, from page 8, matched via caption page 8)
+2026-06-17 12:42:42,433 - INFO - Extracted figure → Figure6.png (2100x1074, from page 9, matched via caption page 9)
+2026-06-17 12:42:42,490 - INFO - Extracted figure → Figure7.png (2100x995, from page 11, matched via caption page 11)
+2026-06-17 12:42:42,550 - INFO - Extracted figure → Figure8.png (2100x1319, from page 13, matched via caption page 13)
+2026-06-17 12:42:42,593 - INFO - Extracted figure → Figure9.png (1800x905, from page 14, matched via caption page 14)
+2026-06-17 12:42:42,595 - INFO - Extracted 9 figure(s) from wiley_LMB_xml/10.1002-bte2.20230074.pdf
+2026-06-17 12:42:43,196 - INFO - Extracted 9 caption(s) from wiley_LMB_xml/10.1002-bte2.20230074.pdf
+2026-06-17 12:42:43,782 - INFO - Extracted 9 caption(s) from wiley_LMB_xml/10.1002-bte2.20230074.pdf
+2026-06-17 12:42:48,562 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:42:58,653 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:43:03,995 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:43:04,543 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:43:04,545 - INFO - Retrying request to /chat/completions in 20.418000 seconds
+2026-06-17 12:43:30,847 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:43:31,338 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:43:31,339 - INFO - Retrying request to /chat/completions in 23.124000 seconds
+2026-06-17 12:44:05,809 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:44:06,177 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:44:06,178 - INFO - Retrying request to /chat/completions in 14.790000 seconds
+2026-06-17 12:44:22,079 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:44:22,080 - INFO - Retrying request to /chat/completions in 3.618000 seconds
+2026-06-17 12:44:50,577 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:44:51,103 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:44:51,104 - INFO - Retrying request to /chat/completions in 4.506000 seconds
+2026-06-17 12:44:55,909 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-06-17 12:44:55,909 - INFO - Retrying request to /chat/completions in 5.148000 seconds
+2026-06-17 12:45:16,065 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-17 12:45:18,578 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:45:37,920 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:45:37,926 - INFO - VLM extracted 4 series from Figure3.png (model: openai/gpt-5-mini)
+2026-06-17 12:45:37,976 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:46:15,388 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:46:16,631 - INFO - 'PUGREST.NotFound: No CID found that matches the given name'
+2026-06-17 12:46:16,633 - INFO - VLM extracted 8 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:46:16,697 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:46:45,661 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:46:45,666 - INFO - VLM extracted 3 series from Figure5.png (model: openai/gpt-5-mini)
+2026-06-17 12:46:45,721 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:47:43,661 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:47:43,668 - INFO - VLM extracted 6 series from Figure7.png (model: openai/gpt-5-mini)
+2026-06-17 12:47:43,727 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:49:23,878 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:49:23,883 - INFO - VLM extracted 12 series from Figure7.png (model: openai/gpt-5-mini)
+2026-06-17 12:49:23,958 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:49:43,544 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:49:43,549 - INFO - VLM extracted 2 series from Figure8.png (model: openai/gpt-5-mini)
+2026-06-17 12:49:43,561 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 12:49:43,969 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 12:49:49,080 - INFO - DOI: 10.1002/bte2.20230071 - Success
+2026-06-17 12:49:49,080 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20230071.pdf
+2026-06-17 12:49:49,091 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 12:49:49,394 - INFO - Extracted figure → Figure1.png (1800x1350, from page 3, matched via caption page 3)
+2026-06-17 12:49:49,417 - INFO - Extracted figure → Figure2.png (2100x650, from page 3, matched via caption page 3)
+2026-06-17 12:49:49,472 - INFO - Extracted figure → Figure3.png (2100x1056, from page 5, matched via caption page 4)
+2026-06-17 12:49:49,566 - INFO - Extracted figure → Figure4.png (1961x2151, from page 7, matched via caption page 7)
+2026-06-17 12:49:49,567 - INFO - Extracted 4 figure(s) from wiley_LMB_xml/10.1002-bte2.20230071.pdf
+2026-06-17 12:49:50,112 - INFO - Extracted 4 caption(s) from wiley_LMB_xml/10.1002-bte2.20230071.pdf
+2026-06-17 12:49:50,559 - INFO - Extracted 4 caption(s) from wiley_LMB_xml/10.1002-bte2.20230071.pdf
+2026-06-17 12:50:00,387 - INFO - Retrying request to /chat/completions in 11.460000 seconds
+2026-06-17 12:50:18,095 - INFO - Retrying request to /chat/completions in 28.668000 seconds
+2026-06-17 12:50:47,468 - INFO - Retrying request to /chat/completions in 3.498000 seconds
+2026-06-17 12:50:57,379 - INFO - Retrying request to /chat/completions in 28.350000 seconds
+2026-06-17 12:51:26,187 - INFO - Retrying request to /chat/completions in 3.978000 seconds
+2026-06-17 12:51:36,312 - INFO - Retrying request to /chat/completions in 33.036000 seconds
+2026-06-17 12:52:16,750 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:53:03,278 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:53:03,285 - INFO - VLM extracted 26 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:53:03,376 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:54:05,152 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:54:05,159 - INFO - VLM extracted 27 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:54:05,246 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:54:24,038 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:54:24,044 - INFO - VLM extracted 1 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:54:24,135 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:54:37,454 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:54:37,460 - INFO - VLM extracted 0 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:54:37,553 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-06-17 12:55:36,106 - INFO - Wrapper: Completed Call, calling success_handler
+2026-06-17 12:55:36,112 - INFO - VLM extracted 34 series from Figure4.png (model: openai/gpt-5-mini)
+2026-06-17 12:55:36,116 - INFO - Unknown DOI prefix 10.1039 — trying CrossRef lookup
+2026-06-17 12:55:36,910 - WARNING - CrossRef returned unknown publisher: royal society of chemistry (rsc)
+2026-06-17 12:55:36,911 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 12:55:37,254 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 12:55:39,144 - ERROR - DOI: 10.1002/smll.202403864 - Access Denied
+2026-06-17 12:55:39,144 - INFO - Downloading to: wiley_LMB_xml
+2026-06-17 12:55:39,560 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-06-17 12:55:43,904 - INFO - DOI: 10.1002/bte2.20230048 - Success
+2026-06-17 12:55:43,904 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20230048.pdf
+2026-06-17 12:55:43,907 - INFO - Skipping page 1 (title page) for image extraction.
+2026-06-17 12:55:44,097 - INFO - Extracted figure → Figure1.png (1800x1372, from page 3, matched via caption page 3)
+2026-06-17 12:55:44,252 - INFO - Extracted figure → Figure2.png (1801x1809, from page 4, matched via caption page 4)
+2026-06-17 12:55:44,423 - INFO - Extracted figure → Figure3.png (1800x1908, from page 6, matched via caption page 6)
+2026-06-17 12:55:44,499 - INFO - Extracted figure → Figure4.png (1806x1658, from page 7, matched via caption page 7)
+2026-06-17 12:55:44,591 - INFO - Extracted figure → Figure5.png (1833x1625, from page 9, matched via caption page 8)
+2026-06-17 12:55:44,668 - INFO - Extracted figure → Figure6.png (1672x1496, from page 10, matched via caption page 10)
+2026-06-17 12:55:44,669 - INFO - Extracted 6 figure(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf
+2026-06-17 12:55:44,958 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf
+2026-06-17 12:55:45,247 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf

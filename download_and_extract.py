@@ -24,6 +24,7 @@ from libs.merge.Cell_merge import Merge
 from libs.figure.graph_digitizer import digitize_figure
 from libs.figure.vlm_digitizer import digitize_figure_vlm
 from libs.figure.figure_classifier import is_relevant_plot
+from libs.llm import build_text_llm
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -206,7 +207,7 @@ def _download_wiley(doi, api_key, pdf_dir, image_dir):
 # Main pipeline
 # ═══════════════════════════════════════════════════════════════════════════
 
-def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None,
+def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=None,
                                 use_vlm_filter=True, digitization_method="ocr",
                                 vlm_model="openai/gpt-4o"):
     """
@@ -221,8 +222,10 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None,
     api_keys : dict
         Mapping of provider names to API keys, e.g.
         ``{'elsevier': '...', 'wiley': '...', 'springer': '...'}``.
-    openai_api_key : str
-        OpenAI API key for the LLM mining steps.
+    openai_api_key : str or None
+        Backward-compatible OpenAI API key for the LLM mining steps. If not
+        supplied, the backend is configured from A_LIME_LLM_* environment
+        variables or OPENAI_API_KEY.
     provider : str or None
         Force a specific provider (``'elsevier'``, ``'wiley'``, ``'springer'``).
         If None, auto-detected from the DOI.
@@ -288,12 +291,13 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None,
 
     # 4. CaptionMiner + ResultMiner (publisher-agnostic)
     print(f"[4/6] Running CaptionMiner and ResultMiner ...")
-    cm = CaptionMiner(pp.caption, openai_api_key)
+    text_llm = build_text_llm(openai_api_key=openai_api_key)
+    cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
     if cm.cycle_figure_index is None or not cm.index:
         print("CaptionMiner: No target figures/graphs were found to mine in this paper. Terminating.")
         return
 
-    rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key)
+    rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key, llm=text_llm)
     print("-> ResultMiner complete.")
 
     # 5. Graph digitization (publisher-agnostic)
@@ -385,7 +389,12 @@ def run_download_and_extraction(doi, api_keys, openai_api_key, provider=None,
         print("-> No experimental sections detected. Returning basic summaries.")
         text_result = rm.caption_result_summary
     else:
-        em = All_ExperimentalMiner(pp.experimental_texts, rm.caption_result_summary, openai_api_key=openai_api_key)
+        em = All_ExperimentalMiner(
+            pp.experimental_texts,
+            rm.caption_result_summary,
+            openai_api_key=openai_api_key,
+            llm=text_llm,
+        )
 
         if not em.material and not em.measurement:
             print("-> No details matched in experimental sections. Returning basic summaries.")
@@ -462,12 +471,9 @@ if __name__ == "__main__":
     # VLM_MODEL = "openai/gpt-4o"
     VLM_MODEL = "openai/gpt-5-mini"
 
-    if not OPENAI_API_KEY:
-        print("Please ensure OPENAI_API_KEY is configured in your .env file.")
-    else:
-        run_download_and_extraction(
-            SAMPLE_DOI, API_KEYS, OPENAI_API_KEY,
-            use_vlm_filter=USE_VLM_FILTER,
-            digitization_method=DIGITIZATION_METHOD,
-            vlm_model=VLM_MODEL,
-        )
+    run_download_and_extraction(
+        SAMPLE_DOI, API_KEYS, OPENAI_API_KEY,
+        use_vlm_filter=USE_VLM_FILTER,
+        digitization_method=DIGITIZATION_METHOD,
+        vlm_model=VLM_MODEL,
+    )

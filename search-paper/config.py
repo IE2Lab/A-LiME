@@ -10,9 +10,7 @@ CONFIG = {
     
     # Research topics
     "topics": [
-        # "lithium sulfur battery",
-        "liquid electrolye", 
-        "sodium metal battery",
+        " sulfur battery, sodium battery, electrolyte, ",
 
     ],
     
@@ -24,11 +22,11 @@ CONFIG = {
     ],
     
     # Year range
-    "start_year": 2021,
-    "end_year": 2025,
+    "start_year": 2020,
+    "end_year": 2026,
     
     # Results per topic
-    "rows_per_topic": 500,
+    "rows_per_topic": 1000,
     
     # =====================
     # UNPAYWALL SETTINGS

@@ -288,8 +288,8 @@ def main():
     
     if not all_papers:
         log_message("No papers found!", "ERROR")
-        return False
-    
+        return []
+
     log_message(f"\n✓ Total papers found: {len(all_papers)}")
     
     # =====================
@@ -366,8 +366,10 @@ def main():
     log_message(f"\n{'=' * 80}")
     log_message("✓ PROCESS COMPLETED")
     log_message(f"{'=' * 80}\n")
-    
-    return True
+
+    # Return all checked papers (each dict carries is_oa/oa_status/doi/...)
+    # so callers can route them onward without re-reading the CSV.
+    return all_papers
 
 # ==========================
 # RUN
