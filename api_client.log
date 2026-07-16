@@ -903,3 +903,136 @@ LiteLLM completion() model= gpt-5-mini; provider = openai
 2026-06-17 12:55:44,669 - INFO - Extracted 6 figure(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf
 2026-06-17 12:55:44,958 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf
 2026-06-17 12:55:45,247 - INFO - Extracted 6 caption(s) from wiley_LMB_xml/10.1002-bte2.20230048.pdf
+2026-07-15 12:12:32,399 - INFO - Downloading https://cdemodels.blob.core.windows.net/cdemodels/hf_bert_crf_tagger.tar.gz to /Users/riteshk/Library/Application Support/ChemDataExtractor/models/hf_bert_crf_tagger
+2026-07-15 12:19:14,689 - INFO - HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-07-15 12:19:15,123 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/tokenize/combined_nocharlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:19:15,125 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-07-15 12:19:19,885 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/mwt/combined.pt "HTTP/1.1 302 Found"
+2026-07-15 12:19:21,688 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/pos/combined_charlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:19:33,130 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/lemma/combined_nocharlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:19:47,067 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/constituency/ptb3-revised_charlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:24:14,206 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/depparse/combined_charlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:28:19,525 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/sentiment/sstplus_charlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:30:16,970 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/ner/ontonotes-ww-multi_charlm.pt "HTTP/1.1 302 Found"
+2026-07-15 12:32:01,402 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/pretrain/conll17.pt "HTTP/1.1 302 Found"
+2026-07-15 12:35:13,300 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/backward_charlm/1billion.pt "HTTP/1.1 302 Found"
+2026-07-15 12:35:58,179 - INFO - HTTP Request: HEAD https://huggingface.co/stanfordnlp/stanza-en/resolve/v1.14.0/models/forward_charlm/1billion.pt "HTTP/1.1 302 Found"
+2026-07-15 12:36:33,502 - INFO - Downloading https://cdemodels.blob.core.windows.net/cdemodels/scibert_uncased_vocab-1.0.txt to /Users/riteshk/Library/Application Support/ChemDataExtractor/models/scibert_uncased_vocab-1.0.txt
+2026-07-15 13:39:08,691 - INFO - Downloading to: wiley_LMB_xml
+2026-07-15 13:39:09,500 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-07-15 13:39:19,941 - INFO - DOI: 10.1002/bte2.20240002 - Success
+2026-07-15 13:39:19,942 - INFO - Wiley PDF download result: Success → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-15 13:39:19,950 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-15 13:39:20,999 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-07-15 13:39:21,008 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-07-15 13:39:21,193 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-07-15 13:39:21,372 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-07-15 13:39:21,415 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-07-15 13:39:21,537 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-07-15 13:39:21,546 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-07-15 13:39:21,546 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-15 13:39:22,895 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-15 13:39:24,173 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-15 13:39:35,136 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:39:48,631 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:40:02,991 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:40:03,496 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:40:03,497 - INFO - Retrying request to /chat/completions in 9.192000 seconds
+2026-07-15 13:40:30,225 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:40:30,524 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:40:30,526 - INFO - Retrying request to /chat/completions in 7.980000 seconds
+2026-07-15 13:40:39,337 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:40:39,338 - INFO - Retrying request to /chat/completions in 3.132000 seconds
+2026-07-15 13:40:54,545 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:40:55,313 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:40:55,314 - INFO - Retrying request to /chat/completions in 19.710000 seconds
+2026-07-15 13:41:32,179 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:41:32,892 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:41:32,893 - INFO - Retrying request to /chat/completions in 16.037000 seconds
+2026-07-15 13:42:06,937 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:42:07,401 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:42:07,403 - INFO - Retrying request to /chat/completions in 7.020000 seconds
+2026-07-15 13:42:15,192 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:42:15,194 - INFO - Retrying request to /chat/completions in 4.446000 seconds
+2026-07-15 13:42:31,059 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:42:31,875 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 13:42:31,877 - INFO - Retrying request to /chat/completions in 16.932000 seconds
+2026-07-15 13:43:09,561 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 13:43:23,009 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 13:43:38,905 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 13:43:40,486 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:43:46,118 - INFO - VLM extracted 0 series from Figure4.png (model: openai/gpt-5-mini)
+2026-07-15 13:43:46,132 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 13:44:19,782 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 13:44:20,934 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:44:25,545 - INFO - VLM extracted 6 series from Figure4.png (model: openai/gpt-5-mini)
+2026-07-15 13:44:25,629 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 13:44:41,864 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 13:44:45,510 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:44:46,637 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:44:47,961 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:44:47,963 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-07-15 13:44:48,043 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 13:45:03,928 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 13:45:05,171 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-15 13:45:08,964 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-07-15 15:02:02,838 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'doi:10.1038/s41467-020-18284-0', 'p': 1, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-07-15 15:02:08,629 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=doi%3A10.1038%2Fs41467-020-18284-0&p=1&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-07-15 15:02:08,636 - INFO - Unknown DOI prefix 10.1021 — trying CrossRef lookup
+2026-07-15 15:02:09,657 - WARNING - CrossRef returned unknown publisher: american chemical society (acs)
+2026-07-15 15:02:09,660 - INFO - Unknown DOI prefix 10.1039 — trying CrossRef lookup
+2026-07-15 15:02:10,423 - WARNING - CrossRef returned unknown publisher: royal society of chemistry (rsc)
+2026-07-15 15:02:10,426 - INFO - Making request to: https://spdi.public.springernature.app/xmldata/jats with params: {'q': 'doi:10.1038/s41560-020-0648-z', 'p': 1, 's': 1, 'api_key': 'f19e7776b3ce22247eb35cc2d4312044'}
+2026-07-15 15:02:15,594 - ERROR - API Error: 403 Client Error: Forbidden for url: https://spdi.public.springernature.app/xmldata/jats?q=doi%3A10.1038%2Fs41560-020-0648-z&p=1&s=1&api_key=f19e7776b3ce22247eb35cc2d4312044
+2026-07-15 15:48:18,799 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-15 15:48:19,105 - INFO - Extracted figure → Figure1.png (938x689, from page 3, matched via caption page 3)
+2026-07-15 15:48:19,109 - INFO - Extracted figure → Figure2.png (320x323, from page 4, matched via caption page 4)
+2026-07-15 15:48:19,112 - INFO - Extracted figure → Figure3.png (404x318, from page 5, matched via caption page 5)
+2026-07-15 15:48:19,131 - INFO - Extracted figure → Figure4.png (817x618, from page 5, matched via caption page 6)
+2026-07-15 15:48:19,134 - INFO - Extracted figure → Figure5.png (504x289, from page 8, matched via caption page 8)
+2026-07-15 15:48:19,145 - INFO - Extracted figure → Figure21.png (545x539, from page 8, matched via caption page 7)
+2026-07-15 15:48:19,145 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-15 15:48:26,618 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-15 15:48:34,155 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-15 15:48:56,773 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:49:03,952 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:49:04,626 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:49:04,627 - INFO - Retrying request to /chat/completions in 4.938000 seconds
+2026-07-15 15:49:24,691 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:49:25,075 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:49:25,077 - INFO - Retrying request to /chat/completions in 17.136000 seconds
+2026-07-15 15:49:43,422 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:49:43,423 - INFO - Retrying request to /chat/completions in 4.704000 seconds
+2026-07-15 15:50:12,260 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:50:12,867 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:50:12,868 - INFO - Retrying request to /chat/completions in 13.140000 seconds
+2026-07-15 15:50:32,709 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:50:33,051 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:50:33,053 - INFO - Retrying request to /chat/completions in 30.306000 seconds
+2026-07-15 15:51:03,832 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-15 15:51:03,833 - INFO - Retrying request to /chat/completions in 3.642000 seconds
+2026-07-15 15:51:17,799 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-15 15:51:19,986 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 15:51:32,162 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 15:51:38,287 - INFO - VLM extracted 0 series from Figure3.png (model: openai/gpt-5-mini)
+2026-07-15 15:51:38,314 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 15:51:44,083 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 15:51:44,087 - INFO - VLM extracted 0 series from Figure4.png (model: openai/gpt-5-mini)
+2026-07-15 15:51:44,108 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 15:51:52,216 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 15:51:52,221 - INFO - VLM extracted 0 series from Figure4.png (model: openai/gpt-5-mini)
+2026-07-15 15:51:52,239 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 15:51:55,665 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 15:51:55,670 - INFO - VLM extracted 0 series from Figure4.png (model: openai/gpt-5-mini)
+2026-07-15 15:51:55,678 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-15 15:52:07,274 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-15 15:52:07,278 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)

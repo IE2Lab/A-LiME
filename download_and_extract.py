@@ -3,6 +3,7 @@ import re
 import json
 from pathlib import Path
 from PIL import Image
+import requests
 from dotenv import load_dotenv
 
 # Import existing crawler and miner modules from A-LiME
@@ -181,6 +182,14 @@ def _download_wiley(doi, api_key, pdf_dir, image_dir):
     pdf_path = wiley_pdf_download(api_key, doi, output_dir=paper_pdf_dir)
     print(f"-> Saved PDF successfully: {pdf_path}")
 
+    _prepare_pdf_for_extraction(pdf_path, paper_image_dir)
+
+    return str(pdf_path), paper_image_dir
+
+
+def _prepare_pdf_for_extraction(pdf_path, paper_image_dir):
+    """Extract figures, captions, and metadata from a downloaded PDF."""
+
     print(f"[2/6] Extracting figures and captions from PDF ...")
     # Extract embedded images
     extracted_images = extract_figures_from_pdf(pdf_path, paper_image_dir)
@@ -200,6 +209,45 @@ def _download_wiley(doi, api_key, pdf_dir, image_dir):
         json.dump(captions, f, indent=4)
     print("-> Successfully prepared captions.json and figure images.")
 
+
+def _download_openalex(doi, oa_url, pdf_dir, image_dir):
+    """Download an OA PDF URL and prepare it for the extraction pipeline."""
+    if not oa_url:
+        raise ValueError(f"No Open Access PDF URL available for DOI {doi}")
+
+    doi_safe = doi.replace("/", "_")
+    paper_pdf_dir = pdf_dir / doi_safe
+    paper_pdf_dir.mkdir(exist_ok=True, parents=True)
+    paper_image_dir = image_dir / doi_safe
+    paper_image_dir.mkdir(exist_ok=True, parents=True)
+    pdf_path = paper_pdf_dir / f"{doi_safe}.pdf"
+
+    print(f"[1/6] Downloading Open Access PDF for DOI: {doi} ...")
+    response = requests.get(
+        oa_url,
+        headers={"User-Agent": "A-LiME Research Bot"},
+        timeout=60,
+        stream=True,
+        allow_redirects=True,
+    )
+    response.raise_for_status()
+
+    chunks = response.iter_content(chunk_size=8192)
+    first_chunk = next((chunk for chunk in chunks if chunk), b"")
+    content_type = response.headers.get("Content-Type", "").lower()
+    if "pdf" not in content_type and b"%PDF" not in first_chunk[:1024]:
+        raise ValueError(
+            f"OA URL did not return a PDF (Content-Type: {content_type or 'unknown'})"
+        )
+
+    with open(pdf_path, "wb") as f:
+        f.write(first_chunk)
+        for chunk in chunks:
+            if chunk:
+                f.write(chunk)
+
+    print(f"-> Saved PDF successfully: {pdf_path}")
+    _prepare_pdf_for_extraction(pdf_path, paper_image_dir)
     return str(pdf_path), paper_image_dir
 
 
@@ -208,12 +256,14 @@ def _download_wiley(doi, api_key, pdf_dir, image_dir):
 # ═══════════════════════════════════════════════════════════════════════════
 
 def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=None,
+                                oa_url=None,
                                 use_vlm_filter=True, digitization_method="ocr",
                                 vlm_model="openai/gpt-4o"):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
-    Supports Elsevier (XML), Springer Nature (JATS XML), and Wiley (PDF).
+    Supports Elsevier (XML), Springer Nature (JATS XML), Wiley (PDF), and
+    direct Open Access PDF URLs returned by the OpenAlex search path.
 
     Parameters
     ----------
@@ -227,8 +277,11 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         supplied, the backend is configured from A_LIME_LLM_* environment
         variables or OPENAI_API_KEY.
     provider : str or None
-        Force a specific provider (``'elsevier'``, ``'wiley'``, ``'springer'``).
+        Force a specific provider (``'elsevier'``, ``'wiley'``, ``'springer'``,
+        or ``'openalex'``).
         If None, auto-detected from the DOI.
+    oa_url : str or None
+        Direct Open Access PDF URL. Required when ``provider='openalex'``.
     use_vlm_filter : bool
         If True (default), use a Vision-Language Model to pre-screen
         extracted figures and reject non-plot images (icons, logos, photos)
@@ -252,13 +305,16 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
     print(f"Detected provider: {provider}")
 
     api_key = api_keys.get(provider)
-    if not api_key:
+    if provider != "openalex" and not api_key:
         print(f"Error: No API key configured for provider '{provider}'. "
               f"Please set the appropriate key in your .env file.")
         return
 
     # 1–2. Download content + figures (provider-specific)
-    content_dir = Path(f'./{provider}_LMB_xml')
+    content_dir = Path(
+        './openalex_LMB_pdf' if provider == 'openalex'
+        else f'./{provider}_LMB_xml'
+    )
     image_dir = Path(f'./{provider}_LMB_image')
     content_dir.mkdir(exist_ok=True, parents=True)
     image_dir.mkdir(exist_ok=True, parents=True)
@@ -276,11 +332,18 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             content_path, paper_image_dir = _download_wiley(
                 doi, api_key, content_dir, image_dir
             )
+        elif provider == 'openalex':
+            content_path, paper_image_dir = _download_openalex(
+                doi, oa_url, content_dir, image_dir
+            )
         else:
             print(f"Error: Unsupported provider '{provider}'.")
             return
     except Exception as e:
         print(f"Error during download: {e}")
+        if provider == "openalex":
+            # Let the orchestrator record a failed direct download accurately.
+            raise
         return
 
     # 3. Preprocessing (provider-aware reader selection)

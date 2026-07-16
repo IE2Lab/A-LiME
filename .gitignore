@@ -10,11 +10,14 @@ wiley_LMB_xml/*
 wiley_LMB_image/*
 springer_LMB_xml/*
 springer_LMB_image/*
+openalex_LMB_image/*
+openalex_LMB_pdf/*
 
 libs/**/__pycache__/*
 crawling/**/__pycache__/*
 MatGD-main/**/__pycache__/*
 MatGD-main/matgd.egg-info/*
+SMILES/__pycache__/*
 
 __pycache__/*
 
@@ -22,8 +25,8 @@ __pycache__/*
 
 ComProScanner
 
-search-paper/raw_json
-search-paper/processed
-search-paper/__pycache__/*
+libs/search-paper/raw_json
+libs/search-paper/processed
+libs/search-paper/__pycache__/*
 
 api_client.log

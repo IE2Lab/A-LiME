@@ -8,7 +8,7 @@ A-LiME (Automated Literature Mining Engine) is a package to perform automated mi
 |---|---|---|---|
 | **Elsevier** (ScienceDirect) | XML (Elsevier DTD) | Dedicated image API | `ELSEVIER_API_KEY` |
 | **Springer Nature** (Nature, BMC, etc.) | JATS XML (TDM API) | `<graphic>` tags in XML | `SPRINGER_API_KEY` |
-| **Wiley** (Wiley-VCH, Wiley-Blackwell) | PDF (TDM API) | Extracted from PDF | `TDM_API_KEY` |
+| **Wiley** (Wiley-VCH) | PDF (TDM API) | Extracted from PDF | `TDM_API_KEY` |
 
 The pipeline automatically detects the publisher from the DOI prefix and routes to the appropriate download and parsing logic.
 
@@ -24,6 +24,12 @@ The full pipeline proceeds in 6 steps:
 6. **Extract & merge** — Mine experimental conditions and merge everything into a unified JSON output
 
 ## Installation
+
+### Shortcut
+
+```bash
+uv sync
+```
 
 ### 1. Create a Python 3.10 virtual environment
 

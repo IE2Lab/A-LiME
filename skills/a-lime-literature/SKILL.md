@@ -58,11 +58,11 @@ JSON with a `text`, `output`, `response`, or `content` field.
 ## Operational Notes
 
 - Search topics, journal filters, and year limits live in
-  `search-paper/config.py`.
-- Search results and routing reports are written under `search-paper/processed`.
+  `libs/search-paper/config.py`.
+- Search results and routing reports are written under `libs/search-paper/processed`.
 - Per-paper extraction outputs are written under `<provider>_LMB_image/<doi>`.
 - Do not assume `OPENAI_API_KEY` is required. A-LiME can run against
   `A_LIME_LLM_*` instead.
 - If a scheduled run fails, inspect the terminal output first, then
-  `search-paper/processed/routing_report.csv`, then the relevant provider image
+  `libs/search-paper/processed/routing_report.csv`, then the relevant provider image
   directory for `extracted_data.json`.

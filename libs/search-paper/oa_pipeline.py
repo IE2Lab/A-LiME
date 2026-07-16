@@ -17,9 +17,12 @@ from config import CONFIG
 
 TOPICS = CONFIG["topics"]
 JOURNALS = set(CONFIG["journals"]) if CONFIG["journals"] else None
+SEARCH_PROVIDER = CONFIG.get("search_provider", "crossref").lower()
 START_YEAR = CONFIG["start_year"]
 END_YEAR = CONFIG["end_year"]
 ROWS_PER_TOPIC = CONFIG["rows_per_topic"]
+OPENALEX_API_KEY = CONFIG.get("openalex_api_key") or os.environ.get("OPENALEX_API_KEY")
+OPENALEX_EMAIL = CONFIG.get("openalex_email") or CONFIG.get("unpaywall_email")
 UNPAYWALL_EMAIL = CONFIG["unpaywall_email"]
 API_TIMEOUT = CONFIG["api_timeout"]
 REQUEST_DELAY = CONFIG["request_delay"]
@@ -48,10 +51,22 @@ def log_message(message, level="INFO"):
     print(f"[{timestamp}] [{level}] {message}")
 
 # ==========================
-# PART 1: SEARCH CROSSREF
+# PART 1: SEARCH PAPER INDEX
 # ==========================
 
-def search_papers(topic):
+def _save_raw_json(topic, provider, data):
+    """Save an API response for debugging without failing the search."""
+    safe_topic = topic.replace(" ", "_").replace("/", "_")
+    raw_json_path = os.path.join(RAW_FOLDER, f"{safe_topic}_{provider}.json")
+
+    try:
+        with open(raw_json_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+    except IOError as e:
+        log_message(f"Failed to save JSON: {str(e)}", "WARNING")
+
+
+def search_crossref(topic):
     """
     Search Crossref API for papers matching the given topic.
     Returns papers with DOIs.
@@ -85,15 +100,7 @@ def search_papers(topic):
         log_message(f"Invalid JSON from Crossref for '{topic}'", "ERROR")
         return []
     
-    # Save raw JSON
-    safe_topic = topic.replace(" ", "_").replace("/", "_")
-    raw_json_path = os.path.join(RAW_FOLDER, f"{safe_topic}_crossref.json")
-    
-    try:
-        with open(raw_json_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=4, ensure_ascii=False)
-    except IOError as e:
-        log_message(f"Failed to save JSON: {str(e)}", "WARNING")
+    _save_raw_json(topic, "crossref", data)
     
     # Extract papers
     try:
@@ -151,6 +158,7 @@ def search_papers(topic):
         authors_str = "; ".join(author_names) if author_names else "Unknown"
         
         results.append({
+            "search_provider": "crossref",
             "topic": topic,
             "title": title,
             "journal": journal,
@@ -165,6 +173,127 @@ def search_papers(topic):
     
     log_message(f"Found {len(results)} papers for '{topic}'")
     return results
+
+
+def _normalize_doi(doi):
+    """Return a bare DOI from either a DOI string or doi.org URL."""
+    if not doi:
+        return ""
+    return doi.removeprefix("https://doi.org/").removeprefix("http://doi.org/")
+
+
+def search_openalex(topic):
+    """
+    Search the OpenAlex Works API and return the same paper schema as Crossref.
+
+    OpenAlex allows at most 100 results per page, so this function paginates
+    until ROWS_PER_TOPIC results have been retrieved or no results remain.
+    """
+    url = "https://api.openalex.org/works"
+    papers = []
+    page = 1
+
+    log_message(f"Searching OpenAlex for: '{topic}'")
+
+    while len(papers) < ROWS_PER_TOPIC:
+        params = {
+            "search": topic,
+            "filter": (
+                f"publication_year:{START_YEAR}-{END_YEAR},has_doi:true"
+            ),
+            "per_page": min(100, ROWS_PER_TOPIC - len(papers)),
+            "page": page,
+        }
+        if OPENALEX_API_KEY:
+            params["api_key"] = OPENALEX_API_KEY
+        if OPENALEX_EMAIL:
+            params["mailto"] = OPENALEX_EMAIL
+
+        try:
+            response = requests.get(url, params=params, timeout=API_TIMEOUT)
+            response.raise_for_status()
+            data = response.json()
+        except requests.RequestException as e:
+            log_message(f"OpenAlex search failed for '{topic}': {str(e)}", "ERROR")
+            return []
+        except (json.JSONDecodeError, ValueError):
+            log_message(f"Invalid JSON from OpenAlex for '{topic}'", "ERROR")
+            return []
+
+        page_results = data.get("results", [])
+        if not isinstance(page_results, list):
+            log_message(f"Could not extract papers for '{topic}'", "ERROR")
+            return []
+
+        papers.extend(page_results)
+        if not page_results or len(page_results) < params["per_page"]:
+            break
+
+        page += 1
+
+    _save_raw_json(topic, "openalex", {"results": papers})
+
+    results = []
+    for paper in papers:
+        primary_location = paper.get("primary_location") or {}
+        source = primary_location.get("source") or {}
+        journal = source.get("display_name") or ""
+
+        if not journal:
+            continue
+        if JOURNALS and journal not in JOURNALS:
+            continue
+
+        year = paper.get("publication_year")
+        if not isinstance(year, int) or not (START_YEAR <= year <= END_YEAR):
+            continue
+
+        doi = _normalize_doi(paper.get("doi"))
+        if not doi:
+            continue
+
+        author_names = []
+        for authorship in (paper.get("authorships") or [])[:3]:
+            author = authorship.get("author") or {}
+            display_name = author.get("display_name")
+            if display_name:
+                author_names.append(display_name)
+
+        results.append({
+            "search_provider": "openalex",
+            "topic": topic,
+            "title": paper.get("display_name") or paper.get("title") or "",
+            "journal": journal,
+            "year": year,
+            "doi": doi,
+            "publisher": source.get("host_organization_name") or "",
+            "authors": "; ".join(author_names) if author_names else "Unknown",
+            "is_oa": None,
+            "oa_status": None,
+            "oa_url": None,
+        })
+
+    log_message(f"Found {len(results)} papers for '{topic}'")
+    return results
+
+
+def search_papers(topic, provider=None):
+    """Search for papers using the configured provider."""
+    selected_provider = (provider or SEARCH_PROVIDER).lower()
+    search_functions = {
+        "crossref": search_crossref,
+        "openalex": search_openalex,
+    }
+
+    try:
+        search_function = search_functions[selected_provider]
+    except KeyError as e:
+        supported = ", ".join(sorted(search_functions))
+        raise ValueError(
+            f"Unsupported search provider '{selected_provider}'. Choose: {supported}"
+        ) from e
+
+    return search_function(topic)
 
 # ==========================
 # PART 2: CHECK UNPAYWALL
@@ -216,7 +345,13 @@ def check_unpaywall(doi):
     if is_oa:
         best_oa_location = data.get("best_oa_location", {})
         if best_oa_location:
-            oa_url = best_oa_location.get("url", "")
+            # Prefer a direct PDF. ``url`` may point to a publisher landing
+            # page, which cannot be consumed by the PDF extraction pipeline.
+            oa_url = (
+                best_oa_location.get("url_for_pdf")
+                or best_oa_location.get("url")
+                or ""
+            )
     
     return is_oa, oa_status, oa_url
 
@@ -265,7 +400,7 @@ def main():
     log_message("OPEN ACCESS PAPER PIPELINE")
     log_message("=" * 80)
     log_message("")
-    log_message("STEP 1: Search Crossref for papers")
+    log_message(f"STEP 1: Search {SEARCH_PROVIDER.title()} for papers")
     log_message("STEP 2: Check Unpaywall for Open Access status")
     log_message("STEP 3: Filter and output results")
     log_message("")

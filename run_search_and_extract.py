@@ -3,12 +3,11 @@ End-to-end orchestrator: search → provider routing → A-LiME extraction.
 
 A single run does everything:
 
-  1. Searches Crossref + checks Open Access (the ``search-paper`` stage,
-     driven in-process — configure topics/years in ``search-paper/config.py``).
-  2. Detects the publisher for each returned paper from its DOI.
-  3. Reroutes Elsevier, Wiley, and Springer Nature papers to their respective
-     download + image-extraction routines inside ``run_download_and_extraction``;
-     the rest are skipped and recorded so they can be handled separately later.
+  1. Searches Crossref or OpenAlex + checks Open Access (the search stage under
+     ``libs/search-paper``, configured in ``libs/search-paper/config.py``).
+  2. Downloads OpenAlex results from their direct OA PDF URL.
+  3. Keeps DOI-based publisher routing for Crossref results, sending Elsevier,
+     Wiley, and Springer Nature papers through their existing API pipelines.
 """
 
 import os
@@ -25,13 +24,13 @@ from download_and_extract import run_download_and_extraction
 SUPPORTED_PROVIDERS = {"elsevier", "wiley", "springer"}
 
 # The bundled search stage lives in this directory (hyphen ⇒ not a package).
-SEARCH_DIR = Path(__file__).resolve().parent / "search-paper"
+SEARCH_DIR = Path(__file__).resolve().parent / "libs" / "search-paper"
 
 
 @contextlib.contextmanager
 def _working_directory(path):
     """Temporarily switch the process CWD (so the search stage writes its
-    raw_json/processed artifacts inside ``search-paper`` as it expects)."""
+    raw_json/processed artifacts inside ``libs/search-paper`` as it expects)."""
     prev = Path.cwd()
     os.chdir(path)
     try:
@@ -44,7 +43,7 @@ def search_papers_stage(only_oa=True):
     """
     Run the search + Open-Access stage in-process and return its papers.
 
-    Topics, journals and year range are read from ``search-paper/config.py``.
+    Topics, journals and year range are read from ``libs/search-paper/config.py``.
     Each returned dict carries ``doi``, ``title``, ``is_oa``, ``publisher`` …
     (same shape as the rows in ``open_access_papers.csv``).
 
@@ -56,7 +55,7 @@ def search_papers_stage(only_oa=True):
     if str(SEARCH_DIR) not in sys.path:
         sys.path.insert(0, str(SEARCH_DIR))
 
-    # Import + run with CWD inside search-paper so config.py resolves and the
+    # Import + run with CWD inside libs/search-paper so config.py resolves and the
     # raw_json / processed outputs land in the right place.
     with _working_directory(SEARCH_DIR):
         import oa_pipeline  # noqa: E402  (deferred: needs sys.path + cwd set)
@@ -102,7 +101,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     print(f"Routing {len(papers)} paper(s) to extraction pipelines\n")
 
     results = []  # (doi, provider, status)
-    counts = {"elsevier": 0, "wiley": 0, "springer": 0,
+    counts = {"elsevier": 0, "wiley": 0, "springer": 0, "openalex": 0,
               "skipped": 0, "failed": 0}
 
     for idx, paper in enumerate(papers, 1):
@@ -113,6 +112,34 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
         print(f"[{idx}/{len(papers)}] DOI: {doi}")
         if title:
             print(f"   Title: {title[:90]}")
+
+        # OpenAlex results already carry a direct OA URL. Use it instead of a
+        # publisher API; Crossref results keep the existing provider routing.
+        if paper.get("search_provider") == "openalex":
+            oa_url = (paper.get("oa_url") or "").strip()
+            if not oa_url:
+                print("   -> No direct OA PDF URL available. Skipping.\n")
+                counts["skipped"] += 1
+                results.append((doi, "openalex", "skipped_no_oa_url"))
+                continue
+
+            print("   -> Downloading directly from the Open Access URL.\n")
+            try:
+                run_download_and_extraction(
+                    doi, api_keys, openai_api_key,
+                    provider="openalex",
+                    oa_url=oa_url,
+                    use_vlm_filter=use_vlm_filter,
+                    digitization_method=digitization_method,
+                    vlm_model=vlm_model,
+                )
+                counts["openalex"] += 1
+                results.append((doi, "openalex", "extracted"))
+            except Exception as e:
+                print(f"   -> Direct OA extraction failed for {doi}: {e}\n")
+                counts["failed"] += 1
+                results.append((doi, "openalex", f"failed: {e}"))
+            continue
 
         provider = resolve_provider(doi)
 
@@ -152,6 +179,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     print(f"  Elsevier extracted : {counts['elsevier']}")
     print(f"  Wiley extracted    : {counts['wiley']}")
     print(f"  Springer extracted : {counts['springer']}")
+    print(f"  OpenAlex OA PDFs   : {counts['openalex']}")
     print(f"  Skipped            : {counts['skipped']}")
     print(f"  Failed             : {counts['failed']}")
     print("=" * 80 + "\n")
@@ -180,7 +208,7 @@ if __name__ == "__main__":
     }
 
     # ── Search-stage options ─────────────────────────────────────────────
-    # Topics / journals / year range are configured in search-paper/config.py.
+    # Topics / journals / year range are configured in libs/search-paper/config.py.
     ONLY_OA = True  # route only Open Access papers
 
     # ── Per-paper extraction options (forwarded to the pipeline) ─────────
@@ -188,7 +216,8 @@ if __name__ == "__main__":
     DIGITIZATION_METHOD = "vlm"
     VLM_MODEL = "openai/gpt-5-mini"
 
-    # 1. Search Crossref + check Open Access (configure in search-paper/config.py)
+    # 1. Search Crossref or OpenAlex + check Open Access. Set
+    #    search_provider in libs/search-paper/config.py.
     papers = search_papers_stage(only_oa=ONLY_OA)
 
     # 2. Route each paper to its publisher pipeline and extract.

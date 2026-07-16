@@ -7,10 +7,19 @@ CONFIG = {
     # =====================
     # SEARCH SETTINGS
     # =====================
+
+    # Paper index to search: "crossref" or "openalex"
+    "search_provider": "openalex",
+
+    # Optional OpenAlex credentials. A free API key increases the daily quota.
+    # Prefer setting the OPENALEX_API_KEY environment variable instead of
+    # putting a key in this file.
+    "openalex_api_key": None,
+    "openalex_email": "ritesh.kumar@tcgcrest.org",
     
     # Research topics
     "topics": [
-        " sulfur battery, sodium battery, electrolyte, ",
+        "zinc-air battery, sodium metal battery, liquid electrolyte",
 
     ],
     
@@ -26,7 +35,7 @@ CONFIG = {
     "end_year": 2026,
     
     # Results per topic
-    "rows_per_topic": 1000,
+    "rows_per_topic": 200,
     
     # =====================
     # UNPAYWALL SETTINGS
@@ -34,7 +43,7 @@ CONFIG = {
     
     # Your email (required for Unpaywall API)
     # Sign up: https://unpawebsitesandapps4pgmail/api
-    "unpaywall_email": "websitesandapps4@gmail.com",  # CHANGE THIS!
+    "unpaywall_email": "ritesh.kumar@tcgcrest.org",  # CHANGE THIS!
     
     # API timeout
     "api_timeout": 30,

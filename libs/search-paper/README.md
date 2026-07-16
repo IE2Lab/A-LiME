@@ -1,11 +1,11 @@
 # Academic Paper Fetcher
 
-A Python script to extract academic papers from specific journals for given research topics using the Crossref API.
+A Python script to extract academic papers from specific journals for given research topics using either the Crossref or OpenAlex API.
 
 ## 📋 Overview
 
 This tool:
-- ✅ Searches the Crossref API for papers on specified topics
+- ✅ Searches Crossref or OpenAlex for papers on specified topics
 - ✅ Filters results to **only include papers from your specified journals**
 - ✅ Filters by publication year range
 - ✅ Extracts paper metadata (title, authors, DOI, year, publisher)
@@ -15,7 +15,7 @@ This tool:
 ## 📁 Files
 
 1. **config.py** - Configuration file (edit this to customize your search)
-2. **fetch_papers.py** - Main script (run this to fetch papers)
+2. **oa_pipeline.py** - Main script (run this to fetch papers and check OA status)
 
 ## 🚀 Quick Start
 
@@ -24,6 +24,8 @@ This tool:
 Modify these sections:
 
 ```python
+"search_provider": "openalex",  # or "crossref"
+
 "topics": [
     "machine learning",
     "deep learning",
@@ -40,10 +42,18 @@ Modify these sections:
 "end_year": 2024
 ```
 
+OpenAlex basic search works without a key for small requests. For a larger free
+daily allowance, create a free OpenAlex key and expose it without committing it:
+
+```bash
+export OPENALEX_API_KEY="your-key"
+```
+
 ### Step 2: Run the Script
 
 ```bash
-python fetch_papers.py
+cd libs/search-paper
+python oa_pipeline.py
 ```
 
 ### Step 3: Check Results
@@ -57,6 +67,7 @@ The CSV file contains these columns:
 
 | Column | Description |
 |--------|-------------|
+| search_provider | Search index used (`crossref` or `openalex`) |
 | topic | Research topic searched |
 | title | Paper title |
 | journal | Journal name |
@@ -64,11 +75,21 @@ The CSV file contains these columns:
 | doi | Digital Object Identifier |
 | publisher | Publisher name |
 | authors | First 3 authors (semicolon separated) |
+| is_oa | Whether Unpaywall reports the paper as Open Access |
+| oa_status | Unpaywall OA category |
+| oa_url | Preferred direct OA PDF URL when available |
+
+When the end-to-end `run_search_and_extract.py` command is used with OpenAlex,
+`oa_url` is downloaded directly and processed as a PDF. Crossref results keep
+the existing Elsevier, Wiley, and Springer publisher routing.
 
 ## ⚙️ Configuration Options
 
 ```python
 CONFIG = {
+    "search_provider": "crossref", # "crossref" or "openalex"
+    "openalex_api_key": None,       # or use OPENALEX_API_KEY
+    "openalex_email": "you@example.com",
     "topics": [...],              # Topics to search
     "journals": [...],            # Journals to filter by
     "start_year": 2018,           # Min year
@@ -118,7 +139,7 @@ CONFIG = {
 
 ## 🔍 How It Works
 
-1. **API Search**: Sends each topic to Crossref API
+1. **API Search**: Sends each topic to the configured Crossref or OpenAlex API
 2. **Filtering**: Keeps only papers from your journal list + year range
 3. **Extraction**: Extracts metadata (title, authors, DOI, etc.)
 4. **Storage**: Saves raw JSON responses + final CSV
@@ -127,19 +148,21 @@ CONFIG = {
 ## ⚠️ Important Notes
 
 ### Journal Names Must Match Exactly
-The journal names in your config must match the Crossref database exactly:
+The journal names in your config must match the selected provider's database exactly:
 - ❌ "Nature" ≠ "Nature Medicine" (these are different)
 - ❌ "IEEE" ≠ "IEEE Transactions on Pattern Analysis"
 - ✅ Use full journal names for accuracy
 
 ### API Rate Limiting
-- Crossref is free but has rate limits
+- Crossref and OpenAlex have usage limits
+- OpenAlex returns at most 100 results per page; pagination is automatic
 - The script includes a delay between requests (configurable)
 - Don't set `rows_per_topic` too high
 
 ### Sample Sizes
 - If you get 0 results, the journal name might not match exactly
 - Try searching Crossref directly: https://crossref.org/
+- Try searching OpenAlex directly: https://openalex.org/
 
 ## 📦 Requirements
 
@@ -204,7 +227,9 @@ Papers per year:
 ## 📚 References
 
 - Crossref API Docs: https://github.com/CrossRef/rest-api-doc
+- OpenAlex API Docs: https://developers.openalex.org/
 - Test API: https://api.crossref.org/works?query=machine+learning
+- Test OpenAlex API: https://api.openalex.org/works?search=machine+learning
 
 ## 📄 License
 
