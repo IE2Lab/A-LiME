@@ -90,6 +90,25 @@ You only need the API keys for the publishers you intend to query.
 Text extraction can also use an OpenClaw command bridge via
 `A_LIME_LLM_BACKEND=command`; see `docs/openclaw_llm.md`.
 
+### Local LLMs via Ollama
+
+The whole pipeline (text mining + VLM figure digitization) can run on local
+models served by [Ollama](https://ollama.com) instead of the OpenAI API — no
+API key needed. Start `ollama serve`, pull the models you want, and set:
+
+```
+A_LIME_LLM_BACKEND=ollama
+A_LIME_LLM_MODEL=llama3.1            # text-mining model
+A_LIME_VLM_MODEL=llama3.2-vision     # vision model for figure digitization
+A_LIME_LLM_BASE_URL=http://localhost:11434
+```
+
+`run_search_and_extract.py` picks this up automatically (see the
+`LLM_BACKEND` block in its `__main__` section); the vision model must be a
+multimodal one (e.g. `llama3.2-vision`, `qwen2.5vl`, `llava`). Thinking
+models (e.g. the qwen3 family) are detected automatically and run with
+thinking disabled — otherwise they reason for minutes per extraction call.
+
 ## Usage
 
 ```bash

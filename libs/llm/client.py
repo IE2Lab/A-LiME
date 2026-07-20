@@ -13,8 +13,6 @@ import shlex
 import subprocess
 from dataclasses import dataclass
 
-from langchain_community.chat_models import ChatOpenAI
-
 
 def _env(name: str, default: str | None = None) -> str | None:
     value = os.getenv(name)
@@ -73,19 +71,109 @@ class CommandLLM:
         return output
 
 
+DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
+DEFAULT_OLLAMA_MODEL = "llama3.1"
+
+
+@dataclass
+class OllamaLLM:
+    """LLM adapter for a local model served by Ollama.
+
+    Talks to Ollama's native ``/api/chat`` endpoint, so it only needs the
+    ``requests`` package and a running ``ollama serve``.
+    """
+
+    model: str
+    base_url: str = DEFAULT_OLLAMA_BASE_URL
+    temperature: float = 0.0
+    timeout: int = 600
+    # The miners expect short JSON answers. Small local models sometimes fall
+    # into endless repetition loops on the long extraction prompts; without a
+    # generation cap one bad call blocks the pipeline until `timeout`.
+    max_tokens: int = 4096
+
+    def _supports_thinking(self) -> bool:
+        if not hasattr(self, "_thinking"):
+            import requests
+
+            try:
+                resp = requests.post(
+                    f"{self.base_url.rstrip('/')}/api/show",
+                    json={"model": self.model},
+                    timeout=10,
+                )
+                resp.raise_for_status()
+                caps = resp.json().get("capabilities") or []
+                self._thinking = "thinking" in caps
+            except Exception:
+                self._thinking = False
+        return self._thinking
+
+    def predict(self, prompt: str) -> str:
+        import requests
+
+        url = f"{self.base_url.rstrip('/')}/api/chat"
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+            "options": {
+                "temperature": self.temperature,
+                "num_predict": self.max_tokens,
+            },
+        }
+        if self._supports_thinking():
+            # Thinking models reason unboundedly on the long extraction
+            # prompts and can take many minutes per call; switch it off.
+            payload["think"] = False
+        try:
+            response = requests.post(url, json=payload, timeout=self.timeout)
+        except requests.exceptions.ConnectionError as e:
+            raise RuntimeError(
+                f"Could not reach Ollama at {self.base_url}. "
+                "Is `ollama serve` running?"
+            ) from e
+
+        if response.status_code == 404:
+            raise RuntimeError(
+                f"Ollama does not know the model '{self.model}'. "
+                f"Pull it first with:  ollama pull {self.model}"
+            )
+        response.raise_for_status()
+
+        content = (response.json().get("message") or {}).get("content")
+        if not isinstance(content, str) or not content:
+            raise RuntimeError(
+                f"Ollama returned no message content for model '{self.model}'"
+            )
+        return content
+
+
 def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     """Build the configured text LLM.
 
     Environment variables:
-    - ``A_LIME_LLM_BACKEND``: ``openai-compatible`` (default) or ``command``.
-    - ``A_LIME_LLM_MODEL``: text extraction model, default ``gpt-4``.
-    - ``A_LIME_LLM_BASE_URL``: optional OpenAI-compatible API base URL.
+    - ``A_LIME_LLM_BACKEND``: ``openai-compatible`` (default), ``ollama``, or
+      ``command``.
+    - ``A_LIME_LLM_MODEL``: text extraction model, default ``gpt-4``
+      (``llama3.1`` when the backend is ``ollama``).
+    - ``A_LIME_LLM_BASE_URL``: optional API base URL (OpenAI-compatible URL,
+      or the Ollama server URL — default ``http://localhost:11434``).
     - ``A_LIME_LLM_API_KEY``: API key for the configured backend.
     - ``A_LIME_LLM_COMMAND``: command used when backend is ``command``.
-    - ``A_LIME_LLM_TIMEOUT``: command timeout in seconds, default ``300``.
+    - ``A_LIME_LLM_TIMEOUT``: command/request timeout in seconds, default
+      ``300`` (``600`` for ``ollama``).
     """
 
     backend = _env("A_LIME_LLM_BACKEND", "openai-compatible").lower()
+
+    if backend == "ollama":
+        return OllamaLLM(
+            model=_env("A_LIME_LLM_MODEL", DEFAULT_OLLAMA_MODEL),
+            base_url=_env("A_LIME_LLM_BASE_URL", DEFAULT_OLLAMA_BASE_URL),
+            temperature=temperature,
+            timeout=int(_env("A_LIME_LLM_TIMEOUT", "600")),
+        )
 
     if backend == "command":
         command = _env("A_LIME_LLM_COMMAND")
@@ -98,8 +186,12 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
 
     if backend not in {"openai", "openai-compatible", "langchain"}:
         raise ValueError(
-            "Unsupported A_LIME_LLM_BACKEND. Use 'openai-compatible' or 'command'."
+            "Unsupported A_LIME_LLM_BACKEND. "
+            "Use 'openai-compatible', 'ollama', or 'command'."
         )
+
+    # Imported lazily so the ollama/command backends work without langchain.
+    from langchain_community.chat_models import ChatOpenAI
 
     model = _env("A_LIME_LLM_MODEL", "gpt-4")
     base_url = _env("A_LIME_LLM_BASE_URL")

@@ -35,7 +35,7 @@ CONFIG = {
     "end_year": 2026,
     
     # Results per topic
-    "rows_per_topic": 200,
+    "rows_per_topic": 100,
     
     # =====================
     # UNPAYWALL SETTINGS

@@ -113,7 +113,10 @@ def digitize_figure_vlm(
     vlm_model : str
         ``litellm``-compatible model identifier.  Examples:
         ``"openai/gpt-4o"``, ``"openai/gpt-4o-mini"``,
-        ``"gemini/gemini-2.0-flash"``, ``"anthropic/claude-sonnet-4-20250514"``.
+        ``"gemini/gemini-2.0-flash"``, ``"anthropic/claude-sonnet-4-20250514"``,
+        or a local Ollama model such as ``"ollama/llama3.2-vision"``
+        (server URL taken from ``OLLAMA_API_BASE``, default
+        ``http://localhost:11434``).
     caption_text : str
         Optional figure caption to give the VLM extra context.
     max_image_side : int
@@ -173,6 +176,21 @@ def digitize_figure_vlm(
 
     prompt_text = _EXTRACTION_PROMPT.format(caption_block=caption_block)
 
+    # ── Ollama-specific adjustments ────────────────────────────────────
+    completion_kwargs: dict[str, Any] = {}
+    if vlm_model.startswith(("ollama/", "ollama_chat/")):
+        tag = vlm_model.split("/", 1)[1]
+        # litellm's legacy "ollama/" provider goes through /api/generate,
+        # which stalls on multimodal chat; /api/chat handles it correctly.
+        vlm_model = f"ollama_chat/{tag}"
+        if _ollama_model_thinks(tag):
+            # Local thinking models reason unboundedly on this prompt and
+            # time out unless thinking is switched off.
+            completion_kwargs["think"] = False
+        # Cap generation: small local models can fall into endless
+        # repetition loops and otherwise never return.
+        completion_kwargs["max_tokens"] = 8192
+
     # ── Call the VLM ───────────────────────────────────────────────────
     try:
         response = litellm.completion(
@@ -193,6 +211,7 @@ def digitize_figure_vlm(
             ],
             temperature=0.1,
             drop_params=True,
+            **completion_kwargs,
         )
         raw_text = response.choices[0].message.content.strip()
     except Exception as e:
@@ -258,6 +277,27 @@ def digitize_figure_vlm(
     )
 
     return result
+
+
+# ── Helper: Ollama model capabilities ─────────────────────────────────────
+
+def _ollama_model_thinks(model_tag: str) -> bool:
+    """Return True if the local Ollama model supports thinking mode."""
+    import os
+
+    import requests
+
+    base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
+    try:
+        resp = requests.post(
+            f"{base}/api/show", json={"model": model_tag}, timeout=10
+        )
+        resp.raise_for_status()
+        return "thinking" in (resp.json().get("capabilities") or [])
+    except Exception as e:
+        logger.warning("Could not query Ollama capabilities for %s: %s",
+                       model_tag, e)
+        return False
 
 
 # ── Helper: robust JSON extraction from LLM text ──────────────────────────

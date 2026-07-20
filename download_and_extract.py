@@ -296,7 +296,8 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         ``digitization_method="vlm"``.  Examples:
         ``"openai/gpt-4o"``, ``"openai/gpt-4o-mini"``,
         ``"gemini/gemini-2.0-flash"``,
-        ``"anthropic/claude-sonnet-4-20250514"``.
+        ``"anthropic/claude-sonnet-4-20250514"``, or a local Ollama model
+        such as ``"ollama/llama3.2-vision"``.
         Ignored when ``digitization_method="ocr"``.
     """
     # 0. Detect provider

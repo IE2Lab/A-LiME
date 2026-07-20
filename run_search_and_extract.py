@@ -83,6 +83,43 @@ def resolve_provider(doi):
         return None
 
 
+def configure_llm_backend(backend, ollama_text_model="llama3.1",
+                          ollama_vlm_model="llama3.2-vision",
+                          ollama_base_url="http://localhost:11434",
+                          default_vlm_model="openai/gpt-5-mini"):
+    """
+    Configure the LLM backend for the whole pipeline and return the VLM model.
+
+    ``backend`` is ``"openai"`` (hosted models via the OpenAI API, the default
+    behaviour) or ``"ollama"`` (local models served by the Ollama API).
+
+    The text-mining steps read their backend from the ``A_LIME_LLM_*``
+    environment variables (see ``libs/llm/client.py``), and the VLM digitizer
+    takes a litellm model string — this helper sets both consistently.
+    """
+    backend = (backend or "openai").lower()
+
+    # Non-Ollama backends keep their existing A_LIME_LLM_* configuration
+    # (see libs/llm/client.py) and the hosted default VLM.
+    if backend in {"openai", "openai-compatible", "langchain", "command"}:
+        return default_vlm_model
+
+    if backend != "ollama":
+        raise ValueError(
+            f"Unsupported LLM_BACKEND '{backend}'. Use 'openai' or 'ollama'."
+        )
+
+    os.environ["A_LIME_LLM_BACKEND"] = "ollama"
+    os.environ["A_LIME_LLM_MODEL"] = ollama_text_model
+    os.environ["A_LIME_LLM_BASE_URL"] = ollama_base_url
+    # litellm resolves "ollama/..." model strings against OLLAMA_API_BASE.
+    os.environ["OLLAMA_API_BASE"] = ollama_base_url
+
+    print(f"Using local LLMs via Ollama at {ollama_base_url} "
+          f"(text: {ollama_text_model}, vision: {ollama_vlm_model})\n")
+    return f"ollama/{ollama_vlm_model}"
+
+
 def route_and_extract(papers, api_keys, openai_api_key=None,
                       use_vlm_filter=False, digitization_method="vlm",
                       vlm_model="openai/gpt-5-mini", routing_report=None):
@@ -214,7 +251,25 @@ if __name__ == "__main__":
     # ── Per-paper extraction options (forwarded to the pipeline) ─────────
     USE_VLM_FILTER = False
     DIGITIZATION_METHOD = "vlm"
-    VLM_MODEL = "openai/gpt-5-mini"
+
+    # ── LLM backend ──────────────────────────────────────────────────────
+    # "openai" — hosted models via the OpenAI API (default).
+    # "ollama" — local models via the Ollama API. Requires `ollama serve`
+    #            running and the models pulled (e.g. `ollama pull llama3.1`,
+    #            `ollama pull llama3.2-vision`).
+    # Overridable without editing this file: A_LIME_LLM_BACKEND=ollama.
+    LLM_BACKEND = os.getenv("A_LIME_LLM_BACKEND", "openai")
+    OLLAMA_TEXT_MODEL = os.getenv("A_LIME_LLM_MODEL", "llama3.1")
+    OLLAMA_VLM_MODEL = os.getenv("A_LIME_VLM_MODEL", "llama3.2-vision")
+    OLLAMA_BASE_URL = os.getenv("A_LIME_LLM_BASE_URL", "http://localhost:11434")
+
+    VLM_MODEL = configure_llm_backend(
+        LLM_BACKEND,
+        ollama_text_model=OLLAMA_TEXT_MODEL,
+        ollama_vlm_model=OLLAMA_VLM_MODEL,
+        ollama_base_url=OLLAMA_BASE_URL,
+        default_vlm_model="openai/gpt-5-mini",
+    )
 
     # 1. Search Crossref or OpenAlex + check Open Access. Set
     #    search_provider in libs/search-paper/config.py.

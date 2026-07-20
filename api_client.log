@@ -1036,3 +1036,1287 @@ LiteLLM completion() model= gpt-5-mini; provider = openai
 LiteLLM completion() model= gpt-5-mini; provider = openai
 2026-07-15 15:52:07,274 - INFO - Wrapper: Completed Call, calling success_handler
 2026-07-15 15:52:07,278 - INFO - VLM extracted 0 series from Figure5.png (model: openai/gpt-5-mini)
+2026-07-19 15:22:52,095 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:22:53,133 - INFO - Extracted figure → Figure1.png (1654x631, from page 2, matched via caption page 2)
+2026-07-19 15:22:53,194 - INFO - Extracted figure → Figure2.png (1863x1025, from page 4, matched via caption page 4)
+2026-07-19 15:22:53,253 - INFO - Extracted figure → Figure3.png (1813x1461, from page 5, matched via caption page 5)
+2026-07-19 15:22:53,433 - INFO - Extracted figure → Figure4.png (1885x1289, from page 6, matched via caption page 6)
+2026-07-19 15:22:53,497 - INFO - Extracted figure → Figure5.png (1866x1368, from page 8, matched via caption page 8)
+2026-07-19 15:22:53,497 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 15:22:53,947 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 15:22:54,387 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 15:43:12,948 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:43:13,202 - INFO - Extracted figure → Figure1.png (261x247, from page 3, matched via caption page 3)
+2026-07-19 15:43:13,223 - INFO - Extracted figure → Figure2.png (639x475, from page 4, matched via caption page 4)
+2026-07-19 15:43:13,245 - INFO - Extracted figure → Figure3.png (639x478, from page 4, matched via caption page 6)
+2026-07-19 15:43:13,268 - INFO - Extracted figure → Figure4.png (639x478, from page 4, matched via caption page 5)
+2026-07-19 15:43:13,268 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 15:43:14,999 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 15:43:16,672 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 15:43:47,760 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:43:48,229 - INFO - Extracted figure → Figure1.png (1462x567, from page 2, matched via caption page 2)
+2026-07-19 15:43:48,237 - INFO - Extracted figure → Figure2.png (708x608, from page 3, matched via caption page 3)
+2026-07-19 15:43:48,308 - INFO - Extracted figure → Figure3.png (2506x1929, from page 8, matched via caption page 8)
+2026-07-19 15:43:48,339 - INFO - Extracted figure → Figure4.png (2098x937, from page 9, matched via caption page 9)
+2026-07-19 15:43:48,351 - INFO - Extracted figure → Figure5.png (1323x498, from page 12, matched via caption page 12)
+2026-07-19 15:43:48,362 - INFO - Extracted figure → Figure6.png (555x1101, from page 14, matched via caption page 14)
+2026-07-19 15:43:48,401 - INFO - Extracted figure → Figure7.png (1435x976, from page 14, matched via caption page 14)
+2026-07-19 15:43:48,423 - INFO - Extracted figure → Figure8.png (1762x1034, from page 16, matched via caption page 16)
+2026-07-19 15:43:48,423 - INFO - Extracted 8 figure(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 15:43:49,450 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 15:43:50,576 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 15:44:03,893 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:44:03,998 - INFO - Extracted figure → Figure1.png (719x740, from page 5, matched via caption page 5)
+2026-07-19 15:44:04,026 - INFO - Extracted figure → Figure2.png (945x1063, from page 7, matched via caption page 7)
+2026-07-19 15:44:04,050 - INFO - Extracted figure → Figure3.png (729x656, from page 10, matched via caption page 10)
+2026-07-19 15:44:04,070 - INFO - Extracted figure → Figure4.png (945x709, from page 12, matched via caption page 12)
+2026-07-19 15:44:04,070 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 15:44:04,634 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 15:44:05,258 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 15:44:22,920 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:44:23,063 - INFO - Extracted figure → Figure1.png (1500x1404, from page 3, matched via caption page 2)
+2026-07-19 15:44:23,143 - INFO - Extracted figure → Figure2.png (2032x1294, from page 4, matched via caption page 3)
+2026-07-19 15:44:23,165 - INFO - Extracted figure → Figure3.png (1500x750, from page 6, matched via caption page 6)
+2026-07-19 15:44:23,213 - INFO - Extracted figure → Figure4.png (1772x1192, from page 7, matched via caption page 7)
+2026-07-19 15:44:23,213 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 15:44:23,569 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 15:44:24,000 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 15:44:33,808 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:44:34,518 - INFO - Extracted figure → Figure1.png (1772x1164, from page 3, matched via caption page 3)
+2026-07-19 15:44:34,584 - INFO - Extracted figure → Figure2.png (1772x1113, from page 4, matched via caption page 4)
+2026-07-19 15:44:34,709 - INFO - Extracted figure → Figure3.png (2032x1912, from page 8, matched via caption page 8)
+2026-07-19 15:44:34,826 - INFO - Extracted figure → Figure4.png (2032x1644, from page 13, matched via caption page 13)
+2026-07-19 15:44:34,919 - INFO - Extracted figure → Figure5.png (2032x1634, from page 16, matched via caption page 16)
+2026-07-19 15:44:35,057 - INFO - Extracted figure → Figure6.png (2032x1700, from page 20, matched via caption page 20)
+2026-07-19 15:44:35,098 - INFO - Extracted figure → Figure7.png (1772x1014, from page 21, matched via caption page 21)
+2026-07-19 15:44:35,121 - INFO - Extracted figure → Figure8.png (1772x573, from page 22, matched via caption page 22)
+2026-07-19 15:44:35,229 - INFO - Extracted figure → Figure9.png (2032x1663, from page 24, matched via caption page 24)
+2026-07-19 15:44:35,313 - INFO - Extracted figure → Figure10.png (2032x1390, from page 26, matched via caption page 26)
+2026-07-19 15:44:35,418 - INFO - Extracted figure → Figure11.png (2032x1989, from page 28, matched via caption page 28)
+2026-07-19 15:44:35,480 - INFO - Extracted figure → Figure12.png (2032x1214, from page 31, matched via caption page 31)
+2026-07-19 15:44:35,543 - INFO - Extracted figure → Figure13.png (2032x1115, from page 32, matched via caption page 32)
+2026-07-19 15:44:35,544 - INFO - Extracted 13 figure(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 15:44:38,614 - INFO - Extracted 13 caption(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 15:44:41,584 - INFO - Extracted 13 caption(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 15:45:00,411 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:45:00,656 - INFO - Extracted figure → Figure1.png (2038x1007, from page 4, matched via caption page 4)
+2026-07-19 15:45:00,759 - INFO - Extracted figure → Figure2.png (1506x1065, from page 6, matched via caption page 5)
+2026-07-19 15:45:00,776 - INFO - Extracted figure → Figure4.png (1065x686, from page 8, matched via caption page 6)
+2026-07-19 15:45:00,945 - INFO - Extracted figure → Figure5.png (2038x1947, from page 9, matched via caption page 8)
+2026-07-19 15:45:00,978 - INFO - Extracted figure → Figure6.png (1807x713, from page 11, matched via caption page 9)
+2026-07-19 15:45:00,978 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 15:45:03,064 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 15:45:05,149 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 15:45:22,589 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:45:22,636 - INFO - Extracted 0 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 15:45:23,151 - INFO - Extracted 0 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 15:45:23,592 - INFO - Extracted 0 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 15:45:30,259 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:45:30,490 - INFO - Extracted figure → Figure1.png (975x1086, from page 2, matched via caption page 2)
+2026-07-19 15:45:30,514 - INFO - Extracted figure → Figure2.png (969x731, from page 3, matched via caption page 3)
+2026-07-19 15:45:30,556 - INFO - Extracted figure → Figure3.png (1500x725, from page 4, matched via caption page 4)
+2026-07-19 15:45:30,585 - INFO - Extracted figure → Figure4.png (969x729, from page 5, matched via caption page 5)
+2026-07-19 15:45:30,710 - INFO - Extracted figure → Figure5.png (1500x1929, from page 7, matched via caption page 7)
+2026-07-19 15:45:30,741 - INFO - Extracted figure → Figure6.png (969x968, from page 9, matched via caption page 9)
+2026-07-19 15:45:30,851 - INFO - Extracted figure → Figure7.png (1500x1905, from page 10, matched via caption page 10)
+2026-07-19 15:45:30,940 - INFO - Extracted figure → Figure8.png (1500x1359, from page 12, matched via caption page 12)
+2026-07-19 15:45:31,036 - INFO - Extracted figure → Figure9.png (1772x2212, from page 14, matched via caption page 14)
+2026-07-19 15:45:31,036 - INFO - Extracted 9 figure(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 15:45:32,526 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 15:45:34,081 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 15:45:49,064 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:45:50,243 - INFO - Extracted figure → Figure1.png (2050x1162, from page 3, matched via caption page 3)
+2026-07-19 15:45:50,356 - INFO - Extracted figure → Figure2.png (2050x1662, from page 4, matched via caption page 4)
+2026-07-19 15:45:50,425 - INFO - Extracted figure → Figure3.png (2050x1650, from page 6, matched via caption page 6)
+2026-07-19 15:45:50,500 - INFO - Extracted figure → Figure4.png (2050x1834, from page 7, matched via caption page 7)
+2026-07-19 15:45:50,585 - INFO - Extracted figure → Figure5.png (2050x2239, from page 9, matched via caption page 9)
+2026-07-19 15:45:50,585 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 15:45:51,256 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 15:45:51,919 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 15:46:17,888 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:46:18,154 - INFO - Extracted figure → Figure1.png (1625x1309, from page 2, matched via caption page 2)
+2026-07-19 15:46:18,208 - INFO - Extracted figure → Figure2.png (1711x391, from page 2, matched via caption page 2)
+2026-07-19 15:46:18,226 - INFO - Extracted figure → Figure3.png (663x543, from page 5, matched via caption page 5)
+2026-07-19 15:46:18,322 - INFO - Extracted figure → Figure4.png (1771x1012, from page 4, matched via caption page 3)
+2026-07-19 15:46:18,334 - INFO - Extracted figure → Figure5.png (664x584, from page 4, matched via caption page 3)
+2026-07-19 15:46:18,352 - INFO - Extracted figure → Figure8.png (669x543, from page 5, matched via caption page 5)
+2026-07-19 15:46:18,370 - INFO - Extracted figure → Figure12.png (687x542, from page 5, matched via caption page 5)
+2026-07-19 15:46:18,380 - INFO - Extracted figure → Figure13.png (333x333, from page 6, matched via caption page 6)
+2026-07-19 15:46:18,391 - INFO - Extracted figure → Figure14.png (332x332, from page 6, matched via caption page 6)
+2026-07-19 15:46:18,395 - INFO - Extracted figure → Figure15.png (287x230, from page 6, matched via caption page 6)
+2026-07-19 15:46:18,396 - INFO - Extracted 10 figure(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 15:46:19,331 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 15:46:20,234 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 15:46:40,508 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:46:40,625 - INFO - Extracted figure → Figure1.png (1153x831, from page 23, matched via caption page 23)
+2026-07-19 15:46:40,682 - INFO - Extracted figure → Figure2.png (1153x853, from page 24, matched via caption page 24)
+2026-07-19 15:46:40,715 - INFO - Extracted figure → Figure4.png (1153x863, from page 26, matched via caption page 26)
+2026-07-19 15:46:40,744 - INFO - Extracted figure → Figure5.png (1153x586, from page 27, matched via caption page 27)
+2026-07-19 15:46:40,744 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 15:46:41,522 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 15:46:42,307 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 15:46:49,457 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 15:46:49,712 - INFO - Extracted figure → Figure1.png (2027x1382, from page 2, matched via caption page 2)
+2026-07-19 15:46:49,832 - INFO - Extracted figure → Figure2.png (1710x1931, from page 7, matched via caption page 7)
+2026-07-19 15:46:49,908 - INFO - Extracted figure → Figure3.png (2029x1336, from page 9, matched via caption page 9)
+2026-07-19 15:46:49,990 - INFO - Extracted figure → Figure4.png (1978x1844, from page 12, matched via caption page 12)
+2026-07-19 15:46:50,093 - INFO - Extracted figure → Figure5.png (1961x1939, from page 15, matched via caption page 15)
+2026-07-19 15:46:50,199 - INFO - Extracted figure → Figure6.png (1967x1240, from page 17, matched via caption page 17)
+2026-07-19 15:46:50,309 - INFO - Extracted figure → Figure7.png (2032x2042, from page 21, matched via caption page 21)
+2026-07-19 15:46:50,309 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 15:46:52,910 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 15:46:55,510 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 21:24:15,398 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:24:15,732 - INFO - Extracted figure → Figure1.png (938x689, from page 3, matched via caption page 3)
+2026-07-19 21:24:15,737 - INFO - Extracted figure → Figure2.png (320x323, from page 4, matched via caption page 4)
+2026-07-19 21:24:15,741 - INFO - Extracted figure → Figure3.png (404x318, from page 5, matched via caption page 5)
+2026-07-19 21:24:15,764 - INFO - Extracted figure → Figure4.png (817x618, from page 5, matched via caption page 6)
+2026-07-19 21:24:15,770 - INFO - Extracted figure → Figure5.png (504x289, from page 8, matched via caption page 8)
+2026-07-19 21:24:15,782 - INFO - Extracted figure → Figure21.png (545x539, from page 8, matched via caption page 7)
+2026-07-19 21:24:15,784 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-19 21:24:25,007 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-19 21:24:34,224 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-18284-0/10.1038_s41467-020-18284-0.pdf
+2026-07-19 21:26:57,863 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:26:58,905 - INFO - Extracted figure → Figure1.png (1654x631, from page 2, matched via caption page 2)
+2026-07-19 21:26:58,967 - INFO - Extracted figure → Figure2.png (1863x1025, from page 4, matched via caption page 4)
+2026-07-19 21:26:59,030 - INFO - Extracted figure → Figure3.png (1813x1461, from page 5, matched via caption page 5)
+2026-07-19 21:26:59,205 - INFO - Extracted figure → Figure4.png (1885x1289, from page 6, matched via caption page 6)
+2026-07-19 21:26:59,270 - INFO - Extracted figure → Figure5.png (1866x1368, from page 8, matched via caption page 8)
+2026-07-19 21:26:59,271 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 21:26:59,762 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 21:27:00,123 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1021_jacs.1c12764/10.1021_jacs.1c12764.pdf
+2026-07-19 21:28:06,818 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:28:07,073 - INFO - Extracted figure → Figure1.png (261x247, from page 3, matched via caption page 3)
+2026-07-19 21:28:07,095 - INFO - Extracted figure → Figure2.png (639x475, from page 4, matched via caption page 4)
+2026-07-19 21:28:07,118 - INFO - Extracted figure → Figure3.png (639x478, from page 4, matched via caption page 6)
+2026-07-19 21:28:07,140 - INFO - Extracted figure → Figure4.png (639x478, from page 4, matched via caption page 5)
+2026-07-19 21:28:07,141 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 21:28:08,788 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 21:28:10,515 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41560-020-0648-z/10.1038_s41560-020-0648-z.pdf
+2026-07-19 21:28:26,184 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:28:26,282 - INFO - Extracted figure → Figure1.png (1466x337, from page 3, matched via caption page 2)
+2026-07-19 21:28:26,341 - INFO - Extracted figure → Figure2.png (1260x775, from page 4, matched via caption page 4)
+2026-07-19 21:28:26,353 - INFO - Extracted figure → Figure3.png (433x353, from page 6, matched via caption page 5)
+2026-07-19 21:28:26,358 - INFO - Extracted figure → Figure4.png (1125x357, from page 6, matched via caption page 6)
+2026-07-19 21:28:26,370 - INFO - Extracted figure → Figure5.png (433x354, from page 6, matched via caption page 7)
+2026-07-19 21:28:26,384 - INFO - Extracted figure → Figure20.png (433x355, from page 6, matched via caption page 6)
+2026-07-19 21:28:26,384 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-15478-4/10.1038_s41467-020-15478-4.pdf
+2026-07-19 21:28:27,870 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-15478-4/10.1038_s41467-020-15478-4.pdf
+2026-07-19 21:28:29,355 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-15478-4/10.1038_s41467-020-15478-4.pdf
+2026-07-19 21:28:45,181 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:28:48,271 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:28:49,685 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:28:49,685 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:29:05,034 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:29:05,519 - INFO - Extracted figure → Figure1.png (1462x567, from page 2, matched via caption page 2)
+2026-07-19 21:29:05,528 - INFO - Extracted figure → Figure2.png (708x608, from page 3, matched via caption page 3)
+2026-07-19 21:29:05,599 - INFO - Extracted figure → Figure3.png (2506x1929, from page 8, matched via caption page 8)
+2026-07-19 21:29:05,631 - INFO - Extracted figure → Figure4.png (2098x937, from page 9, matched via caption page 9)
+2026-07-19 21:29:05,643 - INFO - Extracted figure → Figure5.png (1323x498, from page 12, matched via caption page 12)
+2026-07-19 21:29:05,653 - INFO - Extracted figure → Figure6.png (555x1101, from page 14, matched via caption page 14)
+2026-07-19 21:29:05,689 - INFO - Extracted figure → Figure7.png (1435x976, from page 14, matched via caption page 14)
+2026-07-19 21:29:05,712 - INFO - Extracted figure → Figure8.png (1762x1034, from page 16, matched via caption page 16)
+2026-07-19 21:29:05,712 - INFO - Extracted 8 figure(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 21:29:06,749 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 21:29:07,786 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.9b00599/10.1021_acs.chemrev.9b00599.pdf
+2026-07-19 21:29:26,168 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:29:36,000 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:29:37,198 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:29:43,294 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:29:43,294 - INFO - VLM extracted 5 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:29:43,336 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:29:58,049 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:30:01,237 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:30:01,827 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:30:10,714 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:30:10,714 - INFO - VLM extracted 4 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:30:19,171 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:30:19,459 - INFO - Extracted figure → Figure1.png (1267x480, from page 3, matched via caption page 3)
+2026-07-19 21:30:19,502 - INFO - Extracted figure → Figure2.png (1601x816, from page 4, matched via caption page 4)
+2026-07-19 21:30:19,619 - INFO - Extracted figure → Figure3.png (1715x1537, from page 5, matched via caption page 5)
+2026-07-19 21:30:19,655 - INFO - Extracted figure → Figure4.png (1670x1265, from page 6, matched via caption page 6)
+2026-07-19 21:30:19,720 - INFO - Extracted figure → Figure5.png (1706x418, from page 8, matched via caption page 8)
+2026-07-19 21:30:19,779 - INFO - Extracted figure → Figure6.png (1662x2224, from page 9, matched via caption page 9)
+2026-07-19 21:30:19,780 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-023-42333-z/10.1038_s41467-023-42333-z.pdf
+2026-07-19 21:30:23,193 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-42333-z/10.1038_s41467-023-42333-z.pdf
+2026-07-19 21:30:26,634 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-42333-z/10.1038_s41467-023-42333-z.pdf
+2026-07-19 21:30:52,911 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:30:56,904 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:31:01,530 - INFO - VLM extracted 0 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:31:01,558 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:31:04,661 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:31:05,200 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:31:05,200 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:31:05,258 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:31:14,282 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:31:15,421 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:31:15,421 - INFO - VLM extracted 6 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:31:23,607 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:31:23,713 - INFO - Extracted figure → Figure1.png (719x740, from page 5, matched via caption page 5)
+2026-07-19 21:31:23,742 - INFO - Extracted figure → Figure2.png (945x1063, from page 7, matched via caption page 7)
+2026-07-19 21:31:23,766 - INFO - Extracted figure → Figure3.png (729x656, from page 10, matched via caption page 10)
+2026-07-19 21:31:23,785 - INFO - Extracted figure → Figure4.png (945x709, from page 12, matched via caption page 12)
+2026-07-19 21:31:23,786 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 21:31:24,442 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 21:31:24,991 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1021_acsenergylett.0c02371/10.1021_acsenergylett.0c02371.pdf
+2026-07-19 21:31:40,761 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:31:45,744 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:31:48,862 - INFO - VLM extracted 2 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:31:48,883 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:32:01,121 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:32:05,654 - INFO - VLM extracted 8 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:32:05,677 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:32:11,161 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:32:14,264 - INFO - VLM extracted 2 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:32:22,914 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:32:23,099 - INFO - Extracted figure → Figure1.png (663x499, from page 3, matched via caption page 3)
+2026-07-19 21:32:23,179 - INFO - Extracted figure → Figure2.png (2000x497, from page 3, matched via caption page 2)
+2026-07-19 21:32:23,185 - INFO - Extracted figure → Figure3.png (576x478, from page 5, matched via caption page 5)
+2026-07-19 21:32:23,195 - INFO - Extracted figure → Figure4.png (532x942, from page 6, matched via caption page 6)
+2026-07-19 21:32:23,214 - INFO - Extracted figure → Figure5.png (1426x479, from page 7, matched via caption page 7)
+2026-07-19 21:32:23,215 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-16039-5/10.1038_s41467-020-16039-5.pdf
+2026-07-19 21:32:26,113 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-16039-5/10.1038_s41467-020-16039-5.pdf
+2026-07-19 21:32:28,834 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-16039-5/10.1038_s41467-020-16039-5.pdf
+2026-07-19 21:32:45,263 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:32:45,467 - INFO - Extracted figure → Figure1.png (1356x1129, from page 3, matched via caption page 3)
+2026-07-19 21:32:45,521 - INFO - Extracted figure → Figure2.png (2005x976, from page 5, matched via caption page 3)
+2026-07-19 21:32:45,599 - INFO - Extracted figure → Figure7.png (1355x999, from page 3, matched via caption page 2)
+2026-07-19 21:32:45,643 - INFO - Extracted figure → Figure8.png (2005x1171, from page 6, matched via caption page 4)
+2026-07-19 21:32:45,676 - INFO - Extracted figure → Figure14.png (1355x792, from page 6, matched via caption page 4)
+2026-07-19 21:32:45,676 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1038_s41467-021-27203-w/10.1038_s41467-021-27203-w.pdf
+2026-07-19 21:32:46,060 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-021-27203-w/10.1038_s41467-021-27203-w.pdf
+2026-07-19 21:32:46,552 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-021-27203-w/10.1038_s41467-021-27203-w.pdf
+2026-07-19 21:33:45,151 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:33:45,879 - INFO - Extracted figure → Figure1.png (1772x1164, from page 3, matched via caption page 3)
+2026-07-19 21:33:45,941 - INFO - Extracted figure → Figure2.png (1772x1113, from page 4, matched via caption page 4)
+2026-07-19 21:33:46,070 - INFO - Extracted figure → Figure3.png (2032x1912, from page 8, matched via caption page 8)
+2026-07-19 21:33:46,187 - INFO - Extracted figure → Figure4.png (2032x1644, from page 13, matched via caption page 13)
+2026-07-19 21:33:46,278 - INFO - Extracted figure → Figure5.png (2032x1634, from page 16, matched via caption page 16)
+2026-07-19 21:33:46,421 - INFO - Extracted figure → Figure6.png (2032x1700, from page 20, matched via caption page 20)
+2026-07-19 21:33:46,466 - INFO - Extracted figure → Figure7.png (1772x1014, from page 21, matched via caption page 21)
+2026-07-19 21:33:46,486 - INFO - Extracted figure → Figure8.png (1772x573, from page 22, matched via caption page 22)
+2026-07-19 21:33:46,591 - INFO - Extracted figure → Figure9.png (2032x1663, from page 24, matched via caption page 24)
+2026-07-19 21:33:46,679 - INFO - Extracted figure → Figure10.png (2032x1390, from page 26, matched via caption page 26)
+2026-07-19 21:33:46,787 - INFO - Extracted figure → Figure11.png (2032x1989, from page 28, matched via caption page 28)
+2026-07-19 21:33:46,844 - INFO - Extracted figure → Figure12.png (2032x1214, from page 31, matched via caption page 31)
+2026-07-19 21:33:46,910 - INFO - Extracted figure → Figure13.png (2032x1115, from page 32, matched via caption page 32)
+2026-07-19 21:33:46,910 - INFO - Extracted 13 figure(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 21:33:49,949 - INFO - Extracted 13 caption(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 21:33:52,931 - INFO - Extracted 13 caption(s) from openalex_LMB_pdf/10.1007_s40820-023-01304-1/10.1007_s40820-023-01304-1.pdf
+2026-07-19 21:35:40,701 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:35:49,185 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:35:52,343 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:35:52,428 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:35:56,920 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:35:59,652 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:35:59,726 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:09,268 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:10,408 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:10,955 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:11,487 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:11,488 - INFO - VLM extracted 1 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:11,563 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:15,348 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:16,722 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:17,848 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:18,462 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:18,463 - INFO - VLM extracted 1 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:18,536 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:22,451 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:23,583 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:24,666 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:25,324 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:25,324 - INFO - VLM extracted 1 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:25,397 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:33,650 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:36,362 - INFO - VLM extracted 3 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:36,443 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:50,724 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:51,833 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:36:51,833 - INFO - VLM extracted 3 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:51,862 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:36:56,008 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:36:56,009 - INFO - VLM extracted 1 series from Figure8.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:36:56,078 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:37:09,644 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:37:12,466 - INFO - VLM extracted 3 series from Figure9.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:37:12,528 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:37:23,210 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:37:23,212 - INFO - VLM extracted 1 series from Figure10.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:37:23,293 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:37:30,591 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:37:33,390 - INFO - VLM extracted 1 series from Figure11.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:37:39,922 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:37:40,069 - INFO - Extracted figure → Figure1.png (1500x1404, from page 3, matched via caption page 2)
+2026-07-19 21:37:40,156 - INFO - Extracted figure → Figure2.png (2032x1294, from page 4, matched via caption page 3)
+2026-07-19 21:37:40,178 - INFO - Extracted figure → Figure3.png (1500x750, from page 6, matched via caption page 6)
+2026-07-19 21:37:40,224 - INFO - Extracted figure → Figure4.png (1772x1192, from page 7, matched via caption page 7)
+2026-07-19 21:37:40,224 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 21:37:40,584 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 21:37:41,102 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s12209-020-00236-w/10.1007_s12209-020-00236-w.pdf
+2026-07-19 21:37:45,355 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:37:45,605 - INFO - Extracted figure → Figure1.png (2038x1007, from page 4, matched via caption page 4)
+2026-07-19 21:37:45,710 - INFO - Extracted figure → Figure2.png (1506x1065, from page 6, matched via caption page 5)
+2026-07-19 21:37:45,727 - INFO - Extracted figure → Figure4.png (1065x686, from page 8, matched via caption page 6)
+2026-07-19 21:37:45,900 - INFO - Extracted figure → Figure5.png (2038x1947, from page 9, matched via caption page 8)
+2026-07-19 21:37:45,936 - INFO - Extracted figure → Figure6.png (1807x713, from page 11, matched via caption page 9)
+2026-07-19 21:37:45,937 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 21:37:48,027 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 21:37:50,016 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-020-00487-1/10.1007_s40820-020-00487-1.pdf
+2026-07-19 21:39:10,301 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:39:17,536 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:39:22,260 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:39:22,344 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:39:25,058 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:39:29,601 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:39:29,682 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:39:32,395 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:39:37,102 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:39:37,184 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:39:39,922 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:39:43,780 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:39:44,979 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:39:45,024 - INFO - Extracted 0 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 21:39:45,552 - INFO - Extracted 0 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 21:39:45,976 - INFO - Extracted 0 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00372/10.3389_fchem.2020.00372.pdf
+2026-07-19 21:39:50,154 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:39:50,390 - INFO - Extracted figure → Figure1.png (975x1086, from page 2, matched via caption page 2)
+2026-07-19 21:39:50,416 - INFO - Extracted figure → Figure2.png (969x731, from page 3, matched via caption page 3)
+2026-07-19 21:39:50,452 - INFO - Extracted figure → Figure3.png (1500x725, from page 4, matched via caption page 4)
+2026-07-19 21:39:50,483 - INFO - Extracted figure → Figure4.png (969x729, from page 5, matched via caption page 5)
+2026-07-19 21:39:50,611 - INFO - Extracted figure → Figure5.png (1500x1929, from page 7, matched via caption page 7)
+2026-07-19 21:39:50,643 - INFO - Extracted figure → Figure6.png (969x968, from page 9, matched via caption page 9)
+2026-07-19 21:39:50,752 - INFO - Extracted figure → Figure7.png (1500x1905, from page 10, matched via caption page 10)
+2026-07-19 21:39:50,838 - INFO - Extracted figure → Figure8.png (1500x1359, from page 12, matched via caption page 12)
+2026-07-19 21:39:50,938 - INFO - Extracted figure → Figure9.png (1772x2212, from page 14, matched via caption page 14)
+2026-07-19 21:39:50,939 - INFO - Extracted 9 figure(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 21:39:52,425 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 21:39:53,819 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00939-w/10.1007_s40820-022-00939-w.pdf
+2026-07-19 21:40:17,890 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:40:18,159 - INFO - Extracted figure → Figure1.png (1625x1309, from page 2, matched via caption page 2)
+2026-07-19 21:40:18,214 - INFO - Extracted figure → Figure2.png (1711x391, from page 2, matched via caption page 2)
+2026-07-19 21:40:18,234 - INFO - Extracted figure → Figure3.png (663x543, from page 5, matched via caption page 5)
+2026-07-19 21:40:18,328 - INFO - Extracted figure → Figure4.png (1771x1012, from page 4, matched via caption page 3)
+2026-07-19 21:40:18,342 - INFO - Extracted figure → Figure5.png (664x584, from page 4, matched via caption page 3)
+2026-07-19 21:40:18,361 - INFO - Extracted figure → Figure8.png (669x543, from page 5, matched via caption page 5)
+2026-07-19 21:40:18,379 - INFO - Extracted figure → Figure12.png (687x542, from page 5, matched via caption page 5)
+2026-07-19 21:40:18,391 - INFO - Extracted figure → Figure13.png (333x333, from page 6, matched via caption page 6)
+2026-07-19 21:40:18,403 - INFO - Extracted figure → Figure14.png (332x332, from page 6, matched via caption page 6)
+2026-07-19 21:40:18,408 - INFO - Extracted figure → Figure15.png (287x230, from page 6, matched via caption page 6)
+2026-07-19 21:40:18,408 - INFO - Extracted 10 figure(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 21:40:19,254 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 21:40:20,207 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41893-022-00919-3/10.1038_s41893-022-00919-3.pdf
+2026-07-19 21:40:31,071 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:40:41,007 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:40:43,763 - INFO - VLM extracted 3 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:40:48,058 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:40:49,246 - INFO - Extracted figure → Figure1.png (2050x1162, from page 3, matched via caption page 3)
+2026-07-19 21:40:49,360 - INFO - Extracted figure → Figure2.png (2050x1662, from page 4, matched via caption page 4)
+2026-07-19 21:40:49,429 - INFO - Extracted figure → Figure3.png (2050x1650, from page 6, matched via caption page 6)
+2026-07-19 21:40:49,503 - INFO - Extracted figure → Figure4.png (2050x1834, from page 7, matched via caption page 7)
+2026-07-19 21:40:49,587 - INFO - Extracted figure → Figure5.png (2050x2239, from page 9, matched via caption page 9)
+2026-07-19 21:40:49,587 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 21:40:50,168 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 21:40:50,749 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202400523/10.1002_adma.202400523.pdf
+2026-07-19 21:41:08,952 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:41:32,436 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:41:32,438 - INFO - VLM extracted 13 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:41:32,508 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:41:40,006 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:41:41,333 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:41:41,334 - INFO - VLM extracted 4 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:41:44,917 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:41:45,110 - INFO - Extracted figure → Figure4.png (1686x359, from page 5, matched via caption page 3)
+2026-07-19 21:41:45,111 - INFO - Extracted 1 figure(s) from openalex_LMB_pdf/10.1038_s41560-023-01355-z/10.1038_s41560-023-01355-z.pdf
+2026-07-19 21:41:50,882 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41560-023-01355-z/10.1038_s41560-023-01355-z.pdf
+2026-07-19 21:41:56,628 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41560-023-01355-z/10.1038_s41560-023-01355-z.pdf
+2026-07-19 21:42:20,829 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:42:21,446 - INFO - Extracted figure → Figure1.png (1891x560, from page 3, matched via caption page 3)
+2026-07-19 21:42:21,495 - INFO - Extracted figure → Figure2.png (1977x1032, from page 4, matched via caption page 4)
+2026-07-19 21:42:21,672 - INFO - Extracted figure → Figure3.png (1741x1470, from page 5, matched via caption page 5)
+2026-07-19 21:42:21,700 - INFO - Extracted figure → Figure4.png (1564x1593, from page 6, matched via caption page 6)
+2026-07-19 21:42:21,717 - INFO - Extracted figure → Figure5.png (1628x510, from page 7, matched via caption page 7)
+2026-07-19 21:42:21,761 - INFO - Extracted figure → Figure6.png (1703x1125, from page 8, matched via caption page 8)
+2026-07-19 21:42:21,857 - INFO - Extracted figure → Figure7.png (1713x1694, from page 9, matched via caption page 9)
+2026-07-19 21:42:21,858 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1038_s41467-022-35630-6/10.1038_s41467-022-35630-6.pdf
+2026-07-19 21:42:25,146 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35630-6/10.1038_s41467-022-35630-6.pdf
+2026-07-19 21:42:28,601 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35630-6/10.1038_s41467-022-35630-6.pdf
+2026-07-19 21:42:44,200 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:42:44,317 - INFO - Extracted figure → Figure1.png (1153x831, from page 23, matched via caption page 23)
+2026-07-19 21:42:44,379 - INFO - Extracted figure → Figure2.png (1153x853, from page 24, matched via caption page 24)
+2026-07-19 21:42:44,412 - INFO - Extracted figure → Figure4.png (1153x863, from page 26, matched via caption page 26)
+2026-07-19 21:42:44,441 - INFO - Extracted figure → Figure5.png (1153x586, from page 27, matched via caption page 27)
+2026-07-19 21:42:44,442 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 21:42:45,201 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 21:42:45,964 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1002_adma.202002292/10.1002_adma.202002292.pdf
+2026-07-19 21:42:50,930 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:42:51,185 - INFO - Extracted figure → Figure1.png (2027x1382, from page 2, matched via caption page 2)
+2026-07-19 21:42:51,311 - INFO - Extracted figure → Figure2.png (1710x1931, from page 7, matched via caption page 7)
+2026-07-19 21:42:51,387 - INFO - Extracted figure → Figure3.png (2029x1336, from page 9, matched via caption page 9)
+2026-07-19 21:42:51,464 - INFO - Extracted figure → Figure4.png (1978x1844, from page 12, matched via caption page 12)
+2026-07-19 21:42:51,567 - INFO - Extracted figure → Figure5.png (1961x1939, from page 15, matched via caption page 15)
+2026-07-19 21:42:51,672 - INFO - Extracted figure → Figure6.png (1967x1240, from page 17, matched via caption page 17)
+2026-07-19 21:42:51,775 - INFO - Extracted figure → Figure7.png (2032x2042, from page 21, matched via caption page 21)
+2026-07-19 21:42:51,775 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 21:42:54,403 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 21:42:56,947 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00669-5/10.1007_s40820-021-00669-5.pdf
+2026-07-19 21:43:31,431 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:43:37,796 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:43:39,299 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:43:40,016 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:43:40,635 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:43:40,636 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:43:40,692 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:43:46,768 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:43:46,769 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:43:46,836 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:43:55,570 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:43:55,571 - INFO - VLM extracted 4 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:43:55,645 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:44:03,482 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:44:03,483 - INFO - VLM extracted 1 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:44:12,727 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:44:12,917 - INFO - Extracted figure → Figure1.png (1465x787, from page 2, matched via caption page 2)
+2026-07-19 21:44:12,955 - INFO - Extracted figure → Figure2.png (1080x448, from page 3, matched via caption page 3)
+2026-07-19 21:44:13,088 - INFO - Extracted figure → Figure3.png (1985x1479, from page 4, matched via caption page 4)
+2026-07-19 21:44:13,136 - INFO - Extracted figure → Figure4.png (1274x1734, from page 6, matched via caption page 6)
+2026-07-19 21:44:13,180 - INFO - Extracted figure → Figure5.png (1835x468, from page 7, matched via caption page 7)
+2026-07-19 21:44:13,181 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1038_s41467-023-39877-5/10.1038_s41467-023-39877-5.pdf
+2026-07-19 21:44:16,762 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-39877-5/10.1038_s41467-023-39877-5.pdf
+2026-07-19 21:44:20,451 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-39877-5/10.1038_s41467-023-39877-5.pdf
+2026-07-19 21:45:09,974 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:45:15,986 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:45:17,229 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:45:18,261 - INFO - VLM extracted 0 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:45:18,324 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:45:21,031 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:45:22,213 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:45:25,067 - INFO - VLM extracted 0 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:45:25,111 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:45:30,359 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:45:31,450 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:45:31,450 - INFO - VLM extracted 0 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:45:31,493 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:45:33,455 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:45:34,603 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:45:34,603 - INFO - VLM extracted 0 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:45:34,631 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:45:38,106 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:45:39,748 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:45:39,748 - INFO - VLM extracted 1 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:45:48,761 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:45:49,051 - INFO - Extracted figure → Figure1.png (1212x495, from page 5, matched via caption page 3)
+2026-07-19 21:45:49,145 - INFO - Extracted figure → Figure13.png (1652x637, from page 8, matched via caption page 6)
+2026-07-19 21:45:49,146 - INFO - Extracted 2 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-20331-9/10.1038_s41467-020-20331-9.pdf
+2026-07-19 21:45:53,549 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-20331-9/10.1038_s41467-020-20331-9.pdf
+2026-07-19 21:45:58,003 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-20331-9/10.1038_s41467-020-20331-9.pdf
+2026-07-19 21:47:02,609 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:47:02,900 - INFO - Extracted figure → Figure1.png (957x1541, from page 3, matched via caption page 3)
+2026-07-19 21:47:02,969 - INFO - Extracted figure → Figure2.png (1499x1834, from page 4, matched via caption page 4)
+2026-07-19 21:47:03,006 - INFO - Extracted figure → Figure3.png (1497x594, from page 5, matched via caption page 5)
+2026-07-19 21:47:03,038 - INFO - Extracted figure → Figure4.png (1415x756, from page 6, matched via caption page 6)
+2026-07-19 21:47:03,080 - INFO - Extracted figure → Figure5.png (2008x780, from page 6, matched via caption page 6)
+2026-07-19 21:47:03,101 - INFO - Extracted figure → Figure6.png (968x710, from page 8, matched via caption page 8)
+2026-07-19 21:47:03,129 - INFO - Extracted figure → Figure7.png (968x669, from page 8, matched via caption page 8)
+2026-07-19 21:47:03,160 - INFO - Extracted figure → Figure8.png (1488x762, from page 9, matched via caption page 9)
+2026-07-19 21:47:03,313 - INFO - Extracted figure → Figure9.png (1772x1187, from page 10, matched via caption page 10)
+2026-07-19 21:47:03,442 - INFO - Extracted figure → Figure10.png (2020x1268, from page 11, matched via caption page 11)
+2026-07-19 21:47:03,510 - INFO - Extracted figure → Figure11.png (1782x1034, from page 12, matched via caption page 12)
+2026-07-19 21:47:03,628 - INFO - Extracted figure → Figure12.png (2031x1760, from page 13, matched via caption page 13)
+2026-07-19 21:47:03,677 - INFO - Extracted figure → Figure13.png (1499x920, from page 14, matched via caption page 14)
+2026-07-19 21:47:03,717 - INFO - Extracted figure → Figure14.png (1417x848, from page 15, matched via caption page 15)
+2026-07-19 21:47:03,764 - INFO - Extracted figure → Figure15.png (827x781, from page 15, matched via caption page 15)
+2026-07-19 21:47:03,828 - INFO - Extracted figure → Figure16.png (1416x1950, from page 16, matched via caption page 16)
+2026-07-19 21:47:03,845 - INFO - Extracted figure → Figure17.png (827x735, from page 18, matched via caption page 18)
+2026-07-19 21:47:03,879 - INFO - Extracted figure → Figure18.png (967x1481, from page 18, matched via caption page 18)
+2026-07-19 21:47:03,942 - INFO - Extracted figure → Figure19.png (969x1450, from page 18, matched via caption page 18)
+2026-07-19 21:47:04,021 - INFO - Extracted figure → Figure20.png (1772x1349, from page 19, matched via caption page 19)
+2026-07-19 21:47:04,021 - INFO - Extracted 20 figure(s) from openalex_LMB_pdf/10.1007_s41918-020-00065-4/10.1007_s41918-020-00065-4.pdf
+2026-07-19 21:47:04,988 - INFO - Extracted 20 caption(s) from openalex_LMB_pdf/10.1007_s41918-020-00065-4/10.1007_s41918-020-00065-4.pdf
+2026-07-19 21:47:05,848 - INFO - Extracted 20 caption(s) from openalex_LMB_pdf/10.1007_s41918-020-00065-4/10.1007_s41918-020-00065-4.pdf
+2026-07-19 21:47:18,316 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:47:18,638 - INFO - Extracted figure → Figure1.png (2050x2436, from page 5, matched via caption page 3)
+2026-07-19 21:47:18,777 - INFO - Extracted figure → Figure2.png (2050x1076, from page 7, matched via caption page 5)
+2026-07-19 21:47:18,955 - INFO - Extracted figure → Figure5.png (2050x1770, from page 3, matched via caption page 2)
+2026-07-19 21:47:19,051 - INFO - Extracted figure → Figure31.png (2050x974, from page 8, matched via caption page 6)
+2026-07-19 21:47:19,051 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1038_s41467-022-35618-2/10.1038_s41467-022-35618-2.pdf
+2026-07-19 21:47:19,586 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35618-2/10.1038_s41467-022-35618-2.pdf
+2026-07-19 21:47:20,224 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35618-2/10.1038_s41467-022-35618-2.pdf
+2026-07-19 21:47:30,082 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:47:30,375 - INFO - Extracted figure → Figure1.png (1501x1147, from page 4, matched via caption page 4)
+2026-07-19 21:47:30,513 - INFO - Extracted figure → Figure2.png (2032x2562, from page 6, matched via caption page 7)
+2026-07-19 21:47:30,621 - INFO - Extracted figure → Figure3.png (1998x1997, from page 10, matched via caption page 10)
+2026-07-19 21:47:30,707 - INFO - Extracted figure → Figure4.png (1714x1714, from page 13, matched via caption page 13)
+2026-07-19 21:47:30,746 - INFO - Extracted figure → Figure5.png (1501x1058, from page 18, matched via caption page 18)
+2026-07-19 21:47:30,823 - INFO - Extracted figure → Figure6.png (1772x1362, from page 21, matched via caption page 21)
+2026-07-19 21:47:30,864 - INFO - Extracted figure → Figure7.png (1494x1047, from page 27, matched via caption page 27)
+2026-07-19 21:47:30,865 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1007_s40820-021-00726-z/10.1007_s40820-021-00726-z.pdf
+2026-07-19 21:47:34,182 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00726-z/10.1007_s40820-021-00726-z.pdf
+2026-07-19 21:47:37,369 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00726-z/10.1007_s40820-021-00726-z.pdf
+2026-07-19 21:48:03,940 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:48:11,491 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:48:11,493 - INFO - VLM extracted 1 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:48:11,518 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:48:16,938 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:48:16,939 - INFO - VLM extracted 1 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:48:25,333 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:48:25,912 - INFO - Extracted figure → Figure1.png (1350x711, from page 2, matched via caption page 2)
+2026-07-19 21:48:26,057 - INFO - Extracted figure → Figure2.png (2000x1849, from page 3, matched via caption page 3)
+2026-07-19 21:48:26,240 - INFO - Extracted figure → Figure3.png (2000x2184, from page 4, matched via caption page 4)
+2026-07-19 21:48:26,343 - INFO - Extracted figure → Figure4.png (1665x2500, from page 7, matched via caption page 6)
+2026-07-19 21:48:26,424 - INFO - Extracted figure → Figure6.png (2000x1642, from page 12, matched via caption page 10)
+2026-07-19 21:48:26,568 - INFO - Extracted figure → Figure7.png (2000x2117, from page 6, matched via caption page 5)
+2026-07-19 21:48:26,687 - INFO - Extracted figure → Figure9.png (1921x2500, from page 10, matched via caption page 8)
+2026-07-19 21:48:26,688 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1038_s41467-022-35636-0/10.1038_s41467-022-35636-0.pdf
+2026-07-19 21:48:27,493 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35636-0/10.1038_s41467-022-35636-0.pdf
+2026-07-19 21:48:28,412 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-35636-0/10.1038_s41467-022-35636-0.pdf
+2026-07-19 21:49:27,487 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:49:37,652 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:49:47,398 - INFO - VLM extracted 2 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:49:47,466 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:49:50,759 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:49:58,254 - INFO - VLM extracted 1 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:50:04,684 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:50:04,830 - INFO - Extracted figure → Figure1.png (347x379, from page 3, matched via caption page 3)
+2026-07-19 21:50:04,833 - INFO - Extracted figure → Figure2.png (507x379, from page 3, matched via caption page 3)
+2026-07-19 21:50:05,001 - INFO - Extracted figure → Figure3.png (1236x1673, from page 5, matched via caption page 5)
+2026-07-19 21:50:05,016 - INFO - Extracted figure → Figure4.png (1852x401, from page 6, matched via caption page 6)
+2026-07-19 21:50:05,026 - INFO - Extracted figure → Figure11.png (697x381, from page 3, matched via caption page 4)
+2026-07-19 21:50:05,028 - INFO - Extracted figure → Figure12.png (348x378, from page 3, matched via caption page 4)
+2026-07-19 21:50:05,031 - INFO - Extracted figure → Figure13.png (536x401, from page 3, matched via caption page 4)
+2026-07-19 21:50:05,032 - INFO - Extracted 7 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-17752-x/10.1038_s41467-020-17752-x.pdf
+2026-07-19 21:50:05,483 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-17752-x/10.1038_s41467-020-17752-x.pdf
+2026-07-19 21:50:05,834 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-17752-x/10.1038_s41467-020-17752-x.pdf
+2026-07-19 21:50:16,602 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:50:17,163 - INFO - Extracted figure → Figure1.png (1930x1999, from page 3, matched via caption page 2)
+2026-07-19 21:50:17,336 - INFO - Extracted figure → Figure2.png (1738x1662, from page 6, matched via caption page 5)
+2026-07-19 21:50:17,358 - INFO - Extracted figure → Figure27.png (1929x415, from page 9, matched via caption page 8)
+2026-07-19 21:50:17,395 - INFO - Extracted figure → Figure30.png (1890x1036, from page 9, matched via caption page 7)
+2026-07-19 21:50:17,396 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-20334-6/10.1038_s41467-020-20334-6.pdf
+2026-07-19 21:50:24,352 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-20334-6/10.1038_s41467-020-20334-6.pdf
+2026-07-19 21:50:31,505 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-20334-6/10.1038_s41467-020-20334-6.pdf
+2026-07-19 21:51:48,808 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:51:56,813 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:52:00,183 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:52:00,641 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:52:00,716 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:52:04,367 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:52:08,468 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:52:11,196 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:52:16,705 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:52:17,358 - INFO - Extracted figure → Figure1.png (1894x872, from page 3, matched via caption page 3)
+2026-07-19 21:52:17,415 - INFO - Extracted figure → Figure2.png (2033x1081, from page 4, matched via caption page 3)
+2026-07-19 21:52:17,486 - INFO - Extracted figure → Figure3.png (1999x1347, from page 6, matched via caption page 6)
+2026-07-19 21:52:17,511 - INFO - Extracted figure → Figure4.png (1628x727, from page 7, matched via caption page 7)
+2026-07-19 21:52:17,523 - INFO - Extracted figure → Figure5.png (832x491, from page 8, matched via caption page 8)
+2026-07-19 21:52:17,606 - INFO - Extracted figure → Figure6.png (1894x1889, from page 9, matched via caption page 9)
+2026-07-19 21:52:17,670 - INFO - Extracted figure → Figure7.png (1948x1451, from page 11, matched via caption page 11)
+2026-07-19 21:52:17,734 - INFO - Extracted figure → Figure8.png (1967x1633, from page 13, matched via caption page 13)
+2026-07-19 21:52:17,793 - INFO - Extracted figure → Figure9.png (1870x1345, from page 14, matched via caption page 14)
+2026-07-19 21:52:17,811 - INFO - Extracted figure → Figure10.png (1280x668, from page 17, matched via caption page 17)
+2026-07-19 21:52:17,969 - INFO - Extracted figure → Figure11.png (1846x1482, from page 19, matched via caption page 19)
+2026-07-19 21:52:18,103 - INFO - Extracted figure → Figure12.png (1838x2005, from page 22, matched via caption page 22)
+2026-07-19 21:52:18,211 - INFO - Extracted figure → Figure13.png (1447x1195, from page 23, matched via caption page 23)
+2026-07-19 21:52:18,320 - INFO - Extracted figure → Figure14.png (1936x1640, from page 26, matched via caption page 26)
+2026-07-19 21:52:18,408 - INFO - Extracted figure → Figure15.png (1966x1653, from page 28, matched via caption page 28)
+2026-07-19 21:52:18,472 - INFO - Extracted figure → Figure16.png (1999x1352, from page 29, matched via caption page 29)
+2026-07-19 21:52:18,556 - INFO - Extracted figure → Figure17.png (1855x1856, from page 31, matched via caption page 31)
+2026-07-19 21:52:18,676 - INFO - Extracted figure → Figure18.png (1842x2116, from page 33, matched via caption page 32)
+2026-07-19 21:52:18,719 - INFO - Extracted figure → Figure19.png (1891x1274, from page 35, matched via caption page 35)
+2026-07-19 21:52:18,720 - INFO - Extracted 19 figure(s) from openalex_LMB_pdf/10.1007_s40820-022-00844-2/10.1007_s40820-022-00844-2.pdf
+2026-07-19 21:52:22,316 - INFO - Extracted 19 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00844-2/10.1007_s40820-022-00844-2.pdf
+2026-07-19 21:52:25,958 - INFO - Extracted 19 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00844-2/10.1007_s40820-022-00844-2.pdf
+2026-07-19 21:52:53,190 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:52:58,701 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:52:59,848 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:52:59,848 - INFO - VLM extracted 0 series from Figure8.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:52:59,929 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:53:06,985 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:53:06,987 - INFO - VLM extracted 1 series from Figure12.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:53:07,046 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:53:13,536 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:53:13,537 - INFO - VLM extracted 1 series from Figure14.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:53:49,025 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:53:49,589 - INFO - Extracted figure → Figure1.png (1353x736, from page 11, matched via caption page 11)
+2026-07-19 21:53:49,607 - INFO - Extracted figure → Figure2.png (779x1178, from page 19, matched via caption page 19)
+2026-07-19 21:53:49,633 - INFO - Extracted figure → Figure3.png (944x840, from page 29, matched via caption page 29)
+2026-07-19 21:53:49,656 - INFO - Extracted figure → Figure4.png (1180x465, from page 35, matched via caption page 35)
+2026-07-19 21:53:49,694 - INFO - Extracted figure → Figure5.png (1559x769, from page 38, matched via caption page 38)
+2026-07-19 21:53:49,712 - INFO - Extracted figure → Figure6.png (629x657, from page 40, matched via caption page 40)
+2026-07-19 21:53:49,747 - INFO - Extracted figure → Figure7.png (1353x734, from page 42, matched via caption page 42)
+2026-07-19 21:53:49,823 - INFO - Extracted figure → Figure8.png (1299x937, from page 45, matched via caption page 45)
+2026-07-19 21:53:49,875 - INFO - Extracted figure → Figure9.png (1353x773, from page 47, matched via caption page 47)
+2026-07-19 21:53:49,883 - INFO - Extracted figure → Figure10.png (629x524, from page 49, matched via caption page 49)
+2026-07-19 21:53:49,932 - INFO - Extracted figure → Figure11.png (1353x959, from page 51, matched via caption page 51)
+2026-07-19 21:53:49,974 - INFO - Extracted figure → Figure12.png (1353x768, from page 58, matched via caption page 58)
+2026-07-19 21:53:49,991 - INFO - Extracted figure → Figure13.png (629x809, from page 62, matched via caption page 62)
+2026-07-19 21:53:50,032 - INFO - Extracted figure → Figure14.png (1353x1045, from page 67, matched via caption page 67)
+2026-07-19 21:53:50,068 - INFO - Extracted figure → Figure15.png (1353x765, from page 70, matched via caption page 70)
+2026-07-19 21:53:50,138 - INFO - Extracted figure → Figure16.png (1353x1084, from page 72, matched via caption page 72)
+2026-07-19 21:53:50,156 - INFO - Extracted figure → Figure17.png (629x660, from page 75, matched via caption page 74)
+2026-07-19 21:53:50,195 - INFO - Extracted figure → Figure18.png (1353x698, from page 78, matched via caption page 78)
+2026-07-19 21:53:50,228 - INFO - Extracted figure → Figure19.png (1353x799, from page 80, matched via caption page 80)
+2026-07-19 21:53:50,247 - INFO - Extracted figure → Figure20.png (944x758, from page 87, matched via caption page 87)
+2026-07-19 21:53:50,289 - INFO - Extracted figure → Figure21.png (1353x1007, from page 89, matched via caption page 89)
+2026-07-19 21:53:50,386 - INFO - Extracted figure → Figure22.png (1487x1223, from page 91, matched via caption page 91)
+2026-07-19 21:53:50,438 - INFO - Extracted figure → Figure23.png (1180x1089, from page 94, matched via caption page 94)
+2026-07-19 21:53:50,453 - INFO - Extracted figure → Figure24.png (884x466, from page 99, matched via caption page 98)
+2026-07-19 21:53:50,485 - INFO - Extracted figure → Figure25.png (1353x390, from page 100, matched via caption page 100)
+2026-07-19 21:53:50,500 - INFO - Extracted figure → Figure26.png (872x372, from page 104, matched via caption page 104)
+2026-07-19 21:53:50,527 - INFO - Extracted figure → Figure27.png (1353x605, from page 105, matched via caption page 105)
+2026-07-19 21:53:50,547 - INFO - Extracted figure → Figure28.png (629x940, from page 107, matched via caption page 107)
+2026-07-19 21:53:50,594 - INFO - Extracted figure → Figure29.png (1353x1183, from page 111, matched via caption page 111)
+2026-07-19 21:53:50,604 - INFO - Extracted figure → Figure30.png (527x526, from page 117, matched via caption page 116)
+2026-07-19 21:53:50,620 - INFO - Extracted figure → Figure31.png (831x461, from page 120, matched via caption page 120)
+2026-07-19 21:53:50,655 - INFO - Extracted figure → Figure32.png (1353x703, from page 121, matched via caption page 121)
+2026-07-19 21:53:50,716 - INFO - Extracted figure → Figure33.png (1353x864, from page 124, matched via caption page 124)
+2026-07-19 21:53:50,762 - INFO - Extracted figure → Figure34.png (1180x624, from page 127, matched via caption page 127)
+2026-07-19 21:53:50,793 - INFO - Extracted figure → Figure35.png (629x746, from page 128, matched via caption page 128)
+2026-07-19 21:53:50,795 - INFO - Extracted 35 figure(s) from openalex_LMB_pdf/10.1021_acs.chemrev.1c00838/10.1021_acs.chemrev.1c00838.pdf
+2026-07-19 21:53:57,625 - INFO - Extracted 35 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.1c00838/10.1021_acs.chemrev.1c00838.pdf
+2026-07-19 21:54:04,575 - INFO - Extracted 35 caption(s) from openalex_LMB_pdf/10.1021_acs.chemrev.1c00838/10.1021_acs.chemrev.1c00838.pdf
+2026-07-19 21:55:47,070 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:56:00,784 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:56:02,208 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:03,376 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:03,376 - INFO - VLM extracted 10 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:56:03,399 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:56:20,956 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:56:22,218 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:23,344 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:23,345 - INFO - VLM extracted 20 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:56:23,366 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:56:33,620 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:56:34,737 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:35,851 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:35,852 - INFO - VLM extracted 10 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:56:35,875 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:56:45,600 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:56:46,739 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:47,921 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:56:47,921 - INFO - VLM extracted 9 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:56:47,943 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:56:58,232 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:56:59,390 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:00,516 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:00,516 - INFO - VLM extracted 8 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:00,537 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:04,847 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:05,435 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:06,071 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:07,274 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:07,275 - INFO - VLM extracted 1 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:07,296 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:16,051 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:17,226 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:23,150 - INFO - VLM extracted 3 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:23,172 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:31,983 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:33,182 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:57:33,183 - INFO - VLM extracted 4 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:33,206 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:43,453 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:43,455 - INFO - VLM extracted 3 series from Figure7.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:43,479 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:49,538 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:49,539 - INFO - VLM extracted 4 series from Figure8.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:49,562 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:57:53,970 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:57:53,971 - INFO - VLM extracted 2 series from Figure9.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:57:53,981 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:04,140 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:58:04,141 - INFO - VLM extracted 14 series from Figure10.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:58:04,165 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:24,038 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:58:24,039 - INFO - VLM extracted 6 series from Figure11.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:58:24,060 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:35,065 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:58:35,065 - ERROR - Could not parse VLM JSON response for openalex_LMB_image/10.1021_acs.chemrev.1c00838/Figure15.png. First 500 chars: ```json
+{
+  "metadata": {
+    "cycling_conditions": {
+      "C_rate": [0.1 C, 0.2 C, 0.5 C, 1 C, 2 C],
+      "voltage_range": "<string>",
+      "temperature": "Room-temperature"
+    },
+    "electrolyte_details": {
+      "solvents": [],
+      "salts": [{"name": "NaTFSI", "concentration": ""}],
+      "additives": []
+    }
+  },
+  "axes": {
+    "x_label": "Cycle number",
+    "x_unit": "",
+    "y_label": "Capacity / mAh g⁻¹",
+    "y_unit": "mAh g⁻¹"
+  },
+  "series": [
+    {
+      "label": "Bare separ
+2026-07-19 21:58:35,092 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:48,995 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:58:50,576 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 21:58:50,576 - INFO - VLM extracted 4 series from Figure16.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:58:50,596 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:53,685 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:58:53,686 - INFO - VLM extracted 3 series from Figure17.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:58:53,708 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 21:58:58,468 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 21:59:01,164 - INFO - VLM extracted 0 series from Figure23.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 21:59:04,176 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:59:04,389 - INFO - Extracted figure → Figure1.png (949x943, from page 2, matched via caption page 2)
+2026-07-19 21:59:04,400 - INFO - Extracted figure → Figure2.png (950x504, from page 3, matched via caption page 3)
+2026-07-19 21:59:04,457 - INFO - Extracted figure → Figure3.png (1800x1891, from page 5, matched via caption page 5)
+2026-07-19 21:59:04,466 - INFO - Extracted figure → Figure4.png (950x418, from page 6, matched via caption page 6)
+2026-07-19 21:59:04,487 - INFO - Extracted figure → Figure5.png (950x870, from page 7, matched via caption page 7)
+2026-07-19 21:59:04,494 - INFO - Extracted figure → Figure6.png (950x370, from page 7, matched via caption page 7)
+2026-07-19 21:59:04,568 - INFO - Extracted figure → Figure7.png (1800x1686, from page 8, matched via caption page 8)
+2026-07-19 21:59:04,593 - INFO - Extracted figure → Figure8.png (950x1250, from page 10, matched via caption page 10)
+2026-07-19 21:59:04,600 - INFO - Extracted figure → Figure9.png (1300x350, from page 11, matched via caption page 11)
+2026-07-19 21:59:04,600 - INFO - Extracted 9 figure(s) from openalex_LMB_pdf/10.1038_s41545-021-00127-0/10.1038_s41545-021-00127-0.pdf
+2026-07-19 21:59:05,365 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1038_s41545-021-00127-0/10.1038_s41545-021-00127-0.pdf
+2026-07-19 21:59:06,116 - INFO - Extracted 9 caption(s) from openalex_LMB_pdf/10.1038_s41545-021-00127-0/10.1038_s41545-021-00127-0.pdf
+2026-07-19 21:59:20,304 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:59:20,672 - INFO - Extracted figure → Figure1.png (750x327, from page 2, matched via caption page 2)
+2026-07-19 21:59:20,679 - INFO - Extracted figure → Figure2.png (718x536, from page 3, matched via caption page 2)
+2026-07-19 21:59:20,714 - INFO - Extracted figure → Figure3.png (1742x403, from page 5, matched via caption page 5)
+2026-07-19 21:59:20,720 - INFO - Extracted figure → Figure4.png (1186x438, from page 6, matched via caption page 6)
+2026-07-19 21:59:20,727 - INFO - Extracted figure → Figure5.png (718x535, from page 3, matched via caption page 2)
+2026-07-19 21:59:20,740 - INFO - Extracted figure → Figure8.png (1452x592, from page 3, matched via caption page 4)
+2026-07-19 21:59:20,760 - INFO - Extracted figure → Figure9.png (708x500, from page 3, matched via caption page 4)
+2026-07-19 21:59:20,765 - INFO - Extracted figure → Figure10.png (720x537, from page 3, matched via caption page 4)
+2026-07-19 21:59:20,772 - INFO - Extracted figure → Figure11.png (728x528, from page 5, matched via caption page 4)
+2026-07-19 21:59:20,778 - INFO - Extracted figure → Figure12.png (729x530, from page 5, matched via caption page 4)
+2026-07-19 21:59:20,833 - INFO - Extracted figure → Figure15.png (1744x411, from page 5, matched via caption page 4)
+2026-07-19 21:59:20,838 - INFO - Extracted figure → Figure16.png (731x533, from page 5, matched via caption page 4)
+2026-07-19 21:59:20,845 - INFO - Extracted figure → Figure18.png (720x525, from page 5, matched via caption page 5)
+2026-07-19 21:59:20,858 - INFO - Extracted figure → Figure20.png (523x390, from page 7, matched via caption page 7)
+2026-07-19 21:59:20,858 - INFO - Extracted 14 figure(s) from openalex_LMB_pdf/10.1038_s41467-020-14748-5/10.1038_s41467-020-14748-5.pdf
+2026-07-19 21:59:21,297 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-14748-5/10.1038_s41467-020-14748-5.pdf
+2026-07-19 21:59:21,857 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-020-14748-5/10.1038_s41467-020-14748-5.pdf
+2026-07-19 21:59:35,580 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 21:59:35,897 - INFO - Extracted figure → Figure1.png (1744x1669, from page 3, matched via caption page 3)
+2026-07-19 21:59:35,900 - INFO - Extracted figure → Figure2.png (500x366, from page 5, matched via caption page 5)
+2026-07-19 21:59:35,903 - INFO - Extracted figure → Figure3.png (523x391, from page 8, matched via caption page 8)
+2026-07-19 21:59:36,015 - INFO - Extracted figure → Figure4.png (2031x945, from page 9, matched via caption page 9)
+2026-07-19 21:59:36,019 - INFO - Extracted figure → Figure5.png (578x426, from page 10, matched via caption page 10)
+2026-07-19 21:59:36,019 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1007_s40820-021-00612-8/10.1007_s40820-021-00612-8.pdf
+2026-07-19 21:59:37,015 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00612-8/10.1007_s40820-021-00612-8.pdf
+2026-07-19 21:59:37,892 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00612-8/10.1007_s40820-021-00612-8.pdf
+2026-07-19 22:00:49,949 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:00:57,065 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:00,545 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:00,546 - INFO - VLM extracted 0 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:00,556 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:04,217 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:05,359 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:06,486 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:07,099 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:07,099 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:07,109 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:09,674 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:10,914 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:12,117 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:13,142 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:13,142 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:13,152 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:15,935 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:16,725 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:17,851 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:18,568 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:18,568 - INFO - VLM extracted 0 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:18,579 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:22,683 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:23,893 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:25,224 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:26,352 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:26,352 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:26,364 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:29,830 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:30,959 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:32,059 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:33,212 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:33,212 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:33,223 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:01:36,444 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:01:37,717 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:38,227 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:38,734 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:01:38,735 - INFO - VLM extracted 2 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:01:45,002 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:01:45,386 - INFO - Extracted figure → Figure1.png (672x541, from page 2, matched via caption page 1)
+2026-07-19 22:01:45,395 - INFO - Extracted figure → Figure2.png (466x300, from page 2, matched via caption page 2)
+2026-07-19 22:01:45,405 - INFO - Extracted figure → Figure3.png (460x400, from page 3, matched via caption page 3)
+2026-07-19 22:01:45,408 - INFO - Extracted figure → Figure4.png (407x307, from page 3, matched via caption page 3)
+2026-07-19 22:01:45,412 - INFO - Extracted figure → Figure5.png (459x312, from page 3, matched via caption page 3)
+2026-07-19 22:01:45,423 - INFO - Extracted figure → Figure6.png (839x269, from page 4, matched via caption page 4)
+2026-07-19 22:01:45,425 - INFO - Extracted figure → Figure7.png (317x274, from page 4, matched via caption page 4)
+2026-07-19 22:01:45,427 - INFO - Extracted figure → Figure8.png (331x284, from page 4, matched via caption page 4)
+2026-07-19 22:01:45,438 - INFO - Extracted figure → Figure9.png (803x317, from page 4, matched via caption page 4)
+2026-07-19 22:01:45,452 - INFO - Extracted figure → Figure10.png (728x490, from page 5, matched via caption page 5)
+2026-07-19 22:01:45,478 - INFO - Extracted figure → Figure11.png (551x503, from page 6, matched via caption page 6)
+2026-07-19 22:01:45,488 - INFO - Extracted figure → Figure12.png (736x433, from page 6, matched via caption page 6)
+2026-07-19 22:01:45,501 - INFO - Extracted figure → Figure13.png (783x211, from page 6, matched via caption page 6)
+2026-07-19 22:01:45,509 - INFO - Extracted figure → Figure14.png (783x292, from page 5, matched via caption page 6)
+2026-07-19 22:01:45,524 - INFO - Extracted figure → Figure15.png (715x517, from page 7, matched via caption page 7)
+2026-07-19 22:01:45,533 - INFO - Extracted figure → Figure16.png (769x274, from page 8, matched via caption page 8)
+2026-07-19 22:01:45,546 - INFO - Extracted figure → Figure17.png (891x247, from page 8, matched via caption page 8)
+2026-07-19 22:01:45,556 - INFO - Extracted figure → Figure18.png (785x243, from page 7, matched via caption page 7)
+2026-07-19 22:01:45,566 - INFO - Extracted figure → Figure19.png (489x330, from page 9, matched via caption page 9)
+2026-07-19 22:01:45,569 - INFO - Extracted figure → Figure20.png (515x208, from page 9, matched via caption page 9)
+2026-07-19 22:01:45,584 - INFO - Extracted figure → Figure21.png (784x622, from page 8, matched via caption page 9)
+2026-07-19 22:01:45,595 - INFO - Extracted figure → Figure22.png (547x238, from page 10, matched via caption page 9)
+2026-07-19 22:01:45,602 - INFO - Extracted figure → Figure23.png (687x242, from page 10, matched via caption page 10)
+2026-07-19 22:01:45,608 - INFO - Extracted figure → Figure24.png (357x333, from page 10, matched via caption page 10)
+2026-07-19 22:01:45,622 - INFO - Extracted figure → Figure25.png (597x388, from page 10, matched via caption page 10)
+2026-07-19 22:01:45,649 - INFO - Extracted figure → Figure26.png (895x706, from page 11, matched via caption page 11)
+2026-07-19 22:01:45,658 - INFO - Extracted figure → Figure27.png (858x482, from page 12, matched via caption page 12)
+2026-07-19 22:01:45,679 - INFO - Extracted figure → Figure28.png (815x429, from page 12, matched via caption page 12)
+2026-07-19 22:01:45,684 - INFO - Extracted figure → Figure29.png (823x215, from page 13, matched via caption page 13)
+2026-07-19 22:01:45,696 - INFO - Extracted figure → Figure30.png (1053x259, from page 13, matched via caption page 13)
+2026-07-19 22:01:45,715 - INFO - Extracted figure → Figure31.png (1061x268, from page 13, matched via caption page 13)
+2026-07-19 22:01:45,742 - INFO - Extracted figure → Figure32.png (852x796, from page 14, matched via caption page 13)
+2026-07-19 22:01:45,752 - INFO - Extracted figure → Figure33.png (999x248, from page 15, matched via caption page 14)
+2026-07-19 22:01:45,779 - INFO - Extracted figure → Figure34.png (1029x493, from page 15, matched via caption page 14)
+2026-07-19 22:01:45,803 - INFO - Extracted figure → Figure35.png (1654x672, from page 15, matched via caption page 14)
+2026-07-19 22:01:45,836 - INFO - Extracted figure → Figure36.png (1075x528, from page 16, matched via caption page 15)
+2026-07-19 22:01:45,854 - INFO - Extracted figure → Figure37.png (1654x467, from page 15, matched via caption page 14)
+2026-07-19 22:01:45,885 - INFO - Extracted figure → Figure38.png (1654x886, from page 16, matched via caption page 16)
+2026-07-19 22:01:45,885 - INFO - Extracted 38 figure(s) from openalex_LMB_pdf/10.55713_jmmm.v34i3.2084/10.55713_jmmm.v34i3.2084.pdf
+2026-07-19 22:01:46,675 - INFO - Extracted 38 caption(s) from openalex_LMB_pdf/10.55713_jmmm.v34i3.2084/10.55713_jmmm.v34i3.2084.pdf
+2026-07-19 22:01:47,367 - INFO - Extracted 38 caption(s) from openalex_LMB_pdf/10.55713_jmmm.v34i3.2084/10.55713_jmmm.v34i3.2084.pdf
+2026-07-19 22:03:49,951 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:04,232 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:04,233 - INFO - VLM extracted 2 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:04,244 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:07,714 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:08,778 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:09,303 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:09,904 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:09,904 - INFO - VLM extracted 0 series from Figure9.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:09,918 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:13,686 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:13,687 - INFO - VLM extracted 3 series from Figure14.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:13,696 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:29,236 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:29,237 - INFO - VLM extracted 6 series from Figure16.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:29,247 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:33,114 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:33,720 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:34,884 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:35,975 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:35,976 - INFO - VLM extracted 0 series from Figure18.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:35,989 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:39,093 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:40,321 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:41,448 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:42,506 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:42,506 - INFO - VLM extracted 0 series from Figure18.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:42,522 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:45,660 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:46,815 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:47,993 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:49,231 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:49,231 - INFO - VLM extracted 0 series from Figure18.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:49,244 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:52,609 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:52,610 - INFO - VLM extracted 2 series from Figure22.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:52,620 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:04:58,026 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:04:59,266 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:04:59,267 - INFO - VLM extracted 2 series from Figure27.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:04:59,283 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:04,353 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:05,717 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:05:05,718 - INFO - VLM extracted 2 series from Figure27.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:05,734 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:11,312 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:11,826 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:05:11,826 - INFO - VLM extracted 2 series from Figure27.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:11,841 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:16,292 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:16,828 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:05:16,829 - INFO - VLM extracted 1 series from Figure27.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:16,841 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:28,827 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:28,828 - INFO - VLM extracted 4 series from Figure29.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:28,844 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:44,480 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:44,482 - INFO - VLM extracted 6 series from Figure32.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:44,497 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:05:53,416 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:05:53,418 - INFO - VLM extracted 4 series from Figure32.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:05:53,433 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:06:14,633 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:06:14,633 - ERROR - Could not parse VLM JSON response for openalex_LMB_image/10.55713_jmmm.v34i3.2084/Figure32.png. First 500 chars: ```json
+{
+  "metadata": {
+    "cycling_conditions": {
+      "C_rate": [0.1, 0.2, 0.5, 1.0, 2.0, 3.0] A g⁻¹ (variable rate),
+      "voltage_range": "<unknown>",
+      "temperature": "<unknown>"
+    },
+    "electrolyte_details": {
+      "solvents": [],
+      "salts": [],
+      "additives": []
+    }
+  },
+  "axes": {
+    "x_label": "Cycle number",
+    "x_unit": "",
+    "y_label": "Specific capacity (mAh g⁻¹)",
+    "y_unit": ""
+  },
+  "series": [
+    {
+      "label": "FeVO charge",
+      "data_points
+2026-07-19 22:06:14,756 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:06:18,781 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:06:19,920 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:21,086 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:21,674 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:21,674 - INFO - VLM extracted 0 series from Figure36.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:06:21,692 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:06:25,488 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:06:26,718 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:27,742 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:28,356 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:06:28,356 - INFO - VLM extracted 0 series from Figure36.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:06:37,405 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:06:37,792 - INFO - Extracted figure → Figure1.png (1350x1059, from page 2, matched via caption page 2)
+2026-07-19 22:06:37,843 - INFO - Extracted figure → Figure2.png (1888x1046, from page 4, matched via caption page 3)
+2026-07-19 22:06:37,917 - INFO - Extracted figure → Figure3.png (1898x1576, from page 6, matched via caption page 5)
+2026-07-19 22:06:37,926 - INFO - Extracted figure → Figure4.png (672x510, from page 8, matched via caption page 6)
+2026-07-19 22:06:37,959 - INFO - Extracted figure → Figure12.png (1806x1052, from page 5, matched via caption page 3)
+2026-07-19 22:06:37,960 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1038_s41467-024-53800-6/10.1038_s41467-024-53800-6.pdf
+2026-07-19 22:06:42,550 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-024-53800-6/10.1038_s41467-024-53800-6.pdf
+2026-07-19 22:06:47,086 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-024-53800-6/10.1038_s41467-024-53800-6.pdf
+2026-07-19 22:07:14,864 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:07:15,175 - INFO - Extracted figure → Figure1.png (1331x953, from page 4, matched via caption page 5)
+2026-07-19 22:07:15,183 - INFO - Extracted figure → Figure2.png (1360x435, from page 6, matched via caption page 6)
+2026-07-19 22:07:15,198 - INFO - Extracted figure → Figure3.png (1360x758, from page 9, matched via caption page 9)
+2026-07-19 22:07:15,215 - INFO - Extracted figure → Figure4.png (899x1174, from page 12, matched via caption page 12)
+2026-07-19 22:07:15,273 - INFO - Extracted figure → Figure5.png (1426x1269, from page 22, matched via caption page 22)
+2026-07-19 22:07:15,310 - INFO - Extracted figure → Figure6.png (1387x795, from page 24, matched via caption page 24)
+2026-07-19 22:07:15,369 - INFO - Extracted figure → Figure7.png (1448x1508, from page 25, matched via caption page 25)
+2026-07-19 22:07:15,417 - INFO - Extracted figure → Figure8.png (1373x882, from page 30, matched via caption page 30)
+2026-07-19 22:07:15,457 - INFO - Extracted figure → Figure9.png (1373x692, from page 32, matched via caption page 32)
+2026-07-19 22:07:15,482 - INFO - Extracted figure → Figure10.png (1294x996, from page 35, matched via caption page 35)
+2026-07-19 22:07:15,482 - INFO - Extracted 10 figure(s) from openalex_LMB_pdf/10.1002_smll.202200550/10.1002_smll.202200550.pdf
+2026-07-19 22:07:16,867 - INFO - Extracted 10 caption(s) from openalex_LMB_pdf/10.1002_smll.202200550/10.1002_smll.202200550.pdf
+2026-07-19 22:07:18,150 - INFO - Extracted 10 caption(s) from openalex_LMB_pdf/10.1002_smll.202200550/10.1002_smll.202200550.pdf
+2026-07-19 22:07:29,711 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:07:29,811 - INFO - Extracted figure → Figure1.png (423x399, from page 4, matched via caption page 4)
+2026-07-19 22:07:29,813 - INFO - Extracted figure → Figure2.png (439x356, from page 5, matched via caption page 5)
+2026-07-19 22:07:29,828 - INFO - Extracted figure → Figure3.png (1378x530, from page 7, matched via caption page 7)
+2026-07-19 22:07:29,834 - INFO - Extracted figure → Figure4.png (599x372, from page 8, matched via caption page 8)
+2026-07-19 22:07:29,834 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1007_s40820-021-00733-0/10.1007_s40820-021-00733-0.pdf
+2026-07-19 22:07:30,616 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00733-0/10.1007_s40820-021-00733-0.pdf
+2026-07-19 22:07:31,283 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1007_s40820-021-00733-0/10.1007_s40820-021-00733-0.pdf
+2026-07-19 22:08:16,407 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:18,458 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:18,459 - INFO - VLM extracted 0 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:18,466 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:20,362 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:20,363 - INFO - VLM extracted 0 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:20,369 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:24,249 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:25,606 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:26,732 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:26,733 - INFO - VLM extracted 1 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:26,742 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:33,475 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:34,620 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:36,076 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:36,076 - INFO - VLM extracted 2 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:36,088 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:39,957 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:40,512 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:41,683 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:41,684 - INFO - VLM extracted 1 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:41,695 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:47,949 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:49,165 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:49,773 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:49,773 - INFO - VLM extracted 2 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:49,786 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:08:53,694 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:08:55,099 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:56,224 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:08:56,225 - INFO - VLM extracted 1 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:08:56,243 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:09:00,397 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:09:00,398 - INFO - VLM extracted 3 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:09:07,940 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:09:08,038 - INFO - Extracted figure → Figure1.png (709x1103, from page 4, matched via caption page 3)
+2026-07-19 22:09:08,112 - INFO - Extracted figure → Figure2.png (1772x1359, from page 3, matched via caption page 2)
+2026-07-19 22:09:08,133 - INFO - Extracted figure → Figure3.png (969x695, from page 4, matched via caption page 4)
+2026-07-19 22:09:08,227 - INFO - Extracted figure → Figure4.png (1500x1162, from page 6, matched via caption page 6)
+2026-07-19 22:09:08,249 - INFO - Extracted figure → Figure5.png (473x784, from page 7, matched via caption page 7)
+2026-07-19 22:09:08,267 - INFO - Extracted figure → Figure6.png (969x557, from page 7, matched via caption page 7)
+2026-07-19 22:09:08,329 - INFO - Extracted figure → Figure7.png (1500x859, from page 8, matched via caption page 8)
+2026-07-19 22:09:08,374 - INFO - Extracted figure → Figure8.png (1772x1200, from page 10, matched via caption page 9)
+2026-07-19 22:09:08,374 - INFO - Extracted 8 figure(s) from openalex_LMB_pdf/10.1007_s12209-019-00231-w/10.1007_s12209-019-00231-w.pdf
+2026-07-19 22:09:08,798 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1007_s12209-019-00231-w/10.1007_s12209-019-00231-w.pdf
+2026-07-19 22:09:09,324 - INFO - Extracted 8 caption(s) from openalex_LMB_pdf/10.1007_s12209-019-00231-w/10.1007_s12209-019-00231-w.pdf
+2026-07-19 22:09:18,331 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:09:18,520 - INFO - Extracted figure → Figure1.png (2000x1600, from page 2, matched via caption page 2)
+2026-07-19 22:09:18,606 - INFO - Extracted figure → Figure2.png (2000x1645, from page 3, matched via caption page 3)
+2026-07-19 22:09:18,707 - INFO - Extracted figure → Figure3.png (2000x1653, from page 6, matched via caption page 4)
+2026-07-19 22:09:18,770 - INFO - Extracted figure → Figure4.png (2000x1495, from page 4, matched via caption page 3)
+2026-07-19 22:09:18,841 - INFO - Extracted figure → Figure5.png (2000x1697, from page 7, matched via caption page 6)
+2026-07-19 22:09:18,972 - INFO - Extracted figure → Figure6.png (2000x1562, from page 5, matched via caption page 3)
+2026-07-19 22:09:18,973 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-023-41778-6/10.1038_s41467-023-41778-6.pdf
+2026-07-19 22:09:19,389 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-41778-6/10.1038_s41467-023-41778-6.pdf
+2026-07-19 22:09:19,911 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-023-41778-6/10.1038_s41467-023-41778-6.pdf
+2026-07-19 22:09:41,226 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:09:50,917 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:09:52,341 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:09:53,672 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:09:57,847 - INFO - VLM extracted 4 series from Figure1.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:09:57,922 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:10:15,613 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:10:16,815 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:10:16,815 - INFO - VLM extracted 4 series from Figure3.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:10:16,884 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:10:24,102 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:10:25,191 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:10:25,192 - INFO - VLM extracted 3 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:10:28,111 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:10:28,308 - INFO - Extracted figure → Figure1.png (1772x1792, from page 4, matched via caption page 4)
+2026-07-19 22:10:28,400 - INFO - Extracted figure → Figure2.png (2008x1037, from page 5, matched via caption page 5)
+2026-07-19 22:10:28,515 - INFO - Extracted figure → Figure3.png (2008x1519, from page 7, matched via caption page 7)
+2026-07-19 22:10:28,590 - INFO - Extracted figure → Figure4.png (2008x901, from page 8, matched via caption page 8)
+2026-07-19 22:10:28,590 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.546728/10.3389_fchem.2020.546728.pdf
+2026-07-19 22:10:29,144 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.546728/10.3389_fchem.2020.546728.pdf
+2026-07-19 22:10:29,801 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.546728/10.3389_fchem.2020.546728.pdf
+2026-07-19 22:10:47,122 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:10:57,592 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:10:57,593 - INFO - VLM extracted 2 series from Figure2.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:10:57,632 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:11:06,178 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:11:07,402 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:11:08,630 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:11:09,859 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:11:11,395 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:11:12,480 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-19 22:11:12,480 - INFO - VLM extracted 3 series from Figure4.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:11:16,496 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:11:16,595 - INFO - Extracted figure → Figure1.png (1120x840, from page 3, matched via caption page 2)
+2026-07-19 22:11:16,612 - INFO - Extracted figure → Figure2.png (818x635, from page 6, matched via caption page 4)
+2026-07-19 22:11:16,634 - INFO - Extracted figure → Figure3.png (1386x462, from page 8, matched via caption page 8)
+2026-07-19 22:11:16,660 - INFO - Extracted figure → Figure4.png (945x700, from page 13, matched via caption page 13)
+2026-07-19 22:11:16,661 - INFO - Extracted 4 figure(s) from openalex_LMB_pdf/10.1016_j.energy.2022.126408/10.1016_j.energy.2022.126408.pdf
+2026-07-19 22:11:17,461 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1016_j.energy.2022.126408/10.1016_j.energy.2022.126408.pdf
+2026-07-19 22:11:18,372 - INFO - Extracted 4 caption(s) from openalex_LMB_pdf/10.1016_j.energy.2022.126408/10.1016_j.energy.2022.126408.pdf
+2026-07-19 22:11:25,419 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:11:25,898 - INFO - Extracted figure → Figure1.png (632x402, from page 7, matched via caption page 6)
+2026-07-19 22:11:25,911 - INFO - Extracted figure → Figure2.png (777x552, from page 7, matched via caption page 7)
+2026-07-19 22:11:25,917 - INFO - Extracted figure → Figure3.png (722x553, from page 9, matched via caption page 11)
+2026-07-19 22:11:25,937 - INFO - Extracted figure → Figure4.png (1365x463, from page 13, matched via caption page 13)
+2026-07-19 22:11:25,944 - INFO - Extracted figure → Figure5.png (422x331, from page 16, matched via caption page 14)
+2026-07-19 22:11:26,019 - INFO - Extracted figure → Figure7.png (1230x809, from page 23, matched via caption page 23)
+2026-07-19 22:11:26,027 - INFO - Extracted figure → Figure8.png (394x356, from page 26, matched via caption page 26)
+2026-07-19 22:11:26,031 - INFO - Extracted figure → Figure9.png (320x531, from page 26, matched via caption page 27)
+2026-07-19 22:11:26,049 - INFO - Extracted figure → Figure10.png (866x240, from page 32, matched via caption page 30)
+2026-07-19 22:11:26,059 - INFO - Extracted figure → Figure11.png (432x231, from page 32, matched via caption page 32)
+2026-07-19 22:11:26,071 - INFO - Extracted figure → Figure12.png (911x390, from page 34, matched via caption page 34)
+2026-07-19 22:11:26,077 - INFO - Extracted figure → Figure15.png (426x340, from page 43, matched via caption page 42)
+2026-07-19 22:11:26,087 - INFO - Extracted figure → Figure16.png (428x669, from page 43, matched via caption page 45)
+2026-07-19 22:11:26,109 - INFO - Extracted figure → Figure17.png (1533x804, from page 51, matched via caption page 49)
+2026-07-19 22:11:26,133 - INFO - Extracted figure → Figure18.png (1637x333, from page 52, matched via caption page 52)
+2026-07-19 22:11:26,136 - INFO - Extracted figure → Figure20.png (447x383, from page 59, matched via caption page 58)
+2026-07-19 22:11:26,143 - INFO - Extracted figure → Figure25.png (694x447, from page 80, matched via caption page 79)
+2026-07-19 22:11:26,149 - INFO - Extracted figure → Figure26.png (692x446, from page 80, matched via caption page 81)
+2026-07-19 22:11:26,159 - INFO - Extracted figure → Figure27.png (717x539, from page 85, matched via caption page 85)
+2026-07-19 22:11:26,185 - INFO - Extracted figure → Figure28.png (732x1072, from page 86, matched via caption page 85)
+2026-07-19 22:11:26,212 - INFO - Extracted figure → Figure29.png (949x772, from page 88, matched via caption page 88)
+2026-07-19 22:11:26,227 - INFO - Extracted figure → Figure30.png (517x708, from page 90, matched via caption page 89)
+2026-07-19 22:11:26,241 - INFO - Extracted figure → Figure31.png (697x555, from page 92, matched via caption page 92)
+2026-07-19 22:11:26,251 - INFO - Extracted figure → Figure32.png (608x440, from page 94, matched via caption page 94)
+2026-07-19 22:11:26,264 - INFO - Extracted figure → Figure33.png (518x480, from page 97, matched via caption page 96)
+2026-07-19 22:11:26,285 - INFO - Extracted figure → Figure34.png (1051x651, from page 98, matched via caption page 98)
+2026-07-19 22:11:26,314 - INFO - Extracted figure → Figure35.png (845x1075, from page 99, matched via caption page 98)
+2026-07-19 22:11:26,351 - INFO - Extracted figure → Figure36.png (1115x1084, from page 101, matched via caption page 100)
+2026-07-19 22:11:26,428 - INFO - Extracted figure → Figure37.png (1446x1048, from page 102, matched via caption page 102)
+2026-07-19 22:11:26,451 - INFO - Extracted figure → Figure38.png (846x668, from page 104, matched via caption page 104)
+2026-07-19 22:11:26,472 - INFO - Extracted figure → Figure39.png (1178x780, from page 106, matched via caption page 105)
+2026-07-19 22:11:26,492 - INFO - Extracted figure → Figure40.png (850x399, from page 112, matched via caption page 112)
+2026-07-19 22:11:26,505 - INFO - Extracted figure → Figure41.png (554x385, from page 113, matched via caption page 113)
+2026-07-19 22:11:26,517 - INFO - Extracted figure → Figure42.png (1125x394, from page 114, matched via caption page 114)
+2026-07-19 22:11:26,542 - INFO - Extracted figure → Figure43.png (777x486, from page 114, matched via caption page 114)
+2026-07-19 22:11:26,543 - INFO - Extracted 35 figure(s) from openalex_LMB_pdf/10.1002_aenm.202303833/10.1002_aenm.202303833.pdf
+2026-07-19 22:11:32,451 - INFO - Extracted 43 caption(s) from openalex_LMB_pdf/10.1002_aenm.202303833/10.1002_aenm.202303833.pdf
+2026-07-19 22:11:38,213 - INFO - Extracted 43 caption(s) from openalex_LMB_pdf/10.1002_aenm.202303833/10.1002_aenm.202303833.pdf
+2026-07-19 22:12:00,012 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:12:00,230 - INFO - Extracted figure → Figure1.png (1637x1278, from page 3, matched via caption page 3)
+2026-07-19 22:12:00,279 - INFO - Extracted figure → Figure2.png (1978x1052, from page 5, matched via caption page 5)
+2026-07-19 22:12:00,294 - INFO - Extracted figure → Figure3.png (2031x1178, from page 8, matched via caption page 7)
+2026-07-19 22:12:00,393 - INFO - Extracted figure → Figure4.png (1938x1762, from page 10, matched via caption page 8)
+2026-07-19 22:12:00,464 - INFO - Extracted figure → Figure5.png (1868x1117, from page 11, matched via caption page 10)
+2026-07-19 22:12:00,464 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1007_s40820-022-00836-2/10.1007_s40820-022-00836-2.pdf
+2026-07-19 22:12:06,553 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00836-2/10.1007_s40820-022-00836-2.pdf
+2026-07-19 22:12:12,655 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1007_s40820-022-00836-2/10.1007_s40820-022-00836-2.pdf
+2026-07-19 22:13:59,423 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:13:59,623 - INFO - Extracted figure → Figure1.png (2008x1326, from page 4, matched via caption page 3)
+2026-07-19 22:13:59,671 - INFO - Extracted figure → Figure2.png (1535x1473, from page 3, matched via caption page 2)
+2026-07-19 22:13:59,671 - INFO - Extracted 2 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.00557/10.3389_fchem.2020.00557.pdf
+2026-07-19 22:14:00,137 - INFO - Extracted 2 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00557/10.3389_fchem.2020.00557.pdf
+2026-07-19 22:14:00,712 - INFO - Extracted 2 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00557/10.3389_fchem.2020.00557.pdf
+2026-07-19 22:14:10,179 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:14:10,554 - INFO - Extracted figure → Figure1.png (1850x1566, from page 3, matched via caption page 3)
+2026-07-19 22:14:10,671 - INFO - Extracted figure → Figure2.png (1991x1622, from page 6, matched via caption page 4)
+2026-07-19 22:14:10,824 - INFO - Extracted figure → Figure3.png (2000x1742, from page 8, matched via caption page 6)
+2026-07-19 22:14:10,901 - INFO - Extracted figure → Figure23.png (1936x1475, from page 7, matched via caption page 5)
+2026-07-19 22:14:10,905 - INFO - Extracted figure → Figure32.png (340x333, from page 7, matched via caption page 5)
+2026-07-19 22:14:10,905 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1038_s41467-022-32660-y/10.1038_s41467-022-32660-y.pdf
+2026-07-19 22:14:14,422 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-32660-y/10.1038_s41467-022-32660-y.pdf
+2026-07-19 22:14:17,929 - INFO - Extracted 7 caption(s) from openalex_LMB_pdf/10.1038_s41467-022-32660-y/10.1038_s41467-022-32660-y.pdf
+2026-07-19 22:15:45,024 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:15:45,811 - INFO - Extracted figure → Figure1.png (2047x2295, from page 3, matched via caption page 2)
+2026-07-19 22:15:45,946 - INFO - Extracted figure → Figure2.png (2006x2077, from page 6, matched via caption page 4)
+2026-07-19 22:15:46,043 - INFO - Extracted figure → Figure3.png (2034x2074, from page 8, matched via caption page 6)
+2026-07-19 22:15:46,126 - INFO - Extracted figure → Figure4.png (2006x2077, from page 6, matched via caption page 5)
+2026-07-19 22:15:46,184 - INFO - Extracted figure → Figure6.png (1321x1347, from page 9, matched via caption page 7)
+2026-07-19 22:15:46,254 - INFO - Extracted figure → Figure9.png (2024x1086, from page 4, matched via caption page 2)
+2026-07-19 22:15:46,254 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-024-45613-4/10.1038_s41467-024-45613-4.pdf
+2026-07-19 22:15:49,319 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-024-45613-4/10.1038_s41467-024-45613-4.pdf
+2026-07-19 22:15:52,370 - INFO - Extracted 6 caption(s) from openalex_LMB_pdf/10.1038_s41467-024-45613-4/10.1038_s41467-024-45613-4.pdf
+2026-07-19 22:16:35,495 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:16:40,854 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:16:40,855 - INFO - VLM extracted 0 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:16:40,880 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-19 22:16:46,042 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-19 22:16:46,043 - INFO - VLM extracted 0 series from Figure6.png (model: ollama_chat/qwen3.5:35b)
+2026-07-19 22:16:55,728 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-19 22:16:56,158 - INFO - Extracted figure → Figure1.png (1849x869, from page 2, matched via caption page 2)
+2026-07-19 22:16:56,228 - INFO - Extracted figure → Figure2.png (2032x560, from page 6, matched via caption page 6)
+2026-07-19 22:16:56,282 - INFO - Extracted figure → Figure3.png (1500x1407, from page 6, matched via caption page 5)
+2026-07-19 22:16:56,315 - INFO - Extracted figure → Figure4.png (969x970, from page 9, matched via caption page 8)
+2026-07-19 22:16:56,456 - INFO - Extracted figure → Figure5.png (2032x2186, from page 10, matched via caption page 10)
+2026-07-19 22:16:56,531 - INFO - Extracted figure → Figure6.png (2032x1191, from page 11, matched via caption page 11)
+2026-07-19 22:16:56,694 - INFO - Extracted figure → Figure7.png (2032x2073, from page 13, matched via caption page 13)
+2026-07-19 22:16:56,855 - INFO - Extracted figure → Figure8.png (1863x2599, from page 14, matched via caption page 15)
+2026-07-19 22:16:56,972 - INFO - Extracted figure → Figure9.png (2032x1486, from page 16, matched via caption page 16)
+2026-07-19 22:16:57,156 - INFO - Extracted figure → Figure10.png (2032x2493, from page 18, matched via caption page 19)
+2026-07-19 22:16:57,314 - INFO - Extracted figure → Figure11.png (1820x2599, from page 20, matched via caption page 21)
+2026-07-19 22:16:57,486 - INFO - Extracted figure → Figure12.png (2032x2610, from page 22, matched via caption page 23)
+2026-07-19 22:16:57,596 - INFO - Extracted figure → Figure13.png (2032x1555, from page 25, matched via caption page 25)
+2026-07-19 22:16:57,771 - INFO - Extracted figure → Figure14.png (2032x2637, from page 24, matched via caption page 25)
+2026-07-19 22:16:57,823 - INFO - Extracted figure → Figure15.png (2002x794, from page 26, matched via caption page 26)
+2026-07-19 22:16:57,966 - INFO - Extracted figure → Figure16.png (2032x1236, from page 27, matched via caption page 27)
+2026-07-19 22:16:58,178 - INFO - Extracted figure → Figure17.png (1865x2599, from page 28, matched via caption page 29)
+2026-07-19 22:16:58,356 - INFO - Extracted figure → Figure18.png (2032x2045, from page 30, matched via caption page 30)
+2026-07-19 22:16:58,473 - INFO - Extracted figure → Figure19.png (2032x2337, from page 31, matched via caption page 31)
+2026-07-19 22:16:58,654 - INFO - Extracted figure → Figure20.png (2032x2562, from page 32, matched via caption page 33)
+2026-07-19 22:16:58,844 - INFO - Extracted figure → Figure21.png (1839x2599, from page 34, matched via caption page 35)
+2026-07-19 22:16:59,052 - INFO - Extracted figure → Figure22.png (2032x2645, from page 36, matched via caption page 37)
+2026-07-19 22:16:59,146 - INFO - Extracted figure → Figure23.png (2032x1744, from page 38, matched via caption page 38)
+2026-07-19 22:16:59,147 - INFO - Extracted 23 figure(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
+2026-07-19 22:17:01,085 - INFO - Extracted 23 caption(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
+2026-07-19 22:17:03,106 - INFO - Extracted 23 caption(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
