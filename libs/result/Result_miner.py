@@ -1,16 +1,17 @@
 import json
 import re
 from langchain.prompts import PromptTemplate
-from langchain.chat_models import ChatOpenAI
+from libs.llm import build_text_llm
 from .prompt import PROMPT_RESULT, PROMPT_RESULT_REDUCE_TOKEN
 
 class ResultMiner:
-    def __init__(self, index, caption, texts, number_of_cells=None, openai_api_key=None):
+    def __init__(self, index, caption, texts, number_of_cells=None, openai_api_key=None, llm=None):
         self.index = index
         self.caption = caption
         self.texts = texts
         self.number_of_cells = number_of_cells
         self.openai_api_key = openai_api_key
+        self.llm = llm or build_text_llm(openai_api_key=self.openai_api_key)
         self.graph_text_dict = self.get_graph_text_dict()
         self.graph_caption_dict = self.get_graph_caption_dict()
         self.caption_result_summary = self.get_caption_result_summary()
@@ -32,24 +33,22 @@ class ResultMiner:
     def get_result_summary(self):
         result_summary = []
         prompt = PromptTemplate.from_template(PROMPT_RESULT)
-        llm_result = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for figure_num, graph_label in self.index:
-            output = llm_result.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, paragraph = '\n'.join(self.graph_text_dict[figure_num]))))
+            output = self.llm.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, paragraph = '\n'.join(self.graph_text_dict[figure_num]))))
             result_summary.append(json.loads(output))
         return result_summary
 
     def get_caption_result_summary(self):
         result_summary = []
         prompt = PromptTemplate.from_template(PROMPT_RESULT)
-        llm_result = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for figure_num, graph_label in self.index:
             caption = ''.join(self.graph_caption_dict[figure_num])
             paragraph = '\n'.join(self.graph_text_dict[figure_num])
             try:
-                output = llm_result.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, caption = caption, paragraph = paragraph)))
+                output = self.llm.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, caption = caption, paragraph = paragraph)))
             except:
                 prompt = PromptTemplate.from_template(PROMPT_RESULT_REDUCE_TOKEN)
-                output = llm_result.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, caption = caption, paragraph = paragraph)))
+                output = self.llm.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, caption = caption, paragraph = paragraph)))
             output = output.replace(u'\xa0', u' ')
             result_summary.append(json.loads(output))
         return result_summary

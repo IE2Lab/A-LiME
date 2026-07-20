@@ -1,12 +1,13 @@
 import os
-from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate
 from dotenv import load_dotenv
+from libs.llm import build_text_llm
 
 #load openai key 
 load_dotenv()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
+if OPENAI_API_KEY:
+    os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
 
 VALID = '''
 From now on, you are expert of battery.
@@ -32,7 +33,7 @@ Json :
 '''
 
 def test(text_list):
-    llm = ChatOpenAI(temperature=0.0, model_name='gpt-4')
+    llm = build_text_llm(openai_api_key=OPENAI_API_KEY)
     prompt = PromptTemplate.from_template(VALID)
     print(prompt)
     output = llm.predict(prompt.format(list_of_text = text_list))

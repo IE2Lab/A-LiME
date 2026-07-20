@@ -186,7 +186,7 @@ You must follow rules below.
 - You must extract ["cathode"], when a slurry preparation which contain cathode active material such as NMC, NCM, sulfur, LFP,...
 - You must include ["cathode"] or ["electrolyte"] only when composition informations of cathode or electrolyte are mentioned in.
 - You must return ["Cathode"], when the paragraph include sulfur composite material or synthesis.
-- You must include ["electrolyte"] when the paragraph includes "electrolyte" which consiste of Li-salts and solvents.
+- You must include ["electrolyte"] when the paragraph includes "electrolyte" which consists of Li-salts and solvents, or discusses its physical/chemical properties (like ionic conductivity, viscosity, or density).
 - ["current collector"] is the metal foil based on Copper or Aluminium foil which is included in the fabrication of a cell, along with the other components(anode, cathode ...).
 - Synthesized anodes or cathodes are typically coated or stacked on the current collector.(e.g. The resulting slurry was cast on the Al foil then dried at 60 °C)
 - You must include ["separator"] when cellgard is mentioned in. 
@@ -687,7 +687,10 @@ There are guildlines for output Json format:
         "name_electrolyte" : {name_material[0]},
         "Li_salt" : {{ "material": [str, str,...], "concentration":[float, float,...],"unit": [str, str ...]}}, 
         "solvent" : {{ "material": [str, str,...], "solvent_volume_ratio":[float, float, ...], "unit": [str, str, ...]}},
-        "EA_ratio" : float
+        "EA_ratio" : float,
+        "ionic_conductivity": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }},
+        "viscosity": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }},
+        "density": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }}
     }},...
 ]
 
@@ -699,6 +702,8 @@ You must follow rules below:
 - "EA_ratio" is ratio of electrolyte(in mL) and active materials(in mg). In Lithium sulfur battery, it is same as ES ratio.
 - If the "EA_ratio" value is mentioned multiple times, extract each with a different electrolyte.
 - The "unit" of "solvent" is typically v, v% or wt%, each means volume, volume% and weight%.
+- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. 
+- For temperature of measurement, if "room temperature" is mentioned, extract it as 25 °C.
 - If you're uncertain, fill "null".
 
 Begin!
@@ -711,13 +716,34 @@ Json:
         "name_electrolyte" : "DD of 1.0 M LiTFSI in DOL/DME (v:v = 1:1)",
         "Li_salt":{{ "material": ["LiTFSI"], "concentration":[1.0],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DOL", "DME"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }},
     {{
         "name_electrolyte" : "DD-N of 1.0 M LiTFSI in DOL/DME (v:v = 1:1) with 5wt% LiNO3",
         "Li_salt":{{ "material": ["LiTFSI", "LiNO3"], "concentration":[1.0, 5],"unit": ["M", "wt%"]}}, 
         "solvent":{{ "material": ["DOL", "DME"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
+    }}
+]
+
+name_electrolyte: ["carbonate electrolyte"]
+Paragraph: The carbonate electrolyte has an ionic conductivity of 8.5 mS cm-1 at 25 °C, a viscosity of 3.2 mPa s at room temperature, and a density of 1.2 g cm-3.
+Json:
+[
+    {{
+        "name_electrolyte": "carbonate electrolyte",
+        "Li_salt": null,
+        "solvent": null,
+        "EA_ratio": null,
+        "ionic_conductivity": {{ "value": 8.5, "unit": "mS cm-1", "temperature": {{ "value": 25.0, "unit": "°C" }} }},
+        "viscosity": {{ "value": 3.2, "unit": "mPa s", "temperature": {{ "value": 25.0, "unit": "°C" }} }},
+        "density": {{ "value": 1.2, "unit": "g cm-3", "temperature": {{ "value": 25.0, "unit": "°C" }} }}
     }}
 ]
 
@@ -731,40 +757,58 @@ where 0.6MLiNO3-DME electrolyte can’t be prepared because of the relatively lo
 Json: 
 [
     {{
-        "name_electrolyte" : "electrolyte of a mixture of 0.6mol L-1(M) LiFSI-DME"
+        "name_electrolyte" : "electrolyte of a mixture of 0.6mol L-1(M) LiFSI-DME",
         "Li_salt":{{ "material": ["LiFSI"], "concentration":[0.6],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
         "name_electrolyte" : "electroltye of a mixture of 0.6M LiTFSI-DME",
         "Li_salt":{{ "material": ["LiTFSI"], "concentration":[0.6],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
-        "name_electrolyte" : "electrolyte of a mixture of 0.6M LiDFOB-DME"
+        "name_electrolyte" : "electrolyte of a mixture of 0.6M LiDFOB-DME",
         "Li_salt":{{ "material": ["LiDFOB"], "concentration":[0.6],"unit": ["M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},  
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
-        "name_electrolyte" : "electrolyte of a mixture of 0.36M LiNO3-DME"
+        "name_electrolyte" : "electrolyte of a mixture of 0.36M LiNO3-DME",
         "Li_salt":{{ "material": ["LiNO3"], "concentration":[0.36],"unit": ["M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},  
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
-        "name_electrolyte" : "HE-DME of a mixture of 0.15MLiFSI, 0.15MLiTFSI, 0.15MLiDFOB and 0.15MLiNO3 into DME solvent with the total concentration of lithium ion to be 0.6M"
+        "name_electrolyte" : "HE-DME of a mixture of 0.15MLiFSI, 0.15MLiTFSI, 0.15MLiDFOB and 0.15MLiNO3 into DME solvent with the total concentration of lithium ion to be 0.6M",
         "Li_salt":{{ "material": ["LiFSI", "LiTFSI", "LiDFOB", "LiNO3"], "concentration":[0.15, 0.15, 0.15, 0.15],"unit": ["M", "M", "M", "M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}}, 
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
-        "name_electrolyte" : "5-component 0.6M HE-DME of a mixture of 0.15M LiFSI, 0.10M LiTFSI, 0.10M LiBFTI, 0.10M LiDFOB and 0.15M LiNO3 into DME solvent with the total concentration of lithium to be 0.6M"
+        "name_electrolyte" : "5-component 0.6M HE-DME of a mixture of 0.15M LiFSI, 0.10M LiTFSI, 0.10M LiBFTI, 0.10M LiDFOB and 0.15M LiNO3 into DME solvent with the total concentration of lithium to be 0.6M",
         "Li_salt":{{ "material": ["LiFSI", "LiTFSI", "LiBFTI", "LiDFOB", "LiNO3"], "concentration":[0.15, 0.10, 0.10, 0.10, 0.15],"unit": ["M", "M", "M", "M", "M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}}, 
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}
 ]
 
@@ -777,7 +821,10 @@ Json:
         "name_electrolyte" : "electrolyte of a mixture of DOL/DME with 1 M LiTFSI and 1 wt% LiNO3.",
         "Li_salt":{{ "material": ["LiTFSI", "LiNO3"], "concentration":[1, 2],"unit": ["M", "wt%"]}}, 
         "solvent":{{ "material": ["DME", "DOL"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}
 ]
 
@@ -1175,7 +1222,10 @@ There are guidlines for output format:
         "name_electrolyte" : str,
         "Li_salt" : {{ "material": [str, str,...], "concentration":[float, float,...], "unit": [str, str, ...]}}, 
         "solvent" : {{ "material": [str, str,...], "solvent_volume_ratio":[float, float, ...], "unit": [str, str, ...]}},
-        "EA_ratio" : float
+        "EA_ratio" : float,
+        "ionic_conductivity": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }},
+        "viscosity": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }},
+        "density": {{ "value": float, "unit": str, "temperature": {{ "value": float, "unit": str }} }}
     }},...
 ]
 
@@ -1189,6 +1239,8 @@ You must follow rules below:
 - "EA_ratio" is ratio of electrolyte(in mL) and active materials(in mg). In Lithium sulfur battery, it is same as ES ratio.
 - If the "EA_ratio" value is mentioned multiple times, extract each with a different electrolyte.
 - The "unit" of "solvent" is typically v, v% or wt%, each means volume, volume% and weight%.
+- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. 
+- For temperature of measurement, if "room temperature" is mentioned, extract it as 25 °C.
 - If you're uncertain, fill "null".
 
 Begin!
@@ -1200,14 +1252,35 @@ Json:
         "name_electrolyte" : "DD = 1.0 M LiTFSI in DOL/DME (v:v = 1:1)",
         "Li_salt":{{ "material": ["LiTFSI"], "concentration":[1.0],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DOL", "DME"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }},
     {{
         "name_cell" : null,
         "name_electrolyte" : "DD-N = 1.0 M LiTFSI in DOL/DME (v:v = 1:1) with 5wt% LiNO3",
         "Li_salt":{{ "material": ["LiTFSI", "LiNO3"], "concentration":[1.0, 5],"unit": ["M", "wt%"]}}, 
         "solvent":{{ "material": ["DOL", "DME"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
+    }}
+]
+
+Paragraph: The carbonate electrolyte has an ionic conductivity of 8.5 mS cm-1 at 25 °C, a viscosity of 3.2 mPa s at room temperature, and a density of 1.2 g cm-3.
+Json:
+[
+    {{
+        "name_cell": null,
+        "name_electrolyte": "carbonate electrolyte",
+        "Li_salt": null,
+        "solvent": null,
+        "EA_ratio": null,
+        "ionic_conductivity": {{ "value": 8.5, "unit": "mS cm-1", "temperature": {{ "value": 25.0, "unit": "°C" }} }},
+        "viscosity": {{ "value": 3.2, "unit": "mPa s", "temperature": {{ "value": 25.0, "unit": "°C" }} }},
+        "density": {{ "value": 1.2, "unit": "g cm-3", "temperature": {{ "value": 25.0, "unit": "°C" }} }}
     }}
 ]
 
@@ -1221,45 +1294,63 @@ Json:
 [
     {{
         "name_cell" : null,
-        "name_electrolyte" : "electrolyte = a mixture of 0.6mol L-1(M) LiFSI-DME"
+        "name_electrolyte" : "electrolyte = a mixture of 0.6mol L-1(M) LiFSI-DME",
         "Li_salt":{{ "material": ["LiFSI"], "concentration":[0.6],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
         "name_cell" : null,
         "name_electrolyte" : "electroltye = a mixture of 0.6M LiTFSI-DME",
         "Li_salt":{{ "material": ["LiTFSI"], "concentration":[0.6],"unit": ["M"]}}, 
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
         "name_cell" : null,
-        "name_electrolyte" : "electrolyte = a mixture of 0.6M LiDFOB-DME"
+        "name_electrolyte" : "electrolyte = a mixture of 0.6M LiDFOB-DME",
         "Li_salt":{{ "material": ["LiDFOB"], "concentration":[0.6],"unit": ["M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},  
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
         "name_cell" : null,
-        "name_electrolyte" : "electrolyte = a mixture of 0.36M LiNO3-DME"
+        "name_electrolyte" : "electrolyte = a mixture of 0.36M LiNO3-DME",
         "Li_salt":{{ "material": ["LiNO3"], "concentration":[0.36],"unit": ["M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}},  
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{  
         "name_cell": null,
-        "name_electrolyte" : "HE-DME = a mixture of 0.15MLiFSI, 0.15MLiTFSI, 0.15MLiDFOB and 0.15MLiNO3 into DME solvent with the total concentration of lithium ion to be 0.6M"
+        "name_electrolyte" : "HE-DME = a mixture of 0.15MLiFSI, 0.15MLiTFSI, 0.15MLiDFOB and 0.15MLiNO3 into DME solvent with the total concentration of lithium ion to be 0.6M",
         "Li_salt":{{ "material": ["LiFSI", "LiTFSI", "LiDFOB", "LiNO3"], "concentration":[0.15, 0.15, 0.15, 0.15],"unit": ["M", "M", "M", "M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}}, 
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}, 
     {{
         "name_cell": null,
-        "name_electrolyte" : "5-component 0.6M HE-DME = a mixture of 0.15M LiFSI, 0.10M LiTFSI, 0.10M LiBFTI, 0.10M LiDFOB and 0.15M LiNO3 into DME solvent with the total concentration of lithium to be 0.6M"
+        "name_electrolyte" : "5-component 0.6M HE-DME = a mixture of 0.15M LiFSI, 0.10M LiTFSI, 0.10M LiBFTI, 0.10M LiDFOB and 0.15M LiNO3 into DME solvent with the total concentration of lithium to be 0.6M",
         "Li_salt":{{ "material": ["LiFSI", "LiTFSI", "LiBFTI", "LiDFOB", "LiNO3"], "concentration":[0.15, 0.10, 0.10, 0.10, 0.15],"unit": ["M", "M", "M", "M", "M"]}},
         "solvent":{{ "material": ["DME"], "solvent_volume_ratio":null, "unit": null}}, 
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}
 ]
 
@@ -1272,7 +1363,10 @@ Json:
         "name_electrolyte" : "electrolyte = a mixture of DOL/DME with 1 M LiTFSI and 1 wt% LiNO3.",
         "Li_salt":{{ "material": ["LiTFSI", "LiNO3"], "concentration":[1, 2],"unit": ["M", "wt%"]}}, 
         "solvent":{{ "material": ["DME", "DOL"], "solvent_volume_ratio":[1,1], "unit": ["v", "v"]}},
-        "EA_ratio": null
+        "EA_ratio": null,
+        "ionic_conductivity": null,
+        "viscosity": null,
+        "density": null
     }}
 ]
 

@@ -1,12 +1,13 @@
 import json
 from langchain.prompts import PromptTemplate
-from langchain.chat_models import ChatOpenAI
+from libs.llm import build_text_llm
 from .prompt import PROMPT_CAPTION, PROMPT_FIGURE
 
 class CaptionMiner:
-    def __init__(self, captions, openai_api_key=None):
+    def __init__(self, captions, openai_api_key=None, llm=None):
         self.captions = captions
         self.openai_api_key = openai_api_key
+        self.llm = llm or build_text_llm(openai_api_key=self.openai_api_key)
         self.index = self.get_cycle_figure_index()
         
         if not self.index:
@@ -17,8 +18,7 @@ class CaptionMiner:
     def get_cycle_figure_index(self):
         try:
             prompt = PromptTemplate.from_template(PROMPT_CAPTION)
-            llm = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
-            output = llm.predict(prompt.format(captions=self.captions))
+            output = self.llm.predict(prompt.format(captions=self.captions))
             
             # Clean output if it contains markdown formatting
             output = output.strip()

@@ -2,25 +2,52 @@
 langchain==0.2.16
 langchain-community==0.2.16
 langchain-core==0.2.38
-openai>=1.30.0
+openai
 
 # Chemistry & Text Mining libraries
 chemdataextractor2
-pubchempy==1.0.4
-nltk==3.9.1
+pubchempy
+nltk
 pdfminer.six==20240706
-lxml>=4.9.0
-molscribe
+lxml
+#molscribe
+torch
 
 # Data Processing
-pandas>=2.0.0
-numpy>=1.24.0,<2.0.0
-pillow>=10.4.0
-regex==2024.7.24
+pandas
+numpy
+pillow
+regex
 
 # Web Scraping & Networking
-requests==2.32.3
-beautifulsoup4==4.12.3
+requests
+beautifulsoup4
 
 # Environment Configuration
-python-dotenv==1.0.1
+python-dotenv
+
+# Graph Digitization (MatGD) — pinned for numpy<2.0 compat
+opencv-python
+scikit-learn
+#scipy>=1.10,<1.13
+#scipy
+matplotlib
+tqdm
+pytesseract
+
+# PDF figure extraction (replaces pdfminer image extraction for Wiley)
+PyMuPDF
+
+# VLM-based figure relevance classifier (Florence-2)
+transformers
+torch
+
+# VLM-based graph digitizer (alternative to MatGD + OCR)
+litellm
+
+# different journals/services
+wiley-tdm
+springernature-api-client
+# Note: pytesseract requires the Tesseract binary:
+#   macOS: brew install tesseract
+#   Ubuntu: sudo apt install tesseract-ocr

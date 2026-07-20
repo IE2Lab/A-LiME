@@ -1,11 +1,29 @@
 import json
 from pathlib import Path
-from libs.reader import CDEPdfReader, ElsevierXmlReader
+from libs.reader import CDEPdfReader, ElsevierXmlReader, GeneralXmlReader
 from chemdataextractor.doc import Paragraph, Heading, Title
 
 class Preprocessing:
-    def __init__(self, file_path):
+    def __init__(self, file_path, provider='elsevier', image_base_dir=None, paper_image_dir=None):
+        """
+        Parameters
+        ----------
+        file_path : str
+            Path to the paper file (XML or PDF).
+        provider : str
+            Publisher identifier: ``'elsevier'``, ``'wiley'``, or ``'springer'``.
+            Controls which XML reader is used.
+        image_base_dir : str or Path or None
+            Base directory containing per-paper image folders.
+            Defaults to ``'./<provider>_LMB_image'`` for backwards compatibility.
+        paper_image_dir : str or Path or None
+            Explicit path to the per-paper image directory. If provided,
+            overrides the stem-based derivation from ``image_base_dir``.
+        """
         self.file_path = file_path
+        self.provider = provider
+        self.image_base_dir = Path(image_base_dir) if image_base_dir else Path(f'./{provider}_LMB_image')
+        self._paper_image_dir = Path(paper_image_dir) if paper_image_dir else None
         self.reader = self.load_reader()
         self.caption = self.get_caption()
         self.paras = self.parsing()
@@ -14,8 +32,10 @@ class Preprocessing:
         self.experimental_texts = self.get_experimental_texts()
 
     def get_image_path(self):
-        image_folder = Path('./elsevier_LMB_image')
-        image_path = image_folder / Path(self.file_path).stem
+        if self._paper_image_dir:
+            image_path = self._paper_image_dir
+        else:
+            image_path = self.image_base_dir / Path(self.file_path).stem
         if not image_path.exists(): 
             raise FileNotFoundError(f"No such file or directory: '{image_path}'")
         return image_path
@@ -33,7 +53,11 @@ class Preprocessing:
         if file_type == 'pdf':
             return CDEPdfReader()
         elif file_type == 'xml':
-            return ElsevierXmlReader()
+            # Elsevier XML uses ce: namespaced tags; Springer/others use JATS
+            if self.provider == 'elsevier':
+                return ElsevierXmlReader()
+            else:
+                return GeneralXmlReader()
         
     def get_caption(self):
         image_path = self.get_image_path()

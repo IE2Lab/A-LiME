@@ -2,15 +2,16 @@ import importlib
 import json
 import copy
 from langchain.prompts import PromptTemplate
-from langchain.chat_models import ChatOpenAI
+from libs.llm import build_text_llm
 from .prompt import * 
 
 class All_ExperimentalMiner:
-    def __init__(self, experimental_texts, original_summary, openai_api_key=None):
+    def __init__(self, experimental_texts, original_summary, openai_api_key=None, llm=None):
         
         self.experimental_texts = experimental_texts
         self.original_summary = original_summary
         self.openai_api_key = openai_api_key
+        self.llm = llm or build_text_llm(openai_api_key=self.openai_api_key)
         self.get_major_categories()
 
         if not self.material and not self.measurement:
@@ -29,9 +30,8 @@ class All_ExperimentalMiner:
         major_categories = []
         material, synthesis, measurement = [], [], [] 
         prompt = PromptTemplate.from_template(PROMPT_MAJOR_CATEGORIZE)
-        llm_major = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for index, text in enumerate(self.experimental_texts):
-            output = llm_major.predict(prompt.format(paragraph=text))
+            output = self.llm.predict(prompt.format(paragraph=text))
             categories = json.loads(output)
             major_categories.append([index, categories])
             if 'material' in categories:
@@ -50,9 +50,8 @@ class All_ExperimentalMiner:
     def get_sub_categories(self):
         sub_categories = []        
         prompt = PromptTemplate.from_template(PROMPT_SUB_CATEGORIZE)
-        llm_sub = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for index in self.material:
-            output = llm_sub.predict(prompt.format(paragraph=self.experimental_texts[index]))
+            output = self.llm.predict(prompt.format(paragraph=self.experimental_texts[index]))
             if isinstance(output, str):
                 output = json.loads(output)
             sub_categories.append([index, output])
@@ -61,9 +60,8 @@ class All_ExperimentalMiner:
     def get_sub_measurement(self):
         sub_measurement = []
         prompt_measurement = PromptTemplate.from_template(PROMPT_SUB_MEASUREMENT)
-        llm_sub = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for index in self.measurement:
-            output = llm_sub.predict(prompt_measurement.format(paragraph=self.experimental_texts[index]))
+            output = self.llm.predict(prompt_measurement.format(paragraph=self.experimental_texts[index]))
             if isinstance(output, str):
                 output = json.loads(output)
             sub_measurement.append([index, output])
@@ -168,7 +166,6 @@ class All_ExperimentalMiner:
         
         new_summary = []
         prompt = PromptTemplate.from_template(PROMPT_CELL)
-        llm_cell = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for i in range(len(self.original_summary)):
             graph = copy.deepcopy(self.original_summary[i])
             figure_num = graph["graph_data"]["figure"]
@@ -188,11 +185,11 @@ class All_ExperimentalMiner:
                 exist_list.append(', '.join(exist))
                 none_list.append(', '.join(none))
             try:
-                output = llm_cell.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
+                output = self.llm.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
                                                     cell_name=cell_name_list, exist=exist_list, none=none_list, 
                                                     paragraph=combined_texts))
             except:
-                output = llm_cell.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
+                output = self.llm.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
                                                     cell_name=cell_name_list, exist=exist_list, none=none_list, 
                                                     paragraph=revised_combined_texts))
             new_graph["cell"] = json.loads(output)
@@ -244,7 +241,6 @@ class All_ExperimentalMiner:
     def get_summary_dict(self):
         summary_dict =  {"cathode":[], "electrolyte":[], "anode":[], "separator":[], "current_collector":[], "interlayer":[], "cycle_performance":[]}
         name_cell = self.material_dictionary["name_cell_list"]
-        llm_extract = ChatOpenAI(temperature=0.0, model_name='gpt-4', openai_api_key=self.openai_api_key)
         for categories, text in self.sub_categories_dict.items():
             if not text:
                 continue
@@ -257,7 +253,7 @@ class All_ExperimentalMiner:
             
             elif categories == "current_collector":
                 loaded_prompt = get_prompt(categories)
-                output = llm_extract.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell))
+                output = self.llm.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell))
                 summary_dict[categories] = json.loads(output)    
                 
             else:
@@ -265,13 +261,13 @@ class All_ExperimentalMiner:
                 if name_material_list == None or name_material_list == [None]:
                     
                     loaded_none_prompt = get_prompt(f"{categories}_not_mentioned")
-                    output = llm_extract.predict(loaded_none_prompt.format(paragraph=text, name_cell=name_cell)) 
+                    output = self.llm.predict(loaded_none_prompt.format(paragraph=text, name_cell=name_cell)) 
                     summary_dict[categories] = json.loads(output)        
                                 
                 else:
                     name_material = name_material_list
                     loaded_prompt = get_prompt(categories)
-                    output = llm_extract.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell, name_material=name_material))
+                    output = self.llm.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell, name_material=name_material))
                     summary_dict[categories] = json.loads(output)
         return summary_dict           
     
