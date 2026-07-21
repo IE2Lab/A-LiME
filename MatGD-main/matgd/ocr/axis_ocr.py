@@ -310,7 +310,12 @@ def recognize_axis_labels(
     y_y2 = min(h, bottom)
     y_crop = image_rgb[y_y1:y_y2, y_x1:y_x2]
     if y_crop.size:
-        y_crop = cv2.rotate(y_crop, cv2.ROTATE_90_CLOCKWISE)
+        # y_crop = cv2.rotate(y_crop, cv2.ROTATE_90_CLOCKWISE)
+        # NEW:
+        h, w = y_crop.shape[:2]
+        center = (w // 2, h // 2)
+        rotation_matrix = cv2.getRotationMatrix2D(center, -90, 1.0)
+        y_crop = cv2.warpAffine(y_crop, rotation_matrix, (h, w))
 
     x_text = _parse_axis_text(_ocr_text(x_crop))
     y_text = _parse_axis_text(_ocr_text(y_crop))
