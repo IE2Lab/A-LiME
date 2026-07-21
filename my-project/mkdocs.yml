@@ -1,0 +1,8 @@
+site_name: A-LiME
+
+nav:
+  - Home: index.md
+  - About: about.md
+  - Documentation: doc.md
+
+theme: readthedocs
