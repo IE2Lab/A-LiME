@@ -39,7 +39,7 @@ jobs:
       # Install the package so `import matgd` works (editable helps local development)
       - run: python -m pip install -e MatGD-main
 
-      - run: pip install pytest pylint
+      - run: pip install pytest pylint pytesseract pillow pandas scikit-learn
 
       # Lint only the package and tests (avoid linting unrelated top-level files)
       - run: pylint MatGD-main/matgd MatGD-main/tests
