@@ -16,14 +16,19 @@ jobs:
 
     steps:
     
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.10"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
 
-      - run: pip install -r requirements.txt
+      - name: Install Python
+        run: uv python install 3.10
 
+      - name: Install packages
+        run: uv sync --python 3.10
+      
     # Ensure OpenCV (C-extension) is installed so imports succeed in CI
       - run: pip install opencv-python-headless
 
