@@ -46,7 +46,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest pytest-cov pytesseract pillow pandas scikit-learn
+          python -m pip install pytest pytest-cov pytesseract pillow pandas scikit-learn python-dotenv
 
       # Lint only the package and tests (avoid linting unrelated top-level files)
       - name: Lint only the package and tests (avoid linting unrelated top-level files)
