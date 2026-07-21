@@ -19,6 +19,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
@@ -30,16 +34,20 @@ jobs:
       - name: Install Python
         run: uv python install 3.10
 
-      - name: Install packages
+      - name: Install packages (uv)
         run: uv sync --python 3.10
       
     # Ensure OpenCV (C-extension) is installed so imports succeed in CI
       - run: pip install opencv-python-headless
 
-      # Install the package so `import matgd` works (editable helps local development)
+      # Install MatGD dependency (editable helps local development)
       - run: python -m pip install -e MatGD-main
 
-      - run: pip install pytest pylint pytesseract pillow pandas scikit-learn
+      - name: Install repo package (editable) and test deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install pytest pytest-cov pytesseract pillow pandas scikit-learn
 
       # Lint only the package and tests (avoid linting unrelated top-level files)
       - name: Lint only the package and tests (avoid linting unrelated top-level files)
@@ -48,8 +56,5 @@ jobs:
           pylint MatGD-main/matgd MatGD-main/tests || true
 
       - name: Run tests
-        # Ensure the repository root is on PYTHONPATH so tests can import modules at repo root
-        env:
-          PYTHONPATH: .
         run: |
           python -m pytest -q
