@@ -47,4 +47,9 @@ jobs:
         run: |
           pylint MatGD-main/matgd MatGD-main/tests || true
 
-      - run: pytest
+      - name: Run tests
+        # Ensure the repository root is on PYTHONPATH so tests can import modules at repo root
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest -q
