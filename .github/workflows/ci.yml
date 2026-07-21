@@ -24,9 +24,15 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+    # Ensure OpenCV (C-extension) is installed so imports succeed in CI
+      - run: pip install opencv-python-headless
+
+      # Install the package so `import matgd` works (editable helps local development)
+      - run: python -m pip install -e MatGD-main
+
       - run: pip install pytest pylint
 
-      - run: pylint .
+      # Lint only the package and tests (avoid linting unrelated top-level files)
+      - run: pylint MatGD-main/matgd MatGD-main/tests
 
       - run: pytest
-
