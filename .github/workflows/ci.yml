@@ -43,10 +43,9 @@ jobs:
       # Install MatGD dependency (editable helps local development)
       - run: python -m pip install -e MatGD-main
 
-      - name: Install repo package (editable) and test deps
+      - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e .
           python -m pip install pytest pytest-cov pytesseract pillow pandas scikit-learn
 
       # Lint only the package and tests (avoid linting unrelated top-level files)
@@ -56,5 +55,8 @@ jobs:
           pylint MatGD-main/matgd MatGD-main/tests || true
 
       - name: Run tests
+        # Ensure the repository root is on PYTHONPATH so tests can import modules at repo root
+        env:
+          PYTHONPATH: .
         run: |
           python -m pytest -q
