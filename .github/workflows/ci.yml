@@ -36,7 +36,10 @@ jobs:
 
       - name: Install packages (uv)
         run: uv sync --python 3.10
-      
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
       - name: Run tests
         env:
           PYTHONPATH: .
@@ -45,3 +48,6 @@ jobs:
       - name: Lint package and tests
         continue-on-error: true
         run: uv run --with pylint pylint MatGD-main/matgd MatGD-main/tests
+
+
+# ... rest of workflow
