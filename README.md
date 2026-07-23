@@ -3,11 +3,10 @@
 A-LiME (Automated Literature Mining Engine) is a package to perform automated mining of information from scientific literature, with integrated graph digitization for extracting numerical data from battery cycling plots.
 
 [![CI](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml/badge.svg?style=plastic)](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml)
-[![Scheduled](https://github.com/IE2Lab/A-LiME/actions/workflows/curaitor-scheduled.yml/badge.svg?style=plastic)](https://github.com/IE2Lab/A-LiME/actions/workflows/curaitor-scheduled.yml)
 
 [![Stars](https://img.shields.io/github/stars/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/stargazers)
 [![Issues](https://img.shields.io/github/issues/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/issues)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue?style=plastic)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue?style=plastic)](pyproject.toml)
 [![License](https://img.shields.io/github/license/IE2Lab/A-LiME?style=plastic)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/commits/main)
 
