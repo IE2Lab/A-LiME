@@ -1,0 +1,53 @@
+name: CI
+
+on: 
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+
+  test:
+
+    runs-on: Ubuntu-latest
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+
+      - name: Install Python
+        run: uv python install 3.10
+
+      - name: Install packages (uv)
+        run: uv sync --python 3.10
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Run tests
+        env:
+          PYTHONPATH: .
+        run: uv run --with pytest --with pytest-cov python -m pytest -q
+
+      - name: Lint package and tests
+        continue-on-error: true
+        run: uv run --with pylint pylint MatGD-main/matgd MatGD-main/tests
+
+
+# ... rest of workflow
