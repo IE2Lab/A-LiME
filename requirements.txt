@@ -51,7 +51,3 @@ springernature-api-client
 # Note: pytesseract requires the Tesseract binary:
 #   macOS: brew install tesseract
 #   Ubuntu: sudo apt install tesseract-ocr
-
-#documentation
-mkdocs-material
-

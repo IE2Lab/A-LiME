@@ -19,7 +19,7 @@ CONFIG = {
     
     # Research topics
     "topics": [
-        "zinc-air battery, sodium metal battery, liquid electrolyte",
+        "ionic conductivity, liquid electrolyte",
 
     ],
     
@@ -35,7 +35,7 @@ CONFIG = {
     "end_year": 2026,
     
     # Results per topic
-    "rows_per_topic": 100,
+    "rows_per_topic": 50,
     
     # =====================
     # UNPAYWALL SETTINGS

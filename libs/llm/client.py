@@ -194,17 +194,40 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     from langchain_community.chat_models import ChatOpenAI
 
     model = _env("A_LIME_LLM_MODEL", "gpt-4")
+    # A_LIME_LLM_MODEL/--llm-model wants a raw OpenAI model id (e.g. "gpt-5-mini"),
+    # unlike --vlm-model which is litellm-style and prefixed (e.g. "openai/gpt-4o").
+    # Mixing the two up sends a malformed id straight to the OpenAI API and fails
+    # with an opaque "invalid model ID" 400 — strip the prefix and warn instead.
+    if "/" in model:
+        prefix, _, rest = model.partition("/")
+        if prefix in {"openai", "openai-compatible"} and rest:
+            print(
+                f"Warning: A_LIME_LLM_MODEL/--llm-model was '{model}', which looks like "
+                f"the litellm-style prefixed format used by --vlm-model. Using '{rest}' "
+                "instead (a raw OpenAI model id is expected here)."
+            )
+            model = rest
     base_url = _env("A_LIME_LLM_BASE_URL")
     api_key = _env("A_LIME_LLM_API_KEY", openai_api_key or _env("OPENAI_API_KEY"))
     if base_url and not api_key:
         api_key = "not-needed"
 
     kwargs = {
-        "temperature": temperature,
         "model_name": model,
         "openai_api_key": api_key,
     }
+    # OpenAI's reasoning models (o1/o3/o4-*, gpt-5-*) reject any temperature
+    # other than their fixed default of 1 — langchain's ChatOpenAI otherwise
+    # defaults to 0.7 and sends it regardless, so it must be forced explicitly.
+    kwargs["temperature"] = 1 if _is_reasoning_model(model) else temperature
     if base_url:
         kwargs["openai_api_base"] = base_url
 
     return ChatOpenAI(**kwargs)
+
+
+_REASONING_MODEL_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+
+
+def _is_reasoning_model(model: str) -> bool:
+    return model.lower().startswith(_REASONING_MODEL_PREFIXES)
