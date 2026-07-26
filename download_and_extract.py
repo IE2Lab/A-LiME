@@ -1,3 +1,4 @@
+import argparse
 import os
 import re
 import json
@@ -487,57 +488,112 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
     print(f"-> Extracted data successfully saved to: {output_json_path}\n")
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Download a paper by DOI and run the A-LiME extraction pipeline.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "doi", nargs="?", metavar="DOI", default=None,
+        help="DOI of the paper to process, e.g. 10.1002/bte2.20240002. "
+             "Elsevier, Springer Nature, and Wiley DOIs are all supported; "
+             "unrecognized publishers fall back to the OpenAlex open-access path.",
+    )
+    parser.add_argument(
+        "--doi", dest="doi_opt", default=None,
+        help="Alternative way to pass the DOI (overrides the positional argument if both are given).",
+    )
+    parser.add_argument(
+        "--provider", choices=["elsevier", "springer", "wiley", "openalex"], default=None,
+        help="Force a specific publisher provider instead of auto-detecting it from the DOI.",
+    )
+    parser.add_argument(
+        "--oa-url", default=None,
+        help="Direct Open Access PDF URL. Required when --provider openalex is used.",
+    )
+
+    llm_group = parser.add_argument_group("LLM backend (text mining)")
+    llm_group.add_argument(
+        "--llm-backend", choices=["openai-compatible", "ollama", "command"], default=None,
+        help="Text-extraction LLM backend. Defaults to the A_LIME_LLM_BACKEND env var, "
+             "or 'openai-compatible' if that is also unset. Use 'ollama' to run fully "
+             "against a local Ollama model.",
+    )
+    llm_group.add_argument(
+        "--llm-model", default=None,
+        help="Text-extraction model name, e.g. 'gpt-4' (openai-compatible) or "
+             "'llama3.1' (ollama). Defaults to the A_LIME_LLM_MODEL env var.",
+    )
+    llm_group.add_argument(
+        "--llm-base-url", default=None,
+        help="Base URL for the text-extraction backend: an Ollama server URL "
+             "(default http://localhost:11434) or a custom OpenAI-compatible endpoint.",
+    )
+    llm_group.add_argument(
+        "--openai-api-key", default=None,
+        help="API key for the LLM mining steps. Defaults to A_LIME_LLM_API_KEY or "
+             "OPENAI_API_KEY from the environment/.env file. Not needed for --llm-backend ollama.",
+    )
+
+    vlm_group = parser.add_argument_group("Figure digitization")
+    vlm_group.add_argument(
+        "--use-vlm-filter", action="store_true", default=False,
+        help="Use a VLM classifier to pre-screen figures (reject icons/logos/photos) before digitization.",
+    )
+    vlm_group.add_argument(
+        "--digitization-method", choices=["ocr", "vlm"], default="ocr",
+        help="Method used to extract data from scientific plots: 'ocr' (MatGD/Tesseract) or "
+             "'vlm' (send the plot image directly to a vision-language model).",
+    )
+    vlm_group.add_argument(
+        "--vlm-model", default="openai/gpt-4o",
+        help="litellm-compatible model id used when --digitization-method vlm, e.g. "
+             "'openai/gpt-4o', 'gemini/gemini-2.0-flash', or a local Ollama vision model "
+             "such as 'ollama/llama3.2-vision'.",
+    )
+
+    args = parser.parse_args()
+
+    args.doi = args.doi_opt or args.doi
+    if not args.doi:
+        parser.error("A DOI is required (pass it positionally or with --doi).")
+    if args.provider == "openalex" and not args.oa_url:
+        parser.error("--oa-url is required when --provider openalex is used.")
+
+    return args
+
+
 if __name__ == "__main__":
     # Load environment variables from .env file
     load_dotenv()
 
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    args = parse_args()
 
-    # Collect all provider API keys
+    # CLI flags for the LLM backend take precedence over whatever is already
+    # set in the environment/.env file, so `--llm-backend ollama` works
+    # without having to edit .env.
+    if args.llm_backend:
+        os.environ["A_LIME_LLM_BACKEND"] = args.llm_backend
+    if args.llm_model:
+        os.environ["A_LIME_LLM_MODEL"] = args.llm_model
+    if args.llm_base_url:
+        os.environ["A_LIME_LLM_BASE_URL"] = args.llm_base_url
+
+    OPENAI_API_KEY = args.openai_api_key or os.getenv("OPENAI_API_KEY")
+
+    # Collect all provider API keys (still env/`.env`-driven; these are
+    # publisher TDM credentials, not something you'd want on the command line).
     API_KEYS = {
         'elsevier': os.getenv("ELSEVIER_API_KEY"),
         'wiley': os.getenv("TDM_API_KEY"),
         'springer': os.getenv("SPRINGER_API_KEY"),
     }
 
-    # ── Choose a DOI to process ──────────────────────────────────────────
-    # Elsevier examples:
-    # SAMPLE_DOI = "10.1016/j.est.2023.108706"
-
-    # Springer Nature examples:
-    # SAMPLE_DOI = "10.1007/s10008-020-04517-x"
-
-    # Wiley examples:
-    # SAMPLE_DOI = "10.1002/batt.202300080"
-    # SAMPLE_DOI = "10.1002/batt.70329"
-    # SAMPLE_DOI = "10.1002/adma.202515906"
-    SAMPLE_DOI = "10.1002/bte2.20240002"
-
-    # SAMPLE_DOI = "10.1016/j.est.2023.108706"
-
-    # ── VLM pre-screening (CLIP classifier) ──────────────────────────────
-    # Set to True to use CLIP to filter out non-plot images (icons, logos,
-    # photos) before digitization. Set to False to skip pre-screening
-    # and digitize all target figures directly.
-    USE_VLM_FILTER = False
-
-    # ── Digitization method ────────────────────────────────────────────
-    # Choose how to extract data from scientific plots:
-    #   "ocr" — traditional CV + Tesseract OCR via MatGD (default)
-    #   "vlm" — end-to-end visual extraction via a Vision-Language Model
-    DIGITIZATION_METHOD = "vlm"
-
-    # Only used when DIGITIZATION_METHOD = "vlm".
-    # Any litellm-compatible model string works, e.g.:
-    #   "openai/gpt-4o", "openai/gpt-4o-mini",
-    #   "gemini/gemini-2.0-flash",
-    #   "anthropic/claude-sonnet-4-20250514"
-    # VLM_MODEL = "openai/gpt-4o"
-    VLM_MODEL = "openai/gpt-5-mini"
-
     run_download_and_extraction(
-        SAMPLE_DOI, API_KEYS, OPENAI_API_KEY,
-        use_vlm_filter=USE_VLM_FILTER,
-        digitization_method=DIGITIZATION_METHOD,
-        vlm_model=VLM_MODEL,
+        args.doi, API_KEYS, OPENAI_API_KEY,
+        provider=args.provider,
+        oa_url=args.oa_url,
+        use_vlm_filter=args.use_vlm_filter,
+        digitization_method=args.digitization_method,
+        vlm_model=args.vlm_model,
     )

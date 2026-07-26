@@ -2320,3 +2320,362 @@ LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
 2026-07-19 22:16:59,147 - INFO - Extracted 23 figure(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
 2026-07-19 22:17:01,085 - INFO - Extracted 23 caption(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
 2026-07-19 22:17:03,106 - INFO - Extracted 23 caption(s) from openalex_LMB_pdf/10.1007_s41918-024-00212-1/10.1007_s41918-024-00212-1.pdf
+2026-07-23 14:30:55,911 - INFO - Downloading to: wiley_LMB_xml
+2026-07-23 14:30:56,398 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-07-23 14:30:56,662 - INFO - DOI: 10.1002/bte2.20240002 - Existing File
+2026-07-23 14:30:56,663 - INFO - Wiley PDF download result: Existing File → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:30:56,677 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 14:30:56,901 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-07-23 14:30:56,911 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-07-23 14:30:57,097 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-07-23 14:30:57,275 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-07-23 14:30:57,319 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-07-23 14:30:57,441 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-07-23 14:30:57,451 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-07-23 14:30:57,451 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:30:58,786 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:31:00,060 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:39:13,419 - INFO - Downloading to: wiley_LMB_xml
+2026-07-23 14:39:14,180 - INFO - Your public IP address, (only) used to check entitlements: 49.249.97.146
+2026-07-23 14:39:14,463 - INFO - DOI: 10.1002/bte2.20240002 - Existing File
+2026-07-23 14:39:14,463 - INFO - Wiley PDF download result: Existing File → wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:39:14,471 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 14:39:14,682 - INFO - Extracted figure → Figure3.png (1346x480, from page 8, matched via caption page 6)
+2026-07-23 14:39:14,691 - INFO - Extracted figure → Figure4.png (1380x501, from page 8, matched via caption page 8)
+2026-07-23 14:39:14,875 - INFO - Extracted figure → Figure5.png (1500x1942, from page 10, matched via caption page 8)
+2026-07-23 14:39:15,060 - INFO - Extracted figure → Figure6.png (1500x1936, from page 11, matched via caption page 9)
+2026-07-23 14:39:15,104 - INFO - Extracted figure → Figure7.png (1356x838, from page 12, matched via caption page 11)
+2026-07-23 14:39:15,226 - INFO - Extracted figure → Figure8.png (1800x1261, from page 13, matched via caption page 12)
+2026-07-23 14:39:15,235 - INFO - Extracted figure → Figure9.png (1360x484, from page 14, matched via caption page 13)
+2026-07-23 14:39:15,236 - INFO - Extracted 7 figure(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:39:16,584 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 14:39:17,854 - INFO - Extracted 10 caption(s) from wiley_LMB_xml/10.1002-bte2.20240002.pdf
+2026-07-23 15:02:08,259 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:02:08,492 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 15:02:08,529 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 15:02:08,559 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 15:02:08,584 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 15:02:08,596 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 15:02:08,603 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 15:02:08,621 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 15:02:08,629 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 15:02:08,639 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 15:02:08,649 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 15:02:08,653 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 15:02:08,658 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 15:02:08,670 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 15:02:08,685 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 15:02:08,694 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 15:02:08,694 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:02:09,638 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:02:10,523 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:02:42,577 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:02:45,632 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:02:45,647 - INFO - VLM extracted 0 series from Figure5.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:02:45,662 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:02:53,265 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:02:55,863 - INFO - VLM extracted 2 series from Figure9.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:02:55,890 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:03:07,509 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:03:18,794 - INFO - VLM extracted 6 series from Figure10.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:03:18,822 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:03:24,442 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:03:27,191 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:03:28,389 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:03:30,753 - INFO - VLM extracted 4 series from Figure11.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:04:34,542 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:04:34,718 - INFO - Extracted figure → Figure1.png (1772x596, from page 4, matched via caption page 3)
+2026-07-23 15:04:34,744 - INFO - Extracted figure → Figure2.png (992x1001, from page 3, matched via caption page 2)
+2026-07-23 15:04:34,797 - INFO - Extracted figure → Figure3.png (1772x1403, from page 4, matched via caption page 4)
+2026-07-23 15:04:34,849 - INFO - Extracted figure → Figure4.png (2008x946, from page 6, matched via caption page 6)
+2026-07-23 15:04:34,897 - INFO - Extracted figure → Figure5.png (2001x943, from page 7, matched via caption page 7)
+2026-07-23 15:04:34,918 - INFO - Extracted figure → Figure6.png (992x904, from page 8, matched via caption page 8)
+2026-07-23 15:04:34,956 - INFO - Extracted figure → Figure7.png (2017x935, from page 9, matched via caption page 9)
+2026-07-23 15:04:35,001 - INFO - Extracted figure → Figure8.png (2008x955, from page 10, matched via caption page 10)
+2026-07-23 15:04:35,025 - INFO - Extracted figure → Figure9.png (2008x624, from page 11, matched via caption page 11)
+2026-07-23 15:04:35,067 - INFO - Extracted figure → Figure10.png (2008x1040, from page 12, matched via caption page 12)
+2026-07-23 15:04:35,114 - INFO - Extracted figure → Figure11.png (2008x1090, from page 13, matched via caption page 13)
+2026-07-23 15:04:35,129 - INFO - Extracted figure → Figure12.png (992x863, from page 14, matched via caption page 14)
+2026-07-23 15:04:35,130 - INFO - Extracted 12 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:04:35,922 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:04:36,629 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:05:01,268 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:05:07,853 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:05:08,568 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:13,792 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:14,890 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:14,893 - INFO - VLM extracted 1 series from Figure7.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:05:14,964 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:05:33,024 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:05:34,335 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:35,612 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:35,614 - INFO - VLM extracted 8 series from Figure8.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:05:35,669 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:05:41,126 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:05:41,633 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:41,634 - INFO - VLM extracted 2 series from Figure9.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:05:41,698 - INFO - 
+LiteLLM completion() model= qwen3.5:35b; provider = ollama_chat
+2026-07-23 15:05:49,547 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:05:50,250 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 15:05:54,645 - INFO - VLM extracted 5 series from Figure10.png (model: ollama_chat/qwen3.5:35b)
+2026-07-23 15:26:35,049 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:26:36,334 - INFO - Extracted figure → Figure1.png (1500x1317, from page 3, matched via caption page 3)
+2026-07-23 15:26:36,347 - INFO - Extracted figure → Figure2.png (950x405, from page 3, matched via caption page 3)
+2026-07-23 15:26:36,360 - INFO - Extracted figure → Figure3.png (1500x551, from page 4, matched via caption page 4)
+2026-07-23 15:26:36,428 - INFO - Extracted figure → Figure4.png (1500x1088, from page 5, matched via caption page 4)
+2026-07-23 15:26:36,453 - INFO - Extracted figure → Figure5.png (950x726, from page 7, matched via caption page 7)
+2026-07-23 15:26:36,491 - INFO - Extracted figure → Figure6.png (1500x1019, from page 8, matched via caption page 8)
+2026-07-23 15:26:36,497 - INFO - Extracted figure → Figure7.png (950x333, from page 9, matched via caption page 9)
+2026-07-23 15:26:36,620 - INFO - Extracted figure → Figure8.png (2051x1620, from page 10, matched via caption page 10)
+2026-07-23 15:26:36,722 - INFO - Extracted figure → Figure9.png (1987x2171, from page 12, matched via caption page 12)
+2026-07-23 15:26:36,744 - INFO - Extracted figure → Figure10.png (1500x626, from page 13, matched via caption page 13)
+2026-07-23 15:26:36,756 - INFO - Extracted figure → Figure11.png (950x737, from page 14, matched via caption page 14)
+2026-07-23 15:26:36,790 - INFO - Extracted figure → Figure12.png (1471x1051, from page 15, matched via caption page 15)
+2026-07-23 15:26:36,790 - INFO - Extracted 12 figure(s) from openalex_LMB_pdf/10.1002_advs.202201718/10.1002_advs.202201718.pdf
+2026-07-23 15:26:37,487 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.1002_advs.202201718/10.1002_advs.202201718.pdf
+2026-07-23 15:26:38,174 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.1002_advs.202201718/10.1002_advs.202201718.pdf
+2026-07-23 15:26:45,462 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:26:51,119 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:26:57,575 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:26:58,066 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-23 15:26:58,067 - INFO - Retrying request to /chat/completions in 11.022000 seconds
+2026-07-23 15:27:20,958 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:27:21,535 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-23 15:27:21,535 - INFO - Retrying request to /chat/completions in 17.112000 seconds
+2026-07-23 15:27:44,138 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:27:44,478 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-23 15:27:44,480 - INFO - Retrying request to /chat/completions in 23.160000 seconds
+2026-07-23 15:28:14,357 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:28:19,236 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:28:49,215 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:28:49,223 - INFO - VLM extracted 0 series from Figure3.png (model: openai/gpt-5-mini)
+2026-07-23 15:28:49,244 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:29:18,276 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:29:18,281 - INFO - VLM extracted 2 series from Figure10.png (model: openai/gpt-5-mini)
+2026-07-23 15:29:18,301 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:29:51,357 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:29:51,359 - INFO - VLM extracted 8 series from Figure11.png (model: openai/gpt-5-mini)
+2026-07-23 15:29:51,388 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:29:59,634 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:29:59,639 - INFO - VLM extracted 0 series from Figure12.png (model: openai/gpt-5-mini)
+2026-07-23 15:29:59,679 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:30:03,639 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:30:03,645 - INFO - VLM extracted 0 series from Figure12.png (model: openai/gpt-5-mini)
+2026-07-23 15:32:03,708 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:32:03,844 - INFO - Extracted figure → Figure1.png (1961x819, from page 3, matched via caption page 3)
+2026-07-23 15:32:03,865 - INFO - Extracted figure → Figure2.png (1961x632, from page 4, matched via caption page 4)
+2026-07-23 15:32:03,910 - INFO - Extracted figure → Figure3.png (1595x2053, from page 5, matched via caption page 5)
+2026-07-23 15:32:03,939 - INFO - Extracted figure → Figure4.png (1595x808, from page 6, matched via caption page 6)
+2026-07-23 15:32:03,959 - INFO - Extracted figure → Figure5.png (1961x1067, from page 9, matched via caption page 9)
+2026-07-23 15:32:03,960 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:32:04,371 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:32:04,876 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:32:06,831 - INFO - Retrying request to /chat/completions in 0.399997 seconds
+2026-07-23 15:32:07,751 - INFO - Retrying request to /chat/completions in 0.947395 seconds
+2026-07-23 15:33:44,609 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:33:44,812 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 15:33:44,847 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 15:33:44,877 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 15:33:44,901 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 15:33:44,913 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 15:33:44,920 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 15:33:44,938 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 15:33:44,945 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 15:33:44,955 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 15:33:44,965 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 15:33:44,969 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 15:33:44,973 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 15:33:44,985 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 15:33:44,999 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 15:33:45,008 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 15:33:45,009 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:33:45,938 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:33:46,869 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:33:49,849 - INFO - Retrying request to /chat/completions in 0.473708 seconds
+2026-07-23 15:33:50,654 - INFO - Retrying request to /chat/completions in 0.917101 seconds
+2026-07-23 15:34:54,707 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:34:54,870 - INFO - Extracted figure → Figure1.png (1772x596, from page 4, matched via caption page 3)
+2026-07-23 15:34:54,897 - INFO - Extracted figure → Figure2.png (992x1001, from page 3, matched via caption page 2)
+2026-07-23 15:34:54,951 - INFO - Extracted figure → Figure3.png (1772x1403, from page 4, matched via caption page 4)
+2026-07-23 15:34:55,002 - INFO - Extracted figure → Figure4.png (2008x946, from page 6, matched via caption page 6)
+2026-07-23 15:34:55,051 - INFO - Extracted figure → Figure5.png (2001x943, from page 7, matched via caption page 7)
+2026-07-23 15:34:55,072 - INFO - Extracted figure → Figure6.png (992x904, from page 8, matched via caption page 8)
+2026-07-23 15:34:55,109 - INFO - Extracted figure → Figure7.png (2017x935, from page 9, matched via caption page 9)
+2026-07-23 15:34:55,153 - INFO - Extracted figure → Figure8.png (2008x955, from page 10, matched via caption page 10)
+2026-07-23 15:34:55,177 - INFO - Extracted figure → Figure9.png (2008x624, from page 11, matched via caption page 11)
+2026-07-23 15:34:55,219 - INFO - Extracted figure → Figure10.png (2008x1040, from page 12, matched via caption page 12)
+2026-07-23 15:34:55,265 - INFO - Extracted figure → Figure11.png (2008x1090, from page 13, matched via caption page 13)
+2026-07-23 15:34:55,281 - INFO - Extracted figure → Figure12.png (992x863, from page 14, matched via caption page 14)
+2026-07-23 15:34:55,281 - INFO - Extracted 12 figure(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:34:56,082 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:34:56,784 - INFO - Extracted 12 caption(s) from openalex_LMB_pdf/10.3389_fchem.2020.00261/10.3389_fchem.2020.00261.pdf
+2026-07-23 15:34:59,383 - INFO - Retrying request to /chat/completions in 0.428276 seconds
+2026-07-23 15:35:03,920 - INFO - Retrying request to /chat/completions in 0.395050 seconds
+2026-07-23 15:35:04,805 - INFO - Retrying request to /chat/completions in 0.898517 seconds
+2026-07-23 15:35:14,494 - INFO - Retrying request to /chat/completions in 0.476151 seconds
+2026-07-23 15:35:21,906 - INFO - Retrying request to /chat/completions in 0.460905 seconds
+2026-07-23 15:35:22,683 - INFO - Retrying request to /chat/completions in 0.900363 seconds
+2026-07-23 15:35:24,265 - INFO - Retrying request to /chat/completions in 0.465486 seconds
+2026-07-23 15:35:25,030 - INFO - Retrying request to /chat/completions in 0.782260 seconds
+2026-07-23 15:39:44,128 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:39:44,606 - INFO - Extracted figure → Figure1.png (2001x1188, from page 2, matched via caption page 2)
+2026-07-23 15:39:44,637 - INFO - Extracted figure → Figure2.png (1926x1168, from page 3, matched via caption page 3)
+2026-07-23 15:39:44,665 - INFO - Extracted figure → Figure3.png (1327x1672, from page 4, matched via caption page 4)
+2026-07-23 15:39:44,690 - INFO - Extracted figure → Figure4.png (1276x512, from page 6, matched via caption page 4)
+2026-07-23 15:39:44,745 - INFO - Extracted figure → Figure14.png (1945x1021, from page 8, matched via caption page 6)
+2026-07-23 15:39:44,862 - INFO - Extracted figure → Figure28.png (1896x1710, from page 9, matched via caption page 7)
+2026-07-23 15:39:44,862 - INFO - Extracted 6 figure(s) from openalex_LMB_pdf/10.1038_s41467-023-40394-8/10.1038_s41467-023-40394-8.pdf
+2026-07-23 15:51:04,420 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:51:04,645 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 15:51:04,682 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 15:51:04,713 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 15:51:04,737 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 15:51:04,750 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 15:51:04,757 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 15:51:04,775 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 15:51:04,782 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 15:51:04,792 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 15:51:04,802 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 15:51:04,808 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 15:51:04,813 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 15:51:04,825 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 15:51:04,839 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 15:51:04,849 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 15:51:04,849 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:51:05,799 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:51:06,693 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 15:51:10,015 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 400 Bad Request"
+2026-07-23 15:57:01,754 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 15:57:01,881 - INFO - Extracted figure → Figure1.png (1961x819, from page 3, matched via caption page 3)
+2026-07-23 15:57:01,903 - INFO - Extracted figure → Figure2.png (1961x632, from page 4, matched via caption page 4)
+2026-07-23 15:57:01,949 - INFO - Extracted figure → Figure3.png (1595x2053, from page 5, matched via caption page 5)
+2026-07-23 15:57:01,980 - INFO - Extracted figure → Figure4.png (1595x808, from page 6, matched via caption page 6)
+2026-07-23 15:57:02,000 - INFO - Extracted figure → Figure5.png (1961x1067, from page 9, matched via caption page 9)
+2026-07-23 15:57:02,000 - INFO - Extracted 5 figure(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:57:02,480 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:57:02,952 - INFO - Extracted 5 caption(s) from openalex_LMB_pdf/10.1186_s40580-020-00252-5/10.1186_s40580-020-00252-5.pdf
+2026-07-23 15:57:06,141 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:57:22,398 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:57:46,787 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:57:52,888 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:57:53,234 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-23 15:57:53,235 - INFO - Retrying request to /chat/completions in 17.934000 seconds
+2026-07-23 15:58:11,972 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-07-23 15:58:11,977 - INFO - Retrying request to /chat/completions in 3.384000 seconds
+2026-07-23 15:58:23,915 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 15:58:32,005 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 15:59:36,231 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 15:59:38,197 - INFO - VLM extracted 7 series from Figure2.png (model: openai/gpt-5-mini)
+2026-07-23 15:59:38,222 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:03:40,525 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 16:03:40,749 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 16:03:40,786 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 16:03:40,817 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 16:03:40,841 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 16:03:40,854 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 16:03:40,861 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 16:03:40,879 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 16:03:40,887 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 16:03:40,897 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 16:03:40,907 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 16:03:40,911 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 16:03:40,916 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 16:03:40,928 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 16:03:40,943 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 16:03:40,952 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 16:03:40,953 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:03:41,913 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:03:42,815 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:03:45,880 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 400 Bad Request"
+2026-07-23 16:07:35,585 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 16:07:35,785 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 16:07:35,822 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 16:07:35,852 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 16:07:35,877 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 16:07:35,897 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 16:07:35,905 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 16:07:35,923 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 16:07:35,931 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 16:07:35,940 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 16:07:35,950 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 16:07:35,955 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 16:07:35,959 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 16:07:35,972 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 16:07:35,986 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 16:07:35,996 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 16:07:35,996 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:07:36,949 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:07:37,835 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:07:41,706 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 400 Bad Request"
+2026-07-23 16:17:31,616 - INFO - Skipping page 1 (title page) for image extraction.
+2026-07-23 16:17:31,812 - INFO - Extracted figure → Figure1.png (1500x743, from page 2, matched via caption page 1)
+2026-07-23 16:17:31,849 - INFO - Extracted figure → Figure2.png (1500x1485, from page 3, matched via caption page 2)
+2026-07-23 16:17:31,879 - INFO - Extracted figure → Figure3.png (1418x901, from page 4, matched via caption page 2)
+2026-07-23 16:17:31,904 - INFO - Extracted figure → Figure4.png (1417x948, from page 5, matched via caption page 4)
+2026-07-23 16:17:31,916 - INFO - Extracted figure → Figure5.png (969x662, from page 6, matched via caption page 4)
+2026-07-23 16:17:31,923 - INFO - Extracted figure → Figure6.png (966x696, from page 6, matched via caption page 6)
+2026-07-23 16:17:31,941 - INFO - Extracted figure → Figure7.png (969x680, from page 7, matched via caption page 7)
+2026-07-23 16:17:31,949 - INFO - Extracted figure → Figure8.png (709x643, from page 7, matched via caption page 7)
+2026-07-23 16:17:31,959 - INFO - Extracted figure → Figure9.png (969x624, from page 8, matched via caption page 7)
+2026-07-23 16:17:31,969 - INFO - Extracted figure → Figure10.png (969x727, from page 12, matched via caption page 12)
+2026-07-23 16:17:31,973 - INFO - Extracted figure → Figure11.png (709x584, from page 13, matched via caption page 13)
+2026-07-23 16:17:31,978 - INFO - Extracted figure → Figure12.png (709x585, from page 14, matched via caption page 13)
+2026-07-23 16:17:31,992 - INFO - Extracted figure → Figure13.png (2032x451, from page 17, matched via caption page 17)
+2026-07-23 16:17:32,009 - INFO - Extracted figure → Figure14.png (2032x512, from page 17, matched via caption page 17)
+2026-07-23 16:17:32,018 - INFO - Extracted figure → Figure15.png (1418x314, from page 17, matched via caption page 17)
+2026-07-23 16:17:32,018 - INFO - Extracted 15 figure(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:17:32,973 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:17:33,865 - INFO - Extracted 15 caption(s) from openalex_LMB_pdf/10.1007_s43939-023-00065-3/10.1007_s43939-023-00065-3.pdf
+2026-07-23 16:17:51,629 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:18:07,618 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:18:22,178 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:18:45,208 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:19:09,178 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:19:33,871 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:19:57,818 - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-23 16:20:03,225 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:20:08,218 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:20:08,221 - INFO - VLM extracted 0 series from Figure5.png (model: gpt-5-mini)
+2026-07-23 16:20:08,229 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:21:05,073 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:21:07,051 - INFO - VLM extracted 4 series from Figure7.png (model: gpt-5-mini)
+2026-07-23 16:21:07,066 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:21:38,908 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:21:39,480 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:21:40,525 - INFO - VLM extracted 2 series from Figure9.png (model: gpt-5-mini)
+2026-07-23 16:21:40,541 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:22:33,246 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:22:42,527 - INFO - VLM extracted 6 series from Figure10.png (model: gpt-5-mini)
+2026-07-23 16:22:42,537 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:23:02,797 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:23:04,534 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:23:05,065 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:23:05,590 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:23:06,092 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:23:08,557 - INFO - VLM extracted 4 series from Figure11.png (model: gpt-5-mini)
+2026-07-23 16:23:08,568 - INFO - 
+LiteLLM completion() model= gpt-5-mini; provider = openai
+2026-07-23 16:24:03,921 - INFO - Wrapper: Completed Call, calling success_handler
+2026-07-23 16:24:08,205 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:24:08,884 - INFO - PubChem HTTP Error 404 PUGREST.NotFound: No CID found (No CID found that matches the given name)
+2026-07-23 16:24:10,836 - INFO - VLM extracted 4 series from Figure12.png (model: gpt-5-mini)
