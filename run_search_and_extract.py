@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 
 from crawling.provider_detect import detect_provider
 from download_and_extract import run_download_and_extraction
+from libs.monitor import get_store, report_issue, run_context
 
 # Publishers we have download + image-extraction routes for.
 SUPPORTED_PROVIDERS = {"elsevier", "wiley", "springer"}
@@ -120,9 +121,100 @@ def configure_llm_backend(backend, ollama_text_model="llama3.1",
     return f"ollama/{ollama_vlm_model}"
 
 
+def plan_route(paper, api_keys):
+    """
+    Decide how one search result should be handled — without downloading.
+
+    Returns a dict with:
+
+    ``action``
+        ``"extract"`` or ``"skip"``.
+    ``provider``
+        Resolved provider name (``openalex`` for direct OA URLs).
+    ``oa_url``
+        Direct OA PDF URL when the provider is ``openalex``.
+    ``status``
+        For skips, the status to record.
+    ``record``
+        Whether a skip should count as an attempt against the paper. A missing
+        API key is a local configuration gap, not a property of the paper, so
+        it is not recorded — the paper stays eligible once the key is set.
+    """
+    doi = (paper.get("doi") or "").strip()
+
+    # OpenAlex results already carry a direct OA URL. Use it instead of a
+    # publisher API; Crossref results keep the existing provider routing.
+    if paper.get("search_provider") == "openalex":
+        oa_url = (paper.get("oa_url") or "").strip()
+        if not oa_url:
+            return {"action": "skip", "provider": "openalex", "oa_url": None,
+                    "status": "skipped_no_oa_url", "record": True,
+                    "reason": "no direct OA PDF URL available"}
+        return {"action": "extract", "provider": "openalex", "oa_url": oa_url,
+                "status": None, "record": True,
+                "reason": "downloading directly from the Open Access URL"}
+
+    provider = resolve_provider(doi)
+
+    if provider not in SUPPORTED_PROVIDERS:
+        label = provider or "unknown"
+        # Terminal: an unsupported publisher will not become supported by
+        # retrying, so record it and never look at this DOI again.
+        return {"action": "skip", "provider": label, "oa_url": None,
+                "status": "unsupported_provider", "record": True,
+                "reason": f"provider '{label}' not supported"}
+
+    if not api_keys.get(provider):
+        return {"action": "skip", "provider": provider, "oa_url": None,
+                "status": "skipped_no_key", "record": False,
+                "reason": f"no API key configured for '{provider}'"}
+
+    return {"action": "extract", "provider": provider, "oa_url": None,
+            "status": None, "record": True,
+            "reason": f"routing to {provider} pipeline"}
+
+
+def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
+                digitization_method="vlm", vlm_model="openai/gpt-5-mini",
+                decision=None):
+    """
+    Route and extract a single paper; return its outcome as a status dict.
+
+    Extraction errors are allowed to propagate so a caller that can retry
+    (the Prefect flow) gets the chance to. ``route_and_extract`` catches them.
+    """
+    doi = paper["doi"].strip()
+    title = (paper.get("title") or "").strip()
+    decision = decision or plan_route(paper, api_keys)
+    provider = decision["provider"]
+
+    if decision["action"] == "skip":
+        return {"doi": doi, "provider": provider, "status": decision["status"],
+                "title": title, "output_path": None, "record": decision["record"]}
+
+    outcome = run_download_and_extraction(
+        doi, api_keys, openai_api_key,
+        provider=provider,
+        oa_url=decision.get("oa_url"),
+        use_vlm_filter=use_vlm_filter,
+        digitization_method=digitization_method,
+        vlm_model=vlm_model,
+    ) or {}
+
+    return {
+        "doi": doi,
+        "provider": provider,
+        "status": outcome.get("status", "extracted"),
+        "title": outcome.get("title") or title,
+        "output_path": outcome.get("output_path"),
+        "record": True,
+    }
+
+
 def route_and_extract(papers, api_keys, openai_api_key=None,
                       use_vlm_filter=False, digitization_method="vlm",
-                      vlm_model="openai/gpt-5-mini", routing_report=None):
+                      vlm_model="openai/gpt-5-mini", routing_report=None,
+                      store=None, max_attempts=3, run_id=None):
     """
     Route every paper in ``papers`` to the correct extraction pipeline.
 
@@ -132,6 +224,18 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     Parameters mirror ``run_download_and_extraction`` for the per-paper
     extraction options; they are forwarded unchanged.
 
+    Parameters
+    ----------
+    store : libs.monitor.Store or None
+        When given, papers already extracted (or already failed
+        ``max_attempts`` times) are skipped instead of re-downloaded, and each
+        outcome is recorded. This is what makes a periodic run cheap: only
+        genuinely new papers cost API quota and LLM tokens.
+    max_attempts : int
+        How many times a paper may fail before it stops being retried.
+    run_id : int or None
+        Run id to attribute recorded outcomes and issues to.
+
     A routing summary is printed at the end and (optionally) written to
     ``routing_report`` as a CSV.
     """
@@ -139,7 +243,14 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
 
     results = []  # (doi, provider, status)
     counts = {"elsevier": 0, "wiley": 0, "springer": 0, "openalex": 0,
-              "skipped": 0, "failed": 0}
+              "skipped": 0, "failed": 0, "already_done": 0}
+
+    def _record(doi, provider, status, title=None, output_path=None, error=None):
+        if store is not None:
+            store.record_attempt(
+                doi, status, provider=provider, title=title,
+                output_path=output_path, error=error, run_id=run_id,
+            )
 
     for idx, paper in enumerate(papers, 1):
         doi = paper["doi"].strip()
@@ -150,64 +261,47 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
         if title:
             print(f"   Title: {title[:90]}")
 
-        # OpenAlex results already carry a direct OA URL. Use it instead of a
-        # publisher API; Crossref results keep the existing provider routing.
-        if paper.get("search_provider") == "openalex":
-            oa_url = (paper.get("oa_url") or "").strip()
-            if not oa_url:
-                print("   -> No direct OA PDF URL available. Skipping.\n")
-                counts["skipped"] += 1
-                results.append((doi, "openalex", "skipped_no_oa_url"))
-                continue
-
-            print("   -> Downloading directly from the Open Access URL.\n")
-            try:
-                run_download_and_extraction(
-                    doi, api_keys, openai_api_key,
-                    provider="openalex",
-                    oa_url=oa_url,
-                    use_vlm_filter=use_vlm_filter,
-                    digitization_method=digitization_method,
-                    vlm_model=vlm_model,
-                )
-                counts["openalex"] += 1
-                results.append((doi, "openalex", "extracted"))
-            except Exception as e:
-                print(f"   -> Direct OA extraction failed for {doi}: {e}\n")
-                counts["failed"] += 1
-                results.append((doi, "openalex", f"failed: {e}"))
+        # Cheapest possible check first: have we already handled this DOI?
+        if store is not None and store.is_done(doi, max_attempts):
+            existing = store.get_paper(doi)
+            print(f"   -> Already processed (status: {existing.status}). Skipping.\n")
+            counts["already_done"] += 1
+            results.append((doi, existing.provider or "", "already_done"))
             continue
 
-        provider = resolve_provider(doi)
+        decision = plan_route(paper, api_keys)
+        provider = decision["provider"]
+        print(f"   -> {decision['reason'].capitalize()}.\n")
 
-        if provider not in SUPPORTED_PROVIDERS:
-            label = provider or "unknown"
-            print(f"   -> Provider '{label}' not supported. Skipping.\n")
+        if decision["action"] == "skip":
             counts["skipped"] += 1
-            results.append((doi, label, "skipped"))
+            results.append((doi, provider, decision["status"]))
+            if decision["record"]:
+                _record(doi, provider, decision["status"], title=title)
             continue
 
-        if not api_keys.get(provider):
-            print(f"   -> No API key configured for '{provider}'. Skipping.\n")
-            counts["skipped"] += 1
-            results.append((doi, provider, "skipped_no_key"))
-            continue
-
-        print(f"   -> Routing to {provider} pipeline.\n")
         try:
-            run_download_and_extraction(
-                doi, api_keys, openai_api_key,
-                provider=provider,
+            outcome = extract_one(
+                paper, api_keys, openai_api_key,
                 use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method,
                 vlm_model=vlm_model,
+                decision=decision,
             )
-            counts[provider] += 1
-            results.append((doi, provider, "extracted"))
+            counts[provider] = counts.get(provider, 0) + 1
+            results.append((doi, provider, outcome["status"]))
+            _record(doi, provider, outcome["status"],
+                    title=outcome["title"], output_path=outcome["output_path"])
         except Exception as e:
             print(f"   -> Extraction failed for {doi}: {e}\n")
             counts["failed"] += 1
             results.append((doi, provider, f"failed: {e}"))
+            _record(doi, provider, "failed", title=title, error=str(e))
+            report_issue(
+                "extraction_failed",
+                f"Extraction raised an error for {doi} ({provider}): {e}",
+                doi=doi, details={"provider": provider, "error": str(e)},
+            )
 
     # ── Routing summary ──────────────────────────────────────────────────
     print("\n" + "=" * 80)
@@ -217,6 +311,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     print(f"  Wiley extracted    : {counts['wiley']}")
     print(f"  Springer extracted : {counts['springer']}")
     print(f"  OpenAlex OA PDFs   : {counts['openalex']}")
+    print(f"  Already processed  : {counts['already_done']}")
     print(f"  Skipped            : {counts['skipped']}")
     print(f"  Failed             : {counts['failed']}")
     print("=" * 80 + "\n")
@@ -229,6 +324,15 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
             writer.writerow(["doi", "provider", "status"])
             writer.writerows(results)
         print(f"-> Routing report written to: {routing_report}\n")
+
+    if store is not None and run_id is not None:
+        store.finish_run(
+            run_id,
+            searched=len(papers),
+            extracted=sum(counts.get(p, 0) for p in SUPPORTED_PROVIDERS) + counts["openalex"],
+            skipped=counts["skipped"] + counts["already_done"],
+            failed=counts["failed"],
+        )
 
     return results
 
@@ -271,15 +375,32 @@ if __name__ == "__main__":
         default_vlm_model="openai/gpt-5-mini",
     )
 
+    # ── Provenance store ─────────────────────────────────────────────────
+    # Tracks which DOIs have already been extracted so repeated runs only pay
+    # for new papers, and collects failures for the reporting agent.
+    # Set A_LIME_MONITOR=off to run without it.
+    store = get_store()
+    run_id = store.start_run(trigger="cli") if store else None
+
     # 1. Search Crossref or OpenAlex + check Open Access. Set
     #    search_provider in libs/search-paper/config.py.
     papers = search_papers_stage(only_oa=ONLY_OA)
 
     # 2. Route each paper to its publisher pipeline and extract.
-    route_and_extract(
-        papers, API_KEYS, OPENAI_API_KEY,
-        use_vlm_filter=USE_VLM_FILTER,
-        digitization_method=DIGITIZATION_METHOD,
-        vlm_model=VLM_MODEL,
-        routing_report=str(SEARCH_DIR / "processed" / "routing_report.csv"),
-    )
+    with run_context(run_id=run_id):
+        route_and_extract(
+            papers, API_KEYS, OPENAI_API_KEY,
+            use_vlm_filter=USE_VLM_FILTER,
+            digitization_method=DIGITIZATION_METHOD,
+            vlm_model=VLM_MODEL,
+            routing_report=str(SEARCH_DIR / "processed" / "routing_report.csv"),
+            store=store,
+            run_id=run_id,
+        )
+
+    # 3. Summarise what went wrong, if anything.
+    if store is not None and run_id is not None:
+        from libs.monitor.agent import report_run
+
+        report = report_run(run_id, store=store)
+        print(report.text)

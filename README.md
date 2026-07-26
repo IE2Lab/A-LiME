@@ -119,6 +119,8 @@ thinking disabled — otherwise they reason for minutes per extraction call.
 
 ## Usage
 
+### Single paper
+
 ```bash
 python download_and_extract.py
 ```
@@ -135,6 +137,31 @@ SAMPLE_DOI = "10.1007/s10008-020-04517-x"
 # Wiley
 SAMPLE_DOI = "10.1002/batt.202300080"
 ```
+
+### Search and extract in bulk
+
+```bash
+python run_search_and_extract.py
+```
+
+Searches Crossref or OpenAlex using `libs/search-paper/config.py`, then routes
+every Open Access hit through the extraction pipeline. Papers already in the
+database are skipped, so running this repeatedly re-downloads nothing.
+
+### Continuously, on a schedule
+
+```bash
+python flows/alime_flow.py --once                      # run now
+python flows/alime_flow.py --serve --cron "0 3 * * *"  # 03:00 daily
+```
+
+A Prefect flow that searches for new papers, extracts only the ones not already
+in the database, retries transient failures per paper, and finishes with an
+agent-written report of anything that needs attention (failed SMILES
+conversions, download failures, …) in `reports/`.
+
+See [docs/automation.md](docs/automation.md) for the full setup, how the dedup
+database works, and how to add new failure types to the reporting agent.
 
 ## Output Format
 

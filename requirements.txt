@@ -48,6 +48,10 @@ litellm
 # different journals/services
 wiley-tdm
 springernature-api-client
+
+# Scheduled/periodic runs (flows/alime_flow.py). Only needed for automation —
+# the one-shot scripts run without it.
+prefect>=3.0,<4.0
 # Note: pytesseract requires the Tesseract binary:
 #   macOS: brew install tesseract
 #   Ubuntu: sudo apt install tesseract-ocr

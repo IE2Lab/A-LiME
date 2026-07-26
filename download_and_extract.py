@@ -27,6 +27,7 @@ from libs.figure.graph_digitizer import digitize_figure
 from libs.figure.vlm_digitizer import digitize_figure_vlm
 from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
+from libs.monitor import report_issue, run_context
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -260,6 +261,22 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 oa_url=None,
                                 use_vlm_filter=True, digitization_method="ocr",
                                 vlm_model="openai/gpt-4o"):
+    """Run the extraction pipeline for one paper, tagging failures with its DOI.
+
+    Returns the status dict described in ``_extract_one``.
+    """
+    with run_context(doi=doi):
+        return _extract_one(
+            doi, api_keys, openai_api_key=openai_api_key, provider=provider,
+            oa_url=oa_url, use_vlm_filter=use_vlm_filter,
+            digitization_method=digitization_method, vlm_model=vlm_model,
+        )
+
+
+def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
+                 oa_url=None,
+                 use_vlm_filter=True, digitization_method="ocr",
+                 vlm_model="openai/gpt-4o"):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -300,17 +317,29 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         ``"anthropic/claude-sonnet-4-20250514"``, or a local Ollama model
         such as ``"ollama/llama3.2-vision"``.
         Ignored when ``digitization_method="ocr"``.
+
+    Returns
+    -------
+    dict
+        ``{"doi", "provider", "status", "title", "output_path"}``. ``status`` is
+        one of ``extracted``, ``no_api_key``, ``unsupported_provider``,
+        ``download_failed``, or ``no_target_figures``. Callers that only want
+        the side effects (the written JSON) can ignore it.
     """
     # 0. Detect provider
     if provider is None:
         provider = detect_provider(doi)
     print(f"Detected provider: {provider}")
 
+    def _result(status, title=None, output_path=None):
+        return {"doi": doi, "provider": provider, "status": status,
+                "title": title, "output_path": output_path}
+
     api_key = api_keys.get(provider)
     if provider != "openalex" and not api_key:
         print(f"Error: No API key configured for provider '{provider}'. "
               f"Please set the appropriate key in your .env file.")
-        return
+        return _result("no_api_key")
 
     # 1–2. Download content + figures (provider-specific)
     content_dir = Path(
@@ -340,13 +369,18 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             )
         else:
             print(f"Error: Unsupported provider '{provider}'.")
-            return
+            return _result("unsupported_provider")
     except Exception as e:
         print(f"Error during download: {e}")
+        report_issue(
+            "download_failed",
+            f"Download failed for {doi} ({provider}): {e}",
+            details={"provider": provider, "error": str(e)},
+        )
         if provider == "openalex":
             # Let the orchestrator record a failed direct download accurately.
             raise
-        return
+        return _result("download_failed")
 
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
@@ -360,7 +394,12 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
     cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
     if cm.cycle_figure_index is None or not cm.index:
         print("CaptionMiner: No target figures/graphs were found to mine in this paper. Terminating.")
-        return
+        report_issue(
+            "no_target_figures",
+            f"CaptionMiner found no cycling-performance figures in {doi}",
+            details={"provider": provider, "n_captions": len(pp.caption or [])},
+        )
+        return _result("no_target_figures", title=pp.metadata.get("title"))
 
     rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key, llm=text_llm)
     print("-> ResultMiner complete.")
@@ -440,6 +479,12 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             graph_digitization[key]["target_panels"].append(graph_label)
         else:
             print(f"   -> Digitization failed for {fig_filename} ({method_label}).")
+            report_issue(
+                "digitization_failed",
+                f"{fig_filename} in {doi} produced no data series ({method_label})",
+                details={"figure": fig_filename, "method": digitization_method,
+                         "target_panel": graph_label},
+            )
 
     if skipped_vlm > 0:
         print(f"-> VLM filter skipped {skipped_vlm} non-plot image(s).")
@@ -486,6 +531,9 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
     with open(output_json_path, 'w', encoding='utf-8') as f:
         json.dump(final_output, f, indent=4, ensure_ascii=False)
     print(f"-> Extracted data successfully saved to: {output_json_path}\n")
+
+    return _result("extracted", title=final_output["title"],
+                   output_path=str(output_json_path))
 
 
 def parse_args():

@@ -1,0 +1,335 @@
+"""Prefect flow that runs A-LiME on a schedule and keeps the database growing.
+
+What this adds over ``python run_search_and_extract.py``:
+
+- **Dedup**: papers already extracted are never downloaded again, so a run that
+  finds nothing new costs one search call and no LLM tokens.
+- **Per-paper retries**: a transient publisher API error retries that paper with
+  backoff instead of taking down the whole run.
+- **Isolation**: one paper failing hard does not stop the other papers.
+- **Reporting**: the monitoring agent summarises what needs attention at the end
+  (failed SMILES conversions, download failures, …).
+
+Run it once, right now::
+
+    python flows/alime_flow.py --once
+
+Serve it on a schedule (long-running process; Ctrl-C to stop)::
+
+    python flows/alime_flow.py --serve --cron "0 3 * * *"     # 03:00 daily
+
+Everything the pipeline needs (API keys, LLM backend) still comes from ``.env``
+exactly as before — see README.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections import Counter
+from pathlib import Path
+
+# The extraction pipeline writes to paths relative to the project root
+# (elsevier_LMB_image/, data/, reports/ …), so anchor the process there
+# regardless of where the flow was launched from.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+os.chdir(PROJECT_ROOT)
+
+from dotenv import load_dotenv  # noqa: E402
+from prefect import flow, get_run_logger, task  # noqa: E402
+from prefect.task_runners import ThreadPoolTaskRunner  # noqa: E402
+
+from libs.monitor import Store, report_issue, run_context  # noqa: E402
+from libs.monitor.agent import report_run  # noqa: E402
+from run_search_and_extract import (  # noqa: E402
+    configure_llm_backend,
+    extract_one,
+    plan_route,
+    search_papers_stage,
+)
+
+# Load .env from the project root explicitly: python-dotenv's search starts at
+# the *calling file's* directory, and this module lives one level down.
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+def _api_keys() -> dict:
+    """Read publisher API keys from the environment.
+
+    Read inside tasks rather than passed as parameters — Prefect persists task
+    parameters, and secrets do not belong in the run database.
+    """
+    return {
+        "elsevier": os.getenv("ELSEVIER_API_KEY"),
+        "wiley": os.getenv("TDM_API_KEY"),
+        "springer": os.getenv("SPRINGER_API_KEY"),
+    }
+
+
+# ── Tasks ────────────────────────────────────────────────────────────────
+
+@task(retries=2, retry_delay_seconds=[30, 120], log_prints=True)
+def search_task(only_oa: bool = True) -> list[dict]:
+    """Search the configured index and return candidate papers.
+
+    Topics, journals, and year range come from ``libs/search-paper/config.py``.
+    """
+    logger = get_run_logger()
+    papers = search_papers_stage(only_oa=only_oa)
+    logger.info("Search returned %d paper(s) with a usable DOI", len(papers))
+    return papers
+
+
+@task
+def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
+    """Drop papers already extracted (or already failed too many times)."""
+    logger = get_run_logger()
+    store = Store()
+    to_process, already_done = store.filter_new(papers, max_attempts=max_attempts)
+
+    for paper in to_process:
+        store.register_paper(
+            paper["doi"].strip(),
+            title=paper.get("title"),
+            search_provider=paper.get("search_provider"),
+        )
+
+    logger.info(
+        "%d new paper(s) to process, %d already in the database",
+        len(to_process), len(already_done),
+    )
+    return to_process
+
+
+@task(retries=2, retry_delay_seconds=[60, 300], log_prints=True)
+def extract_paper_task(paper: dict, run_id: int | None,
+                       use_vlm_filter: bool = False,
+                       digitization_method: str = "vlm",
+                       vlm_model: str = "openai/gpt-5-mini") -> dict:
+    """Download and extract a single paper, recording the outcome.
+
+    Retries cover transient publisher/LLM API failures. Routing decisions that
+    cannot succeed (unsupported publisher, missing key) return without retrying.
+    """
+    logger = get_run_logger()
+    api_keys = _api_keys()
+    store = Store()
+    doi = paper["doi"].strip()
+    title = (paper.get("title") or "").strip()
+
+    decision = plan_route(paper, api_keys)
+    provider = decision["provider"]
+
+    if decision["action"] == "skip":
+        logger.info("Skipping %s: %s", doi, decision["reason"])
+        if decision["record"]:
+            store.record_attempt(doi, decision["status"], provider=provider,
+                                 title=title, run_id=run_id)
+        return {"doi": doi, "provider": provider, "status": decision["status"]}
+
+    logger.info("Extracting %s (%s)", doi, provider)
+
+    # Bind the run id and DOI so failures reported deep in the pipeline (a
+    # SMILES lookup inside the digitizer, say) are attributed correctly.
+    #
+    # Failures are deliberately NOT recorded here: this function runs once per
+    # Prefect retry, and a within-run retry must not consume the paper's
+    # cross-run attempt budget — otherwise one transient publisher outage
+    # would exhaust max_attempts in a single run and abandon the paper for
+    # good. The flow records the failure once, after retries are exhausted.
+    with run_context(run_id=run_id, doi=doi):
+        outcome = extract_one(
+            paper, api_keys,
+            openai_api_key=os.getenv("OPENAI_API_KEY"),
+            use_vlm_filter=use_vlm_filter,
+            digitization_method=digitization_method,
+            vlm_model=vlm_model,
+            decision=decision,
+        )
+
+    store.record_attempt(
+        doi, outcome["status"], provider=provider, title=outcome["title"],
+        output_path=outcome["output_path"], run_id=run_id,
+    )
+    logger.info("%s -> %s", doi, outcome["status"])
+    return outcome
+
+
+@task(log_prints=True)
+def report_task(run_id: int, use_llm: bool = True) -> str:
+    """Run the monitoring agent over this run's issues."""
+    logger = get_run_logger()
+    report = report_run(run_id, store=Store(), use_llm=use_llm)
+    logger.info("\n%s", report.text)
+    if report.path:
+        logger.info("Report written to %s", report.path)
+    if report.needs_attention:
+        logger.warning("This run recorded issues that need attention.")
+    return report.text
+
+
+# ── Flow ─────────────────────────────────────────────────────────────────
+
+@flow(
+    name="a-lime-literature-mining",
+    description="Search for new papers, extract battery data, report failures.",
+    task_runner=ThreadPoolTaskRunner(max_workers=2),
+    log_prints=True,
+)
+def alime_flow(only_oa: bool = True,
+               use_vlm_filter: bool = False,
+               digitization_method: str = "vlm",
+               llm_backend: str | None = None,
+               max_papers: int | None = None,
+               max_attempts: int = 3,
+               report_with_llm: bool = True) -> dict:
+    """
+    One periodic pass: search → skip known DOIs → extract new ones → report.
+
+    Parameters
+    ----------
+    only_oa : bool
+        Process only papers Unpaywall flags as Open Access.
+    use_vlm_filter : bool
+        Pre-screen figures with the VLM classifier before digitizing.
+    digitization_method : str
+        ``"vlm"`` or ``"ocr"`` — see ``download_and_extract``.
+    llm_backend : str or None
+        ``"openai"`` or ``"ollama"``. Defaults to ``A_LIME_LLM_BACKEND``.
+    max_papers : int or None
+        Cap how many new papers one run will process. Useful to bound cost
+        when a new topic first matches hundreds of results.
+    max_attempts : int
+        Stop retrying a paper after this many failed runs.
+    report_with_llm : bool
+        Let the reporting agent call the LLM for triage.
+    """
+    logger = get_run_logger()
+
+    # Keep the text miners and the VLM digitizer on the same backend.
+    vlm_model = configure_llm_backend(
+        llm_backend or os.getenv("A_LIME_LLM_BACKEND", "openai"),
+        ollama_text_model=os.getenv("A_LIME_LLM_MODEL", "llama3.1"),
+        ollama_vlm_model=os.getenv("A_LIME_VLM_MODEL", "llama3.2-vision"),
+        ollama_base_url=os.getenv("A_LIME_LLM_BASE_URL", "http://localhost:11434"),
+        default_vlm_model=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-5-mini"),
+    )
+
+    store = Store()
+    run_id = store.start_run(trigger="prefect")
+    logger.info("Started run %s (database: %s)", run_id, store.path)
+
+    papers = search_task(only_oa=only_oa)
+    new_papers = select_new_task(papers, max_attempts=max_attempts)
+
+    if max_papers is not None and len(new_papers) > max_papers:
+        logger.info("Capping this run at %d of %d new paper(s)",
+                    max_papers, len(new_papers))
+        new_papers = new_papers[:max_papers]
+
+    # Submit all papers up front; the thread pool bounds real concurrency, and
+    # one paper's failure cannot cancel the others.
+    futures = [
+        (paper, extract_paper_task.submit(
+            paper, run_id,
+            use_vlm_filter=use_vlm_filter,
+            digitization_method=digitization_method,
+            vlm_model=vlm_model,
+        ))
+        for paper in new_papers
+    ]
+
+    outcomes = []
+    for paper, future in futures:
+        doi = paper["doi"].strip()
+        try:
+            outcomes.append(future.result())
+        except Exception as e:
+            # Retries are exhausted, so this counts as one failed attempt for
+            # this paper in this run — recorded here rather than in the task so
+            # a within-run retry does not consume the cross-run budget.
+            logger.error("%s failed after all retries: %s", doi, e)
+            store.record_attempt(doi, "failed", title=paper.get("title"),
+                                 error=str(e), run_id=run_id)
+            with run_context(run_id=run_id, doi=doi):
+                report_issue(
+                    "extraction_failed",
+                    f"Extraction failed for {doi} after all retries: {e}",
+                    details={"error": str(e)},
+                )
+
+    by_status = Counter(o.get("status") or "unknown" for o in outcomes)
+    extracted = by_status["extracted"]
+    # Papers whose task raised and exhausted its retries never returned an
+    # outcome, so they are the difference between submitted and collected.
+    failed = len(new_papers) - len(outcomes)
+    not_extracted = len(outcomes) - extracted   # skipped, no figures, no key …
+    already_known = len(papers) - len(new_papers)
+
+    store.finish_run(
+        run_id,
+        searched=len(papers),
+        new_papers=len(new_papers),
+        extracted=extracted,
+        skipped=not_extracted + already_known,
+        failed=failed,
+        notes=json.dumps(dict(by_status)),
+    )
+
+    report_task(run_id, use_llm=report_with_llm)
+
+    summary = {
+        "run_id": run_id,
+        "searched": len(papers),
+        "already_known": already_known,
+        "new_papers": len(new_papers),
+        "extracted": extracted,
+        "not_extracted": not_extracted,
+        "failed": failed,
+        "by_status": dict(by_status),
+    }
+    logger.info("Run %s summary: %s", run_id, summary)
+    return summary
+
+
+# ── Entry point ──────────────────────────────────────────────────────────
+
+def _parse_args():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--once", action="store_true",
+                      help="Run the flow immediately and exit (default).")
+    mode.add_argument("--serve", action="store_true",
+                      help="Stay running and trigger on --cron.")
+    parser.add_argument("--cron", default="0 3 * * *",
+                        help="Cron schedule for --serve (default: 03:00 daily).")
+    parser.add_argument("--max-papers", type=int, default=None,
+                        help="Cap new papers processed per run.")
+    parser.add_argument("--digitization", choices=["vlm", "ocr"], default="vlm")
+    parser.add_argument("--no-report-llm", action="store_true",
+                        help="Digest-only report; do not call the LLM for triage.")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = _parse_args()
+    options = dict(
+        max_papers=args.max_papers,
+        digitization_method=args.digitization,
+        report_with_llm=not args.no_report_llm,
+    )
+
+    if args.serve:
+        print(f"Serving a-lime-literature-mining on cron '{args.cron}'. "
+              f"Ctrl-C to stop.")
+        alime_flow.serve(
+            name="a-lime-scheduled",
+            cron=args.cron,
+            parameters=options,
+        )
+    else:
+        alime_flow(**options)

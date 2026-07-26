@@ -16,13 +16,16 @@ openalex_LMB_pdf/*
 
 libs/**/__pycache__/*
 crawling/**/__pycache__/*
+flows/**/__pycache__/*
 MatGD-main/**/__pycache__/*
 MatGD-main/matgd.egg-info/*
 SMILES/__pycache__/*
 
 __pycache__/*
+__pycache__
 
 .DS_Store
+.ipynb_checkpoints/
 
 ComProScanner
 
@@ -31,3 +34,21 @@ libs/search-paper/processed
 libs/search-paper/__pycache__/*
 
 api_client.log
+
+# Automation artifacts: extraction provenance database and run reports.
+# Deleting data/alime.db forces a full re-extraction on the next run.
+data/alime.db
+data/alime.db-wal
+data/alime.db-shm
+reports/
+
+# Prefect local state (created by `prefect server` / flow.serve)
+.prefect/
+
+.openclaw/
+AGENTS.md
+HEARTBEAT.md
+IDENTITY.md
+SOUL.md
+TOOLS.md
+USER.md

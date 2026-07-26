@@ -1,0 +1,788 @@
+abbr,name,category,smiles
+FCE1,yettobenamed,solvent,CC1(C)OCC(CC(F)(F)F)CO1
+CE1,2-Methoxytetrahydrofuran,solvent,COC1CCCO1
+LE1,2-Methoxypropane,solvent,COC(C)C
+ACE1,1-methoxypiperidine,solvent,CON1CCCCC1
+FCar,trifluoromethylpropionate,solvent,CCC(=O)OC(F)(F)F
+SuE1,methylmethanesulfonate,solvent,COS(C)(=O)=O
+EC,ethylcarbonate,solvent,O=C1OCCO1
+DEG,diglyme,solvent,COCCOCCOC
+DME,"1,2-Dimethoxyethane",solvent,COCCOC
+DMC,Dimethylcarbonate,solvent,COC(=O)OC
+PC,propylenecarbonate,solvent,CC1COC(=O)O1
+TM,trimethylphosphate,solvent,COP(=O)(OC)OC
+EMC,ethylmethylcarbonate,solvent,CCOC(=O)OC
+AN,acetonitrile,solvent,CC#N
+DMF,"N,N-Dimethylformamide",solvent,CN(C)C=O
+Dil1,"1,1,2,2-tetrafluoro-3-(1,1,2,2-tetrafluoroethoxy)propane",solvent,FC(F)C(F)(F)COC(F)(F)C(F)F
+THF,tetrahydrofuran,solvent,C1CCOC1
+H2O,water,solvent,O
+DEC,Diethyl carbonate,solvent,CCOC(=O)OCC
+FEMC,"3,3,3-fluoroethylmethyl carbonate",solvent,COC(=O)OCC(F)(F)F
+FEC,Fluoroethylene carbonate,solvent,O=C1OCC(F)O1
+BTFEC,"bis(2,2,2-trifluoroethyl) carbonate",solvent,O=C(OCC(F)(F)F)OCC(F)(F)F
+VC,Vinylene carbonate,solvent,O=c1occo1
+_-BL,_-Butyrolactone,solvent,O=C1CCCO1
+MA,Methyl acetate,solvent,COC(C)=O
+MP,Methyl propionate,solvent,CCC(=O)OC
+EA,Ethyl acetate,solvent,CCOC(C)=O
+EDFA,Ethyl difluoroacetate,solvent,CCOC(=O)C(F)F
+M4FP,"methyl 2,3,3,3-tetrafluoro propionate",solvent,COC(=O)C(F)C(F)(F)F
+M5FP,Methyl pentafluoropropanoate,solvent,COC(=O)C(F)(F)C(F)(F)F
+MDFA,methyl difluoroacetate,solvent,COC(=O)C(F)F
+MDFSA,"methyl 2,2-difluoro-2 (fluorosulfonyl)acetate",solvent,COC(=O)C(F)(F)S(=O)(=O)F
+M3FP,"Methyl 3,3,3-trifluoropropanoate",solvent,COC(=O)CC(F)(F)F
+tFEP,"Ethyl 3,3,3-trifluoropropanoate",solvent,CCOC(=O)CC(F)(F)F
+TEP,Triethyl phosphate,solvent,COOP(OOC)OOC
+TMP,Trimethyl phosphate,solvent,COP(OC)OC
+HFiP,"Tris(1,1,1,3,3,3-hexafluoro-2-propanyl) phosphate",solvent,O=P(OC(C(F)(F)F)C(F)(F)F)(OC(C(F)(F)F)C(F)(F)F)OC(C(F)(F)F)C(F)(F)F
+TEB,Triethyl borate,solvent,CCOB(OCC)OCC
+THFPB,"Tris(1,1,1,3,3,3-hexafluoro-2-propanyl) borate",solvent,FC(F)(F)C(OB(OC(C(F)(F)F)C(F)(F)F)OC(C(F)(F)F)C(F)(F)F)C(F)(F)F
+DMP,"1,2-Dimethoxypropane",solvent,COCC(C)OC
+TFDMP,"1,1,1-trifluoro-2,3-dimethoxypropane",solvent,COCC(OC)C(F)(F)F
+DEP,"1,2-diethoxypropane",solvent,CCOCC(C)OCC
+FDEE,"1,2-bis(2-fluoroethoxy) ethane",solvent,FCCOCCOCCF
+F2DEM,bis(2-fluoroethoxy)methane,solvent,FCCOCOCCF
+G3,Triethylene glycol dimethyl ether,solvent,COCCOCCOCCOC
+G4,Tetraethylene glycol dimethyl ether,solvent,COCCOCCOCCOCCOC
+DOL,"1,3-dioxolane",solvent,C1COCO1
+DTDL,"2,2-dimethoxy-4-(trifluoromethyl)-1,3-dioxolane",solvent,COC1(OC)OCC(C(F)(F)F)O1
+cFTOF,"2-ethoxy-4-(trifluoromethyl)-1,3-dioxolane",solvent,CCOC1OCC(C(F)(F)F)O1
+TOF,triethyl orthoformate,solvent,CCOC(OCC)OCC
+TTD,"2-(2,2,2-trifluoroethoxy)-4-(trifluoromethyl)-1,3-dioxolane",solvent,FC(F)(F)COC1OCC(C(F)(F)F)O1
+MeTHF,2-methyltetrahydrofuran,solvent,CC1CCCO1
+FDMB,"Fluorinated 1,4-dimethoxylbutane",solvent,COCC(F)(F)C(F)(F)COC
+F3DEE,"1,1-difluoro-2-[2-(2-fluoroethoxy)ethoxy]ethane",solvent,CCOCCOCC(F)(F)F
+F4DEE,"2-[2-(2,2-difluoroethoxy)ethoxy]-1,1-difluoroethane",solvent,FC(F)COCCOCC(F)F
+F5DEE,"2-[2-(2,2-difluoroethoxy)ethoxy]-1,1,1-trifluoroethane",solvent,FC(F)COCCOCC(F)(F)F
+F6DEE,"1,1,1-trifluoro-2-[2-(2,2,2-trifluoroethoxy)ethoxy]ethane",solvent,FC(F)(F)COCCOCC(F)(F)F
+DEE,Diethyl ether,solvent,CCOCC
+BFE,bis(2-fluoroethyl) ethers,solvent,FCCOCCF
+DPE,dipropyl ether,solvent,CCCOCCC
+EGDEB,ethylene glycol dibutyl ether,solvent,CCCCOCCOCCCC
+CPME,Methoxycyclopentane,solvent,COC1CCCC1
+"1,3-DX","1,3-dioxane",solvent,C1COCOC1
+"1,4-DX","1,4-dioxane",solvent,C1COCCO1
+MTBE,Methyl tert-butyl ether,solvent,COC(C)(C)C
+TBEE,Tert-butyl ethyl ether,solvent,CCOC(C)(C)C
+MNFE,methyl nonafluorobutyl ether,solvent,COC(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+PFME,"2,2,3,3,3-pentafluoropropyl methyl ether",solvent,COCC(F)(F)C(F)(F)F
+TFME,"1,1,2,2-Tetrafluoro-1-methoxyethane",solvent,COC(F)(F)C(F)F
+EHFP,"1-Ethoxy-1,1,2,3,3,3-hexafluoropropane",solvent,CCOC(F)(F)C(F)C(F)(F)F
+ENFB,"1-Ethoxy-1,1,2,2,3,3,4,4,4-nonafluorobutane",solvent,CCOC(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+TFEP,"1-(1,1,2,2-Tetrafluoroethoxy)propane",solvent,CCCOC(F)(F)C(F)F
+OETE,"1H,1H,5H-octafluoropentyl 1,1,2,2-tetrafluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)C(F)(F)C(F)(F)C(F)F
+TFTE,"1,1,2,2-tetrafluoroethyl 2,2,2-trifluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)F
+TFEO,"Tris(2,2,2-trifluoroethoxy)methane",solvent,FC(F)(F)COC(OCC(F)(F)F)OCC(F)(F)F
+SFE,Sevoflurane,solvent,FCOC(C(F)(F)F)C(F)(F)F
+DTFB,"1,3-difluoro-2-(trifluoroMethoxy)benzene",solvent,Fc1cccc(F)c1OC(F)(F)F
+TFMB,(Trifluoromethoxy)benzene,solvent,FC(F)(F)Oc1ccccc1
+FTFMB,2-(Trifluoromethoxy)fluorobenzene,solvent,Fc1ccccc1OC(F)(F)F
+BTFE,"Bis(2,2,2-trifluoroethyl)ether",solvent,FC(F)(F)COCC(F)(F)F
+DMSO,Dimethyl sulfoxide,solvent,CS(C)=O
+SL,Tetramethylene sulfone,solvent,O=S1(=O)CCCC1
+EMS,ethyl methyl sulfone,solvent,CCS(C)(=O)=O
+FMES,trifluoromethyl ethyl sulfone,solvent,CCS(=O)(=O)C(F)(F)F
+TFEMS,"1,1,1-trifluoro-2-(methylsulfonyl)ethane",solvent,CS(=O)(=O)CC(F)(F)F
+FPMS,"1,1,1-trifluoro-3-(methylsulfonyl)propane",solvent,CS(=O)(=O)CCC(F)(F)F
+TFMS,"2,2,2-Trifluoroethyl trifluoromethanesulfonate",solvent,O=S(=O)(OCC(F)(F)F)C(F)(F)F
+TFEMS,"2,2,2-Trifluoroethyl mesylate",solvent,CS(=O)(=O)OCC(F)(F)F
+DMTMSA,"N,N-dimethyltrifluoromethanesulfonamide",solvent,CN(C)S(=O)(=O)C(F)(F)F
+TFSPY,N-Pyrrolidine-trifluoromethanesulfonamide,solvent,O=S(=O)(N1CCCC1)C(F)(F)F
+TFSPD,N-Piperidine-trifluoromethanesulfonamide,solvent,O=S(=O)(N1CCCCC1)C(F)(F)F
+TFSMP,N-Morpholine-trifluoromethanesulfonamide,solvent,O=S(=O)(N1CCOCC1)C(F)(F)F
+DTD,Ethylene sulfate,solvent,O=S1(=O)OCCO1
+PES,"Prop-1-ene-1,3 sultone",solvent,O=S1(=O)C=CCO1
+PS,"1,3-Propane sultone",solvent,O=S1(=O)CCCO1
+TBCH,Tert-butylcyclohexane,solvent,CC(C)(C)C1CCCCC1
+BZTF,Benzotrifluoride,solvent,FC(F)(F)c1ccccc1
+FB123,"1,2,3-Trifluorobenzene",solvent,Fc1cccc(F)c1F
+FB135,"1,3,5-Trifluorobenzene",solvent,Fc1cc(F)cc(F)c1
+FB124,"1,2,4-Trifluorobenzene",solvent,Fc1ccc(F)c(F)c1
+FB1245,"1,2,4,5-Tetrafluorobenzene",solvent,Fc1cc(F)c(F)cc1F
+HFB,Hexafluorobenzene,solvent,Fc1c(F)c(F)c(F)c(F)c1F
+DCE,"1,2-Dichloroethane",solvent,ClCCCl
+TCE,"1,1,2,2-Tetrachloroethane",solvent,ClC(Cl)C(Cl)Cl
+TCTFE,"1,1,1-Trichloro-2,2,2-trifluoroethane",solvent,FC(F)(F)C(Cl)(Cl)Cl
+FB,Fluorobenzene,solvent,Fc1ccccc1
+TFMC,(Trifluoromethyl)cyclohexane,solvent,FC(F)(F)C1CCCCC1
+CPC,Cyclopentyl chloride,solvent,ClC1CCCC1
+HFCP,"1,1,2,2,3,3,4-Heptafluorocyclopentane",solvent,FC1CC(F)(F)C(F)(F)C1(F)F
+HTC,1H-tridecafluorohexane,solvent,FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+HFC,"2H,3H-decafluoropentane",solvent,FC(C(F)C(F)(F)C(F)(F)F)C(F)(F)F
+OFBE,"1H,4H-octafluorobutane",solvent,FC(F)C(F)(F)C(F)(F)C(F)F
+PFB,"1,1,1,3,3-pentafluorobutane",solvent,CC(F)(F)CC(F)(F)F
+DFP,"1,3-difluoropropane",solvent,FCCCF
+FP,1-Fluoropentane,solvent,CCCCCF
+FBZTF,2-Fluorobenzotrifluoride,solvent,Fc1ccccc1C(F)(F)F
+FB13,"1,3-Difluorobenzene",solvent,Fc1cccc(F)c1
+HXE,Hexane,solvent,CCCCCC
+HPT,Heptane,solvent,CCCCCCC
+STR,Styrene,solvent,C=Cc1ccccc1
+CYH,Cyclohexane,solvent,C1CCCCC1
+CTC,Tetrachloromethane,solvent,ClC(Cl)(Cl)Cl
+TCM,Chloroform,solvent,ClC(Cl)Cl
+PhH,Benzene,solvent,c1ccccc1
+TOL,Toluene,solvent,Cc1ccccc1
+MES,Mesitylene,solvent,CC1CC(C)CC(C)C1
+PhM,Anisole,solvent,COC1CCCCC1
+PhE,Phenetole,solvent,CCOc1ccccc1
+iPB,Cumene,solvent,CC(C)c1ccccc1
+IB,Iodobenzene,solvent,Ic1ccccc1
+DCB,Dichlorobenzene,solvent,Clc1ccc(Cl)cc1
+DBTFE,"1,2-Dibromotetrafluoroethane",solvent,FC(F)(Br)C(F)(F)Br
+DIE,"1,2-Diiodotetrafluoroethane",solvent,FC(F)(I)C(F)(F)I
+IZ,Isoxazole,solvent,c1cnoc1
+TFMTMS,Trifluoromethyltrimethylsilane,solvent,C[Si](C)(C)C(F)(F)F
+HMDSO,Hexamethyldisiloxane,solvent,C[Si](C)(C)O[Si](C)(C)C
+TFTMS,"Trimethoxy(3,3,3-trifluoropropyl)silane",solvent,CO[Si](CCC(F)(F)F)(OC)OC
+TFPDS,"(3,3,3-trifluoropropyl)methyldimethoxysilane",solvent,CO[Si](C)(CCC(F)(F)F)OC
+MTMS,Methyltrimethoxysilane,solvent,CO[Si](C)(OC)OC
+DTMS,"Tetramethyl-1,3-dimethoxydisiloxane",solvent,CO[Si](C)(C)O[Si](C)(C)OC
+METMS,Methoxy(trimethyl)silane,solvent,CO[Si](C)(C)C
+TMSDMA,"N,N-Dimethyltrimethylsilylamine",solvent,CN(C)[Si](C)(C)C
+DMMS,Dimethyldimethoxysilane,solvent,CO[Si](C)(C)OC
+MTES,Methyltriethoxysilane,solvent,CCO[Si](C)(OCC)OCC
+TEOS,Tetraethyl orthosilicate,solvent,CCO[Si](OCC)(OCC)OCC
+DMES,Diethoxydimethylsilane,solvent,C[Si](Cl)(Cl)Cl
+DCMTS,(Dichloromethyl)trimethylsilane,solvent,C[Si](C)(C)C(Cl)Cl
+EOTMS,Ethoxytrimethylsilane,solvent,CCO[Si](C)(C)C
+BTMS,"1,2-Bis(trimethylsilyloxy)ethane",solvent,C[Si](C)(C)OCCO[Si](C)(C)C
+ABTS,Aluminium 2-butanolate triethoxysilanolate,solvent,CCO[Si](OCC)(OCC)[O][Al]([O]C(C)CC)[O]C(C)CC
+D4,Octamethylcyclotetrasiloxane,solvent,C[Si]1(C)O[Si](C)(C)O[Si](C)(C)O[Si](C)(C)O1
+D3,Hexamethylcyclotrisiloxane,solvent,C[Si]1(C)O[Si](C)(C)O[Si](C)(C)O1
+BSA,"N,O-bis(trimethylsilyl)acetamide",solvent,C/C(=N\[Si](C)(C)C)O[Si](C)(C)C
+TFAM,"N,O-bis(TMS)-trifluoroacetamide",solvent,C[Si](C)(C)/N=C(/O[Si](C)(C)C)C(F)(F)F
+TEOSCN,(2-cyanoethyl)triethoxysilane,solvent,CCO[Si](CCC#N)(OCC)OCC
+BN,Benzonitrile,solvent,N#Cc1ccccc1
+FAN,Fluoroacetonitrile,solvent,N#CCF
+SN,Succinonitrile,solvent,N#CCCC#N
+EDPN,"3,3_-(Ethylenedioxy)dipropiononitrile",solvent,N#CCCOCCOCCC#N
+,Carbonocyanidic amide,solvent,N#CC(N)=O
+,3-Oxopropanenitrile,solvent,N#CCC=O
+FS,1-Fluoro-2-(methylsulfonyl)benzene,solvent,CS(=O)(=O)c1ccccc1F
+,Methyl benzenesulfonate,solvent,COS(=O)(=O)c1ccccc1
+EVS,Ethyl vinyl sulfone,solvent,C=CS(=O)(=O)CC
+,N-Cyanoformamide,solvent,N#CNC=O
+,3-Oxobutanenitrile,solvent,CC(=O)CC#N
+,"2-Oxo-1,3-dioxolane-4-carbonitrile",solvent,N#CC1COC(=O)O1
+,"1,1-Difluoroethyl methyl carbonate",solvent,COC(=O)OC(C)(F)F
+ES,Ethylene sulfite,solvent,O=S1OCCO1
+PS,Propylene sulfite,solvent,CC1COS(=O)O1
+,Trifluoroacetamide,solvent,NC(=O)C(F)(F)F
+,Glycolonitrile,solvent,N#CCO
+,Cyanoacetic acid,solvent,N#CCC(=O)O
+CPSF,3-Cyanopropane-1-sulfonyl fluoride,solvent,N#CCCCS(=O)(=O)F
+MAN,Malononitrile,solvent,N#CCC#N
+,Chloromethylsulfonylmethane,solvent,CS(=O)(=O)CCl
+FMS,Methanesulfonyl fluoride,solvent,CS(=O)(=O)F
+GLN,Glutaronitrile,solvent,N#CCCCC#N
+DFEC,Difluoroethylene carbonate,solvent,O=C1OC(F)C(F)O1
+,Methyl 2-cyano-2-methylpropanoate,solvent,COC(=O)C(C)(C)C#N
+,Methyl(fluoromethyl) sulfone,solvent,CS(=O)(=O)CF
+,"3,3,3-Trifluoropropanenitrile",solvent,N#CCC(F)(F)F
+ADN,Adiponitrile,solvent,N#CCCCCC#N
+PMN,Pimelonitrile,solvent,N#CCCCCCC#N
+,Difluoro(methylsulfonyl)methane,solvent,CS(=O)(=O)C(F)F
+,"3-Fluoro-1,3-propane sultone",solvent,O=S1(=O)CCC(F)O1
+MSPMC,Methyl (3-(methylsulfonyl)propyl) carbonate,solvent,COC(=O)OCCCS(C)(=O)=O
+SUN,Suberonitrile,solvent,N#CCCCCCCC#N
+FMIS,2-(Trifluoromethanesulfonyl)propane,solvent,CC(C)S(=O)(=O)C(F)(F)F
+,Carbamic fluoride,solvent,NC(=O)F
+AZN,Azelanitrile,solvent,N#CCCCCCCCC#N
+,Methyltrifluoromethyl sulfone,solvent,CS(=O)(=O)C(F)(F)F
+FPC,"4-(Fluoromethyl)-1,3-dioxolan-2-one",solvent,O=C1OCC(CF)O1
+SEN,Sebaconitrile,solvent,N#CCCCCCCCCC#N
+,Propanenitrile,solvent,CCC#N
+,Butanenitrile,solvent,CCCC#N
+PFPMC,"Methyl 2,2,3,3,3-pentafluoropropyl carbonate",solvent,COC(=O)OCC(F)(F)C(F)(F)F
+,Trimethylacetonitrile,solvent,CC(C)(C)C#N
+,Pentanenitrile,solvent,CCCCC#N
+,"2,2-Dimethylbutanenitrile",solvent,CCC(C)(C)C#N
+ETFE,"Ethyl 1,1,2,2-tetrafluoroethyl ether",solvent,CCOC(F)(F)C(F)F
+EDFEC,"2,2-Difluoroethyl ethyl carbonate",solvent,CCOC(=O)OCC(F)F
+TrFPMC,"Carbonic acid methyl 3,3,3-trifluoropropyl ester",solvent,COC(=O)OCCC(F)(F)F
+,"4,4-Difluoro-1,3-Dioxane",solvent,FC1(F)CCOCO1
+,Difluoro(dimethoxy)methane,solvent,COC(F)(F)OC
+,"2-Oxo-1,3-dioxolane-4-carboxylic acid",solvent,O=C1OCC(C(=O)O)O1
+,Trifluoro(methoxymethoxy)methane,solvent,COCOC(F)(F)F
+TFPC,"4-Trifluoromethyl-1,3-dioxolan-2-one",solvent,O=C1OCC(C(F)(F)F)O1
+1FEMC,1-Fluoroethyl Methyl Carbonate,solvent,COC(=O)OC(C)F
+DFEMC,"2,2-Difluoroethyl methyl carbonate",solvent,COC(=O)OCC(F)F
+MSTFA,"2-(Methylsulfonyl)ethyl 2,2,2-trifluo-roacetate",solvent,CS(=O)(=O)CCOC(=O)C(F)(F)F
+MSPTFA,"2-Methanesulfonylethyl 2,2-difluoroacetate",solvent,CS(=O)(=O)CCOC(=O)C(F)F
+MMSA,Methyl (methylsulfonyl)acetate,solvent,COC(=O)CS(C)(=O)=O
+,"N,N-Dimethylbenzamide",solvent,CN(C)C(=O)c1ccccc1
+EMSA,Ethyl methanesulfonylacetate,solvent,CCOC(=O)CS(C)(=O)=O
+,Chloroacetone,solvent,CC(=O)CCl
+,Methoxyacetone,solvent,COCC(C)=O
+,Ethyl 2-cyano-2-methylpropanoate,solvent,CCOC(=O)C(C)(C)C#N
+EFSEC,Ethyl 2-fluorosulfonylethyl carbonate,solvent,CCOC(=O)OCCS(=O)(=O)F
+,Butyl ethyl ketone,solvent,CCCCC(=O)CC
+,2-Fluoroacetamide,solvent,NC(=O)CF
+,N-Fluoromethyl-N-methylformamide,solvent,CN(C=O)CF
+MMMS,Methanesulfonyl(methoxy)methane,solvent,COCS(C)(=O)=O
+,2-Fluoro-N-methylacetamide,solvent,CNC(=O)CF
+MSEA,2-(Methylsulfonyl)ethyl acetate,solvent,CC(=O)OCCS(C)(=O)=O
+DVL,Delta-Valerolactone,solvent,O=C1CCCCO1
+DES,Diethyl sulfone,solvent,CCS(=O)(=O)CC
+EiBS,Ethyl isobutyl sulfone,solvent,CCS(=O)(=O)CC(C)C
+DPS,Dipropyl sulfone,solvent,CCCS(=O)(=O)CCC
+MESL,3-Methoxysulfolane,solvent,COC1CCS(=O)(=O)C1
+,"4,5-Dimethyl-1,3-dioxol-2-one",solvent,Cc1oc(=O)oc1C
+EMES,1-(Ethanesulfonyl)-2-methoxyethane,solvent,CCS(=O)(=O)CCOC
+,Urea,solvent,NC(N)=O
+,"Methyl 3,3-difluoropropanoate",solvent,COC(=O)CC(F)F
+3MESL,3-Methylsulfolane,solvent,CC1CCS(=O)(=O)C1
+DMES,1-Methoxy-2(2methoxyethanesulfon-yl) ethane,solvent,COCCS(=O)(=O)CCOC
+,Formylhydrazine,solvent,NNC=O
+,Methyl 3-fluoropropanoate,solvent,COC(=O)CCF
+EiPS,Ethyl isopropyl sulfone,solvent,CCS(=O)(=O)C(C)C
+,2-Methoxyacetamide,solvent,COCC(N)=O
+EsBS,2-(Ethylsulfonyl)butane,solvent,CCC(C)S(=O)(=O)CC
+,"2-Fluoro-N, N-dimethylacetamide",solvent,CN(C)C(=O)CF
+IPiBS,2-Methyl-1-(propane-2-sulfonyl) propane,solvent,CC(C)CS(=O)(=O)C(C)C
+IPSBS,2-(Propane-2-sulfonyl)butane,solvent,CCC(C)S(=O)(=O)C(C)C
+MiPS,Isopropyl Methyl Sulfone,solvent,CC(C)S(C)(=O)=O
+MPS,Methyl propyl sulfone,solvent,CCCS(C)(=O)=O
+ISEL,"3-Isopropoxytetrahydrothiophene 1,1-dioxide",solvent,CC(C)OC1CCS(=O)(=O)C1
+EESL,3-Ethoxysulfolane,solvent,CCOC1CCS(=O)(=O)C1
+GLSL,"3-(2-Methoxyethoxy)thiolane 1,1-dioxide",solvent,COCCOC1CCS(=O)(=O)C1
+,Methyl glycinate,solvent,COC(=O)CN
+,3-Fluoropropanamide,solvent,NC(=O)CCF
+,Isobutyramide,solvent,CC(C)C(N)=O
+,Propylamide (Propanamide),solvent,CCC(N)=O
+,Acetamide,solvent,CC(N)=O
+DMMP,Dimethyl methylphosphonate,solvent,COP(C)(=O)OC
+,Butanamide,solvent,CCCC(N)=O
+NMA,N-methylacetamide,solvent,CNC(C)=O
+2FEA,2-Fluoroethyl acetate,solvent,CC(=O)OCCF
+,N-Ethylformamide,solvent,CCNC=O
+,N-methyl-2-oxazolidinone,solvent,CN1CCOC1=O
+,"N,N-diethylacetamide",solvent,CCN(CC)C(C)=O
+,"N,N-dimethylpropionamide",solvent,CCC(=O)N(C)C
+DMA,Dimethyl acetamide,solvent,CC(=O)N(C)C
+,2-Pyrrolidinone,solvent,O=C1CCCN1
+,Methoxymethyl acetate,solvent,COCOC(C)=O
+,1-Methylimidazole,solvent,Cn1ccnc1
+,"N,N-Dimethylbutyramide",solvent,CCCC(=O)N(C)C
+DESO,Diethyl sulfoxide,solvent,CCS(=O)CC
+,N-Methylformamid,solvent,CNC=O
+TEP,Triethyl phosphate,solvent,CCOP(=O)(OCC)OCC
+MMOA,Methyl methoxyacetate,solvent,COCC(=O)OC
+DPSO,Dipropyl sulfoxide,solvent,CCCS(=O)CCC
+NMP,1-Methyl-2-pyrrolidinone,solvent,CN1CCCC1=O
+DBSO,Dibutyl sulfoxide,solvent,CCCCS(=O)CCCC
+,Methoxy(methoxymethoxy)methane,solvent,COCOCOC
+,"N,N'- dimethylimidazolidinone",solvent,CN1CCN(C)C1=O
+EFEC,Ethyl fluoroethyl carbonate,solvent,CCOC(=O)OCCF
+2FPMC,2-Fluoropropyl methyl carbonate,solvent,COC(=O)OCC(C)F
+,"1,3-Dioxan-2-Amine",solvent,NC1OCCCO1
+DMM,Dimethoxymethane,solvent,COCOC
+,Diisopropyl ether,solvent,CC(C)OC(C)C
+,Fluoromethoxy(methoxy)methane,solvent,COCOCF
+,Ethanethioamide,solvent,CC(N)=S
+,2-Pyrrolidinethione,solvent,S=C1CCCN1
+,Dimethylketone,solvent,CC(C)=O
+,"3,4-Difluorofuran",solvent,Fc1cocc1F
+,2-Butanone (methyl ethyl ketone),solvent,CCC(C)=O
+,"2,3-Difluorofuran",solvent,Fc1ccoc1F
+,Methoxybenzene,solvent,COc1ccccc1
+,3-Fluorofuran,solvent,Fc1ccoc1
+,Butyl phenyl ether,solvent,CCCCOc1ccccc1
+,Propoxybenzene,solvent,CCCOc1ccccc1
+,"2,4-Difluorofuran",solvent,Fc1coc(F)c1
+,Aminomethylal,solvent,COCOCN
+,2-Fluorofuran,solvent,Fc1ccco1
+,"2,5-Difluorofuran",solvent,Fc1ccc(F)o1
+,Furan,solvent,c1ccoc1
+,3-Methoxyfuran,solvent,COc1ccoc1
+,2-Ethylfuran,solvent,CCc1ccco1
+TFEME,"1-(2,2,2-Trifluoroethoxy)-2-methoxyethane",solvent,COCCOCC(F)(F)F
+,2-Methoxyfuran,solvent,COc1ccco1
+,3-Methyltetrahydrofuran,solvent,CC1CCOC1
+,"5-Methoxy-1,3-Dioxane",solvent,COC1COCOC1
+EDFEE,"1-(2,2-Difluoroethoxy)-2-ethoxyethane",solvent,CCOCCOCC(F)F
+,"2,3-Dimethylfuran",solvent,Cc1ccoc1C
+4ME13DOL,"4-Methyl-1,3-dioxolane",solvent,CC1COCO1
+,Tetrahydropyran,solvent,C1CCOCC1
+,Oxepane,solvent,C1CCCOCC1
+EFEE,1-(2-Fluoroethoxy)-2-ethoxyethane,solvent,CCOCCOCCF
+FEME,1-(2-Fluoroethoxy)-2-methoxyethan,solvent,COCCOCCF
+,"2,5-Dimethylfuran",solvent,Cc1ccc(C)o1
+2ME13DOL,"2-Methyl-1,3-dioxolane",solvent,CC1OCCO1
+,1-Ethoxy-2-methoxyethane,solvent,CCOCCOC
+,Ethoxymethoxymethane,solvent,CCOCOC
+DEE,"1,2-Diethoxyethane",solvent,CCOCCOCC
+,"2-Methyl-1,4-dioxane",solvent,CC1COCCO1
+,Aminoacetone,solvent,CC(=O)CN
+,"1,3-Benzodioxol-2-one",solvent,O=c1oc2ccccc2o1
+,Fluoroacetone,solvent,CC(=O)CF
+,Pyridine,solvent,c1ccncc1
+,Methyl fluorosulfonyl acetate,solvent,COC(=O)CS(=O)(=O)F
+,Succinimide,solvent,O=C1CCC(=O)N1
+,Benzyl nitrile (Benzyl cyanide),solvent,N#CCc1ccccc1
+FGBL,2-Fluorobutyrolactone,solvent,O=C1OCCC1F
+,"N,N-dimethyltrifluoroacetamide",solvent,CN(C)C(=O)C(F)(F)F
+,Vinyl acetate,solvent,C=COC(C)=O
+MCA,Methyl cyanoacetate,solvent,COC(=O)CC#N
+MSPA,(Methylsulfonyl)propylacetate,solvent,CC(=O)OCCCS(C)(=O)=O
+,Aminoacetonitrile,solvent,N#CCN
+ACSL,"1,1-Dioxothiolan-3-yl acetate",solvent,CC(=O)OC1CCS(=O)(=O)C1
+ECA,Ethyl cyanoacetate,solvent,CCOC(=O)CC#N
+FIMS,"1,1,1-Trifluoro-2-methylsulfonyl-propane",solvent,CC(C(F)(F)F)S(C)(=O)=O
+ECSL,"1,1-Dioxo-thiolan-3-yl ethyl carbonate",solvent,CCOC(=O)OC1CCS(=O)(=O)C1
+MCPS,4-(Methylsulfonyl)butanenitrile,solvent,CS(=O)(=O)CCCC#N
+,2-Methylglutaronitrile,solvent,CC(C#N)CCC#N
+,Fluoromethyl propanoate,solvent,CCC(=O)OCF
+,Isobutylene carbonate,solvent,C=CCOC(=O)OC
+,"4-Hydroxy-1,3-dioxolan-2-one",solvent,O=C1OCC(O)O1
+MPC,Methyl propyl carbonate,solvent,CCCOC(=O)OC
+,Methoxyacetonitrile,solvent,COCC#N
+MFEMC,2-Fluoroethyl methyl carbonate,solvent,COC(=O)OCCF
+,N-Methoxyformamide,solvent,CONC=O
+,Methyl formate,solvent,COC=O
+E2FP,Ethyl 2-fluoropropanoate,solvent,CCOC(=O)C(C)F
+DMS,Dimethyl sulfone,solvent,CS(C)(=O)=O
+MSEMC,{[(2-methanesulfonylethoxy)carbonyl]oxy} methane,solvent,COC(=O)OCCS(C)(=O)=O
+MSPEC,Ethyl (3-(methylsulfonyl)propyl) carbonate,solvent,CCOC(=O)OCCCS(C)(=O)=O
+3-FTMS,"Thiophene, 3-fluorotetrahydro-, 1,1-dioxide",solvent,O=S1(=O)CCC(F)C1
+2-FTMS,"Thiophene,2-fluorotetrahydro-,1,1-dioxide",solvent,O=S1(=O)CCCC1F
+MSDEC,Carbonic acid ethyl[2-(methylsulfonyl)ethyl]ester (ethyl 2-methylsulfonyleth-yl carbonate),solvent,CCOC(=O)OCCS(C)(=O)=O
+MSPiPC,2-{[(3-methanesulfonylpropoxy) carbonyl]oxy} propane,solvent,CC(C)OC(=O)OCCCS(C)(=O)=O
+MSEiPC,2-{[(2-methanesulfonylethoxy) carbonyl]oxy} propane,solvent,CC(C)OC(=O)OCCS(C)(=O)=O
+,"1,4-Butane sultone",solvent,O=S1(=O)CCCCO1
+,Ethyl formate,solvent,CCOC=O
+,i-Butyl formate,solvent,CC(C)COC=O
+EFA,Ethyl fluoroacetate,solvent,CCOC(=O)CF
+,n-Propyl formate,solvent,CCCOC=O
+TriPS,"Thietane 1,1-dioxide",solvent,O=S1(=O)CCC1
+,n-Butyl formate,solvent,CCCCOC=O
+MTS,"2-Methylthietane 1,1-dioxide",solvent,CC1CCS1(=O)=O
+,Gamma-Valerolactone,solvent,CC1CCC(=O)O1
+,i-Propyl formate,solvent,CC(C)OC=O
+MEMS,Methyl(2-methoxyethyl) sulfone,solvent,COCCS(C)(=O)=O
+,Methoxypropionitrile,solvent,COC(C)C#N
+,"2,3-Butylene carbonate",solvent,CC1OC(=O)OC1C
+BC,"1,2-Butylene carbonate",solvent,CCC1COC(=O)O1
+,Carbamic acid,solvent,NC(=O)O
+2FEP,2-Fluoroethyl propionate,solvent,CCC(=O)OCCF
+MFDMC,Fluoromethyl methyl carbonate,solvent,COC(=O)OCF
+,Dimethylcarbamylfluoride(Dimethylcarbamic fluoride),solvent,CN(C)C(=O)F
+,Formamide,solvent,NC=O
+TeFPMC,"Methyl 2,2,3,3-tetrafluoropropyl carbonate",solvent,COC(=O)OCC(F)(F)C(F)F
+,3-Methoxypropionitrile,solvent,COCCC#N
+,"5-Fluoro-1,3-Dioxane",solvent,FC1COCOC1
+,Methoxyformamide (Methyl carbamate),solvent,COC(N)=O
+,Methyl isobutyrate,solvent,COC(=O)C(C)C
+,2-Hydroxyethyl methyl carbonate,solvent,COC(=O)OCCO
+,Butyl sultone,solvent,CCCCOS(=O)(=O)CCCC
+,2-Methoxyethyl acetate,solvent,COCCOC(C)=O
+,"5,5-Difluoro-1,3-Dioxane",solvent,FC1(F)COCOC1
+,Isoamyl acetate,solvent,CC(=O)OCCC(C)C
+,i-Propyl acetate,solvent,CC(=O)OC(C)C
+,i-Butyl acetate,solvent,CC(=O)OCC(C)C
+MPA,1-Methoxy-2-propyl acetate,solvent,COCC(C)OC(C)=O
+MB,Methyl butyrate,solvent,CCCC(=O)OC
+FPMC,3-Fluoropropyl methyl carbonate,solvent,COC(=O)OCCCF
+,n-Butyl acetate,solvent,CCCCOC(C)=O
+,n-Propyl acetate,solvent,CCCOC(C)=O
+,Difluoro(methoxymethoxy)methane,solvent,COCOC(F)F
+,Ethyl propionate,solvent,CCOC(=O)CC
+EB,Ethyl butyrate,solvent,CCCC(=O)OCC
+,Fluoro(dimethoxy)methane,solvent,COC(F)OC
+EiPC,Ethyl propan-2-yl carbonate,solvent,CCOC(=O)OC(C)C
+MiPC,Methyl isopropyl carbonate,solvent,COC(=O)OC(C)C
+,"2-Methoxy-1,3-Dioxane",solvent,COC1OCCCO1
+EPC,Ethyl propyl carbonate,solvent,CCCOC(=O)OCC
+DFEME,"1,1-Difluoro-2-(2-methoxyethoxy)ethane",solvent,COCCOCC(F)F
+DFDMC,Carbonic acid bis(fluoromethyl) ester,solvent,O=C(OCF)OCF
+,,solvent,ClCCCCl
+,,solvent,COC(=O)OCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COC(=O)OC
+,,solvent,CC(C)COCC(C)C
+,,solvent,COC(OC)C(F)(F)F
+,,solvent,CCOCCOC(C)C
+,,solvent,CO[Si](CCC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)(OC)OC
+,,solvent,FC(Cl)(Cl)Cl
+,,solvent,CCCCOC
+,,solvent,CCOCCC#N
+,,solvent,COS(=O)OC
+,,solvent,CCCCC(OCC)OCC
+,,solvent,COCCOCCOCCOCCn1cc(COCCOCCOCCOC)nn1
+,,solvent,C[Si](C)(C)O[Si](C)(CCC1COC(=O)O1)O[Si](C)(C)C
+,,solvent,CC(OC(F)(F)C(F)C(F)(F)F)C(F)(F)C(F)C(F)(F)F
+,,solvent,CCCS(=O)(=O)c1ccc(OC)cc1
+,,solvent,C[Si](C)(C)OCCOCCOCCO[Si](C)(C)C
+,,solvent,COCCOCCOCCNC(=S)NCCOCCOCCOC
+,,solvent,CC(C)S(=O)(=O)CCOCC(F)(F)F
+,,solvent,COCCOCCOCCOCCOCCO[Si](C)(C)C
+,,solvent,COCCOCc1ccco1
+,,solvent,FCC1CCCO1
+,,solvent,FC(F)(F)COC1CCOC1
+,,solvent,COB(OC)OC
+,,solvent,C=CCCCOCC1COC(=O)O1
+,,solvent,COCCOCCOCCOCCO[Si](C)(C)C
+,,solvent,COC(=O)C#N
+,,solvent,N#CC1=CCCCC1
+,,solvent,FC(F)(F)COCCOCCOCCOCC(F)(F)F
+,,solvent,CS(=O)(=O)CC1CCCC1
+,,solvent,CN(C)S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+,,solvent,COCCOCC(C)C
+,,solvent,COC(=O)OCC(C)C
+,,solvent,COCCN(C)S(C)(=O)=O
+,,solvent,FC(F)COC1CCOC1
+,,solvent,CC1CCC(C)O1
+,,solvent,Cc1cccc(C)c1
+,,solvent,COC(F)(F)C(F)(F)C(F)(F)F
+,,solvent,COCCOCCOCCO[Si](C)(C)CCCOCC1COC(=O)O1
+,,solvent,COCCOC(=O)OCCOC
+,,solvent,CCc1ccccc1
+,,solvent,O=C1CC(F)CO1
+,,solvent,FCC(F)(F)COC(F)(F)C(F)F
+,,solvent,CCOS(=O)OCC
+,,solvent,CCCCCOCCCCC
+,,solvent,COCCOCCOCCOCc1ccccc1COCCOCCOCCOC
+,,solvent,COCCOB(OCCOC)OCCOC
+,,solvent,CCCCCCC1COC(=O)O1
+,,solvent,O=S(=O)(F)CC(F)F
+,,solvent,COCCOC(C)(C)C
+,,solvent,COCC(F)(F)F
+,,solvent,CS(=O)(=O)OCCCF
+,,solvent,Fc1ccccc1F
+,,solvent,CC1(C)CCCC(C)(C)N1Cl
+,,solvent,COCCOCCOCCOCCOCCOCCOCCOCCOC
+,,solvent,C[Si](C)(C)O[Si](C)(C)CCCOCC1COC(=O)O1
+,,solvent,CCOCC(F)F
+,,solvent,CCCCCCON=O
+,,solvent,CCCCOCCOC
+,,solvent,COCCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCCOC
+,,solvent,COCC(F)(F)C(F)F
+,,solvent,FC(F)(F)COCCOCCOCC(F)(F)F
+,,solvent,CCN1CCCC1
+,,solvent,Cc1ccc(C)c(C)c1
+,,solvent,COCCOCCOCCC[Si](C)(F)F
+,,solvent,COCCOCC(F)(F)C(F)F
+,,solvent,CCOCCCl
+,,solvent,CCCCOCCOCCOCCCC
+,,solvent,COCCCCCl
+,,solvent,COC(F)(F)C(F)Cl
+,,solvent,COCCOCCOCCO[Si](C)(C)C
+,,solvent,COCCSC
+,,solvent,COCCOC1CCCC1
+,,solvent,CCCCCCCCCC1COC(=O)O1
+,,solvent,CCOCOCC
+,,solvent,C[Si](C)(C)OCCOCCOCCOCCO[Si](C)(C)C
+,,solvent,CCCCOCC
+,,solvent,COCCCCCCOC
+,,solvent,CC1OCCCO1
+,,solvent,COCCOCCO[Si](C)(C)CCCC#N
+,,solvent,COC(=O)C1(C)CCCC1
+,,solvent,Clc1ccccc1
+,,solvent,FC(F)C(F)(F)COCCOCC(F)(F)F
+,,solvent,COC1CCCCC1=O
+,,solvent,CN(C)S(C)(=O)=O
+,,solvent,CCOS(C)(=O)=O
+,,solvent,COCCN(C)C
+,,solvent,CCOCCF
+,,solvent,COCC1COC(C)(C)OC1
+,,solvent,CCS(=O)(=O)C1CCCCC1
+,,solvent,N#CCCC(CC#N)C(F)(F)F
+,,solvent,CCOCC(C)C
+,,solvent,CC1(Cl)CCCCC1
+,,solvent,CC(=O)OCCOC(C)=O
+,,solvent,CCCCOC(=O)OC
+,,solvent,CCCCC1CCC(=O)O1
+,,solvent,COCCCOCC(F)(F)C(F)F
+,,solvent,CCCCCCOC=O
+,,solvent,FC1(F)CCCCC1Cl
+,,solvent,CN1CCCCC1
+,,solvent,FC(F)(F)C(F)(F)COC(F)(F)C(F)(F)F
+,,solvent,COCCO[Si](C)(CCC#N)OCCOC
+,,solvent,CS(N)(=O)=O
+,,solvent,COCCCCOC
+,,solvent,COCCOCCOCCOCC1COB(c2ccc(B3OCC(COCCOCCOCCOC)O3)cc2)O1
+,,solvent,FC1(F)CCCCCC1
+,,solvent,COCCOCC(OC)OC
+,,solvent,CCCCOCCCOC
+,,solvent,FC(F)(F)COB(OCC(F)(F)F)OCC(F)(F)F
+,,solvent,CCCC(OC)OC
+,,solvent,FC(F)C(F)(F)F
+,,solvent,COCCOCCOCCOCc1ccc(COCCOCCOCCOC)cc1
+,,solvent,Cc1ccccc1C
+,,solvent,COCCCCCOC
+,,solvent,COCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCOC
+,,solvent,FCC(F)(F)F
+,,solvent,COCCCF
+,,solvent,COC(CCl)(CCl)OC
+,,solvent,CCOCCOCCOC
+,,solvent,COCCOCCOCCC[Si](C)(C)F
+,,solvent,COCCO[Si](CCC#N)(OCCOC)OCCOC
+,,solvent,COCCOCCOCCO[Si](C)(C)CCCC#N
+,,solvent,CCCCOCCOCCOCCOC
+,,solvent,COCCOCCC#N
+,,solvent,COCCOCCOCCOCCSCCOCCOCCOCCOC
+,,solvent,CCCCOCCCC
+,,solvent,CN(C)S(=O)(=O)F
+,,solvent,COCCOCCOCCOCC1COB(B2OCC(COCCOCCOCCOC)O2)O1
+,,solvent,Fc1ccc(F)cc1
+,,solvent,N#CC1=CCCC1
+,,solvent,COCC(F)(F)C(F)(F)C(F)(F)C(F)(F)COC
+,,solvent,FC(F)(F)C1(C(F)(F)F)OCCO1
+,,solvent,COCCOCCOCCC[Si](C)(C)C
+,,solvent,CN1C(C)(C)CCCC1(C)C
+,,solvent,COCCOC(C)C
+,,solvent,CS(=O)(=O)CCOCC(F)(F)F
+,,solvent,CCOCCCOC
+,,solvent,FC(C(F)(F)F)C(F)(F)F
+,,solvent,COC(=O)OCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COC(=O)OC
+,,solvent,FC1(F)COCC1(F)F
+,,solvent,COC(=O)C(C)=O
+,,solvent,CO[Si](CCCOCC1COC(=O)O1)(OC)OC
+,,solvent,CCCCCC[Si](OC)(OC)OC
+,,solvent,COC(CCl)OC
+,,solvent,C1COB(OCCOB2OCCCO2)OC1
+,,solvent,CCS(=O)(=O)C1CCCC1
+,,solvent,CC1(C(=O)Cl)CCCCC1
+,,solvent,OCCOCCOCCOCCOCCOCCOCCOCCO
+,,solvent,CN(S(=O)(=O)F)S(=O)(=O)F
+,,solvent,CO[Si](CCC(F)(F)C(F)(F)C(F)(F)F)(OC)OC
+,,solvent,CN1CCC(F)(F)CC1
+,,solvent,COCCCOCC(F)(F)F
+,,solvent,CS(=O)(=O)C1CCCC1
+,,solvent,COC(=O)C1CCCCCC1=O
+,,solvent,COCCC(C)(OC)OC
+,,solvent,CCCCCCCCC1COC(=O)O1
+,,solvent,COC1CCCCO1
+,,solvent,N#CCCOCC(F)(F)F
+,,solvent,C[Si](C)(C)O[Si](C)(C)CCC1COC(=O)O1
+,,solvent,C[Si](C)(C)OCCC#N
+,,solvent,N#Cc1ccccn1
+,,solvent,CC(C)OCCOC(C)C
+,,solvent,CCOCCOC(C)(C)C
+,,solvent,CCOCCCCOC
+,,solvent,CCCON=O
+,,solvent,COCCOCOCCOC
+,,solvent,COCCCOCCCOC
+,,solvent,CCOC(=O)OC(C)F
+,,solvent,FC(F)(F)COCOCC(F)(F)F
+,,solvent,CCCCOCCOCCOC
+,,solvent,CCC(C)OC(=O)OC
+,,solvent,COCCCCOCC(F)(F)F
+,,solvent,COCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCOC
+,,solvent,CC1(C)CCCC(=O)C1
+,,solvent,N#CCCOB(OCCC#N)OCCC#N
+,,solvent,CCOC(=O)OCC(F)(F)F
+,,solvent,FC1CCOC1
+,,solvent,CCS(=O)(=O)CCOCCOC
+,,solvent,O=S(=O)(N1CCC1)C(F)(F)F
+,,solvent,COCCCOCCF
+,,solvent,FCCOB(OCCF)OCCF
+,,solvent,COCCCOCC(C)(C)C
+,,solvent,CC1(C)CCCCC1
+,,solvent,COCCOCCOCCOCCOCCOCCOCCO[Si](C)(C)C
+,,solvent,COCCOC(=O)OC
+,,solvent,COCCS(=O)(=O)F
+,,solvent,COCCOCC(F)(F)C(F)(F)F
+,,solvent,FCOCF
+,,solvent,CCCCCCOC
+,,solvent,CCOCCS(=O)(=O)F
+,,solvent,O=S(=O)(Cl)CCCl
+,,solvent,COCCOS(=O)(=O)C(F)(F)F
+,,solvent,COCCCOCC(F)F
+,,solvent,COCCOCCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCCOCCOC
+,,solvent,COCCCOC
+,,solvent,CCN1CCOCC1
+,,solvent,COC(=O)CCC(C)=O
+,,solvent,FCC1CCOC1
+,,solvent,CCO[Si](C)(C)OCC
+,,solvent,ClCCOCCOCCCl
+,,solvent,COCCOCC(=O)OC
+,,solvent,FC(F)(F)C(F)(F)COC1CCOC1
+,,solvent,C[Si](C)(C)OCCCO[Si](C)(C)C
+,,solvent,CCC[Si](OC)(OC)OC
+,,solvent,CCS(=O)(=O)CC1CCCCC1
+,,solvent,COCCO[Si](C)(C)C
+,,solvent,CNC(=O)C(F)(F)F
+,,solvent,CCS(=O)(=O)F
+,,solvent,CCOCC(F)(F)F
+,,solvent,COC
+,,solvent,CC1COC(C)O1
+,,solvent,CCCCS(=O)(=O)CCCC
+,,solvent,COCCOCCOCCOC(=O)OCCOCCOCCOC
+,,solvent,CCOC(=O)CN(C)CCOC
+,,solvent,CCCCCCCCCCC1COC(=O)O1
+,,solvent,CCS(=O)(=O)CCOCCOCCOC
+,,solvent,FC(F)(F)C(F)(F)C(F)(F)COC1CCOC1
+,,solvent,CCCC(OCC)OCC
+,,solvent,FC(F)(F)C1COCO1
+,,solvent,CCOCCOCCOCC
+,,solvent,FC1(F)CCCCC1
+,,solvent,COC(F)(C(F)(F)C(F)(F)F)C(F)(C(F)(F)F)C(F)(F)F
+,,solvent,COCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOC
+,,solvent,O=S(=O)(CCOCC(F)(F)F)CC(F)(F)F
+,,solvent,COCCOCCOCCNC(=S)OCCOCCOCCOC
+,,solvent,FC(F)C(F)(F)COCCOCC(F)(F)C(F)F
+,,solvent,CC(F)OC(=O)OCC(F)(F)F
+,,solvent,O=C1OCC(CC(F)(C(F)(F)F)C(F)(F)F)O1
+,,solvent,FC(F)COC1CCCO1
+,,solvent,CC1COC(C)(C)O1
+,,solvent,COC(CC(F)(F)F)OC
+,,solvent,C=CC1COC(=O)O1
+,,solvent,COCCOCCOCCNC(=O)NCCOCCOCCOC
+,,solvent,CCOCCCF
+,,solvent,FCCOCCOCCOCCF
+,,solvent,CCOCCS(=O)(=O)Cl
+,,solvent,FC(F)(F)COC1CCCO1
+,,solvent,COCCOCCO[Si](C)(C)C
+,,solvent,COCCO[Si](C)(C)CCCC#N
+,,solvent,CCCCOCCCl
+,,solvent,CCCCOCCOC(C)C
+,,solvent,FC(F)COCC(F)F
+,,solvent,CCCOC
+,,solvent,FC(F)(F)COC1OCO1
+,,solvent,COCCOCOCC(F)(F)F
+,,solvent,O=C1CC(=O)CC2(CCCC2)C1
+,,solvent,C[N+](=O)[O-]
+,,solvent,CCO[Si](CCCOCC1COC(=O)O1)(OCC)OCC
+,,solvent,CC(C)(C)C(=O)OCC(F)F
+,,solvent,CCCCCCOS(C)(=O)=O
+,,solvent,ClC1(Cl)CCCC1
+,,solvent,COCCOCCOCC(F)(F)C(F)F
+,,solvent,COCCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCCOC
+,,solvent,ClCCOCCCl
+,,solvent,CC1(C)OCC(CF)O1
+,,solvent,COC(=O)CC(C)=O
+,,solvent,COC(C)CC(OC)OC
+,,solvent,ClCCl
+,,solvent,COCCOCCOCC(F)(F)OC(F)(F)C(F)(F)OC(F)(F)COCCOCCOC
+,,solvent,CCS(=O)(=O)Cl
+Li,lithiumion,cation,[Li+]
+Na,sodiumion,cation,[Na+]
+K,potassiumion,cation,[K+]
+Zn,zincion,cation,[Zn+2]
+Ca,calciumion,cation,[Ca+2]
+Mg,magnesiumion,cation,[Mg+2]
+Rb,rubidiumion,cation,[Rb+]
+Cs,cesiumion,cation,[Cs+]
+Be,berylliumion,cation,[Be+2]
+Ba,bariumion,cation,[Ba+2]
+Pb,leadion,cation,[Pb+2]
+Cu,copperion,cation,[Cu+2]
+Ag,silverion,cation,[Ag+]
+PF6,hexafluorophosphate,anion,F[P-](F)(F)(F)(F)F
+AsF6,hexafluoroarsenate,anion,F[As-](F)(F)(F)(F)F
+ClO4,perchlorate,anion,[O-][Cl+3]([O-])([O-])[O-]
+FSI,bis(fluorosulfonyl)azanide,anion,O=S(=O)(F)[N-]S(=O)(=O)F
+TFSI,bis(trifluoromethylsulfonyl)azanide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
+DFOB,"2,2-difluoro-1,3-dioxa-2-boranuidacyclopentane-4,5-dione",anion,O=C1O[B-](F)(F)OC1=O
+BOB,bis(oxalato)borate,anion,O=C1O[B-]2(OC1=O)OC(=O)C(=O)O2
+OTf,trifluoromethanesulfonate,anion,O=S(=O)([O-])C(F)(F)F
+BH4,borohydride,anion,[BH4-]
+Cl,chloride,anion,[Cl-]
+Br,bromide,anion,[Br-]
+I,iodide,anion,[I-]
+,Lithium hexafluorosilicate,anion,F[Si-2](F)(F)(F)(F)F
+,Lithium (Fluorosulfonyl)(trifluoro- methanesulfonyl)imide,anion,O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F
+,"Lithium 1,1,2,2,3,3-Hexafluoropropa-ne-1,3- disulfonimide",anion,O=S1(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C1(F)F
+,Lithium Bis(pentafluoroethanesulfonyl)imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F
+,Lithium Nonafluoro-1-butanesulfonate,anion,O=S(=O)([O-])C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+,Lithium tetrachloroaluminate,anion,[Cl][Al-]([Cl])([Cl])[Cl]
+,Lithium trifluoroacetate,anion,O=C([O-])C(F)(F)F
+,Lithium metaphosphate,anion,O=P(=O)[O-]
+,"Lithium 5-methyl-1,3,4-thiadiazole-2-carboxylate",anion,Cc1nnc(C(=O)[O-])s1
+,Lithium nitrite,anion,O=N[O-]
+,Lithium Carbonate,anion,O=C([O-])[O-]
+,Lithium iodoacetate,anion,O=C([O-])CI
+,Lithium Dodecyl Sulfate,anion,CCCCCCCCCCCCOS(=O)(=O)[O-]
+,Lithium phosphate monobasic,anion,O=P([O-])(O)O
+,O-Phospho-L-homoserine lithium salt,anion,N[C@@H](CCOP(=O)(O)O)C(=O)[O-]
+,Dilithium sulphite,anion,O=S([O-])[O-]
+,Lithiumacrylate,anion,C=CC(=O)[O-]
+,"DL-Lactic acid, lithium salt",anion,CC(O)C(=O)[O-]
+,Lithium L-lactate,anion,C[C@H](O)C(=O)[O-]
+,"5-cyclopropyl-1,3,4-oxadiazole-2-carboxylate lithium salt",anion,O=C([O-])c1nnc(C2CC2)o1
+,D-Altronic acid lithium salt,anion,O=C([O-])[C@@H](O)[C@H](O)[C@H](O)[C@H](O)CO
+,Lithium isobutyrate,anion,CC(C)C(=O)[O-]
+,Lithium acetate,anion,CC(=O)[O-]
+,Lithium 2-ethylhexanoate,anion,CCCCC(CC)C(=O)[O-]
+,Lithium 4-cyclohexanebutyrate,anion,O=C([O-])CCCC1CCCCC1
+,Lithium octanoate,anion,CCCCCCCC(=O)[O-]
+,Lithium DL-2-Hydroxybutyrate,anion,CCC(O)C(=O)[O-]
+,D-(_)-Citramalic acid lithium salt,anion,C[C@@](O)(CC(=O)[O-])C(=O)[O-]
+,(R)-Mevalonic acid lithium salt,anion,C[C@@](O)(CCO)CC(=O)[O-]
+,Lithium benzoate,anion,O=C([O-])c1ccccc1
+,Lithium Tartrate,anion,O=C([O-])[C@H](O)[C@@H](O)C(=O)[O-]
+,Lithium oxalate,anion,O=C([O-])C(=O)[O-]
+,Monolithium 4-methoxypyridine-3-boronate,anion,COc1ccncc1B([O-])O
+,Propofol _-D-Glucuronide Lithium Salt,anion,CC(C)c1cccc(C(C)C)c1O[C@H]1O[C@@H](C(=O)[O-])[C@@H](O)[C@H](O)[C@H]1O
+,Clavulanate Lithium,anion,O=C([O-])[C@H]1/C(=C/CO)O[C@@H]2CC(=O)N21
+,Lithium p-toluenesulfinate,anion,Cc1ccc(S(=O)[O-])cc1
+,Lithium salicylate,anion,O=C([O-])c1ccccc1O
+,Lithium Bis(nonafluorobutanesulfonyl )imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+,"Lithium tetraphenylborate tris(1,2- dimethoxyethane)",anion,c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1
+,Lithium 3-morpholinopropanoate,anion,O=C([O-])CCN1CCOCC1
+,Lithium Acetylacetonate,anion,CC(=O)/C=C(\C)[O-]
+,"2,2,6,6-Tetramethyl-3,5-heptane-dionato lithium",anion,CC(C)(C)C(=O)/C=C(/[O-])C(C)(C)C
+,Cyclopentadienyllithium,anion,c1cc[cH-]c1
+,Ethylenediaminetetraacetic acid dilithium salt,anion,O=C([O-])CN(CCN(CC(=O)O)CC(=O)O)CC(=O)[O-]
+,Lithium oxide,anion,[O-2]
+,Lithium peroxide,anion,[O-]
+,Lithium nitride,anion,[N-3]
+,Li difluorophosphate,anion,O=P([O-])(F)F
+,"Lithium 4,5-dicyano-2-(trifluoro-methyl) imidazol-1-ide",anion,N#Cc1nc(C(F)(F)F)[n-]c1C#N
+,Lithium Tetrakis(pentafluorophenyl) borate - Ethyl Ether Complex,anion,Fc1c(F)c(F)c([B-](c2c(F)c(F)c(F)c(F)c2F)(c2c(F)c(F)c(F)c(F)c2F)c2c(F)c(F)c(F)c(F)c2F)c(F)c1F
+,Lithium metaborate,anion,O=B[O-]
+,Lithium;2-oxo-2-(tetrafluoro-lambda 5-phosphanyl) oxyacetate,anion,O=C([O-])C(=O)OP(F)(F)(F)F
+,"Lithium [1,2,4] triazolo[4,3-a] pyrazine-3- carboxylate",anion,O=C([O-])c1nnc2ncccn12
+,5-Sulfoisophthalic acid monolithium salt,anion,O=C([O-])c1cc(C(=O)O)cc(S(=O)(=O)O)c1
+,Lithium iodate,anion,[O-][I+2]([O-])[O-]
+,Lithium 5-bromopyridine-2-carboxylate,anion,O=C([O-])c1ccc(Br)cn1
+,Dihydroxyacetone phosphate dilithium salt,anion,O=C(CO)COP(=O)([O-])[O-]
+,Lithium 3-fluoropyridine-2-carboxylate,anion,O=C([O-])c1ncccc1F
+,DL-4-Hydroxy-2-ketoglutarate Dilithium Salt,anion,O=C([O-])C(=O)CC(O)C(=O)[O-]
+,Lithium acetoacetate,anion,CC(=O)CC(=O)[O-]
+,Adenosine 5_-O-thiomonophosphate dilithium salt,anion,Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP([O-])([O-])=S)[C@@H](O)[C@H]1O
+,"Lithium Phenyl(2,4,6-trimethyl-benzoyl) phosphinate",anion,Cc1cc(C)c(C(=O)P(=O)([O-])c2ccccc2)c(C)c1
+,6-Hydroxy Chlorzoxazone _-D-Glucuronide Lithium Salt,anion,O=C([O-])[C@H]1O[C@@H](Oc2cc3oc(=O)[nH]c3cc2Cl)[C@H](O)[C@H](O)[C@@H]1O
+,Lithium trimethylsilanolate,anion,C[Si](C)(C)[O-]
+,Lithium phosphate,anion,O=P([O-])([O-])[O-]
+,"5-Methylpyridine-2-boronic acid, mono-lithium salt",anion,Cc1ccc(B([O-])O)nc1
+,Profoxydim lithium salt,anion,CCC/C(=N\OCC(C)Oc1ccc(Cl)cc1)C1=C([O-])CC(C2CCCSC2)CC1=O
+,Lithium bis(trimethylsilyl)amide,anion,C[Si](C)(C)[N-][Si](C)(C)C
+,(8-Quinolinolato) lithium,anion,[O-]c1cccc2cccnc12
+,"Lithium 2-(2', 2''-bipyridine-6'-yl) phenolate",anion,[O-]c1ccccc1-c1cccc(-c2ccccn2)n1
+,Methyllithium solution,anion,[CH3-]
+,Isobutyllithium,anion,[CH2-]C(C)C
+,Hexyllithium,anion,[CH2-]CCCCC
+,sec-Butyllithium solution,anion,C[CH-]CC
+,Ethyllithium solution,anion,[CH2-]C
+,Lithium sulfide,anion,[S-2]
+,tert-Butyllithium,anion,C[C-](C)C
+,Lithium diisopropylamide,anion,CC(C)[N-]C(C)C
+,Lithium dicyclohexylamide,anion,C1CCC([N-]C2CCCCC2)CC1
+,Lithium diethylamide,anion,CC[N-]CC
+,Lithium dimethylamide,anion,C[N-]C
+,,anion,c1ccc2c(c1)O[B-]1(Oc3ccccc3-2)Oc2ccccc2-c2ccccc2O1
+,,anion,F[B-](F)(F)F
+,,anion,O=[N+]([O-])[O-]
+,,anion,O=S(=O)([C-](S(=O)(=O)C(F)(F)F)S(=O)(=O)C(F)(F)F)C(F)(F)F
+,,anion,O=C1O[P-]2(F)(F)(OC1=O)OC(=O)C(=O)O2
+,,anion,O=S([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
+,,anion,O=S(=O)([N-]S(=O)(=O)C(C(F)(F)F)(C(F)(F)F)C(F)(F)F)C(F)(F)F
+,,anion,N#C[S-]
+,,anion,N#C[N-]C#N
+,,anion,O=S(=O)([O-])c1ccccc1
+,,anion,O=C1O[B-]2(OC(=O)c3ccccc3O2)Oc2ccccc21
+,,anion,c1ccc2c(c1)O[B-]1(O2)Oc2ccccc2O1
+,,anion,CN(C)CCN(C)CCN(C)C.F[P-](F)(F)(F)(F)F
+,,anion,O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)c1cc2c(c(S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F)c1)OCCO2
+SbF6,,anion,[F][Sb-]([F])([F])([F])([F])[F]
+,,anion,c1ccc2cc3c(cc2c1)O[B-]1(O3)Oc2cc3ccccc3cc2O1
+,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)c1ccc(Oc2ccc(S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F)cc2)cc1
+,,anion,O=S1(=O)[N-]S(=O)(=O)C(F)(F)C1(F)F
+,,anion,c1ccc2c(c1)O[P-]13(O2)(Oc2ccccc2O1)Oc1ccccc1O3
+,,anion,F[B-](F)(F)C(F)(F)C(F)(F)F
+,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)c1cccc(S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F)c1
+,,anion,N#Cc1n[n-]nc1C#N
+,,anion,N#Cc1cc2nc(C(F)(F)F)[n-]c2cc1C#N

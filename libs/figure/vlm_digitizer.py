@@ -29,6 +29,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from libs.monitor import report_issue
+
 logger = logging.getLogger(__name__)
 
 # ── Default VLM extraction prompt ──────────────────────────────────────────
@@ -242,7 +244,7 @@ def digitize_figure_vlm(
             for item in ed.get(cat, []):
                 if isinstance(item, dict) and item.get("name"):
                     names_to_lookup.append(item["name"])
-        
+
         if names_to_lookup:
             smiles_helper = Get_smiles(names_to_lookup)
             smiles_dict = smiles_helper.smiles_dict
@@ -250,8 +252,19 @@ def digitize_figure_vlm(
                 for item in ed.get(cat, []):
                     if isinstance(item, dict) and item.get("name"):
                         item["SMILES"] = smiles_dict.get(item["name"])
+            if smiles_helper.none_smiles_list:
+                logger.warning(
+                    "%d of %d chemical name(s) in %s have no SMILES: %s",
+                    len(smiles_helper.none_smiles_list), len(names_to_lookup),
+                    image_path.name, ", ".join(smiles_helper.none_smiles_list),
+                )
     except Exception as e:
         logger.warning("Could not fetch SMILES for electrolyte details: %s", e)
+        report_issue(
+            "smiles_lookup_unavailable",
+            f"SMILES lookup step failed for {image_path.name}: {e}",
+            details={"figure": image_path.name, "error": str(e)},
+        )
 
     result: dict[str, Any] = {
         "metadata": metadata,
