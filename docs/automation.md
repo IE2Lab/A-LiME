@@ -22,20 +22,176 @@ python flows/alime_flow.py --once
 
 # Cap the cost the first time a broad topic matches hundreds of papers
 python flows/alime_flow.py --once --max-papers 10
-
-# Serve on a schedule (long-running process; Ctrl-C stops it)
-python flows/alime_flow.py --serve --cron "0 3 * * *"      # 03:00 daily
-python flows/alime_flow.py --serve --cron "0 3 * * 1"      # 03:00 Mondays
 ```
 
 Search topics, journals, and year range still come from
 `libs/search-paper/config.py`; API keys and the LLM backend still come from
 `.env`. Nothing about configuring the pipeline changes.
 
-To keep it running across logout/reboot on macOS, wrap the `--serve` command in
-a `launchd` agent (a `.plist` in `~/Library/LaunchAgents/` with
-`KeepAlive=true`); `launchd` survives sleep and restarts, which `cron` on macOS
-does not handle as gracefully.
+## Scheduling it
+
+There are two ways to make it recur, and the choice matters — picking the wrong
+one produces a process that looks healthy but never fires.
+
+### Option A: launchd triggers a one-shot run (recommended on a laptop)
+
+Nothing runs between jobs, it survives reboot, and `launchd` fires a missed job
+when the machine wakes — which matters if the Mac is asleep at the scheduled
+time. Each run still gets all the Prefect machinery (per-paper retries,
+isolation, reporting) because `--once` executes the full flow.
+
+Create `~/Library/LaunchAgents/com.alime.mining.plist`, replacing the paths:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.alime.mining</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOU/research/A-LiME/.venv/bin/python</string>
+        <string>/Users/YOU/research/A-LiME/flows/alime_flow.py</string>
+        <string>--once</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/research/A-LiME</string>
+
+    <!-- 14:00 every day -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>14</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/research/A-LiME/logs/alime.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/research/A-LiME/logs/alime.err</string>
+</dict>
+</plist>
+```
+
+```bash
+mkdir -p logs
+launchctl load ~/Library/LaunchAgents/com.alime.mining.plist
+launchctl start com.alime.mining        # test it immediately
+launchctl list | grep alime             # check it is registered
+```
+
+`launchd` starts the process with a minimal environment, so use the absolute
+path to `.venv/bin/python` as above rather than relying on `PATH`, and keep
+`WorkingDirectory` set to the project root.
+
+### Option B: Prefect's own scheduler
+
+This gives you the Prefect UI and run history at http://127.0.0.1:4200, at the
+cost of two long-running processes.
+
+**`--serve` alone is not enough.** Without a real server, `serve` starts a
+*temporary (ephemeral)* server, and an ephemeral server runs no scheduler — so
+the cron schedule never produces a run. The process polls forever and nothing
+fires. Prefect only mentions this in a passing warning:
+
+```
+WARNING | prefect.runner - Cannot schedule flows on an ephemeral server
+```
+
+`flows/alime_flow.py` now refuses to start in that state rather than let it
+look healthy. The working sequence is:
+
+```bash
+# Terminal 1 — the server, which is what actually runs the scheduler
+prefect server start
+
+# Terminal 2 — point at it, then serve
+export PREFECT_API_URL=http://127.0.0.1:4200/api
+python flows/alime_flow.py --serve --cron "0 14 * * *"   # 14:00 daily
+python flows/alime_flow.py --serve --cron "0 3 * * 1"    # 03:00 Mondays
+```
+
+Verify the schedule is real rather than waiting on the clock:
+
+```bash
+export PREFECT_API_URL=http://127.0.0.1:4200/api
+prefect deployment ls
+prefect deployment run 'a-lime-literature-mining/a-lime-scheduled'   # trigger now
+```
+
+Both processes must keep running for the schedule to fire, so wrap each in its
+own `launchd` agent with `KeepAlive=true` if you want this to survive logout.
+Note that if the Mac is asleep at the scheduled time, Prefect's scheduler
+misses that window — another reason Option A is the safer default on a laptop.
+
+## Configuring the search for periodic runs
+
+`libs/search-paper/config.py` has a `search_mode` setting, and getting it wrong
+is the difference between a job that finds new papers and one that quietly
+finds nothing.
+
+| Mode | Query | Use it for |
+|---|---|---|
+| `incremental` | Papers published in the last `lookback_days`, sorted newest-first | Every scheduled run |
+| `backfill` | The `start_year`–`end_year` catalogue, ranked by relevance | Once, to seed the database |
+
+**Why the mode matters.** OpenAlex ranks a `search` query by relevance, which
+has no recency bias and is stable between runs. Measured on a real battery
+topic: the relevance-ranked top 100 contained 26 papers from 2020 and **zero**
+from the current year. A weekly job in backfill mode would therefore re-fetch
+the same papers forever and never see anything new — extracting them once, then
+reporting "0 new papers" indefinitely while the field moves on.
+
+Incremental mode adds `sort=publication_date:desc` and a
+`from_publication_date` window, which is what makes new work actually surface.
+
+**Set `lookback_days` larger than your schedule interval.** A missed run
+(laptop asleep, transient failure) then cannot open a permanent gap, because
+the next run's window still covers the skipped period. Overlap costs nothing —
+papers already in `data/alime.db` are skipped without being re-downloaded.
+
+| Schedule | Suggested `lookback_days` |
+|---|---|
+| Weekly | 30 |
+| Monthly | 60–90 |
+
+A note on precision: filtering on when OpenAlex *indexed* a record
+(`from_created_date`) would be more correct than publication date, since papers
+are indexed late and publication dates get backdated. That filter requires a
+paid OpenAlex plan (the free tier returns `429 Plan upgrade required`), so the
+generous overlap above stands in for it.
+
+### Watch the interaction with `rows_per_topic`
+
+Because incremental results are sorted newest-first, `rows_per_topic` does not
+sample the window — it takes the **newest N and discards the rest**. Those
+older papers rank below newer ones on every later run too, so they are never
+seen. This is silent, so the pipeline now warns and records a
+`search_window_truncated` issue whenever the window holds more papers than the
+cap:
+
+```
+WARNING 'ionic conductivity, liquid electrolyte': 617 papers match this search
+but rows_per_topic=50 caps the run at 50. The 567 older paper(s) in the window
+will not be seen on this or any later run.
+```
+
+If you see that, pick one: raise `rows_per_topic`, shorten `lookback_days`, or
+narrow the topic. Note that `rows_per_topic` controls how many papers are
+*found*; use the flow's `--max-papers` to bound how many are *extracted* per
+run, which is where the real cost is. Papers found but not extracted stay in
+the database as `discovered` and are picked up by later runs.
+
+Check the volume for a topic before committing to a schedule:
+
+```bash
+curl -s "https://api.openalex.org/works?search=YOUR+TOPIC\
+&filter=from_publication_date:2026-06-28,has_doi:true&per_page=1&mailto=you@example.com" \
+  | python -c "import json,sys; print(json.load(sys.stdin)['meta']['count'], 'papers')"
+```
 
 ## What makes repeated runs cheap
 
@@ -154,6 +310,9 @@ Failure types wired up so far: `smiles_lookup_failed`,
   can produce `database is locked` warnings from *Prefect's* SQLite (not
   A-LiME's). Harmless for a single scheduled flow; if you run many
   concurrently, start a real server (`prefect server start`) and point at it.
+- **`--once` needs no server.** It runs the flow in-process and works fine on
+  the ephemeral server. Only *scheduling* requires a real one, which is why
+  Option A above sidesteps the problem entirely.
 - **Disable monitoring** entirely with `A_LIME_MONITOR=off`, which turns off
   both dedup recording and issue collection.
 - **Move the database** with `A_LIME_DB=/path/to/alime.db`.

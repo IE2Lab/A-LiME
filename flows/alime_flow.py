@@ -312,7 +312,44 @@ def _parse_args():
     parser.add_argument("--digitization", choices=["vlm", "ocr"], default="vlm")
     parser.add_argument("--no-report-llm", action="store_true",
                         help="Digest-only report; do not call the LLM for triage.")
+    parser.add_argument("--allow-ephemeral", action="store_true",
+                        help="Allow --serve without a running Prefect server. "
+                             "The cron schedule will NOT fire; runs must be "
+                             "triggered manually.")
     return parser.parse_args()
+
+
+SERVE_WITHOUT_SERVER_HELP = """\
+ERROR: --serve cannot schedule anything right now.
+
+PREFECT_API_URL is not set, so `serve` would start a temporary (ephemeral)
+Prefect server. An ephemeral server runs no scheduler, so your cron schedule
+would never produce a run — the process would sit there polling forever and
+your flow would never fire. Prefect only prints this as a passing warning:
+
+    WARNING | prefect.runner - Cannot schedule flows on an ephemeral server
+
+Fix it one of two ways.
+
+1. Run a real Prefect server (gives you the UI and run history at
+   http://127.0.0.1:4200). In one terminal:
+
+       prefect server start
+
+   Then in another, point at it and serve:
+
+       export PREFECT_API_URL=http://127.0.0.1:4200/api
+       python flows/alime_flow.py --serve --cron "0 14 * * *"
+
+2. Skip Prefect's scheduler and let the OS trigger a one-shot run. This needs
+   no long-running process and survives reboot and sleep — usually the better
+   choice on a laptop. See docs/automation.md for the launchd recipe:
+
+       python flows/alime_flow.py --once
+
+To bypass this check anyway (for example to trigger runs manually with
+`prefect deployment run`), pass --allow-ephemeral.
+"""
 
 
 if __name__ == "__main__":
@@ -324,7 +361,14 @@ if __name__ == "__main__":
     )
 
     if args.serve:
-        print(f"Serving a-lime-literature-mining on cron '{args.cron}'. "
+        # Refuse rather than start a server whose schedule silently never
+        # fires: the failure mode is a process that looks healthy for hours.
+        if not os.getenv("PREFECT_API_URL") and not args.allow_ephemeral:
+            print(SERVE_WITHOUT_SERVER_HELP, file=sys.stderr)
+            sys.exit(1)
+
+        print(f"Serving a-lime-literature-mining on cron '{args.cron}' "
+              f"against {os.getenv('PREFECT_API_URL', 'an ephemeral server')}. "
               f"Ctrl-C to stop.")
         alime_flow.serve(
             name="a-lime-scheduled",

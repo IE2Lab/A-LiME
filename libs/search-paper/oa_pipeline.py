@@ -8,8 +8,14 @@ import json
 import pandas as pd
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from config import CONFIG
+
+try:
+    from libs.monitor import report_issue
+except Exception:  # standalone use, without the project root on sys.path
+    def report_issue(*args, **kwargs):
+        pass
 
 # ==========================
 # CONFIGURATION
@@ -21,6 +27,8 @@ SEARCH_PROVIDER = CONFIG.get("search_provider", "crossref").lower()
 START_YEAR = CONFIG["start_year"]
 END_YEAR = CONFIG["end_year"]
 ROWS_PER_TOPIC = CONFIG["rows_per_topic"]
+SEARCH_MODE = CONFIG.get("search_mode", "backfill").lower()
+LOOKBACK_DAYS = int(CONFIG.get("lookback_days", 30))
 OPENALEX_API_KEY = CONFIG.get("openalex_api_key") or os.environ.get("OPENALEX_API_KEY")
 OPENALEX_EMAIL = CONFIG.get("openalex_email") or CONFIG.get("unpaywall_email")
 UNPAYWALL_EMAIL = CONFIG["unpaywall_email"]
@@ -73,14 +81,25 @@ def search_crossref(topic):
     """
     
     url = "https://api.crossref.org/works"
-    
+
     params = {
         "query": topic,
         "rows": ROWS_PER_TOPIC
     }
-    
+
+    # Same two modes as OpenAlex: a recent window sorted newest-first for
+    # scheduled runs, relevance ranking for a one-off backfill.
+    if SEARCH_MODE == "incremental":
+        since = lookback_start_date()
+        params["filter"] = f"from-pub-date:{since}"
+        params["sort"] = "published"
+        params["order"] = "desc"
+        mode_note = f"published since {since} ({LOOKBACK_DAYS}d window), newest first"
+    else:
+        mode_note = f"{START_YEAR}-{END_YEAR} catalogue, ranked by relevance"
+
     try:
-        log_message(f"Searching Crossref for: '{topic}'")
+        log_message(f"Searching Crossref for: '{topic}' — {mode_note}")
         
         response = requests.get(
             url,
@@ -136,7 +155,10 @@ def search_crossref(topic):
         except (KeyError, IndexError, TypeError):
             continue
         
-        if year is None or not (START_YEAR <= year <= END_YEAR):
+        if year is None:
+            continue
+        # Year range applies to backfill only — see the note in search_openalex.
+        if SEARCH_MODE == "backfill" and not (START_YEAR <= year <= END_YEAR):
             continue
         
         # Get DOI (important!)
@@ -182,6 +204,48 @@ def _normalize_doi(doi):
     return doi.removeprefix("https://doi.org/").removeprefix("http://doi.org/")
 
 
+def lookback_start_date(days=None, today=None):
+    """First day of the rolling incremental window (inclusive)."""
+    days = LOOKBACK_DAYS if days is None else days
+    today = today or datetime.now().date()
+    return (today - timedelta(days=days)).isoformat()
+
+
+def _openalex_query(mode=None):
+    """
+    Build the OpenAlex filter and sort for the configured search mode.
+
+    Returns ``(filter_string, sort_string_or_None, description)``.
+
+    The sort is the load-bearing part. OpenAlex defaults to relevance ranking
+    for a ``search`` query, which is stable between runs and has no recency
+    bias — so a scheduled job left on relevance would re-fetch the same papers
+    forever. Incremental mode sorts by publication date instead and restricts
+    the window to the recent past.
+    """
+    mode = (mode or SEARCH_MODE).lower()
+
+    if mode == "incremental":
+        since = lookback_start_date()
+        return (
+            f"from_publication_date:{since},has_doi:true",
+            "publication_date:desc",
+            f"published since {since} ({LOOKBACK_DAYS}d window), newest first",
+        )
+
+    if mode == "backfill":
+        return (
+            f"publication_year:{START_YEAR}-{END_YEAR},has_doi:true",
+            None,  # relevance ranking, which is what backfill wants
+            f"{START_YEAR}-{END_YEAR} catalogue, ranked by relevance",
+        )
+
+    raise ValueError(
+        f"Unsupported search_mode '{mode}' in config.py. "
+        "Use 'incremental' (periodic runs) or 'backfill' (seed the database)."
+    )
+
+
 def search_openalex(topic):
     """
     Search the OpenAlex Works API and return the same paper schema as Crossref.
@@ -193,17 +257,18 @@ def search_openalex(topic):
     papers = []
     page = 1
 
-    log_message(f"Searching OpenAlex for: '{topic}'")
+    filter_string, sort_string, description = _openalex_query()
+    log_message(f"Searching OpenAlex for: '{topic}' — {description}")
 
     while len(papers) < ROWS_PER_TOPIC:
         params = {
             "search": topic,
-            "filter": (
-                f"publication_year:{START_YEAR}-{END_YEAR},has_doi:true"
-            ),
+            "filter": filter_string,
             "per_page": min(100, ROWS_PER_TOPIC - len(papers)),
             "page": page,
         }
+        if sort_string:
+            params["sort"] = sort_string
         if OPENALEX_API_KEY:
             params["api_key"] = OPENALEX_API_KEY
         if OPENALEX_EMAIL:
@@ -225,6 +290,28 @@ def search_openalex(topic):
             log_message(f"Could not extract papers for '{topic}'", "ERROR")
             return []
 
+        # Warn once if the cap is hiding part of the window. Results are sorted
+        # newest-first, so the papers past the cap are the older ones — and they
+        # will rank below newer papers on every subsequent run too, meaning they
+        # are never picked up. Silent truncation would look like a healthy run.
+        if page == 1:
+            available = (data.get("meta") or {}).get("count")
+            if isinstance(available, int) and available > ROWS_PER_TOPIC:
+                message = (
+                    f"'{topic}': {available} papers match this search but "
+                    f"rows_per_topic={ROWS_PER_TOPIC} caps the run at "
+                    f"{ROWS_PER_TOPIC}. The {available - ROWS_PER_TOPIC} older "
+                    f"paper(s) in the window will not be seen on this or any "
+                    f"later run."
+                )
+                log_message(message, "WARNING")
+                report_issue(
+                    "search_window_truncated", message,
+                    details={"topic": topic, "available": available,
+                             "cap": ROWS_PER_TOPIC, "mode": SEARCH_MODE,
+                             "lookback_days": LOOKBACK_DAYS},
+                )
+
         papers.extend(page_results)
         if not page_results or len(page_results) < params["per_page"]:
             break
@@ -245,7 +332,12 @@ def search_openalex(topic):
             continue
 
         year = paper.get("publication_year")
-        if not isinstance(year, int) or not (START_YEAR <= year <= END_YEAR):
+        if not isinstance(year, int):
+            continue
+        # The year range belongs to backfill mode only. Applying it in
+        # incremental mode would silently discard every result the moment
+        # end_year fell behind the calendar — an empty run that looks healthy.
+        if SEARCH_MODE == "backfill" and not (START_YEAR <= year <= END_YEAR):
             continue
 
         doi = _normalize_doi(paper.get("doi"))
@@ -403,6 +495,14 @@ def main():
     log_message(f"STEP 1: Search {SEARCH_PROVIDER.title()} for papers")
     log_message("STEP 2: Check Unpaywall for Open Access status")
     log_message("STEP 3: Filter and output results")
+    log_message("")
+    if SEARCH_MODE == "incremental":
+        log_message(f"Mode: INCREMENTAL — papers published since "
+                    f"{lookback_start_date()} ({LOOKBACK_DAYS}-day window)")
+    else:
+        log_message(f"Mode: BACKFILL — {START_YEAR}-{END_YEAR} catalogue by "
+                    f"relevance. Switch search_mode to 'incremental' in "
+                    f"config.py for scheduled runs.")
     log_message("")
     
     # =====================

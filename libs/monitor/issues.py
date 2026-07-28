@@ -67,6 +67,16 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         default_severity="error",
         hint="Publisher API or Open Access URL did not return usable content.",
     ),
+    "search_window_truncated": IssueKind(
+        key="search_window_truncated",
+        label="Search returned fewer papers than the window contains",
+        default_severity="warning",
+        hint="rows_per_topic cut the result set off. Because results are sorted "
+             "newest-first, the papers beyond the cap are the OLDER ones in the "
+             "window, and they will rank below newer papers on every later run "
+             "too — so they are never seen. Either raise rows_per_topic, "
+             "shorten lookback_days, or narrow the topic.",
+    ),
     "no_target_figures": IssueKind(
         key="no_target_figures",
         label="No target figures identified",

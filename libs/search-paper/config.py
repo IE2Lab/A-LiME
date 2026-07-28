@@ -30,13 +30,49 @@ CONFIG = {
 
     ],
     
-    # Year range
+    # =====================
+    # SEARCH MODE
+    # =====================
+    # How the result set is chosen. This matters a great deal for scheduled
+    # runs — see docs/automation.md.
+    #
+    #   "incremental" — only papers published in the last `lookback_days`,
+    #       newest first. This is what a periodic run needs.
+    #
+    #   "backfill" — the historical catalogue for the year range below, ranked
+    #       by relevance. Use this once to seed the database, then switch back
+    #       to "incremental".
+    #
+    # Why it matters: in backfill mode OpenAlex ranks by relevance, which has
+    # no recency bias and is stable between runs. Left on "backfill", a weekly
+    # job would re-fetch the same top-N papers forever and never see anything
+    # new. (Measured on a battery topic: the relevance-ranked top 100 held 26
+    # papers from 2020 and exactly 0 from the current year.)
+    "search_mode": "incremental",
+
+    # ── incremental mode ──
+    # Rolling window, in days, ending today.
+    #
+    # Set this comfortably LARGER than your schedule interval, so a missed run
+    # (laptop asleep, failed run) cannot open a permanent gap. Overlap is free:
+    # papers already in data/alime.db are skipped without being re-downloaded.
+    #   weekly schedule  -> 30
+    #   monthly schedule -> 60-90
+    #
+    # This filters on *publication* date. Filtering on when OpenAlex indexed a
+    # record (from_created_date) would be more precise, but that filter needs
+    # a paid OpenAlex plan, so a generous overlap stands in for it.
+    "lookback_days": 30,
+
+    # ── backfill mode ──
+    # Year range for the historical catalogue. Ignored in incremental mode.
     "start_year": 2020,
     "end_year": 2026,
-    
-    # Results per topic
+
+    # Results per topic (per run). In incremental mode this is a safety cap,
+    # not a target — the window itself decides how many papers come back.
     "rows_per_topic": 50,
-    
+
     # =====================
     # UNPAYWALL SETTINGS
     # =====================

@@ -1,14 +1,29 @@
-# A-LiME
+<div align="center">
+  <img src="Documentation/docs/logo/logo2.png" alt="IE² Lab logo" width="120">
 
-A-LiME (Automated Literature Mining Engine) is a package to perform automated mining of information from scientific literature, with integrated graph digitization for extracting numerical data from battery cycling plots.
+  # A-LiME
 
-[![CI](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml/badge.svg?style=plastic)](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml)
+  **Automated Literature Mining Engine**
 
-[![Stars](https://img.shields.io/github/stars/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/stargazers)
-[![Issues](https://img.shields.io/github/issues/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/issues)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue?style=plastic)](pyproject.toml)
-[![License](https://img.shields.io/github/license/IE2Lab/A-LiME?style=plastic)](LICENSE)
-[![Last Commit](https://img.shields.io/github/last-commit/IE2Lab/A-LiME?style=plastic)](https://github.com/IE2Lab/A-LiME/commits/main)
+  Turn scientific papers and battery-cycling figures into structured,
+  analysis-ready data.
+
+  [![Version](https://img.shields.io/badge/version-0.1.0-2ea44f?style=for-the-badge)](pyproject.toml)
+  [![Python](https://img.shields.io/badge/python-3.10-3776ab?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+  [![License](https://img.shields.io/badge/license-MIT-f5c518?style=for-the-badge)](LICENSE)
+  [![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml)
+
+  [Installation](#installation) · [Usage](#usage) · [Pipeline](#pipeline-overview) · [Output](#output-format) · [Limitations](#known-limitations)
+</div>
+
+---
+
+## Highlights
+
+- **Multi-publisher ingestion** — Download and parse papers from Elsevier, Springer Nature, and Wiley.
+- **LLM-powered extraction** — Identify cycling figures and mine battery materials, cell metadata, and experimental conditions.
+- **Graph digitization** — Recover numerical series from cycling plots with OpenCV, OCR, and vision models.
+- **Automation-ready** — Run one paper, process searches in bulk, or schedule resilient Prefect workflows.
 
 ## Supported Publishers
 
@@ -151,14 +166,18 @@ database are skipped, so running this repeatedly re-downloads nothing.
 ### Continuously, on a schedule
 
 ```bash
-python flows/alime_flow.py --once                      # run now
-python flows/alime_flow.py --serve --cron "0 3 * * *"  # 03:00 daily
+python flows/alime_flow.py --once   # run the whole pipeline now
 ```
 
 A Prefect flow that searches for new papers, extracts only the ones not already
 in the database, retries transient failures per paper, and finishes with an
 agent-written report of anything that needs attention (failed SMILES
 conversions, download failures, …) in `reports/`.
+
+To make it recur, schedule `--once` with `launchd`. Prefect's own `--serve
+--cron` scheduler also works but additionally requires a running
+`prefect server start`, because an ephemeral server has no scheduler and the
+cron would silently never fire.
 
 See [docs/automation.md](docs/automation.md) for the full setup, how the dedup
 database works, and how to add new failure types to the reporting agent.
