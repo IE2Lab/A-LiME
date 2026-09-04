@@ -43,7 +43,7 @@ transformers
 torch
 
 # VLM-based graph digitizer (alternative to MatGD + OCR)
-litellm
+litellm<1.78  # 1.78+ requires Python 3.11 (imports typing.NotRequired)
 
 # different journals/services
 wiley-tdm

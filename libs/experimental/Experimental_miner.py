@@ -2,7 +2,7 @@ import importlib
 import json
 import copy
 from langchain.prompts import PromptTemplate
-from libs.llm import build_text_llm
+from libs.llm import build_text_llm, parse_llm_json
 from .prompt import * 
 
 class All_ExperimentalMiner:
@@ -32,7 +32,7 @@ class All_ExperimentalMiner:
         prompt = PromptTemplate.from_template(PROMPT_MAJOR_CATEGORIZE)
         for index, text in enumerate(self.experimental_texts):
             output = self.llm.predict(prompt.format(paragraph=text))
-            categories = json.loads(output)
+            categories = parse_llm_json(output, default=[])
             major_categories.append([index, categories])
             if 'material' in categories:
                 material.append(index) 
@@ -53,7 +53,7 @@ class All_ExperimentalMiner:
         for index in self.material:
             output = self.llm.predict(prompt.format(paragraph=self.experimental_texts[index]))
             if isinstance(output, str):
-                output = json.loads(output)
+                output = parse_llm_json(output, default=[])
             sub_categories.append([index, output])
         return sub_categories
 
@@ -63,7 +63,7 @@ class All_ExperimentalMiner:
         for index in self.measurement:
             output = self.llm.predict(prompt_measurement.format(paragraph=self.experimental_texts[index]))
             if isinstance(output, str):
-                output = json.loads(output)
+                output = parse_llm_json(output, default=[])
             sub_measurement.append([index, output])
         return sub_measurement
     
@@ -173,6 +173,14 @@ class All_ExperimentalMiner:
             new_graph = {}
             new_graph["graph_data"] = graph["graph_data"]
             num_of_cells = len(graph["cell"])
+            if num_of_cells == 0:
+                # PROMPT_CELL interpolates {cell_name[0]}, so an empty cell
+                # list raises IndexError inside str.format. There is nothing
+                # to enrich anyway; keep the slot so update_summary stays
+                # index-aligned with original_summary.
+                new_graph["cell"] = []
+                new_summary.append(new_graph)
+                continue
             cell_name_list = []
             exist_list = []
             none_list = []
@@ -184,15 +192,21 @@ class All_ExperimentalMiner:
                 cell_name_list.append(cell_name)
                 exist_list.append(', '.join(exist))
                 none_list.append(', '.join(none))
+            cell_kwargs = dict(num_of_cells=num_of_cells, figure_num=figure_num,
+                               graph_label=graph_label, cell_name=cell_name_list,
+                               exist=exist_list, none=none_list)
+            # Format both variants up front so a template error surfaces here
+            # rather than being retried identically and re-raised from the
+            # except branch, which hides the real cause.
+            full_prompt = prompt.format(**cell_kwargs, paragraph=combined_texts)
+            short_prompt = prompt.format(**cell_kwargs, paragraph=revised_combined_texts)
             try:
-                output = self.llm.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
-                                                    cell_name=cell_name_list, exist=exist_list, none=none_list, 
-                                                    paragraph=combined_texts))
-            except:
-                output = self.llm.predict(prompt.format(num_of_cells=num_of_cells, figure_num=figure_num, graph_label=graph_label, 
-                                                    cell_name=cell_name_list, exist=exist_list, none=none_list, 
-                                                    paragraph=revised_combined_texts))
-            new_graph["cell"] = json.loads(output)
+                output = self.llm.predict(full_prompt)
+            except Exception:
+                # The usual cause is a context-length overflow on the combined
+                # paragraphs; retry with the shorter material/measurement text.
+                output = self.llm.predict(short_prompt)
+            new_graph["cell"] = parse_llm_json(output, default=[])
             new_summary.append(new_graph)
         return new_summary
     
@@ -254,7 +268,7 @@ class All_ExperimentalMiner:
             elif categories == "current_collector":
                 loaded_prompt = get_prompt(categories)
                 output = self.llm.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell))
-                summary_dict[categories] = json.loads(output)    
+                summary_dict[categories] = parse_llm_json(output, default=[])    
                 
             else:
                 name_material_list = self.material_dictionary[f"name_{categories}_list"]
@@ -262,13 +276,13 @@ class All_ExperimentalMiner:
                     
                     loaded_none_prompt = get_prompt(f"{categories}_not_mentioned")
                     output = self.llm.predict(loaded_none_prompt.format(paragraph=text, name_cell=name_cell)) 
-                    summary_dict[categories] = json.loads(output)        
+                    summary_dict[categories] = parse_llm_json(output, default=[])        
                                 
                 else:
                     name_material = name_material_list
                     loaded_prompt = get_prompt(categories)
                     output = self.llm.predict(loaded_prompt.format(paragraph=text, name_cell=name_cell, name_material=name_material))
-                    summary_dict[categories] = json.loads(output)
+                    summary_dict[categories] = parse_llm_json(output, default=[])
         return summary_dict           
     
 def get_prompt(property_str):

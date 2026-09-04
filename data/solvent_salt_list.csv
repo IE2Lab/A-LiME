@@ -22,7 +22,7 @@ FEMC,"3,3,3-fluoroethylmethyl carbonate",solvent,COC(=O)OCC(F)(F)F
 FEC,Fluoroethylene carbonate,solvent,O=C1OCC(F)O1
 BTFEC,"bis(2,2,2-trifluoroethyl) carbonate",solvent,O=C(OCC(F)(F)F)OCC(F)(F)F
 VC,Vinylene carbonate,solvent,O=c1occo1
-_-BL,_-Butyrolactone,solvent,O=C1CCCO1
+BL,Butyrolactone,solvent,O=C1CCCO1
 MA,Methyl acetate,solvent,COC(C)=O
 MP,Methyl propionate,solvent,CCC(=O)OC
 EA,Ethyl acetate,solvent,CCOC(C)=O
@@ -669,11 +669,18 @@ Ba,bariumion,cation,[Ba+2]
 Pb,leadion,cation,[Pb+2]
 Cu,copperion,cation,[Cu+2]
 Ag,silverion,cation,[Ag+]
+EMIM,1-ethyl-3-methylimidazolium,cation,CCn1cc[n+](C)c1
+EMI,1-ethyl-3-methylimidazolium,cation,CCn1cc[n+](C)c1
+BMIM,1-butyl-3-methylimidazolium,cation,CCCCn1cc[n+](C)c1
+Et3MeN,triethylmethylammonium,cation,CC[N+](C)(CC)CC
+TEMA,triethylmethylammonium,cation,CC[N+](C)(CC)CC
+Pyr14,1-butyl-1-methylpyrrolidinium,cation,CCCC[N+]1(C)CCCC1
+Pyr13,1-methyl-1-propylpyrrolidinium,cation,CCC[N+]1(C)CCCC1
 PF6,hexafluorophosphate,anion,F[P-](F)(F)(F)(F)F
 AsF6,hexafluoroarsenate,anion,F[As-](F)(F)(F)(F)F
 ClO4,perchlorate,anion,[O-][Cl+3]([O-])([O-])[O-]
-FSI,bis(fluorosulfonyl)azanide,anion,O=S(=O)(F)[N-]S(=O)(=O)F
-TFSI,bis(trifluoromethylsulfonyl)azanide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
+FSI,bis(fluorosulfonyl)imide,anion,O=S(=O)(F)[N-]S(=O)(=O)F
+TFSI,bis(trifluoromethylsulfonyl)imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
 DFOB,"2,2-difluoro-1,3-dioxa-2-boranuidacyclopentane-4,5-dione",anion,O=C1O[B-](F)(F)OC1=O
 BOB,bis(oxalato)borate,anion,O=C1O[B-]2(OC1=O)OC(=O)C(=O)O2
 OTf,trifluoromethanesulfonate,anion,O=S(=O)([O-])C(F)(F)F
@@ -681,90 +688,90 @@ BH4,borohydride,anion,[BH4-]
 Cl,chloride,anion,[Cl-]
 Br,bromide,anion,[Br-]
 I,iodide,anion,[I-]
-,Lithium hexafluorosilicate,anion,F[Si-2](F)(F)(F)(F)F
-,Lithium (Fluorosulfonyl)(trifluoro- methanesulfonyl)imide,anion,O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F
-,"Lithium 1,1,2,2,3,3-Hexafluoropropa-ne-1,3- disulfonimide",anion,O=S1(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C1(F)F
-,Lithium Bis(pentafluoroethanesulfonyl)imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F
-,Lithium Nonafluoro-1-butanesulfonate,anion,O=S(=O)([O-])C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
-,Lithium tetrachloroaluminate,anion,[Cl][Al-]([Cl])([Cl])[Cl]
-,Lithium trifluoroacetate,anion,O=C([O-])C(F)(F)F
-,Lithium metaphosphate,anion,O=P(=O)[O-]
-,"Lithium 5-methyl-1,3,4-thiadiazole-2-carboxylate",anion,Cc1nnc(C(=O)[O-])s1
-,Lithium nitrite,anion,O=N[O-]
-,Lithium Carbonate,anion,O=C([O-])[O-]
-,Lithium iodoacetate,anion,O=C([O-])CI
-,Lithium Dodecyl Sulfate,anion,CCCCCCCCCCCCOS(=O)(=O)[O-]
-,Lithium phosphate monobasic,anion,O=P([O-])(O)O
-,O-Phospho-L-homoserine lithium salt,anion,N[C@@H](CCOP(=O)(O)O)C(=O)[O-]
-,Dilithium sulphite,anion,O=S([O-])[O-]
-,Lithiumacrylate,anion,C=CC(=O)[O-]
-,"DL-Lactic acid, lithium salt",anion,CC(O)C(=O)[O-]
-,Lithium L-lactate,anion,C[C@H](O)C(=O)[O-]
-,"5-cyclopropyl-1,3,4-oxadiazole-2-carboxylate lithium salt",anion,O=C([O-])c1nnc(C2CC2)o1
-,D-Altronic acid lithium salt,anion,O=C([O-])[C@@H](O)[C@H](O)[C@H](O)[C@H](O)CO
-,Lithium isobutyrate,anion,CC(C)C(=O)[O-]
-,Lithium acetate,anion,CC(=O)[O-]
-,Lithium 2-ethylhexanoate,anion,CCCCC(CC)C(=O)[O-]
-,Lithium 4-cyclohexanebutyrate,anion,O=C([O-])CCCC1CCCCC1
-,Lithium octanoate,anion,CCCCCCCC(=O)[O-]
-,Lithium DL-2-Hydroxybutyrate,anion,CCC(O)C(=O)[O-]
-,D-(_)-Citramalic acid lithium salt,anion,C[C@@](O)(CC(=O)[O-])C(=O)[O-]
-,(R)-Mevalonic acid lithium salt,anion,C[C@@](O)(CCO)CC(=O)[O-]
-,Lithium benzoate,anion,O=C([O-])c1ccccc1
-,Lithium Tartrate,anion,O=C([O-])[C@H](O)[C@@H](O)C(=O)[O-]
-,Lithium oxalate,anion,O=C([O-])C(=O)[O-]
-,Monolithium 4-methoxypyridine-3-boronate,anion,COc1ccncc1B([O-])O
-,Propofol _-D-Glucuronide Lithium Salt,anion,CC(C)c1cccc(C(C)C)c1O[C@H]1O[C@@H](C(=O)[O-])[C@@H](O)[C@H](O)[C@H]1O
-,Clavulanate Lithium,anion,O=C([O-])[C@H]1/C(=C/CO)O[C@@H]2CC(=O)N21
-,Lithium p-toluenesulfinate,anion,Cc1ccc(S(=O)[O-])cc1
-,Lithium salicylate,anion,O=C([O-])c1ccccc1O
-,Lithium Bis(nonafluorobutanesulfonyl )imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
-,"Lithium tetraphenylborate tris(1,2- dimethoxyethane)",anion,c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1
-,Lithium 3-morpholinopropanoate,anion,O=C([O-])CCN1CCOCC1
-,Lithium Acetylacetonate,anion,CC(=O)/C=C(\C)[O-]
-,"2,2,6,6-Tetramethyl-3,5-heptane-dionato lithium",anion,CC(C)(C)C(=O)/C=C(/[O-])C(C)(C)C
-,Cyclopentadienyllithium,anion,c1cc[cH-]c1
-,Ethylenediaminetetraacetic acid dilithium salt,anion,O=C([O-])CN(CCN(CC(=O)O)CC(=O)O)CC(=O)[O-]
-,Lithium oxide,anion,[O-2]
-,Lithium peroxide,anion,[O-]
-,Lithium nitride,anion,[N-3]
-,Li difluorophosphate,anion,O=P([O-])(F)F
-,"Lithium 4,5-dicyano-2-(trifluoro-methyl) imidazol-1-ide",anion,N#Cc1nc(C(F)(F)F)[n-]c1C#N
-,Lithium Tetrakis(pentafluorophenyl) borate - Ethyl Ether Complex,anion,Fc1c(F)c(F)c([B-](c2c(F)c(F)c(F)c(F)c2F)(c2c(F)c(F)c(F)c(F)c2F)c2c(F)c(F)c(F)c(F)c2F)c(F)c1F
-,Lithium metaborate,anion,O=B[O-]
-,Lithium;2-oxo-2-(tetrafluoro-lambda 5-phosphanyl) oxyacetate,anion,O=C([O-])C(=O)OP(F)(F)(F)F
-,"Lithium [1,2,4] triazolo[4,3-a] pyrazine-3- carboxylate",anion,O=C([O-])c1nnc2ncccn12
-,5-Sulfoisophthalic acid monolithium salt,anion,O=C([O-])c1cc(C(=O)O)cc(S(=O)(=O)O)c1
-,Lithium iodate,anion,[O-][I+2]([O-])[O-]
-,Lithium 5-bromopyridine-2-carboxylate,anion,O=C([O-])c1ccc(Br)cn1
-,Dihydroxyacetone phosphate dilithium salt,anion,O=C(CO)COP(=O)([O-])[O-]
-,Lithium 3-fluoropyridine-2-carboxylate,anion,O=C([O-])c1ncccc1F
-,DL-4-Hydroxy-2-ketoglutarate Dilithium Salt,anion,O=C([O-])C(=O)CC(O)C(=O)[O-]
-,Lithium acetoacetate,anion,CC(=O)CC(=O)[O-]
-,Adenosine 5_-O-thiomonophosphate dilithium salt,anion,Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP([O-])([O-])=S)[C@@H](O)[C@H]1O
-,"Lithium Phenyl(2,4,6-trimethyl-benzoyl) phosphinate",anion,Cc1cc(C)c(C(=O)P(=O)([O-])c2ccccc2)c(C)c1
-,6-Hydroxy Chlorzoxazone _-D-Glucuronide Lithium Salt,anion,O=C([O-])[C@H]1O[C@@H](Oc2cc3oc(=O)[nH]c3cc2Cl)[C@H](O)[C@H](O)[C@@H]1O
-,Lithium trimethylsilanolate,anion,C[Si](C)(C)[O-]
-,Lithium phosphate,anion,O=P([O-])([O-])[O-]
-,"5-Methylpyridine-2-boronic acid, mono-lithium salt",anion,Cc1ccc(B([O-])O)nc1
-,Profoxydim lithium salt,anion,CCC/C(=N\OCC(C)Oc1ccc(Cl)cc1)C1=C([O-])CC(C2CCCSC2)CC1=O
-,Lithium bis(trimethylsilyl)amide,anion,C[Si](C)(C)[N-][Si](C)(C)C
-,(8-Quinolinolato) lithium,anion,[O-]c1cccc2cccnc12
-,"Lithium 2-(2', 2''-bipyridine-6'-yl) phenolate",anion,[O-]c1ccccc1-c1cccc(-c2ccccn2)n1
-,Methyllithium solution,anion,[CH3-]
-,Isobutyllithium,anion,[CH2-]C(C)C
-,Hexyllithium,anion,[CH2-]CCCCC
-,sec-Butyllithium solution,anion,C[CH-]CC
-,Ethyllithium solution,anion,[CH2-]C
-,Lithium sulfide,anion,[S-2]
-,tert-Butyllithium,anion,C[C-](C)C
-,Lithium diisopropylamide,anion,CC(C)[N-]C(C)C
-,Lithium dicyclohexylamide,anion,C1CCC([N-]C2CCCCC2)CC1
-,Lithium diethylamide,anion,CC[N-]CC
-,Lithium dimethylamide,anion,C[N-]C
+SiF6,Hexafluorosilicate,anion,F[Si-2](F)(F)(F)(F)F
+FTI,(Fluorosulfonyl)(trifluoromethylsulfonyl)imide,anion,O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F
+,"1,1,2,2,3,3-Hexafluoropropa-ne-1,3- disulfonimide",anion,O=S1(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C1(F)F
+,Bis(pentafluoroethanesulfonyl)imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F
+,Nonafluoro-1-butanesulfonate,anion,O=S(=O)([O-])C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+AlCl4,Tetrachloroaluminate,anion,[Cl][Al-]([Cl])([Cl])[Cl]
+,Trifluoroacetate,anion,O=C([O-])C(F)(F)F
+PO3,Metaphosphate,anion,O=P(=O)[O-]
+,"5-methyl-1,3,4-thiadiazole-2-carboxylate",anion,Cc1nnc(C(=O)[O-])s1
+NO2,Nitrite,anion,O=N[O-]
+CO3,Carbonate,anion,O=C([O-])[O-]
+C2O2I,Iodoacetate,anion,O=C([O-])CI
+,Dodecyl Sulfate,anion,CCCCCCCCCCCCOS(=O)(=O)[O-]
+PO4,Phosphate monobasic,anion,O=P([O-])(O)O
+,O-Phospho-L-homoserine,anion,N[C@@H](CCOP(=O)(O)O)C(=O)[O-]
+SO3,Sulphite,anion,O=S([O-])[O-]
+,Acrylate,anion,C=CC(=O)[O-]
+,"DL-Lactic acid",anion,CC(O)C(=O)[O-]
+,L-lactate,anion,C[C@H](O)C(=O)[O-]
+,"5-cyclopropyl-1,3,4-oxadiazole-2-carboxylate",anion,O=C([O-])c1nnc(C2CC2)o1
+,D-Altronate,anion,O=C([O-])[C@@H](O)[C@H](O)[C@H](O)[C@H](O)CO
+,Isobutyrate,anion,CC(C)C(=O)[O-]
+,Acetate,anion,CC(=O)[O-]
+,2-ethylhexanoate,anion,CCCCC(CC)C(=O)[O-]
+,4-cyclohexanebutyrate,anion,O=C([O-])CCCC1CCCCC1
+,Octanoate,anion,CCCCCCCC(=O)[O-]
+,DL-2-Hydroxybutyrate,anion,CCC(O)C(=O)[O-]
+,D-(-)-Citramalate,anion,C[C@@](O)(CC(=O)[O-])C(=O)[O-]
+,(R)-Mevalonate,anion,C[C@@](O)(CCO)CC(=O)[O-]
+,Benzoate,anion,O=C([O-])c1ccccc1
+,Tartrate,anion,O=C([O-])[C@H](O)[C@@H](O)C(=O)[O-]
+C2O4,Oxalate,anion,O=C([O-])C(=O)[O-]
+,4-methoxypyridine-3-boronate,anion,COc1ccncc1B([O-])O
+,Propofol-D-Glucuronide,anion,CC(C)c1cccc(C(C)C)c1O[C@H]1O[C@@H](C(=O)[O-])[C@@H](O)[C@H](O)[C@H]1O
+,Clavulanate,anion,O=C([O-])[C@H]1/C(=C/CO)O[C@@H]2CC(=O)N21
+,p-Toluenesulfinate,anion,Cc1ccc(S(=O)[O-])cc1
+,Salicylate,anion,O=C([O-])c1ccccc1O
+,Bis(nonafluorobutanesulfonyl )imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+,"Tetraphenylborate tris(1,2- dimethoxyethane)",anion,c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1
+,3-morpholinopropanoate,anion,O=C([O-])CCN1CCOCC1
+,Acetylacetonate,anion,CC(=O)/C=C(\C)[O-]
+,"2,2,6,6-Tetramethyl-3,5-heptane-dionato",anion,CC(C)(C)C(=O)/C=C(/[O-])C(C)(C)C
+,Cyclopentadienyl,anion,c1cc[cH-]c1
+,Ethylenediaminetetraacetate,anion,O=C([O-])CN(CCN(CC(=O)O)CC(=O)O)CC(=O)[O-]
+O,Oxide,anion,[O-2]
+O2,Peroxide,anion,[O-]
+N3,Nitride,anion,[N-3]
+DFP,Difluorophosphate,anion,O=P([O-])(F)F
+,"4,5-dicyano-2-(trifluoro-methyl) imidazol-1-ide",anion,N#Cc1nc(C(F)(F)F)[n-]c1C#N
+,Tetrakis(pentafluorophenyl) borate,anion,Fc1c(F)c(F)c([B-](c2c(F)c(F)c(F)c(F)c2F)(c2c(F)c(F)c(F)c(F)c2F)c2c(F)c(F)c(F)c(F)c2F)c(F)c1F
+MB,Metaborate,anion,O=B[O-]
+,2-oxo-2-(tetrafluoro-lambda 5-phosphanyl) oxyacetate,anion,O=C([O-])C(=O)OP(F)(F)(F)F
+,"[1,2,4] triazolo[4,3-a] pyrazine-3- carboxylate",anion,O=C([O-])c1nnc2ncccn12
+,5-Sulfoisophthalate,anion,O=C([O-])c1cc(C(=O)O)cc(S(=O)(=O)O)c1
+IO3,Iodate,anion,[O-][I+2]([O-])[O-]
+,5-bromopyridine-2-carboxylate,anion,O=C([O-])c1ccc(Br)cn1
+,Dihydroxyacetone phosphate,anion,O=C(CO)COP(=O)([O-])[O-]
+,3-fluoropyridine-2-carboxylate,anion,O=C([O-])c1ncccc1F
+,DL-4-Hydroxy-2-ketoglutarate,anion,O=C([O-])C(=O)CC(O)C(=O)[O-]
+,Acetoacetate,anion,CC(=O)CC(=O)[O-]
+,Adenosine 5-O-thiomonophosphate,anion,Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP([O-])([O-])=S)[C@@H](O)[C@H]1O
+,"Phenyl(2,4,6-trimethyl-benzoyl)",anion,Cc1cc(C)c(C(=O)P(=O)([O-])c2ccccc2)c(C)c1
+,6-Hydroxy Chlorzoxazone-D-Glucuronide,anion,O=C([O-])[C@H]1O[C@@H](Oc2cc3oc(=O)[nH]c3cc2Cl)[C@H](O)[C@H](O)[C@@H]1O
+,Trimethylsilanolate,anion,C[Si](C)(C)[O-]
+PO4,Phosphate,anion,O=P([O-])([O-])[O-]
+,"5-Methylpyridine-2-boronate",anion,Cc1ccc(B([O-])O)nc1
+,Profoxydim,anion,CCC/C(=N\OCC(C)Oc1ccc(Cl)cc1)C1=C([O-])CC(C2CCCSC2)CC1=O
+TMSiI,Bis(trimethylsilyl)imide,anion,C[Si](C)(C)[N-][Si](C)(C)C
+,8-Quinolinolato,anion,[O-]c1cccc2cccnc12
+,"2-(2', 2''-bipyridine-6'-yl) phenolate",anion,[O-]c1ccccc1-c1cccc(-c2ccccn2)n1
+Me,Methyl,anion,[CH3-]
+Isob,Isobutyl,anion,[CH2-]C(C)C
+C6,Hexyl,anion,[CH2-]CCCCC
+Secb,sec-Butyl,anion,C[CH-]CC
+Eth,Ethyl,anion,[CH2-]C
+S,Sulfide,anion,[S-2]
+TertB,tert-Butyl,anion,C[C-](C)C
+DIPA,Diisopropylamide,anion,CC(C)[N-]C(C)C
+,Dicyclohexylamide,anion,C1CCC([N-]C2CCCCC2)CC1
+,Diethylamide,anion,CC[N-]CC
+,Dimethylamide,anion,C[N-]C
 ,,anion,c1ccc2c(c1)O[B-]1(Oc3ccccc3-2)Oc2ccccc2-c2ccccc2O1
-,,anion,F[B-](F)(F)F
-,,anion,O=[N+]([O-])[O-]
+BF4,Tetrafluoroborate,anion,F[B-](F)(F)F
+NO3,Nitrate,anion,O=[N+]([O-])[O-]
 ,,anion,O=S(=O)([C-](S(=O)(=O)C(F)(F)F)S(=O)(=O)C(F)(F)F)C(F)(F)F
 ,,anion,O=C1O[P-]2(F)(F)(OC1=O)OC(=O)C(=O)O2
 ,,anion,O=S([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
@@ -774,7 +781,6 @@ I,iodide,anion,[I-]
 ,,anion,O=S(=O)([O-])c1ccccc1
 ,,anion,O=C1O[B-]2(OC(=O)c3ccccc3O2)Oc2ccccc21
 ,,anion,c1ccc2c(c1)O[B-]1(O2)Oc2ccccc2O1
-,,anion,CN(C)CCN(C)CCN(C)C.F[P-](F)(F)(F)(F)F
 ,,anion,O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
 ,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)c1cc2c(c(S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F)c1)OCCO2
 SbF6,,anion,[F][Sb-]([F])([F])([F])([F])[F]
@@ -786,3 +792,4 @@ SbF6,,anion,[F][Sb-]([F])([F])([F])([F])[F]
 ,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)c1cccc(S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F)c1
 ,,anion,N#Cc1n[n-]nc1C#N
 ,,anion,N#Cc1cc2nc(C(F)(F)F)[n-]c2cc1C#N
+OH,hydroxide,anion,[OH-]

@@ -1,6 +1,5 @@
-import json
 from langchain.prompts import PromptTemplate
-from libs.llm import build_text_llm
+from libs.llm import build_text_llm, parse_llm_json
 from .prompt import PROMPT_CAPTION, PROMPT_FIGURE
 
 class CaptionMiner:
@@ -19,16 +18,11 @@ class CaptionMiner:
         try:
             prompt = PromptTemplate.from_template(PROMPT_CAPTION)
             output = self.llm.predict(prompt.format(captions=self.captions))
-            
-            # Clean output if it contains markdown formatting
-            output = output.strip()
-            if output.startswith("```json"):
-                output = output.replace("```json", "", 1)
-            if output.endswith("```"):
-                output = output[:-3]
-            output = output.strip()
-            
-            index_list = json.loads(output)
+            index_list = parse_llm_json(output, default=None)
+            if index_list is None:
+                print(f"Error in CaptionMiner: response was not JSON. "
+                      f"First 300 chars: {str(output)[:300]!r}")
+                return []
             return self._normalize_index(index_list)
         except Exception as e:
             print(f"Error in CaptionMiner: {e}")

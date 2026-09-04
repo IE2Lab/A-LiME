@@ -1,8 +1,20 @@
-import json
 import re
 from langchain.prompts import PromptTemplate
-from libs.llm import build_text_llm
+from libs.llm import build_text_llm, parse_llm_json
 from .prompt import PROMPT_RESULT, PROMPT_RESULT_REDUCE_TOKEN
+
+_UNSET = object()
+
+
+def _load_or_raise(output, figure_num, graph_label):
+    """Parse a miner response, reporting the offending text if it is not JSON."""
+    parsed = parse_llm_json(output, default=_UNSET)
+    if parsed is _UNSET:
+        raise ValueError(
+            f"ResultMiner could not parse the model response for Figure "
+            f"{figure_num}{graph_label} as JSON. First 300 chars: {str(output)[:300]!r}"
+        )
+    return parsed
 
 class ResultMiner:
     def __init__(self, index, caption, texts, number_of_cells=None, openai_api_key=None, llm=None):
@@ -35,7 +47,7 @@ class ResultMiner:
         prompt = PromptTemplate.from_template(PROMPT_RESULT)
         for figure_num, graph_label in self.index:
             output = self.llm.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, paragraph = '\n'.join(self.graph_text_dict[figure_num]))))
-            result_summary.append(json.loads(output))
+            result_summary.append(_load_or_raise(output, figure_num, graph_label))
         return result_summary
 
     def get_caption_result_summary(self):
@@ -50,7 +62,7 @@ class ResultMiner:
                 prompt = PromptTemplate.from_template(PROMPT_RESULT_REDUCE_TOKEN)
                 output = self.llm.predict((prompt.format(figure_num = figure_num, graph_label = graph_label, caption = caption, paragraph = paragraph)))
             output = output.replace(u'\xa0', u' ')
-            result_summary.append(json.loads(output))
+            result_summary.append(_load_or_raise(output, figure_num, graph_label))
         return result_summary
 
 def generate_figure_patterns(num = None):
@@ -79,20 +91,25 @@ def find_graph_text(texts, figure_num):
     return figure_text
 
 def generate_caption_patterns(num = None):
+    """Patterns matching one ``{{<label>. <caption>}}`` block in the caption blob.
+
+    The separator between "Fig"/"Figure" and the number is whatever the
+    publisher used — "Fig. 7", "Figure 7", "Fig 7", "FIGURE 7 |" — so it is
+    matched as an optional period and/or whitespace rather than a literal
+    ".". Requiring the period silently matched nothing for labels like
+    "Figure 7", leaving every caption out of the extraction prompt.
+    """
     if num:
         return [
-        rf'\{{{{fig\.\s*{num}\..*?}}}}',
-        rf'\{{{{figure\.\s*{num}\..*?}}}}',
-        rf'\{{{{Fig\.\s*{num}\..*?}}}}',
-        rf'\{{{{figure\.\s*{num}\..*?}}}}',
-    ]
+            r'\{\{\s*(?:fig|figure)\.?\s*' + str(num) + r'\b.*?\}\}',
+        ]
 
 def find_graph_caption(caption, figure_num):
     caption_texts = []
     patterns = generate_caption_patterns(figure_num)
-    
+
     for figure_pattern in patterns:
-        matches = re.findall(figure_pattern, caption, re.DOTALL)
+        matches = re.findall(figure_pattern, caption, re.DOTALL | re.IGNORECASE)
         caption_texts.extend(matches)
-    
+
     return caption_texts

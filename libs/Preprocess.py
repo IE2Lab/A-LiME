@@ -131,6 +131,52 @@ class Preprocessing:
                 current_text += " " + element.text       
 
         if not experimental_texts:
+            fallback = self.keyword_experimental_fallback()
+            if fallback:
+                print("Heading-based experimental-section detection failed; "
+                      f"using keyword fallback ({len(fallback)} paragraphs).")
+                return fallback
             print("Check start and end heading")
             return
         return experimental_texts
+
+    # Phrases that describe how a cell was built or what it was built from.
+    # "electrolyte" alone is deliberately absent: it appears throughout the
+    # results discussion and on its own selects most of the paper.
+    _EXPERIMENTAL_MARKERS = (
+        'coin cell', 'pouch cell', 'cr2032', 'cr2025', '2032', 'glovebox',
+        'glove box', 'celgard', 'separator', 'binder', 'slurry',
+        'current collector', 'were assembled', 'was assembled', 'dissolved in',
+        'counter electrode', 'reference electrode', 'working electrode',
+        'purchased from', 'weight ratio', 'wt%', 'mass ratio', 'vol%',
+        'volume ratio', 'electrolyte was', 'electrolyte consisted',
+        'as the electrolyte', 'molar ratio', 'argon-filled', 'ar-filled',
+    )
+
+    def keyword_experimental_fallback(self, max_paragraphs=25, min_chars=200):
+        """Collect experimental-looking paragraphs when heading detection fails.
+
+        PDF parsing (the Wiley/OpenAlex path) often loses section headings, so
+        ``extract_headings`` finds nothing and the electrolyte/cell-assembly
+        text is never mined.
+
+        ``All_ExperimentalMiner`` issues at least one LLM call per returned
+        paragraph, so this ranks candidates by how many distinct experimental
+        markers they contain and returns only the strongest ``max_paragraphs``
+        (in document order) rather than everything that matches once.
+        """
+        scored = []
+        for position, text in enumerate(self.texts):
+            if len(text) < min_chars:
+                continue
+            lowered = text.lower()
+            score = sum(1 for kw in self._EXPERIMENTAL_MARKERS if kw in lowered)
+            if score >= 2:
+                scored.append((score, position, text))
+
+        if not scored:
+            return None
+
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        top = sorted(scored[:max_paragraphs], key=lambda item: item[1])
+        return [text for _, _, text in top]

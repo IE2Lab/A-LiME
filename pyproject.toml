@@ -10,7 +10,10 @@ dependencies = [
     "langchain==0.2.16",
     "langchain-community==0.2.16",
     "langchain-core==0.2.38",
-    "litellm>=1.40.0",
+    # Capped: litellm 1.78+ imports typing.NotRequired, which needs Python
+    # 3.11, while this project pins Python 3.10. Newer releases install fine
+    # and then fail at `import litellm`.
+    "litellm>=1.40.0,<1.78",
     "lxml>=4.9.0",
     "matgd==0.1.0",
     "matplotlib>=3.7,<3.9",

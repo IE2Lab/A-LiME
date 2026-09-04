@@ -130,6 +130,10 @@ def sample_result_miner_output():
             'retention': '80%',
         },
     }
+    miner.graph_text_dict = {
+        1: ['Figure 1 shows the cycling performance...'],
+        2: ['Figure 2 shows the rate capability...'],
+    }
     return miner
 
 

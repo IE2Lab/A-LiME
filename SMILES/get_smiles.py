@@ -10,6 +10,12 @@ except Exception:  # monitoring is optional — never block a SMILES lookup
     def report_issue(*args, **kwargs):
         pass
 
+try:
+    from SMILES.local_lookup import lookup_local_smiles
+except Exception:  # local table is optional — fall through to PubChem
+    def lookup_local_smiles(name):
+        return None
+
 # PubChem deprecated CanonicalSMILES/IsomericSMILES in favour of
 # ConnectivitySMILES/SMILES. Try the current names first and fall back so this
 # works across pubchempy versions.
@@ -68,6 +74,14 @@ class Get_smiles:
                 smiles_dict[name] = smile
                 continue
 
+            # Local solvent/salt table first: legend acronyms (PC, DMC,
+            # LiPF6, ...) rarely resolve through PubChem's name search.
+            local_smile = lookup_local_smiles(name)
+            if local_smile:
+                smiles_list.append(local_smile)
+                smiles_dict[name] = local_smile
+                continue
+
             try:
                 mol = pcp.get_compounds(name, namespace='name')
                 if not mol:
@@ -97,7 +111,15 @@ class Get_smiles:
 
 
 def _first_smiles(compound):
-    """Return the first populated SMILES field on a pubchempy Compound."""
+    """Return the first populated SMILES field on a pubchempy Compound.
+
+    PubChem renamed its SMILES properties (the record now carries
+    ``SMILES/Absolute`` and ``SMILES/Connectivity``), and pubchempy 1.0.x still
+    only exposes the old ``canonical_smiles`` / ``isomeric_smiles`` attributes,
+    which therefore come back ``None`` for every compound. The attributes are
+    tried first for newer pubchempy releases; otherwise the value is read
+    straight out of the already-fetched record, so no extra request is made.
+    """
     for attr in _SMILES_ATTRS:
         try:
             value = getattr(compound, attr, None)
@@ -105,7 +127,28 @@ def _first_smiles(compound):
             continue
         if value:
             return value
-    return None
+    return _smiles_from_record(compound)
+
+
+def _smiles_from_record(compound):
+    """Pull a SMILES string out of the raw PubChem record props."""
+    try:
+        props = compound.record.get("props", [])
+    except Exception:
+        return None
+    # Prefer the absolute (stereo-aware) form, then connectivity, then any.
+    ranked = {"absolute": 0, "isomeric": 0, "connectivity": 1, "canonical": 1}
+    found = []
+    for prop in props:
+        urn = prop.get("urn", {}) or {}
+        if str(urn.get("label", "")).upper() != "SMILES":
+            continue
+        value = (prop.get("value", {}) or {}).get("sval")
+        if value:
+            found.append((ranked.get(str(urn.get("name", "")).lower(), 2), value))
+    if not found:
+        return None
+    return min(found)[1]
 
 
 def get_exception_smiles_dict():

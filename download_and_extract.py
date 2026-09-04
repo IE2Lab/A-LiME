@@ -451,11 +451,18 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         # ── Branch: OCR-based (MatGD) vs VLM-based digitization ──
         if digitization_method == "vlm":
             caption_text = captions_for_vlm.get(str(figure_num), "")
+            # Ground the VLM in the article body: paragraphs discussing this
+            # figure plus the experimental section (electrolyte composition,
+            # cell assembly) when one was detected.
+            context_parts = list(rm.graph_text_dict.get(figure_num, []))
+            if pp.experimental_texts:
+                context_parts.extend(pp.experimental_texts)
             dig_result = digitize_figure_vlm(
                 image_path=fig_path,
                 output_dir=digitize_out_dir,
                 vlm_model=vlm_model,
                 caption_text=caption_text,
+                context_text="\n\n".join(context_parts),
             )
         else:
             dig_result = digitize_figure(
