@@ -1,6 +1,7 @@
 # Convert to SMILES (PubChem base)
 import json
 import os
+import re
 
 import pubchempy as pcp
 
@@ -91,6 +92,13 @@ class Get_smiles:
                 cid_list.append(cid)
 
                 cmpnd = pcp.Compound.from_cid(cid)
+                if not formula_consistent(name, getattr(cmpnd, "molecular_formula", None)):
+                    raise LookupError(
+                        f"PubChem matched '{name}' to CID {cid} "
+                        f"({getattr(cmpnd, 'iupac_name', None) or cmpnd.molecular_formula}), "
+                        "whose elements do not contain the ones in the name; "
+                        "treating as a false name match"
+                    )
                 smile = _first_smiles(cmpnd)
                 if not smile:
                     raise LookupError(f"PubChem CID {cid} carries no SMILES field")
@@ -108,6 +116,57 @@ class Get_smiles:
 
         self.cid_list = cid_list
         return smiles_list, smiles_dict, none_smiles_name_list
+
+
+_ELEMENTS = {
+    "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl",
+    "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As",
+    "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
+    "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au",
+    "Hg", "Tl", "Pb", "Bi",
+}
+_FORMULA_TOKEN = re.compile(r"[A-Z][a-z]?|\d+|[()·.]")
+
+
+def _formula_elements(text):
+    """Element symbols in ``text`` if it reads entirely as a chemical formula, else None."""
+    if not isinstance(text, str) or not text or not text[0].isupper():
+        return None
+    pos, elements = 0, set()
+    while pos < len(text):
+        m = _FORMULA_TOKEN.match(text, pos)
+        if not m:
+            return None
+        tok = m.group(0)
+        if tok[0].isalpha():
+            if tok not in _ELEMENTS:
+                # Try a one-letter element followed by the next token, e.g. "HF" -> H, F.
+                if len(tok) == 2 and tok[0] in _ELEMENTS and tok[1].upper() in _ELEMENTS:
+                    elements.update({tok[0], tok[1].upper()})
+                else:
+                    return None
+            else:
+                elements.add(tok)
+        pos = m.end()
+    return elements or None
+
+
+def formula_consistent(name, molecular_formula):
+    """False when ``name`` is a formula whose elements PubChem's match lacks.
+
+    PubChem's name search is fuzzy: "HF" returns hafnium, "PC" can return
+    phosphatidylcholine. A query that parses as a formula must at least share
+    its elements with the compound found, otherwise the hit is a false match.
+    Names that are not formulas (acronyms such as "DMC", "FEC") are not
+    checked.
+    """
+    wanted = _formula_elements(name)
+    if not wanted:
+        return True
+    found = _formula_elements(str(molecular_formula or ""))
+    if not found:
+        return True
+    return wanted <= found
 
 
 def _first_smiles(compound):

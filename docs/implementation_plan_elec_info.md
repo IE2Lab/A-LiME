@@ -1,6 +1,6 @@
 # Enhance VLM Graph Extraction
 
-> **Superseded (Aug 2026):** the figure-level `metadata` block described here was replaced by the per-series schema (`schema_version` 2) documented in the README "Output Format" section — each series now carries its own electrolyte and conditions.
+> **Superseded (Aug 2026):** the figure-level `metadata` block described here was replaced by the per-series schema (`schema_version` 4) documented in the README "Output Format" section — each series now carries its own electrolyte and conditions.
 
 This plan addresses the missing information in the VLM digitization output by updating the Vision-Language Model prompt and utilizing the existing `Get_smiles` utility to look up chemical SMILES strings.
 

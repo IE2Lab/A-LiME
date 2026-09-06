@@ -793,3 +793,5 @@ SbF6,,anion,[F][Sb-]([F])([F])([F])([F])[F]
 ,,anion,N#Cc1n[n-]nc1C#N
 ,,anion,N#Cc1cc2nc(C(F)(F)F)[n-]c2cc1C#N
 OH,hydroxide,anion,[OH-]
+F,fluoride,anion,[F-]
+HF,hydrogenfluoride,additive,F

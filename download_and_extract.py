@@ -382,6 +382,30 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
             raise
         return _result("download_failed")
 
+    return _run_extraction_pipeline(
+        doi, provider, content_path, paper_image_dir,
+        openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
+        digitization_method=digitization_method, vlm_model=vlm_model,
+    )
+
+
+def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
+                             openai_api_key=None, use_vlm_filter=True,
+                             digitization_method="ocr", vlm_model="openai/gpt-4o"):
+    """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
+
+    Shared by the DOI path (after a publisher download) and the local-PDF
+    path (after ``_prepare_pdf_for_extraction``). ``content_path`` is the
+    XML or PDF to read text from; ``paper_image_dir`` already holds the
+    ``Figure<N>.png`` images and ``captions.json``.
+    """
+    paper_image_dir = Path(paper_image_dir)
+    image_dir = paper_image_dir.parent
+
+    def _result(status, title=None, output_path=None):
+        return {"doi": doi, "provider": provider, "status": status,
+                "title": title, "output_path": output_path}
+
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
     pp = Preprocessing(content_path, provider=provider, image_base_dir=image_dir, paper_image_dir=paper_image_dir)
@@ -454,7 +478,19 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
             # Ground the VLM in the article body: paragraphs discussing this
             # figure plus the experimental section (electrolyte composition,
             # cell assembly) when one was detected.
-            context_parts = list(rm.graph_text_dict.get(figure_num, []))
+            context_parts = []
+            # Composition sentences go first so they survive the digitizer's
+            # context cap; they are where solvent ratios and salt
+            # concentrations live, and are usually far from the figure text.
+            statements = getattr(pp, "electrolyte_statements", None)
+            if isinstance(statements, list) and statements:
+                context_parts.append(
+                    "Electrolyte composition statements found in the paper "
+                    "(use these for solvent ratios, salt concentrations and "
+                    "additive amounts):\n"
+                    + "\n".join(f"- {s}" for s in statements)
+                )
+            context_parts.extend(rm.graph_text_dict.get(figure_num, []))
             if pp.experimental_texts:
                 context_parts.extend(pp.experimental_texts)
             dig_result = digitize_figure_vlm(
@@ -543,9 +579,82 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
                    output_path=str(output_json_path))
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# Local PDF path (no download)
+# ═══════════════════════════════════════════════════════════════════════════
+
+LOCAL_IMAGE_DIR = Path("./local_LMB_image")
+
+
+def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
+                             use_vlm_filter=True, digitization_method="ocr",
+                             vlm_model="openai/gpt-4o"):
+    """Run the extraction pipeline on PDF files that are already on disk.
+
+    Nothing is downloaded: figures and captions are pulled from each PDF
+    exactly as for the Wiley/OpenAlex paths, then the same text mining and
+    digitization steps run. Outputs go to ``local_LMB_image/<name>/``, where
+    ``<name>`` is ``doi`` (if given, only allowed with a single PDF) or the
+    PDF's file stem.
+
+    Returns one status dict per PDF (see ``_extract_one``); a missing file
+    yields status ``pdf_not_found`` and a PDF whose figures could not be
+    extracted yields ``prepare_failed``.
+    """
+    pdf_paths = [Path(p) for p in pdf_paths]
+    if doi and len(pdf_paths) != 1:
+        raise ValueError("A DOI can only be given together with exactly one --pdf file.")
+    results = []
+    for pdf_path in pdf_paths:
+        identifier = doi or pdf_path.stem
+        with run_context(doi=identifier):
+            results.append(_extract_local_pdf(
+                pdf_path, identifier,
+                openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
+                digitization_method=digitization_method, vlm_model=vlm_model,
+            ))
+    return results
+
+
+def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
+                       use_vlm_filter=True, digitization_method="ocr",
+                       vlm_model="openai/gpt-4o"):
+    provider = "local"
+
+    def _result(status, title=None, output_path=None):
+        return {"doi": identifier, "provider": provider, "status": status,
+                "title": title, "output_path": output_path}
+
+    pdf_path = Path(pdf_path)
+    if not pdf_path.is_file():
+        print(f"Error: PDF not found: {pdf_path}")
+        report_issue("pdf_not_found", f"Local PDF not found: {pdf_path}",
+                     details={"pdf_path": str(pdf_path)})
+        return _result("pdf_not_found")
+
+    paper_image_dir = LOCAL_IMAGE_DIR / identifier.replace("/", "_")
+    paper_image_dir.mkdir(exist_ok=True, parents=True)
+    print(f"[1/6] Using local PDF (no download): {pdf_path}")
+    try:
+        _prepare_pdf_for_extraction(pdf_path, paper_image_dir)
+    except Exception as e:
+        print(f"Error extracting figures/captions from {pdf_path}: {e}")
+        report_issue("prepare_failed",
+                     f"Figure/caption extraction failed for local PDF {pdf_path}: {e}",
+                     details={"pdf_path": str(pdf_path), "error": str(e)})
+        return _result("prepare_failed")
+
+    return _run_extraction_pipeline(
+        identifier, provider, str(pdf_path), paper_image_dir,
+        openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
+        digitization_method=digitization_method, vlm_model=vlm_model,
+    )
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Download a paper by DOI and run the A-LiME extraction pipeline.",
+        description="Run the A-LiME extraction pipeline on a paper, either by DOI "
+                    "(downloaded from the publisher) or from PDF file(s) already on disk.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
@@ -557,6 +666,13 @@ def parse_args():
     parser.add_argument(
         "--doi", dest="doi_opt", default=None,
         help="Alternative way to pass the DOI (overrides the positional argument if both are given).",
+    )
+    parser.add_argument(
+        "--pdf", nargs="+", metavar="PATH", default=None,
+        help="Path(s) to PDF file(s) already on disk. Skips the download and runs "
+             "figure/caption extraction plus the full pipeline on each file; results go to "
+             "local_LMB_image/<file stem>/. A DOI may be given alongside a single --pdf to "
+             "label its output. --provider and --oa-url are not used with --pdf.",
     )
     parser.add_argument(
         "--provider", choices=["elsevier", "springer", "wiley", "openalex"], default=None,
@@ -610,10 +726,19 @@ def parse_args():
     args = parser.parse_args()
 
     args.doi = args.doi_opt or args.doi
-    if not args.doi:
-        parser.error("A DOI is required (pass it positionally or with --doi).")
-    if args.provider == "openalex" and not args.oa_url:
-        parser.error("--oa-url is required when --provider openalex is used.")
+    if args.pdf:
+        if args.doi and len(args.pdf) != 1:
+            parser.error("A DOI can only be combined with exactly one --pdf file.")
+        if args.provider or args.oa_url:
+            parser.error("--provider and --oa-url do not apply when --pdf is used.")
+        missing = [p for p in args.pdf if not Path(p).is_file()]
+        if missing:
+            parser.error("PDF file(s) not found: " + ", ".join(missing))
+    else:
+        if not args.doi:
+            parser.error("A DOI (positional or --doi) or --pdf PATH is required.")
+        if args.provider == "openalex" and not args.oa_url:
+            parser.error("--oa-url is required when --provider openalex is used.")
 
     return args
 
@@ -644,11 +769,19 @@ if __name__ == "__main__":
         'springer': os.getenv("SPRINGER_API_KEY"),
     }
 
-    run_download_and_extraction(
-        args.doi, API_KEYS, OPENAI_API_KEY,
-        provider=args.provider,
-        oa_url=args.oa_url,
-        use_vlm_filter=args.use_vlm_filter,
-        digitization_method=args.digitization_method,
-        vlm_model=args.vlm_model,
-    )
+    if args.pdf:
+        run_local_pdf_extraction(
+            args.pdf, OPENAI_API_KEY, doi=args.doi,
+            use_vlm_filter=args.use_vlm_filter,
+            digitization_method=args.digitization_method,
+            vlm_model=args.vlm_model,
+        )
+    else:
+        run_download_and_extraction(
+            args.doi, API_KEYS, OPENAI_API_KEY,
+            provider=args.provider,
+            oa_url=args.oa_url,
+            use_vlm_filter=args.use_vlm_filter,
+            digitization_method=args.digitization_method,
+            vlm_model=args.vlm_model,
+        )

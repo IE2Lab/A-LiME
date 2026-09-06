@@ -140,6 +140,27 @@ thinking disabled — otherwise they reason for minutes per extraction call.
 python download_and_extract.py
 ```
 
+### Running on PDFs already on disk
+
+If you already have the PDF (a download from elsewhere, a preprint, a file a
+colleague sent), skip the publisher download with `--pdf`. It accepts one or
+more files and runs figure/caption extraction plus the full pipeline on each;
+results go to `local_LMB_image/<file stem>/extracted_data.json`.
+
+```bash
+# one or several PDFs; every other option (LLM backend, digitization method, ...) applies as usual
+python download_and_extract.py --pdf paper1.pdf paper2.pdf \
+    --llm-backend ollama --llm-model qwen3.8:27b \
+    --digitization-method vlm --vlm-model ollama/qwen3.8:27b
+
+# label a single PDF's output with its DOI instead of the file stem
+python download_and_extract.py --pdf paper1.pdf --doi 10.1000/abc.123
+```
+
+`--provider` and `--oa-url` do not apply with `--pdf`; the output records
+`"provider": "local"`. Text is read from the PDF itself, so section headings
+may be lost (see the keyword fallback in `libs/Preprocess.py`).
+
 Edit the `SAMPLE_DOI` variable in `download_and_extract.py` to target a specific paper. The publisher is auto-detected from the DOI prefix:
 
 ```python
@@ -200,66 +221,96 @@ The pipeline produces an `extracted_data.json` in `<provider>_LMB_image/<doi_saf
 }
 ```
 
-### VLM digitization (`--digitization-method vlm`, `schema_version` 2)
+### VLM digitization (`--digitization-method vlm`, `schema_version` 4)
 
-Each figure entry is **per series**: every curve carries the electrolyte it was
-measured in and the conditions it was measured under, because curves in one
-panel usually differ by exactly those things. Values that are the same for
-every curve are stated once in `shared` and copied into each series; the
-series' `inherited` list records which of its fields came from `shared`
-rather than being stated for that curve.
+Each figure entry is **per series**: every curve carries the battery
+chemistry, cell components, electrolyte and conditions it was measured under,
+because curves in one panel usually differ by exactly those things. Values
+that are the same for every curve are stated once in `shared` and copied into
+each series; the series' `inherited` list records which of its fields came
+from `shared` rather than being stated for that curve.
+
+Names are canonicalised so the same thing has one spelling across papers:
+
+- `battery_chemistry` is a list drawn only from a fixed vocabulary
+  (`lithium-ion`, `lithium-metal`, `lithium-sulfur`, `lithium-air`, `sodium-ion`,
+  `zinc-ion`, `zinc-air`, `supercapacitor`, … see `BATTERY_CHEMISTRIES` in
+  `libs/figure/component_names.py`). Anything unrecognised is recorded as
+  `other`, the model's wording is kept in `battery_chemistry_as_stated`, and a
+  warning is added.
+- Each cell component is `{"name", "form", "as_stated"}`: `name` is the bare
+  material identity (`Ni`, `Li`, `NCM811`, `PVDF`, `Celgard`), `form` the
+  morphology if stated (`foam`, `foil`, `mesh`, …), and `as_stated` the raw
+  text, so `Ni-foam` becomes `{"name": "Ni", "form": "foam"}`.
+- Every amount is a number plus a normalised `unit`: solvent shares of a ratio
+  (`EC/DMC 1:1 v/v` → EC `1 v:v`, DMC `1 v:v`; a lone solvent is `1 v:v`),
+  salt concentrations (`1 M`, `4 m`, `20 wt%`), additive amounts (`2 wt%`).
+  A concentration written into a name (`1 M LiPF6`) is moved into its field.
+- Every measurement condition is `{"value", "unit"}`: `voltage_range` holds
+  `[low, high]` (a single cut-off is a one-element list) with unit `V`;
+  `temperature` a number with unit `°C` or `K` (room temperature → `25 °C`);
+  `current_density` a number with a normalised unit (`A/g`, `mA/cm2`); `C_rate`
+  a number or list with unit `C` (`C/10` → `0.1`). Strings such as
+  `"0.0-3.2 V"` are parsed into this shape if a model emits them.
+
+To fill those amounts, every sentence in the paper that states a composition
+(a concentration, percentage or ratio next to an electrolyte cue word) is
+collected by `Preprocessing.get_electrolyte_statements()` and placed at the
+front of the model's context, since such sentences usually sit in the
+experimental section far from the figure they describe.
 
 ```json
 "Figure7": {
-  "schema_version": 2,
+  "schema_version": 4,
   "target_panels": ["D"],
   "source": "Figure7.png",
-  "cell_components": {
-    "cathode": null, "anode": null, "binder": null, "separator": null,
-    "counter_or_reference_electrode": null,
-    "other": ["PPC-600", "PPC-700"]
-  },
   "shared": {
+    "battery_chemistry": ["supercapacitor"],
+    "battery_chemistry_as_stated": ["EDLC"],
+    "cell_components": {
+      "cathode": null, "anode": null,
+      "binder": {"name": "PVDF", "form": null, "as_stated": "PVdF binder"},
+      "separator": null,
+      "current_collector": {"name": "Ni", "form": "foam", "as_stated": "Ni-foam"},
+      "counter_or_reference_electrode": null,
+      "other": []
+    },
     "electrolyte": {
-      "solvents": [{"name": "PC", "amount": null, "SMILES": "CC1COC(=O)O1"}],
+      "solvents": [{"name": "PC", "amount": 1.0, "unit": "v:v", "SMILES": "CC1COC(=O)O1"}],
       "salts": [], "additives": []
     },
     "conditions": {"C_rate": null, "current_density": null,
-                   "voltage_range": null, "temperature": "70 °C"}
+                   "voltage_range": null, "temperature": {"value": 70.0, "unit": "°C"}}
   },
   "panels": {
     "A": {"description": "CV curves", "x_label": "Voltage", "x_unit": "V",
-          "y_label": "Current density", "y_unit": "A/g"},
-    "D": {"description": "Capacitance retention", "x_label": "t", "x_unit": "day",
-          "y_label": "ΔC", "y_unit": "%"}
+          "y_label": "Current density", "y_unit": "A/g"}
   },
   "series": [
     {
       "label": "KOH",
       "panel": "A",
+      "battery_chemistry": ["supercapacitor"],
+      "battery_chemistry_as_stated": ["EDLC"],
+      "cell_components": {
+        "cathode": {"name": "PPC-600", "form": null, "as_stated": "PPC-600"},
+        "anode": null,
+        "binder": {"name": "PVDF", "form": null, "as_stated": "PVdF binder"},
+        "separator": null,
+        "current_collector": {"name": "Ni", "form": "foam", "as_stated": "Ni-foam"},
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
       "electrolyte": {
-        "solvents": [{"name": "PC", "amount": null, "SMILES": "CC1COC(=O)O1"}],
-        "salts": [{"name": "KOH", "concentration": "6 M", "SMILES": null}],
+        "solvents": [{"name": "PC", "amount": 1.0, "unit": "v:v", "SMILES": "CC1COC(=O)O1"}],
+        "salts": [{"name": "KOH", "concentration": 6.0, "unit": "M", "SMILES": "[K+].[OH-]"}],
         "additives": []
       },
-      "conditions": {"C_rate": null, "current_density": null,
-                     "voltage_range": "0-1 V", "temperature": "70 °C"},
-      "inherited": ["solvents", "temperature"],
+      "conditions": {"C_rate": null, "current_density": {"value": 1.0, "unit": "A/g"},
+                     "voltage_range": {"value": [0.0, 1.0], "unit": "V"},
+                     "temperature": {"value": 70.0, "unit": "°C"}},
+      "inherited": ["battery_chemistry", "binder", "current_collector", "solvents", "temperature"],
       "data_points": [{"x": 0.0, "y": -0.5}, {"x": 0.1, "y": 0.35}]
-    },
-    {
-      "label": "LiPF6",
-      "panel": "A",
-      "electrolyte": {
-        "solvents": [{"name": "PC", "amount": null, "SMILES": "CC1COC(=O)O1"}],
-        "salts": [{"name": "LiPF6", "concentration": "1 M",
-                   "SMILES": "[Li+].F[P-](F)(F)(F)(F)F"}],
-        "additives": []
-      },
-      "conditions": {"C_rate": null, "current_density": null,
-                     "voltage_range": "0-2.5 V", "temperature": "70 °C"},
-      "inherited": ["solvents", "temperature"],
-      "data_points": [{"x": 0.0, "y": -0.4}, {"x": 0.1, "y": 0.2}]
     }
   ],
   "warnings": ["Panel G is a schematic and contains no quantitative data."],
@@ -270,10 +321,8 @@ rather than being stated for that curve.
 
 `SMILES` is resolved for every solvent/salt/additive name, first from
 `data/solvent_salt_list.csv` (acronyms such as `PC`, `DMC`, and salts assembled
-from their cation and anion rows, e.g. `LiPF6`, `Zn(TFSI)2`), then from
-PubChem; it is `null` when neither knows the name. `cell_components` holds
-electrodes, binders, separators and counter electrodes so they are never
-mistaken for electrolyte components. Each figure also writes
+from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
+from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
 ### OCR digitization (`--digitization-method ocr`, MatGD)

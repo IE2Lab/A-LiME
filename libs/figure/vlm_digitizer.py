@@ -7,10 +7,12 @@ vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
 simply passing a different ``vlm_model`` string.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
-Its result follows the per-series schema (``schema_version`` 2): every
-series carries the electrolyte and measurement conditions it was recorded
-under, resolved against a figure-level ``shared`` block, so curves in one
-panel that differ by electrolyte or condition stay distinguishable.
+Its result follows the per-series schema (``schema_version`` 4): every
+series carries the battery chemistry, cell components, electrolyte and
+measurement conditions it was recorded under, resolved against a
+figure-level ``shared`` block, so curves in one panel that differ by
+electrode, electrolyte or condition stay distinguishable. Names are
+canonicalised via ``libs.figure.component_names``.
 
 Usage
 -----
@@ -32,6 +34,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+from libs.figure.component_names import (
+    BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry,
+    normalize_component, parse_quantity, split_leading_concentration,
+)
 from libs.llm import parse_llm_json
 from libs.monitor import report_issue
 
@@ -44,9 +50,10 @@ You are a scientific data extraction assistant specialising in reading \
 quantitative data from scientific graphs and charts.
 
 Analyse the image of a scientific figure provided below and extract ALL \
-data series visible in the plot, together with the electrolyte and \
-measurement conditions that apply to EACH series individually. Use the \
-image, the caption, and the related paper text.
+data series visible in the plot, together with the battery chemistry, cell \
+components, electrolyte and measurement conditions that apply to EACH \
+series individually. Use the image, the caption, and the related paper \
+text (including any "Electrolyte composition statements" block).
 
 {caption_block}
 
@@ -65,77 +72,97 @@ image, the caption, and the related paper text.
    "nice numbers" (multiples of 5, 10, 50, etc.) unless the point clearly \
    lies exactly on such a value.
 4. Report each panel's axis labels and units exactly as shown.
-5. For each series, record the electrolyte it was measured in and the \
-   conditions it was measured under. Curves in one panel usually differ \
-   by exactly these things (a different salt, solvent, concentration, \
-   temperature, rate or voltage window) — that difference is what the \
-   per-series fields must capture.
+5. For each series, record the battery chemistry, the cell components \
+   (electrodes, binder, separator, current collector), the electrolyte it \
+   was measured in, and the conditions it was measured under. Curves in \
+   one panel usually differ by exactly one of these things (a different \
+   cathode, salt, solvent, concentration, temperature, rate or voltage \
+   window) — that difference is what the per-series fields must capture.
 
 **Shared vs per-series information**:
-- Anything that is identical for EVERY series in the figure goes in \
-  "shared" (electrolyte and/or conditions) and is left EMPTY in the \
-  individual series (empty lists / null). It will be inherited.
-- Anything that differs between series goes in that series' own \
-  "electrolyte" / "conditions". A per-series value always overrides the \
-  shared one.
-- "cell_components" (electrodes, binder, separator, ...) is figure-level.
+- Anything identical for EVERY series in the figure goes in "shared" and \
+  is left EMPTY in the individual series (empty lists / null). It will be \
+  inherited by every series.
+- Anything that differs between series goes in that series' own block. A \
+  per-series value always overrides the shared one.
 
-**Component classification rules — read carefully**:
-- "electrolyte" is ONLY for chemicals that are part of the electrolyte \
-  itself: solvents the salt is dissolved in, the dissolved salts (e.g. \
-  LiPF6, LiTFSI, NaClO4, KOH), ionic liquids, and electrolyte additives \
-  (e.g. FEC, VC).
-- Electrode active materials (e.g. NCM811, LFP, NFMO, graphite, sulfur, \
-  activated carbon), binders (e.g. PVDF, PTFE, CMC), conductive carbon, \
-  separators, current collectors, interlayers, and counter/reference \
-  electrodes (e.g. Li metal, Li-In alloy, Na metal) are NEVER electrolyte \
-  components. Put them under "cell_components". A series whose legend \
-  entry is an electrode material (e.g. "PPC-600") still gets an \
-  "electrolyte" block describing the electrolyte it was tested in.
-- If you cannot tell what role a chemical plays, put it in \
-  "cell_components.other" rather than guessing an electrolyte role.
-- For solvent/salt/additive names, copy the exact acronym or name as \
-  printed (e.g. "PC", "DMC", "LiPF6", "EMIMBF4"), without commentary. \
-  Put concentrations/amounts in their own field, not in the name: \
-  "1 M LiPF6 in EC/DMC (1:1)" -> salts [{{"name": "LiPF6", \
-  "concentration": "1 M"}}], solvents [{{"name": "EC", "amount": "1:1 v/v"}}, \
-  {{"name": "DMC", "amount": "1:1 v/v"}}].
+**Battery chemistry** — "battery_chemistry" is a list of strings chosen \
+ONLY from this vocabulary (use "other" if none fits; never invent a name):
+{chemistry_vocab}
 
-**Field format rules**:
+**Cell component naming** — each component is {{"name": ..., "form": ...}}:
+- "name" is the bare material identity: an element symbol, a formula, or \
+  the standard abbreviation. "Ni" not "Ni-foam"; "Li" not "Li metal foil"; \
+  "NCM811" not "LiNi0.8Co0.1Mn0.1O2 cathode"; "PVDF" not "PVDF binder"; \
+  "Celgard" not "Celgard 2400 separator". No role words (cathode, anode, \
+  electrode, binder, separator) and no morphology in the name.
+- "form" holds the morphology if stated: foam, foil, mesh, powder, film, \
+  sheet, disk, chip, plate, membrane, cloth, paper, fiber ... else null.
+- Electrode active materials, binders, conductive carbon, separators, \
+  current collectors and counter/reference electrodes are components, \
+  NEVER electrolyte entries. A series whose legend entry is an electrode \
+  material (e.g. "PPC-600") gets that material as its cathode/anode AND \
+  still gets an "electrolyte" block describing the electrolyte it was \
+  tested in. Use "other" for a component whose role you cannot tell.
+
+**Electrolyte amounts — read the paper text, do not leave these null**:
+- Solvent ratios, salt concentrations and additive amounts are almost \
+  always stated in the paper (experimental section, caption, or the \
+  "Electrolyte composition statements" block). Look there when the \
+  legend omits them.
+- Every amount is a NUMBER plus a separate "unit" string.
+- Solvent mixtures: give each solvent its own share of the ratio with the \
+  ratio type as the unit. "EC/DMC (1:1 v/v)" -> EC amount 1 unit "v:v", \
+  DMC amount 1 unit "v:v". "EC:DEC:EMC = 3:5:2 by weight" -> 3, 5, 2 with \
+  unit "w:w". A single solvent has amount 1 and unit "v:v".
+- Salt concentration: number + unit, e.g. 1 "M" (molar), 4 "m" (molal), \
+  20 "wt%". "1 M LiPF6" -> name "LiPF6", concentration 1, unit "M" — the \
+  number never stays inside the name.
+- Additives: number + unit, e.g. 2 "wt%", 5 "vol%".
+- Copy solvent/salt/additive names exactly as printed (e.g. "PC", "DMC", \
+  "LiPF6", "EMIMBF4"), without commentary.
+- Use null only when the paper genuinely does not state the value.
+
+**Other field format rules**:
 - Every field is a bare value: NO parenthetical explanations, NO \
   qualifiers, NO sentences copied from the caption. \
   Wrong: "0.5 C (for cycling performance and rate capability)". Right: 0.5
 - "label": the legend text for the series WITHOUT any panel reference \
   (the panel goes in "panel"). Wrong: "KOH (Panel A)". Right: "KOH".
-- "C_rate": a number (or list of numbers if several apply), e.g. 0.5 or [1, 2, 5].
-- "current_density": "<number> <unit>", e.g. "1 A/g" or "0.5 mA/cm2".
-- "voltage_range": "<low>-<high> V", e.g. "2.0-4.3 V" (a single cut-off \
-  voltage is fine, e.g. "3.0 V").
-- "temperature": "<number> <unit>", e.g. "25 °C".
-- Use null for anything not clearly stated; never write "Not specified" \
-  or restate the question.
+- Every measurement condition is {{"value": ..., "unit": ...}} — the unit \
+  is never written inside the value:
+  - "C_rate": {{"value": 0.5, "unit": "C"}} or {{"value": [1, 2, 5], "unit": "C"}}
+  - "current_density": {{"value": 1, "unit": "A/g"}} or {{"value": 0.5, "unit": "mA/cm2"}}
+  - "voltage_range": {{"value": [<low>, <high>], "unit": "V"}}, e.g. \
+    {{"value": [2.0, 4.3], "unit": "V"}}; a single cut-off voltage is a \
+    one-element list, {{"value": [3.0], "unit": "V"}}.
+  - "temperature": {{"value": 25, "unit": "°C"}} (unit "°C" or "K"); room \
+    temperature is {{"value": 25, "unit": "°C"}}.
+- Use null for anything not clearly stated; never write "Not specified".
 
 **Output format** — return valid JSON and nothing else:
 {{
-  "cell_components": {{
-    "cathode": "<string or null>",
-    "anode": "<string or null>",
-    "binder": "<string or null>",
-    "separator": "<string or null>",
-    "counter_or_reference_electrode": "<string or null>",
-    "other": ["<string>", ...]
-  }},
   "shared": {{
+    "battery_chemistry": ["<vocabulary entry>", ...],
+    "cell_components": {{
+      "cathode": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "anode": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "binder": {{"name": "<string>", "form": null}} or null,
+      "separator": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "current_collector": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "counter_or_reference_electrode": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "other": [{{"name": "<string>", "form": "<string or null>"}}, ...]
+    }},
     "electrolyte": {{
-      "solvents": [{{"name": "<string>", "amount": "<string or null>"}}],
-      "salts": [{{"name": "<string>", "concentration": "<string or null>"}}],
-      "additives": [{{"name": "<string>", "amount": "<string or null>"}}]
+      "solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
+      "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
+      "additives": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
     }},
     "conditions": {{
-      "C_rate": <number, list of numbers, or null>,
-      "current_density": "<string or null>",
-      "voltage_range": "<string or null>",
-      "temperature": "<string or null>"
+      "C_rate": {{"value": <number or list>, "unit": "C"}} or null,
+      "current_density": {{"value": <number>, "unit": "<string>"}} or null,
+      "voltage_range": {{"value": [<number>, <number>], "unit": "V"}} or null,
+      "temperature": {{"value": <number>, "unit": "°C"}} or null
     }}
   }},
   "panels": {{
@@ -152,17 +179,10 @@ image, the caption, and the related paper text.
     {{
       "label": "<legend label, no panel reference>",
       "panel": "<panel key>",
-      "electrolyte": {{
-        "solvents": [{{"name": "<string>", "amount": "<string or null>"}}],
-        "salts": [{{"name": "<string>", "concentration": "<string or null>"}}],
-        "additives": [{{"name": "<string>", "amount": "<string or null>"}}]
-      }},
-      "conditions": {{
-        "C_rate": <number, list of numbers, or null>,
-        "current_density": "<string or null>",
-        "voltage_range": "<string or null>",
-        "temperature": "<string or null>"
-      }},
+      "battery_chemistry": ["<vocabulary entry>", ...],
+      "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
+      "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
+      "conditions": {{ <same keys as shared.conditions; null when inherited> }},
       "data_points": [
         {{"x": <number>, "y": <number>}},
         ...
@@ -174,8 +194,7 @@ image, the caption, and the related paper text.
 }}
 
 If no numeric data is extractable from the image, return:
-{{"cell_components": {{}}, "shared": {{}}, "panels": {{}}, "series": [], \
-"warnings": ["No extractable data found"]}}
+{{"shared": {{}}, "panels": {{}}, "series": [], "warnings": ["No extractable data found"]}}
 """
 
 
@@ -218,12 +237,13 @@ def digitize_figure_vlm(
     Returns
     -------
     dict or None
-        The per-series result (``schema_version`` 2): ``cell_components``,
-        ``shared`` (electrolyte/conditions common to every curve), ``panels``
-        (axes per sub-plot), ``series`` (each with its own resolved
-        ``electrolyte``, ``conditions``, ``inherited`` list and
-        ``data_points``), ``warnings``, ``method`` and ``model`` — or ``None``
-        if the call or JSON parsing fails. See ``normalize_vlm_result``.
+        The per-series result (``schema_version`` 4): ``shared`` (chemistry,
+        cell components, electrolyte and conditions common to every curve),
+        ``panels`` (axes per sub-plot), ``series`` (each with its own resolved
+        ``battery_chemistry``, ``cell_components``, ``electrolyte``,
+        ``conditions``, ``inherited`` list and ``data_points``), ``warnings``,
+        ``method`` and ``model`` — or ``None`` if the call or JSON parsing
+        fails. See ``normalize_vlm_result``.
     """
     image_path = Path(image_path)
     output_dir = Path(output_dir)
@@ -270,7 +290,9 @@ def digitize_figure_vlm(
         context_block = ""
 
     prompt_text = _EXTRACTION_PROMPT.format(
-        caption_block=caption_block, context_block=context_block
+        caption_block=caption_block,
+        context_block=context_block,
+        chemistry_vocab=", ".join(BATTERY_CHEMISTRIES),
     )
 
     # ── Call the VLM ───────────────────────────────────────────────────
@@ -364,14 +386,17 @@ def digitize_figure_vlm(
 
 # ── Per-series result schema ──────────────────────────────────────────────
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 4
 ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives")
 CONDITION_KEYS = ("C_rate", "current_density", "voltage_range", "temperature")
+COMPONENT_KEYS = ("cathode", "anode", "binder", "separator", "current_collector",
+                  "counter_or_reference_electrode")
 _NULL_STRINGS = {"", "null", "none", "n/a", "na", "not specified", "not stated",
                  "unknown", "not given"}
 _PANEL_SUFFIX_RE = re.compile(
     r"\s*[\(\[]\s*panel\s+([A-Za-z0-9]+)\s*[\)\]]\s*$", re.IGNORECASE
 )
+_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount"}
 
 
 def empty_electrolyte() -> dict[str, list]:
@@ -382,66 +407,171 @@ def empty_conditions() -> dict[str, Any]:
     return {key: None for key in CONDITION_KEYS}
 
 
+def empty_components() -> dict[str, Any]:
+    components: dict[str, Any] = {key: None for key in COMPONENT_KEYS}
+    components["other"] = []
+    return components
+
+
 def _clean_value(value):
     if isinstance(value, str) and value.strip().lower() in _NULL_STRINGS:
         return None
     return value
 
 
-def _clean_items(items) -> list[dict]:
-    """Keep only entries with a real name; accept bare strings as names."""
-    cleaned = []
-    for item in items or []:
-        if isinstance(item, str):
-            item = {"name": item}
-        if not isinstance(item, dict):
-            continue
-        name = _clean_value(item.get("name"))
-        if not isinstance(name, str) or not name.strip():
-            continue
-        entry = dict(item)
-        entry["name"] = name.strip()
-        cleaned.append(entry)
-    return cleaned
+def _normalize_item(item, category: str) -> dict | None:
+    """One solvent/salt/additive entry -> {name, <amount|concentration>, unit}."""
+    if isinstance(item, str):
+        item = {"name": item}
+    if not isinstance(item, dict):
+        return None
+    name = _clean_value(item.get("name"))
+    if not isinstance(name, str) or not name.strip():
+        return None
+    field = _QUANTITY_FIELD[category]
+    # Accept either key so a salt given as "amount" (or a solvent as
+    # "concentration") is not dropped.
+    raw_quantity = item.get(field)
+    if raw_quantity is None:
+        raw_quantity = item.get("concentration" if field == "amount" else "amount")
+    name, embedded_value, embedded_unit = split_leading_concentration(name.strip())
+    value, unit = parse_quantity(_clean_value(raw_quantity), _clean_value(item.get("unit")))
+    if value is None and embedded_value is not None:
+        value, unit = embedded_value, embedded_unit or unit
+    entry = {"name": name, field: value, "unit": unit}
+    if "SMILES" in item:
+        entry["SMILES"] = item["SMILES"]
+    return entry
+
+
+def _distribute_ratio(solvents: list[dict]) -> None:
+    """Spread one 'a:b:c' ratio string across the solvents it describes."""
+    ratios = [(i, s) for i, s in enumerate(solvents)
+              if isinstance(s.get("amount"), str) and ":" in s["amount"]]
+    if len(ratios) != 1:
+        return
+    index, holder = ratios[0]
+    parts = holder["amount"].split(":")
+    if len(parts) != len(solvents):
+        return
+    others = [s for i, s in enumerate(solvents) if i != index]
+    if any(s.get("amount") is not None for s in others):
+        return
+    unit = holder.get("unit") or "v:v"
+    for solvent, part in zip(solvents, parts):
+        try:
+            solvent["amount"] = float(part)
+        except ValueError:
+            return
+        solvent["unit"] = unit
+
+
+def _apply_single_solvent_rule(electrolyte: dict) -> None:
+    """A lone solvent with no stated amount is the whole solvent: 1 v:v."""
+    solvents = electrolyte["solvents"]
+    if len(solvents) == 1 and solvents[0].get("amount") is None:
+        solvents[0]["amount"] = 1.0
+        solvents[0]["unit"] = solvents[0].get("unit") or "v:v"
 
 
 def _normalize_electrolyte(raw) -> dict[str, list]:
     electrolyte = empty_electrolyte()
     if isinstance(raw, dict):
         for cat in ELECTROLYTE_CATEGORIES:
-            electrolyte[cat] = _clean_items(raw.get(cat))
+            items = raw.get(cat) or []
+            if isinstance(items, dict):
+                items = [items]
+            electrolyte[cat] = [e for e in (_normalize_item(i, cat) for i in items) if e]
+    _distribute_ratio(electrolyte["solvents"])
     return electrolyte
 
 
 def _normalize_conditions(raw) -> dict[str, Any]:
+    """Every condition becomes ``{"value": ..., "unit": ...}`` or ``None``.
+
+    The model is asked for that shape directly, but strings such as
+    ``"0.0-3.2 V"``, ``"70 °C"``, ``"1 A/g"`` or ``"C/10"`` are parsed too, so
+    older outputs and models that ignore the schema still normalise.
+    """
     conditions = empty_conditions()
     if isinstance(raw, dict):
         for key in CONDITION_KEYS:
-            conditions[key] = _clean_value(raw.get(key))
+            conditions[key] = CONDITION_PARSERS[key](_clean_value(raw.get(key)))
     return conditions
+
+
+def _normalize_components(raw) -> dict[str, Any]:
+    components = empty_components()
+    if not isinstance(raw, dict):
+        return components
+    for key in COMPONENT_KEYS:
+        components[key] = normalize_component(raw.get(key))
+    other = raw.get("other") or []
+    if not isinstance(other, list):
+        other = [other]
+    components["other"] = [c for c in (normalize_component(o) for o in other) if c]
+    return components
+
+
+def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
+    """Fill a series' empty fields from ``shared``; return the fields filled."""
+    inherited: list[str] = []
+    if not series["battery_chemistry"] and shared["battery_chemistry"]:
+        series["battery_chemistry"] = list(shared["battery_chemistry"])
+        series["battery_chemistry_as_stated"] = list(shared["battery_chemistry_as_stated"])
+        inherited.append("battery_chemistry")
+    for key in COMPONENT_KEYS:
+        if series["cell_components"][key] is None and shared["cell_components"][key] is not None:
+            series["cell_components"][key] = dict(shared["cell_components"][key])
+            inherited.append(key)
+    if not series["cell_components"]["other"] and shared["cell_components"]["other"]:
+        series["cell_components"]["other"] = [dict(c) for c in shared["cell_components"]["other"]]
+        inherited.append("other")
+    for cat in ELECTROLYTE_CATEGORIES:
+        if not series["electrolyte"][cat] and shared["electrolyte"][cat]:
+            series["electrolyte"][cat] = [dict(item) for item in shared["electrolyte"][cat]]
+            inherited.append(cat)
+    for key in CONDITION_KEYS:
+        if series["conditions"][key] is None and shared["conditions"][key] is not None:
+            series["conditions"][key] = shared["conditions"][key]
+            inherited.append(key)
+    return inherited
 
 
 def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
     """Coerce a raw VLM response into the per-series result schema.
 
-    Every series ends up self-contained: its ``electrolyte`` and
-    ``conditions`` are the values it stated itself, filled in from the
-    figure-level ``shared`` block wherever it left them empty. The fields
-    filled in that way are listed in the series' ``inherited`` so a consumer
-    can tell a stated value from an inherited one.
+    Every series ends up self-contained: its ``battery_chemistry``,
+    ``cell_components``, ``electrolyte`` and ``conditions`` are the values it
+    stated itself, filled in from the figure-level ``shared`` block wherever
+    it left them empty. The fields filled in that way are listed in the
+    series' ``inherited`` so a consumer can tell a stated value from an
+    inherited one.
 
-    A response in the previous figure-level layout (``metadata`` + ``axes``)
-    is mapped onto this one, so a model that ignores the schema still yields
-    usable output: its electrolyte block becomes ``shared`` and every series
-    inherits it.
+    Names are canonicalised: chemistries against ``BATTERY_CHEMISTRIES``
+    (the model's wording is kept in ``battery_chemistry_as_stated``),
+    components via ``normalize_component`` (raw text kept in ``as_stated``),
+    and every amount split into a number plus a normalised ``unit``. A lone
+    solvent without a stated amount becomes ``1 v:v``.
+
+    Responses in the earlier layouts (top-level ``cell_components`` /
+    ``metadata`` + ``axes``) are mapped onto this one, so a model that
+    ignores the schema still yields usable output.
     """
     parsed = parsed if isinstance(parsed, dict) else {}
-
     legacy = parsed.get("metadata") if isinstance(parsed.get("metadata"), dict) else {}
-    cell_components = parsed.get("cell_components") or legacy.get("cell_components") or {}
-
     shared_raw = parsed.get("shared") if isinstance(parsed.get("shared"), dict) else {}
+
+    chemistry, chemistry_as_stated = normalize_chemistry(
+        shared_raw.get("battery_chemistry") or parsed.get("battery_chemistry")
+    )
     shared = {
+        "battery_chemistry": chemistry,
+        "battery_chemistry_as_stated": chemistry_as_stated,
+        "cell_components": _normalize_components(
+            shared_raw.get("cell_components") or parsed.get("cell_components")
+            or legacy.get("cell_components")
+        ),
         "electrolyte": _normalize_electrolyte(
             shared_raw.get("electrolyte") or legacy.get("electrolyte_details")
         ),
@@ -449,6 +579,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             shared_raw.get("conditions") or legacy.get("cycling_conditions")
         ),
     }
+    _apply_single_solvent_rule(shared["electrolyte"])
 
     panels = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
     if not panels and isinstance(parsed.get("axes"), dict) and parsed["axes"]:
@@ -470,39 +601,50 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         if panel is None and len(panels) == 1:
             panel = next(iter(panels))
 
-        electrolyte = _normalize_electrolyte(raw.get("electrolyte"))
-        conditions = _normalize_conditions(raw.get("conditions"))
-        inherited = []
-        for cat in ELECTROLYTE_CATEGORIES:
-            if not electrolyte[cat] and shared["electrolyte"][cat]:
-                electrolyte[cat] = [dict(item) for item in shared["electrolyte"][cat]]
-                inherited.append(cat)
-        for key in CONDITION_KEYS:
-            if conditions[key] is None and shared["conditions"][key] is not None:
-                conditions[key] = shared["conditions"][key]
-                inherited.append(key)
-
-        series_out.append({
+        chemistry, chemistry_as_stated = normalize_chemistry(raw.get("battery_chemistry"))
+        series = {
             "label": label,
             "panel": panel,
-            "electrolyte": electrolyte,
-            "conditions": conditions,
-            "inherited": inherited,
+            "battery_chemistry": chemistry,
+            "battery_chemistry_as_stated": chemistry_as_stated,
+            "cell_components": _normalize_components(raw.get("cell_components")),
+            "electrolyte": _normalize_electrolyte(raw.get("electrolyte")),
+            "conditions": _normalize_conditions(raw.get("conditions")),
+            "inherited": [],
             "data_points": raw.get("data_points") or [],
-        })
+        }
+        series["inherited"] = _resolve_against_shared(series, shared)
+        _apply_single_solvent_rule(series["electrolyte"])
+        series_out.append(series)
 
     warnings = parsed.get("warnings") or []
     if not isinstance(warnings, list):
         warnings = [str(warnings)]
+    unmapped = sorted({
+        stated for block in [shared, *series_out]
+        for stated, canon in zip(block["battery_chemistry_as_stated"],
+                                 _canon_per_stated(block))
+        if canon == "other"
+    })
+    if unmapped:
+        warnings.append(
+            "battery_chemistry not in the controlled vocabulary, recorded as "
+            f"'other': {', '.join(unmapped)}"
+        )
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "cell_components": cell_components,
         "shared": shared,
         "panels": panels,
         "series": series_out,
         "warnings": warnings,
     }
+
+
+def _canon_per_stated(block: dict) -> list[str]:
+    """Canonical chemistry for each as-stated entry (parallel lists)."""
+    return [normalize_chemistry([stated])[0][0] if normalize_chemistry([stated])[0] else "other"
+            for stated in block["battery_chemistry_as_stated"]]
 
 
 def _iter_electrolyte_items(result: dict):

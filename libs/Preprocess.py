@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from libs.reader import CDEPdfReader, ElsevierXmlReader, GeneralXmlReader
 from chemdataextractor.doc import Paragraph, Heading, Title
@@ -30,6 +31,7 @@ class Preprocessing:
         self.texts = self.get_texts()
         self.metadata = self.get_metadata()
         self.experimental_texts = self.get_experimental_texts()
+        self.electrolyte_statements = self.get_electrolyte_statements()
 
     def get_image_path(self):
         if self._paper_image_dir:
@@ -180,3 +182,62 @@ class Preprocessing:
         scored.sort(key=lambda item: (-item[0], item[1]))
         top = sorted(scored[:max_paragraphs], key=lambda item: item[1])
         return [text for _, _, text in top]
+
+    # Sentences that state a composition: "1 M LiPF6 in EC/DMC (1:1 v/v)",
+    # "with 2 wt% FEC", "EC:DEC = 3:7 by volume", "6 M KOH aqueous electrolyte".
+    _QUANTITY_RE = re.compile(
+        r"\d+(?:[.,]\d+)?\s*(?:M\b|m\b|mM\b|mol\s*/?\s*(?:L|kg|dm)|wt\.?\s*%|vol\.?\s*%|mol\s*%|"
+        r"v\s*/\s*v|w\s*/\s*w|\s*[:：]\s*\d)"
+    )
+    _ELECTROLYTE_CUE_RE = re.compile(
+        r"electrolyte|dissolv|solvent|salt|additive|ionic liquid|\bILs?\b|eutectic|"
+        r"\b(?:TFSI|FSI|BF4|PF6|ClO4|OTf|DFOB|BOB|EMIM|BMIM|Pyr1[34]|Pip1[34])\b", re.IGNORECASE)
+    _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9()·\-]{2,}")
+
+    @staticmethod
+    def _mentions_known_electrolyte_chemical(sentence):
+        """True if any token is a solvent/salt the local SMILES table knows.
+
+        Catches composition sentences whose only cue is the chemical itself,
+        e.g. "4 M EMIMBF4/AN achieved the highest ..." (no "electrolyte" word).
+        """
+        try:
+            from SMILES.local_lookup import lookup_local_smiles
+        except Exception:
+            return False
+        for token in Preprocessing._TOKEN_RE.findall(sentence):
+            for part in re.split(r"[/:]", token):
+                if len(part) >= 3 and lookup_local_smiles(part):
+                    return True
+        return False
+
+    def get_electrolyte_statements(self, max_statements=15, max_chars=600):
+        """Sentences from anywhere in the paper that state an electrolyte composition.
+
+        Solvent ratios and salt concentrations are usually written once, in
+        the experimental section, far from the figure they apply to. The VLM
+        only sees figure-adjacent paragraphs plus whatever experimental text
+        was detected, so these sentences are collected separately and handed
+        to it explicitly. A sentence qualifies when it contains a quantity
+        (concentration, percentage or ratio) and an electrolyte cue word.
+        """
+        seen = set()
+        statements = []
+        for text in self.texts:
+            for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[])", text):
+                sentence = re.sub(r"\s+", " ", sentence).strip()
+                if not (20 <= len(sentence) <= max_chars):
+                    continue
+                if not self._QUANTITY_RE.search(sentence):
+                    continue
+                if not (self._ELECTROLYTE_CUE_RE.search(sentence)
+                        or self._mentions_known_electrolyte_chemical(sentence)):
+                    continue
+                key = sentence.lower()
+                if key in seen:
+                    continue
+                seen.add(key)
+                statements.append(sentence)
+                if len(statements) >= max_statements:
+                    return statements
+        return statements

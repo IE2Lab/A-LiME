@@ -1,0 +1,168 @@
+"""Tests for controlled vocabularies, name canonicalisation and quantity parsing."""
+
+import pytest
+
+from libs.figure.component_names import (
+    BATTERY_CHEMISTRIES, normalize_chemistry, normalize_component,
+    normalize_unit, parse_quantity, split_leading_concentration,
+)
+from libs.Preprocess import Preprocessing
+
+
+class TestChemistry:
+    @pytest.mark.parametrize("stated,expected", [
+        ("Li-S", "lithium-sulfur"), ("lithium–sulfur batteries", "lithium-sulfur"),
+        ("Li/S", "lithium-sulfur"), ("Li-ion", "lithium-ion"), ("LIB", "lithium-ion"),
+        ("lithium metal battery", "lithium-metal"), ("Li-O2", "lithium-air"),
+        ("Na-ion", "sodium-ion"), ("aqueous Zn-ion", "zinc-ion"), ("Zn–air", "zinc-air"),
+        ("EDLC", "supercapacitor"), ("supercapacitors", "supercapacitor"),
+        ("lithium-ion", "lithium-ion"),
+    ])
+    def test_synonyms_map_to_vocabulary(self, stated, expected):
+        canonical, as_stated = normalize_chemistry([stated])
+        assert canonical == [expected]
+        assert as_stated == [stated]
+        assert expected in BATTERY_CHEMISTRIES
+
+    def test_unknown_becomes_other_but_is_kept(self):
+        assert normalize_chemistry(["flux capacitor"]) == (["other"], ["flux capacitor"])
+
+    def test_deduplicates_and_accepts_bare_string(self):
+        assert normalize_chemistry("Li-S")[0] == ["lithium-sulfur"]
+        assert normalize_chemistry(["Li-S", "lithium sulfur"])[0] == ["lithium-sulfur"]
+        assert normalize_chemistry(None) == ([], [])
+
+
+class TestComponent:
+    @pytest.mark.parametrize("stated,name,form", [
+        ("Ni-foam", "Ni", "foam"), ("nickel foam current collector", "Ni", "foam"),
+        ("Li metal", "Li", None), ("lithium foil", "Li", "foil"), ("Cu foil", "Cu", "foil"),
+        ("Celgard 2400", "Celgard", None), ("PVdF binder", "PVDF", None),
+        ("LiNi0.8Co0.1Mn0.1O2 cathode", "NCM811", None), ("LiFePO4", "LFP", None),
+        ("glass fiber (Whatman GF/D)", "glass-fiber", "fiber"),
+        ("RGO-CMK-5 composite electrode", "RGO-CMK-5", None),
+        ("Ni", "Ni", None), ("carbon cloth", "carbon-cloth", "cloth"),
+    ])
+    def test_canonical_name_and_form(self, stated, name, form):
+        out = normalize_component(stated)
+        assert out["name"] == name and out["form"] == form
+        assert out["as_stated"] == stated
+
+    def test_dict_input_and_explicit_form(self):
+        assert normalize_component({"name": "Ni", "form": "Foam"}) == {"name": "Ni", "form": "foam", "as_stated": "Ni"}
+
+    def test_null_like_is_none(self):
+        assert normalize_component(None) is None
+        assert normalize_component("not specified") is None
+        assert normalize_component({"name": ""}) is None
+
+
+class TestQuantity:
+    @pytest.mark.parametrize("value,unit,expected", [
+        ("1 M", None, (1.0, "M")), ("1M", None, (1.0, "M")), (0.5, "mol/L", (0.5, "M")),
+        ("4 m", None, (4.0, "m")), ("2 wt%", None, (2.0, "wt%")), ("~5 vol.%", None, (5.0, "vol%")),
+        ("1:1 v/v", None, ("1:1", "v:v")), ("3:5:2 wt", None, ("3:5:2", "w:w")),
+        ("1", "v:v", (1.0, "v:v")), (None, "M", (None, "M")), ("trace", None, ("trace", None)),
+        ("not specified", None, (None, None)),
+    ])
+    def test_parse_quantity(self, value, unit, expected):
+        assert parse_quantity(value, unit) == expected
+
+    def test_molar_vs_molal_case_is_preserved(self):
+        assert normalize_unit("M") == "M" and normalize_unit("m") == "m"
+        assert normalize_unit("mol/kg") == "m" and normalize_unit("mol L-1") == "M"
+
+    def test_split_leading_concentration(self):
+        assert split_leading_concentration("1 M LiPF6") == ("LiPF6", 1.0, "M")
+        assert split_leading_concentration("1M Et3MeNBF4") == ("Et3MeNBF4", 1.0, "M")
+        assert split_leading_concentration("LiPF6") == ("LiPF6", None, None)
+
+
+class TestElectrolyteStatements:
+    def test_selects_composition_sentences_only(self):
+        pp = Preprocessing.__new__(Preprocessing)
+        pp.texts = [
+            "The electrolyte was 1 M LiPF6 in EC/DMC (1:1 v/v) with 2 wt% FEC. Cells were cycled at 25 °C.",
+            "The ratio of active material:carbon:binder was 8:1:1.",
+            "A 6 M KOH aqueous electrolyte was used.",
+            "A 6 M KOH aqueous electrolyte was used.",
+        ]
+        got = pp.get_electrolyte_statements()
+        assert got == [
+            "The electrolyte was 1 M LiPF6 in EC/DMC (1:1 v/v) with 2 wt% FEC.",
+            "A 6 M KOH aqueous electrolyte was used.",
+        ]
+
+    def test_cap(self):
+        pp = Preprocessing.__new__(Preprocessing)
+        pp.texts = [f"The electrolyte number {i} was {i} M LiPF6 in PC." for i in range(40)]
+        assert len(pp.get_electrolyte_statements(max_statements=5)) == 5
+
+
+class TestPubChemFormulaGuard:
+    """PubChem's name search is fuzzy; a formula-like query must match by elements."""
+
+    def test_hf_is_not_hafnium(self):
+        from SMILES.get_smiles import formula_consistent
+        assert formula_consistent("HF", "Hf") is False
+
+    @pytest.mark.parametrize("name,formula", [
+        ("LiPF6", "F6LiP"), ("NaClO4", "ClNaO4"), ("H2O", "H2O"), ("Zn(TFSI)2", "C4F12N2O8S4Zn"),
+    ])
+    def test_consistent_formulas_pass(self, name, formula):
+        from SMILES.get_smiles import formula_consistent
+        assert formula_consistent(name, formula)
+
+    def test_acronyms_are_not_checked(self):
+        from SMILES.get_smiles import formula_consistent
+        assert formula_consistent("DMC", "C3H6O3") and formula_consistent("FEC", "C3H3FO3")
+
+    def test_local_table_wins_for_hf_and_fluoride_salts(self):
+        from SMILES.local_lookup import lookup_local_smiles
+        assert lookup_local_smiles("HF") == "F"
+        assert lookup_local_smiles("EMIF") == "CCn1cc[n+](C)c1.[F-]"
+
+
+
+class TestConditionParsers:
+    @pytest.mark.parametrize("raw,expected", [
+        ("0.0-3.2 V", {"value": [0.0, 3.2], "unit": "V"}),
+        ("−0.6 to 1.6 V", {"value": [-0.6, 1.6], "unit": "V"}),
+        ("3.0 V", {"value": [3.0], "unit": "V"}),
+        ([0, 4.3], {"value": [0.0, 4.3], "unit": "V"}),
+        ({"value": [2.5, 4.2], "unit": "V"}, {"value": [2.5, 4.2], "unit": "V"}),
+        ("500 mV", {"value": [500.0], "unit": "mV"}),
+        ("Not specified", None), (None, None),
+    ])
+    def test_voltage_range(self, raw, expected):
+        from libs.figure.component_names import parse_voltage_range
+        assert parse_voltage_range(raw) == expected
+
+    @pytest.mark.parametrize("raw,expected", [
+        ("70 °C", {"value": 70.0, "unit": "°C"}), ("25 C", {"value": 25.0, "unit": "°C"}),
+        ("298 K", {"value": 298.0, "unit": "K"}), ("room temperature", {"value": 25.0, "unit": "°C"}),
+        ({"value": 60, "unit": "C"}, {"value": 60.0, "unit": "°C"}), ("-20 °C", {"value": -20.0, "unit": "°C"}),
+        (25, {"value": 25.0, "unit": "°C"}), ("25 and 60 °C", {"value": [25.0, 60.0], "unit": "°C"}),
+    ])
+    def test_temperature(self, raw, expected):
+        from libs.figure.component_names import parse_temperature
+        assert parse_temperature(raw) == expected
+
+    @pytest.mark.parametrize("raw,expected", [
+        ("1 A/g", {"value": 1.0, "unit": "A/g"}), ("0.5 mA cm-2", {"value": 0.5, "unit": "mA/cm2"}),
+        ("0.5 mA cm−2", {"value": 0.5, "unit": "mA/cm2"}), ("100 mA g-1", {"value": 100.0, "unit": "mA/g"}),
+        ({"value": 2, "unit": "A g-1"}, {"value": 2.0, "unit": "A/g"}),
+    ])
+    def test_current_density(self, raw, expected):
+        from libs.figure.component_names import parse_current_density
+        assert parse_current_density(raw) == expected
+
+    @pytest.mark.parametrize("raw,expected", [
+        (0.5, {"value": 0.5, "unit": "C"}), ([1, 2, 5], {"value": [1.0, 2.0, 5.0], "unit": "C"}),
+        ("C/10", {"value": 0.1, "unit": "C"}), ("1/8C", {"value": 0.125, "unit": "C"}),
+        ("0.5 C", {"value": 0.5, "unit": "C"}), ({"value": [0.2, 1], "unit": "C"}, {"value": [0.2, 1.0], "unit": "C"}),
+        ("Not specified", None),
+    ])
+    def test_c_rate(self, raw, expected):
+        from libs.figure.component_names import parse_c_rate
+        assert parse_c_rate(raw) == expected

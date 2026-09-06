@@ -1,6 +1,5 @@
 """Unit tests for the per-series VLM result schema (no model or network)."""
 
-import json
 from unittest.mock import patch
 
 import pytest
@@ -10,9 +9,13 @@ from libs.figure import vlm_digitizer as V
 
 def _raw():
     return {
-        "cell_components": {"cathode": None, "other": ["PPC-600"]},
         "shared": {
-            "electrolyte": {"solvents": [{"name": "PC", "amount": None}],
+            "battery_chemistry": ["supercapacitor"],
+            "cell_components": {"cathode": None, "anode": None, "binder": "PVdF binder",
+                                "separator": None, "current_collector": "Ni-foam",
+                                "counter_or_reference_electrode": None,
+                                "other": [{"name": "PPC-600", "form": "powder"}]},
+            "electrolyte": {"solvents": [{"name": "PC", "amount": None, "unit": None}],
                             "salts": [], "additives": []},
             "conditions": {"C_rate": None, "current_density": None,
                            "voltage_range": None, "temperature": "70 °C"},
@@ -27,10 +30,14 @@ def _raw():
              "conditions": {"voltage_range": "0-1 V"},
              "data_points": [{"x": 0, "y": 1}]},
             {"label": "LiPF6", "panel": "A",
-             "electrolyte": {"salts": [{"name": "LiPF6", "concentration": "1 M"}]},
+             "electrolyte": {"salts": [{"name": "1 M LiPF6"}]},
              "conditions": {}, "data_points": []},
             {"label": "EMIF·2.3HF (2.0 V)", "panel": "D",
-             "electrolyte": {"salts": ["EMIF·2.3HF"]},
+             "battery_chemistry": "Li-ion",
+             "cell_components": {"cathode": {"name": "LiNi0.8Co0.1Mn0.1O2", "form": None},
+                                 "current_collector": "Al foil"},
+             "electrolyte": {"solvents": [{"name": "EC", "amount": "3:7 v/v"}, {"name": "DMC"}],
+                             "salts": ["EMIF·2.3HF"]},
              "conditions": {"voltage_range": "2.0 V", "temperature": "Not specified"},
              "data_points": []},
         ],
@@ -43,66 +50,106 @@ class TestNormalizeVlmResult:
         r = V.normalize_vlm_result(_raw())
         salts = [s["electrolyte"]["salts"][0]["name"] for s in r["series"]]
         assert salts == ["KOH", "LiPF6", "EMIF·2.3HF"]
-        assert r["series"][0]["electrolyte"]["salts"][0]["concentration"] == "6 M"
+        koh = r["series"][0]["electrolyte"]["salts"][0]
+        assert (koh["concentration"], koh["unit"]) == (6.0, "M")
+
+    def test_concentration_embedded_in_name_is_split_out(self):
+        s = V.normalize_vlm_result(_raw())["series"][1]["electrolyte"]["salts"][0]
+        assert s == {"name": "LiPF6", "concentration": 1.0, "unit": "M"}
+
+    def test_single_solvent_rule(self):
+        r = V.normalize_vlm_result(_raw())
+        assert r["shared"]["electrolyte"]["solvents"] == [{"name": "PC", "amount": 1.0, "unit": "v:v"}]
+        assert r["series"][0]["electrolyte"]["solvents"][0]["amount"] == 1.0
+
+    def test_ratio_string_is_distributed_over_solvents(self):
+        sol = V.normalize_vlm_result(_raw())["series"][2]["electrolyte"]["solvents"]
+        assert [(s["name"], s["amount"], s["unit"]) for s in sol] == [("EC", 3.0, "v:v"), ("DMC", 7.0, "v:v")]
+
+    def test_components_per_series_with_inheritance(self):
+        r = V.normalize_vlm_result(_raw())
+        first, third = r["series"][0], r["series"][2]
+        assert first["cell_components"]["current_collector"] == {"name": "Ni", "form": "foam", "as_stated": "Ni-foam"}
+        assert first["cell_components"]["binder"]["name"] == "PVDF"
+        assert first["cell_components"]["other"][0] == {"name": "PPC-600", "form": "powder", "as_stated": "PPC-600"}
+        assert {"current_collector", "binder", "other"} <= set(first["inherited"])
+        assert third["cell_components"]["cathode"]["name"] == "NCM811"
+        assert third["cell_components"]["current_collector"] == {"name": "Al", "form": "foil", "as_stated": "Al foil"}
+        assert "current_collector" not in third["inherited"] and "binder" in third["inherited"]
+
+    def test_chemistry_is_canonical_with_inheritance_and_override(self):
+        r = V.normalize_vlm_result(_raw())
+        assert r["shared"]["battery_chemistry"] == ["supercapacitor"]
+        assert r["series"][0]["battery_chemistry"] == ["supercapacitor"]
+        assert "battery_chemistry" in r["series"][0]["inherited"]
+        assert r["series"][2]["battery_chemistry"] == ["lithium-ion"]
+        assert r["series"][2]["battery_chemistry_as_stated"] == ["Li-ion"]
+
+    def test_unknown_chemistry_is_other_and_warned(self):
+        raw = _raw(); raw["shared"]["battery_chemistry"] = ["flux capacitor"]
+        r = V.normalize_vlm_result(raw)
+        assert r["shared"]["battery_chemistry"] == ["other"]
+        assert any("flux capacitor" in w for w in r["warnings"])
 
     def test_shared_values_are_inherited_and_marked(self):
-        r = V.normalize_vlm_result(_raw())
-        first = r["series"][0]
-        assert first["electrolyte"]["solvents"][0]["name"] == "PC"
-        assert first["conditions"]["temperature"] == "70 °C"
-        assert first["conditions"]["voltage_range"] == "0-1 V"
-        assert set(first["inherited"]) == {"solvents", "temperature"}
-
-    def test_series_value_overrides_shared(self):
-        raw = _raw()
-        raw["series"][0]["electrolyte"]["solvents"] = [{"name": "DMC"}]
-        r = V.normalize_vlm_result(raw)
-        assert r["series"][0]["electrolyte"]["solvents"][0]["name"] == "DMC"
-        assert "solvents" not in r["series"][0]["inherited"]
+        first = V.normalize_vlm_result(_raw())["series"][0]
+        assert first["conditions"]["temperature"] == {"value": 70.0, "unit": "°C"}
+        assert first["conditions"]["voltage_range"] == {"value": [0.0, 1.0], "unit": "V"}
+        assert {"solvents", "temperature"} <= set(first["inherited"])
 
     def test_panel_suffix_is_stripped_from_label(self):
-        r = V.normalize_vlm_result(_raw())
-        assert r["series"][0]["label"] == "KOH"
-        assert r["series"][0]["panel"] == "A"
+        first = V.normalize_vlm_result(_raw())["series"][0]
+        assert first["label"] == "KOH" and first["panel"] == "A"
 
     def test_null_strings_become_none_and_inherit(self):
-        r = V.normalize_vlm_result(_raw())
-        assert r["series"][2]["conditions"]["temperature"] == "70 °C"
-        assert "temperature" in r["series"][2]["inherited"]
+        third = V.normalize_vlm_result(_raw())["series"][2]
+        assert third["conditions"]["temperature"] == {"value": 70.0, "unit": "°C"}
+        assert third["conditions"]["voltage_range"] == {"value": [2.0], "unit": "V"}
+        assert "temperature" in third["inherited"]
 
-    def test_bare_string_chemical_names_are_accepted(self):
-        r = V.normalize_vlm_result(_raw())
-        assert r["series"][2]["electrolyte"]["salts"] == [{"name": "EMIF·2.3HF"}]
+    def test_conditions_are_value_unit_objects_in_every_shape(self):
+        raw = _raw()
+        raw["series"][1]["conditions"] = {"voltage_range": {"value": [2.5, 4.2], "unit": "V"},
+                                          "current_density": "0.5 mA cm-2", "C_rate": "C/10"}
+        s = V.normalize_vlm_result(raw)["series"][1]["conditions"]
+        assert s == {"C_rate": {"value": 0.1, "unit": "C"},
+                     "current_density": {"value": 0.5, "unit": "mA/cm2"},
+                     "voltage_range": {"value": [2.5, 4.2], "unit": "V"},
+                     "temperature": {"value": 70.0, "unit": "°C"}}
 
     def test_schema_version_and_top_level_keys(self):
         r = V.normalize_vlm_result(_raw())
-        assert r["schema_version"] == 2
-        assert set(r) == {"schema_version", "cell_components", "shared",
-                          "panels", "series", "warnings"}
+        assert r["schema_version"] == 4
+        assert set(r) == {"schema_version", "shared", "panels", "series", "warnings"}
+        assert set(r["shared"]) == {"battery_chemistry", "battery_chemistry_as_stated",
+                                    "cell_components", "electrolyte", "conditions"}
 
-    def test_legacy_figure_level_layout_is_mapped(self):
+    def test_legacy_figure_level_layouts_are_mapped(self):
         legacy = {
             "metadata": {
                 "cell_components": {"binder": "PVDF"},
-                "electrolyte_details": {"salts": [{"name": "LiPF6"}]},
+                "electrolyte_details": {"salts": [{"name": "LiPF6", "concentration": "1 M"}]},
                 "cycling_conditions": {"C_rate": 0.5},
             },
             "axes": {"x_label": "Cycle"},
             "series": [{"label": "cell A", "data_points": [{"x": 1, "y": 2}]}],
         }
         r = V.normalize_vlm_result(legacy)
-        assert r["cell_components"] == {"binder": "PVDF"}
         assert r["panels"] == {"main": {"x_label": "Cycle"}}
         s = r["series"][0]
         assert s["panel"] == "main"
-        assert s["electrolyte"]["salts"][0]["name"] == "LiPF6"
-        assert s["conditions"]["C_rate"] == 0.5
-        assert set(s["inherited"]) == {"salts", "C_rate"}
+        assert s["cell_components"]["binder"]["name"] == "PVDF"
+        assert s["electrolyte"]["salts"][0] == {"name": "LiPF6", "concentration": 1.0, "unit": "M"}
+        assert s["conditions"]["C_rate"] == {"value": 0.5, "unit": "C"}
+        assert {"binder", "salts", "C_rate"} <= set(s["inherited"])
+        v2 = {"cell_components": {"anode": "Li metal"}, "shared": {}, "series": [{"label": "x", "data_points": []}]}
+        assert V.normalize_vlm_result(v2)["series"][0]["cell_components"]["anode"]["name"] == "Li"
 
     def test_empty_response_is_safe(self):
         r = V.normalize_vlm_result({"series": [], "warnings": ["No extractable data found"]})
         assert r["series"] == [] and r["panels"] == {}
         assert r["shared"]["electrolyte"] == V.empty_electrolyte()
+        assert r["shared"]["cell_components"] == V.empty_components()
 
 
 class TestAnnotateSmiles:
@@ -114,17 +161,15 @@ class TestAnnotateSmiles:
             def __init__(self, names):
                 seen["names"] = list(names)
                 self.smiles_dict = {"PC": "CC1COC(=O)O1", "KOH": "[K+].[OH-]",
-                                    "LiPF6": "[Li+].F[P-](F)(F)(F)(F)F"}
+                                    "LiPF6": "[Li+].F[P-](F)(F)(F)(F)F", "EC": "O=C1OCCO1", "DMC": "COC(=O)OC"}
                 self.none_smiles_list = ["EMIF·2.3HF"]
 
         with patch("SMILES.get_smiles.Get_smiles", FakeGetSmiles):
             V._annotate_smiles(r, "Figure7.png")
 
-        # PC appears in shared and is inherited by three series: looked up once.
-        assert seen["names"] == ["PC", "KOH", "LiPF6", "EMIF·2.3HF"]
+        assert seen["names"] == ["PC", "KOH", "LiPF6", "EC", "DMC", "EMIF·2.3HF"]
         assert r["shared"]["electrolyte"]["solvents"][0]["SMILES"] == "CC1COC(=O)O1"
-        for s in r["series"]:
-            assert s["electrolyte"]["solvents"][0]["SMILES"] == "CC1COC(=O)O1"
+        assert r["series"][0]["electrolyte"]["solvents"][0]["SMILES"] == "CC1COC(=O)O1"
         assert r["series"][1]["electrolyte"]["salts"][0]["SMILES"].startswith("[Li+]")
         assert r["series"][2]["electrolyte"]["salts"][0]["SMILES"] is None
 
@@ -144,6 +189,8 @@ class TestParseVlmJson:
         assert V._parse_vlm_json("not json") is None
 
 
-def test_prompt_formats_without_key_errors():
-    text = V._EXTRACTION_PROMPT.format(caption_block="CAP", context_block="CTX")
-    assert '"shared"' in text and '"panel"' in text and "CAP" in text
+def test_prompt_formats_and_lists_vocabulary():
+    text = V._EXTRACTION_PROMPT.format(caption_block="CAP", context_block="CTX",
+                                       chemistry_vocab=", ".join(V.BATTERY_CHEMISTRIES))
+    assert '"shared"' in text and '"battery_chemistry"' in text and "lithium-sulfur" in text
+    assert '"current_collector"' in text and "CAP" in text

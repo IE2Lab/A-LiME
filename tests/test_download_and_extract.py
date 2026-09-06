@@ -1355,3 +1355,143 @@ class TestIntegration:
         
         # Verify output exists
         assert (temp_workspace['image_dir'] / "extracted_data.json").exists()
+
+
+# ══════════════════════════════════════════════════════════════════
+# ───────────── LOCAL PDF PATH (--pdf) ─────────────────────────────
+# ══════════════════════════════════════════════════════════════════
+
+class TestLocalPdfExtraction:
+    """The --pdf path skips the download and reuses the rest of the pipeline."""
+
+    @staticmethod
+    def _fake_prepare(pdf_path, paper_image_dir):
+        """Stand-in for figure/caption extraction: drop one figure + captions."""
+        (paper_image_dir / "Figure1.png").write_bytes(b"fake png")
+        (paper_image_dir / "captions.json").write_text(json.dumps(
+            [{"label": "Figure 1", "caption": "Cycling performance"}]))
+
+    @patch('download_and_extract._prepare_pdf_for_extraction')
+    @patch('download_and_extract.Preprocessing')
+    @patch('download_and_extract.build_text_llm')
+    @patch('download_and_extract.CaptionMiner')
+    @patch('download_and_extract.ResultMiner')
+    @patch('download_and_extract.digitize_figure')
+    def test_happy_path_writes_output_under_local_image_dir(
+        self, mock_digitize, mock_result_miner_cls, mock_caption_miner_cls,
+        mock_build_llm, mock_preprocessing_cls, mock_prepare, tmp_path,
+        sample_preprocessing_output, sample_caption_miner_output, sample_result_miner_output,
+    ):
+        import download_and_extract as D
+        pdf = tmp_path / "my paper.pdf"
+        pdf.write_bytes(b"%PDF-1.4 fake")
+        mock_prepare.side_effect = self._fake_prepare
+        mock_preprocessing_cls.return_value = sample_preprocessing_output
+        mock_caption_miner_cls.return_value = sample_caption_miner_output
+        mock_result_miner_cls.return_value = sample_result_miner_output
+        mock_build_llm.return_value = MagicMock()
+        mock_digitize.return_value = {'series': [{'x': [1], 'y': [2]}], 'warnings': []}
+
+        with patch.object(D, "LOCAL_IMAGE_DIR", tmp_path / "local_LMB_image"):
+            results = D.run_local_pdf_extraction([str(pdf)], openai_api_key="k",
+                                                 use_vlm_filter=False, digitization_method="ocr")
+
+        assert len(results) == 1
+        r = results[0]
+        assert r["status"] == "extracted" and r["provider"] == "local" and r["doi"] == "my paper"
+        out = tmp_path / "local_LMB_image" / "my paper" / "extracted_data.json"
+        assert Path(r["output_path"]) == out and out.exists()
+        saved = json.loads(out.read_text())
+        assert saved["provider"] == "local" and saved["doi"] == "my paper"
+        assert "graph_digitization" in saved and "text_extraction" in saved
+        # figure/caption extraction ran on the given PDF into the per-paper dir
+        called_pdf, called_dir = mock_prepare.call_args.args
+        assert Path(called_pdf) == pdf and called_dir == out.parent
+        # Preprocessing read text straight from the PDF with the local provider
+        kwargs = mock_preprocessing_cls.call_args.kwargs
+        assert mock_preprocessing_cls.call_args.args[0] == str(pdf)
+        assert kwargs["provider"] == "local" and kwargs["paper_image_dir"] == out.parent
+
+    def test_doi_labels_a_single_pdf(self, tmp_path):
+        import download_and_extract as D
+        pdf = tmp_path / "x.pdf"; pdf.write_bytes(b"%PDF")
+        captured = {}
+
+        def fake_pipeline(doi, provider, content_path, paper_image_dir, **kw):
+            captured.update(doi=doi, provider=provider, dir=paper_image_dir)
+            return {"status": "extracted"}
+
+        with patch.object(D, "LOCAL_IMAGE_DIR", tmp_path / "out"), \
+             patch.object(D, "_prepare_pdf_for_extraction"), \
+             patch.object(D, "_run_extraction_pipeline", side_effect=fake_pipeline):
+            D.run_local_pdf_extraction([pdf], doi="10.1000/abc.123")
+        assert captured["doi"] == "10.1000/abc.123" and captured["provider"] == "local"
+        assert captured["dir"] == tmp_path / "out" / "10.1000_abc.123"
+
+    def test_doi_with_several_pdfs_is_rejected(self, tmp_path):
+        import download_and_extract as D
+        with pytest.raises(ValueError):
+            D.run_local_pdf_extraction([tmp_path / "a.pdf", tmp_path / "b.pdf"], doi="10.1/x")
+
+    def test_missing_pdf_reports_status_without_raising(self, tmp_path):
+        import download_and_extract as D
+        with patch.object(D, "LOCAL_IMAGE_DIR", tmp_path / "out"):
+            [r] = D.run_local_pdf_extraction([tmp_path / "nope.pdf"])
+        assert r["status"] == "pdf_not_found" and r["provider"] == "local"
+
+    def test_figure_extraction_failure_reports_status(self, tmp_path):
+        import download_and_extract as D
+        pdf = tmp_path / "bad.pdf"; pdf.write_bytes(b"%PDF")
+        with patch.object(D, "LOCAL_IMAGE_DIR", tmp_path / "out"), \
+             patch.object(D, "_prepare_pdf_for_extraction", side_effect=RuntimeError("no images")):
+            [r] = D.run_local_pdf_extraction([pdf])
+        assert r["status"] == "prepare_failed"
+
+    def test_several_pdfs_run_in_order(self, tmp_path):
+        import download_and_extract as D
+        pdfs = []
+        for name in ("one", "two"):
+            p = tmp_path / f"{name}.pdf"; p.write_bytes(b"%PDF"); pdfs.append(p)
+        seen = []
+        with patch.object(D, "LOCAL_IMAGE_DIR", tmp_path / "out"), \
+             patch.object(D, "_prepare_pdf_for_extraction"), \
+             patch.object(D, "_run_extraction_pipeline",
+                          side_effect=lambda doi, *a, **k: seen.append(doi) or {"status": "extracted", "doi": doi}):
+            results = D.run_local_pdf_extraction(pdfs)
+        assert seen == ["one", "two"] and [r["doi"] for r in results] == ["one", "two"]
+
+
+class TestCliPdfArguments:
+    def _parse(self, monkeypatch, argv):
+        import sys
+        import download_and_extract as D
+        monkeypatch.setattr(sys, "argv", ["download_and_extract.py", *argv])
+        return D.parse_args()
+
+    def test_pdf_paths_without_doi(self, monkeypatch, tmp_path):
+        a = tmp_path / "a.pdf"; b = tmp_path / "b.pdf"
+        a.write_bytes(b"%PDF"); b.write_bytes(b"%PDF")
+        args = self._parse(monkeypatch, ["--pdf", str(a), str(b)])
+        assert args.pdf == [str(a), str(b)] and args.doi is None
+
+    def test_doi_with_one_pdf_is_allowed(self, monkeypatch, tmp_path):
+        a = tmp_path / "a.pdf"; a.write_bytes(b"%PDF")
+        args = self._parse(monkeypatch, ["--pdf", str(a), "--doi", "10.1/x"])
+        assert args.doi == "10.1/x" and args.pdf == [str(a)]
+
+    @pytest.mark.parametrize("extra", [
+        ["--doi", "10.1/x", "--pdf", "A", "B"],   # doi + several pdfs
+        ["--pdf", "A", "--provider", "wiley"],    # provider with pdf
+        ["--pdf", "MISSING.pdf"],                 # nonexistent file
+        [],                                        # neither doi nor pdf
+    ])
+    def test_invalid_combinations_exit(self, monkeypatch, tmp_path, extra):
+        for i, tok in enumerate(extra):
+            if tok in ("A", "B"):
+                p = tmp_path / f"{tok}.pdf"; p.write_bytes(b"%PDF"); extra[i] = str(p)
+        with pytest.raises(SystemExit):
+            self._parse(monkeypatch, extra)
+
+    def test_plain_doi_still_works(self, monkeypatch):
+        args = self._parse(monkeypatch, ["10.1016/j.est.2023.108706"])
+        assert args.doi == "10.1016/j.est.2023.108706" and args.pdf is None

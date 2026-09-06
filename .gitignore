@@ -13,6 +13,7 @@ springer_LMB_xml/*
 springer_LMB_image/*
 openalex_LMB_image/*
 openalex_LMB_pdf/*
+local_LMB_image/*
 
 libs/**/__pycache__/*
 crawling/**/__pycache__/*
@@ -52,3 +53,4 @@ IDENTITY.md
 SOUL.md
 TOOLS.md
 USER.md
+libs/__pycache__/Preprocess.cpython-310.pyc
