@@ -7,7 +7,7 @@ vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
 simply passing a different ``vlm_model`` string.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
-Its result follows the per-series schema (``schema_version`` 4): every
+Its result follows the per-series schema (``schema_version`` 5): every
 series carries the battery chemistry, cell components, electrolyte and
 measurement conditions it was recorded under, resolved against a
 figure-level ``shared`` block, so curves in one panel that differ by
@@ -37,6 +37,9 @@ from typing import Any
 from libs.figure.component_names import (
     BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry,
     normalize_component, parse_quantity, split_leading_concentration,
+)
+from libs.figure.property_names import (
+    PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
 )
 from libs.llm import parse_llm_json
 from libs.monitor import report_issue
@@ -123,6 +126,15 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
   "LiPF6", "EMIMBF4"), without commentary.
 - Use null only when the paper genuinely does not state the value.
 
+**What each panel plots** — so nobody has to guess it from the axis text:
+- "property_fom": the measured property / figure of merit on the y-axis, \
+  as a list chosen ONLY from the PROPERTY vocabulary (a dual-axis panel \
+  such as capacity + Coulombic efficiency lists both; use "other" if \
+  none fits, never invent a name):
+  {fom_vocab}
+- "x_quantity": what the x-axis varies, chosen ONLY from the X-AXIS \
+  vocabulary: {xq_vocab}
+
 **Other field format rules**:
 - Every field is a bare value: NO parenthetical explanations, NO \
   qualifiers, NO sentences copied from the caption. \
@@ -168,6 +180,8 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
   "panels": {{
     "<panel key>": {{
       "description": "<what this panel plots, a few words>",
+      "property_fom": ["<PROPERTY vocabulary entry>", ...],
+      "x_quantity": "<X-AXIS vocabulary entry>",
       "x_label": "<x-axis label as shown>",
       "x_unit": "<x-axis unit or empty string>",
       "y_label": "<y-axis label as shown>",
@@ -237,9 +251,10 @@ def digitize_figure_vlm(
     Returns
     -------
     dict or None
-        The per-series result (``schema_version`` 4): ``shared`` (chemistry,
+        The per-series result (``schema_version`` 5): ``shared`` (chemistry,
         cell components, electrolyte and conditions common to every curve),
-        ``panels`` (axes per sub-plot), ``series`` (each with its own resolved
+        ``panels`` (axes, ``property_fom`` and ``x_quantity`` per sub-plot),
+        ``series`` (each with its own resolved
         ``battery_chemistry``, ``cell_components``, ``electrolyte``,
         ``conditions``, ``inherited`` list and ``data_points``), ``warnings``,
         ``method`` and ``model`` — or ``None`` if the call or JSON parsing
@@ -293,6 +308,8 @@ def digitize_figure_vlm(
         caption_block=caption_block,
         context_block=context_block,
         chemistry_vocab=", ".join(BATTERY_CHEMISTRIES),
+        fom_vocab=", ".join(PROPERTY_FOMS),
+        xq_vocab=", ".join(X_QUANTITIES),
     )
 
     # ── Call the VLM ───────────────────────────────────────────────────
@@ -386,7 +403,7 @@ def digitize_figure_vlm(
 
 # ── Per-series result schema ──────────────────────────────────────────────
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives")
 CONDITION_KEYS = ("C_rate", "current_density", "voltage_range", "temperature")
 COMPONENT_KEYS = ("cathode", "anode", "binder", "separator", "current_collector",
@@ -513,6 +530,28 @@ def _normalize_components(raw) -> dict[str, Any]:
     return components
 
 
+PANEL_AXIS_KEYS = ("description", "x_label", "x_unit", "y_label", "y_unit")
+
+
+def _normalize_panel(raw) -> dict[str, Any]:
+    """One panel -> axes text plus canonical ``property_fom`` / ``x_quantity``."""
+    raw = raw if isinstance(raw, dict) else {}
+    panel: dict[str, Any] = {key: _clean_value(raw.get(key)) for key in PANEL_AXIS_KEYS}
+    fom, fom_as_stated = normalize_property_fom(
+        raw.get("property_fom"), panel["y_label"], panel["y_unit"]
+    )
+    panel["x_quantity"] = normalize_x_quantity(
+        raw.get("x_quantity"), panel["x_label"], panel["x_unit"]
+    )
+    # A Ragone plot's x-axis (power density) is not also a y-property: drop a
+    # y entry that names the x-quantity, as long as something else remains.
+    if len(fom) > 1 and panel["x_quantity"] in fom:
+        fom = [c for c in fom if c != panel["x_quantity"]]
+    panel["property_fom"] = fom
+    panel["property_fom_as_stated"] = fom_as_stated
+    return panel
+
+
 def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
     """Fill a series' empty fields from ``shared``; return the fields filled."""
     inherited: list[str] = []
@@ -581,9 +620,10 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
     }
     _apply_single_solvent_rule(shared["electrolyte"])
 
-    panels = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
-    if not panels and isinstance(parsed.get("axes"), dict) and parsed["axes"]:
-        panels = {"main": dict(parsed["axes"])}
+    panels_raw = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
+    if not panels_raw and isinstance(parsed.get("axes"), dict) and parsed["axes"]:
+        panels_raw = {"main": dict(parsed["axes"])}
+    panels = {str(key): _normalize_panel(value) for key, value in panels_raw.items()}
 
     series_out = []
     for raw in parsed.get("series") or []:
@@ -615,6 +655,11 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         }
         series["inherited"] = _resolve_against_shared(series, shared)
         _apply_single_solvent_rule(series["electrolyte"])
+        # What this curve measures comes from its panel; copied so every
+        # series is a complete record on its own.
+        panel_info = panels.get(panel) if panel is not None else None
+        series["property_fom"] = list(panel_info["property_fom"]) if panel_info else []
+        series["x_quantity"] = panel_info["x_quantity"] if panel_info else None
         series_out.append(series)
 
     warnings = parsed.get("warnings") or []
@@ -630,6 +675,15 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         warnings.append(
             "battery_chemistry not in the controlled vocabulary, recorded as "
             f"'other': {', '.join(unmapped)}"
+        )
+    # Only a panel that has an axis label and still could not be classified is
+    # worth a warning; a schematic with no axes is legitimately "other".
+    unclassified = [f"{key} ({panel['y_label']})" for key, panel in panels.items()
+                    if panel["property_fom"] == ["other"] and panel.get("y_label")]
+    if unclassified:
+        warnings.append(
+            "property_fom could not be classified from the axis label, recorded as "
+            f"'other': {', '.join(unclassified)}"
         )
 
     return {

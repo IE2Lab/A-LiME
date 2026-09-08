@@ -119,7 +119,7 @@ class TestNormalizeVlmResult:
 
     def test_schema_version_and_top_level_keys(self):
         r = V.normalize_vlm_result(_raw())
-        assert r["schema_version"] == 4
+        assert r["schema_version"] == 5
         assert set(r) == {"schema_version", "shared", "panels", "series", "warnings"}
         assert set(r["shared"]) == {"battery_chemistry", "battery_chemistry_as_stated",
                                     "cell_components", "electrolyte", "conditions"}
@@ -135,7 +135,8 @@ class TestNormalizeVlmResult:
             "series": [{"label": "cell A", "data_points": [{"x": 1, "y": 2}]}],
         }
         r = V.normalize_vlm_result(legacy)
-        assert r["panels"] == {"main": {"x_label": "Cycle"}}
+        assert r["panels"]["main"]["x_label"] == "Cycle"
+        assert r["panels"]["main"]["x_quantity"] == "cycle_number"
         s = r["series"][0]
         assert s["panel"] == "main"
         assert s["cell_components"]["binder"]["name"] == "PVDF"
@@ -191,6 +192,71 @@ class TestParseVlmJson:
 
 def test_prompt_formats_and_lists_vocabulary():
     text = V._EXTRACTION_PROMPT.format(caption_block="CAP", context_block="CTX",
-                                       chemistry_vocab=", ".join(V.BATTERY_CHEMISTRIES))
+                                       chemistry_vocab=", ".join(V.BATTERY_CHEMISTRIES),
+                                       fom_vocab=", ".join(V.PROPERTY_FOMS),
+                                       xq_vocab=", ".join(V.X_QUANTITIES))
     assert '"shared"' in text and '"battery_chemistry"' in text and "lithium-sulfur" in text
+    assert '"property_fom"' in text and "coulombic_efficiency" in text and "cycle_number" in text
     assert '"current_collector"' in text and "CAP" in text
+
+
+class TestPanelProperties:
+    def test_panels_carry_property_fom_and_x_quantity(self):
+        raw = _raw()
+        raw["panels"]["A"].update({"property_fom": ["current density"], "x_quantity": "voltage"})
+        r = V.normalize_vlm_result(raw)
+        assert r["panels"]["A"]["property_fom"] == ["current_density"]
+        assert r["panels"]["A"]["x_quantity"] == "voltage"
+        # panel D gave nothing: inferred from "ΔC / %" against "t / day"
+        assert r["panels"]["D"]["property_fom"] == ["capacitance_retention"]
+        assert r["panels"]["D"]["property_fom_as_stated"] == ["ΔC"]
+        assert r["panels"]["D"]["x_quantity"] == "time"
+
+    def test_series_are_stamped_from_their_panel(self):
+        raw = _raw()
+        raw["panels"]["A"].update({"property_fom": ["current density"], "x_quantity": "voltage"})
+        r = V.normalize_vlm_result(raw)
+        assert r["series"][0]["property_fom"] == ["current_density"] and r["series"][0]["x_quantity"] == "voltage"
+        assert r["series"][2]["property_fom"] == ["capacitance_retention"] and r["series"][2]["x_quantity"] == "time"
+
+    def test_unclassified_panel_is_warned(self):
+        raw = _raw()
+        raw["panels"]["Q"] = {"x_label": "Banana index", "y_label": "Wobble", "y_unit": "wb"}
+        r = V.normalize_vlm_result(raw)
+        assert r["panels"]["Q"]["property_fom"] == ["other"]
+        assert any("property_fom" in w and "Wobble" in w for w in r["warnings"])
+
+    def test_legacy_axes_are_classified_too(self):
+        r = V.normalize_vlm_result({"axes": {"x_label": "Cycle number", "y_label": "Specific capacity", "y_unit": "mAh g-1"},
+                                    "series": [{"label": "cell", "data_points": []}]})
+        assert r["panels"]["main"]["property_fom"] == ["specific_capacity"]
+        assert r["series"][0]["x_quantity"] == "cycle_number"
+
+
+class TestPanelPropertyCleanup:
+    def test_ragone_x_axis_is_not_a_y_property(self):
+        r = V.normalize_vlm_result({"panels": {"B": {
+            "property_fom": ["energy_density", "power_density"], "x_quantity": "power_density",
+            "x_label": "Power density (W/kg)", "x_unit": "W/kg", "y_label": "Energy density (Wh/kg)", "y_unit": "Wh/kg"}},
+            "series": []})
+        assert r["panels"]["B"]["property_fom"] == ["energy_density"]
+        assert r["panels"]["B"]["x_quantity"] == "power_density"
+
+    def test_single_fom_equal_to_x_is_kept(self):
+        r = V.normalize_vlm_result({"panels": {"P": {"property_fom": ["voltage"], "x_quantity": "voltage"}}, "series": []})
+        assert r["panels"]["P"]["property_fom"] == ["voltage"]
+
+    def test_schematic_panel_without_axes_is_not_warned(self):
+        r = V.normalize_vlm_result({"panels": {"G": {"property_fom": ["other"], "x_quantity": "other",
+                                                       "description": "schematic"}}, "series": []})
+        assert r["panels"]["G"]["property_fom"] == ["other"]
+        assert not any("property_fom" in w for w in r["warnings"])
+
+    def test_model_choice_is_refined_by_unit_in_context(self):
+        r = V.normalize_vlm_result({"panels": {
+            "A": {"property_fom": ["current"], "x_quantity": "voltage", "y_label": "Current density (A/g)", "y_unit": "A/g"},
+            "C": {"property_fom": ["specific_capacitance"], "x_quantity": "voltage", "y_label": "C / F cm-3", "y_unit": "F cm-3"}},
+            "series": [{"label": "KOH", "panel": "A", "data_points": []}]})
+        assert r["panels"]["A"]["property_fom"] == ["current_density"]
+        assert r["panels"]["C"]["property_fom"] == ["volumetric_capacitance"]
+        assert r["series"][0]["property_fom"] == ["current_density"]

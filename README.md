@@ -221,7 +221,7 @@ The pipeline produces an `extracted_data.json` in `<provider>_LMB_image/<doi_saf
 }
 ```
 
-### VLM digitization (`--digitization-method vlm`, `schema_version` 4)
+### VLM digitization (`--digitization-method vlm`, `schema_version` 5)
 
 Each figure entry is **per series**: every curve carries the battery
 chemistry, cell components, electrolyte and conditions it was measured under,
@@ -246,6 +246,17 @@ Names are canonicalised so the same thing has one spelling across papers:
   (`EC/DMC 1:1 v/v` → EC `1 v:v`, DMC `1 v:v`; a lone solvent is `1 v:v`),
   salt concentrations (`1 M`, `4 m`, `20 wt%`), additive amounts (`2 wt%`).
   A concentration written into a name (`1 M LiPF6`) is moved into its field.
+- Every panel says what it plots, so nobody has to re-read "ΔC / %" from the
+  axis: `property_fom` lists the measured property / figure of merit on the
+  y-axis from a fixed vocabulary (`discharge_capacity`, `coulombic_efficiency`,
+  `capacity_retention`, `specific_capacitance`, `energy_density`,
+  `ionic_conductivity`, `voltage`, `impedance`, … see `PROPERTY_FOMS` in
+  `libs/figure/property_names.py`; a dual-axis panel lists two), and
+  `x_quantity` what it is plotted against (`cycle_number`, `c_rate`, `time`,
+  `voltage`, `temperature`, `real_impedance`, … see `X_QUANTITIES`). The model
+  chooses from the lists; if it gives nothing the concept is inferred from the
+  axis label and unit; anything unrecognised is `other` with the text kept in
+  `property_fom_as_stated` and a warning. Both are copied onto every series.
 - Every measurement condition is `{"value", "unit"}`: `voltage_range` holds
   `[low, high]` (a single cut-off is a one-element list) with unit `V`;
   `temperature` a number with unit `°C` or `K` (room temperature → `25 °C`);
@@ -261,7 +272,7 @@ experimental section far from the figure they describe.
 
 ```json
 "Figure7": {
-  "schema_version": 4,
+  "schema_version": 5,
   "target_panels": ["D"],
   "source": "Figure7.png",
   "shared": {
@@ -283,13 +294,17 @@ experimental section far from the figure they describe.
                    "voltage_range": null, "temperature": {"value": 70.0, "unit": "°C"}}
   },
   "panels": {
-    "A": {"description": "CV curves", "x_label": "Voltage", "x_unit": "V",
-          "y_label": "Current density", "y_unit": "A/g"}
+    "A": {"description": "CV curves",
+          "property_fom": ["current_density"], "property_fom_as_stated": ["current density"],
+          "x_quantity": "voltage",
+          "x_label": "Voltage", "x_unit": "V", "y_label": "Current density", "y_unit": "A/g"}
   },
   "series": [
     {
       "label": "KOH",
       "panel": "A",
+      "property_fom": ["current_density"],
+      "x_quantity": "voltage",
       "battery_chemistry": ["supercapacitor"],
       "battery_chemistry_as_stated": ["EDLC"],
       "cell_components": {
