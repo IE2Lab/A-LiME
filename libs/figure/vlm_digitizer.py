@@ -267,26 +267,10 @@ def digitize_figure_vlm(
         logger.warning("Image file does not exist: %s", image_path)
         return None
 
-    # ── Encode the image to base64 ─────────────────────────────────────
-    try:
-        from PIL import Image as PILImage
-        import io
-
-        img = PILImage.open(image_path).convert("RGB")
-
-        # Resize if too large
-        w, h = img.size
-        if max(w, h) > max_image_side:
-            scale = max_image_side / max(w, h)
-            img = img.resize((int(w * scale), int(h * scale)), PILImage.LANCZOS)
-
-        buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=90)
-        b64_image = base64.b64encode(buf.getvalue()).decode("utf-8")
-        mime_type = "image/jpeg"
-    except Exception as e:
-        logger.warning("Could not open/encode image %s: %s", image_path, e)
+    encoded = encode_image_b64(image_path, max_image_side=max_image_side)
+    if encoded is None:
         return None
+    b64_image, mime_type = encoded
 
     # ── Build the prompt ───────────────────────────────────────────────
     if caption_text:
@@ -314,56 +298,9 @@ def digitize_figure_vlm(
 
     # ── Call the VLM ───────────────────────────────────────────────────
     vlm_model = normalize_vlm_model(vlm_model)
-
-    if vlm_model.startswith(("ollama/", "ollama_chat/")):
-        # Ollama is called natively rather than through litellm: litellm's
-        # ollama_chat provider maps no parameter to Ollama's `think` flag
-        # (only reasoning_effort -> think=True), so a thinking model spends
-        # its whole num_predict budget on reasoning and returns empty
-        # content. Going direct also means a local-only run does not need
-        # litellm installed at all.
-        try:
-            raw_text = _ollama_vlm_chat(
-                vlm_model.split("/", 1)[1], prompt_text, b64_image
-            ).strip()
-        except Exception as e:
-            logger.error("VLM call failed for %s: %s", image_path, e)
-            return None
-    else:
-        try:
-            import litellm
-            litellm.drop_params = True
-        except ImportError:
-            logger.error("litellm is not installed.  Run:  pip install litellm")
-            return None
-
-        try:
-            response = litellm.completion(
-                model=vlm_model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt_text},
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:{mime_type};base64,{b64_image}"
-                                },
-                            },
-                        ],
-                    }
-                ],
-                temperature=0.1,
-                drop_params=True,
-            )
-            raw_text = response.choices[0].message.content.strip()
-        except Exception as e:
-            logger.error("VLM call failed for %s: %s", image_path, e)
-            return None
-
+    raw_text = call_vlm(vlm_model, prompt_text, b64_image,
+                        mime_type=mime_type, label=str(image_path))
     if not raw_text:
-        logger.error("VLM returned an empty response for %s", image_path)
         return None
 
     # ── Parse the JSON response ────────────────────────────────────────
@@ -399,6 +336,92 @@ def digitize_figure_vlm(
     )
 
     return result
+
+
+# ── Shared VLM plumbing (also used by libs.table.miner) ───────────────────
+
+def encode_image_b64(image_path, max_image_side: int = 1600) -> tuple[str, str] | None:
+    """Open an image, bound its longest side, and return ``(base64, mime)``.
+
+    Returns ``None`` (after logging) when the file cannot be read, so callers
+    can bail out without a try/except of their own.
+    """
+    try:
+        import io
+
+        from PIL import Image as PILImage
+
+        img = PILImage.open(image_path).convert("RGB")
+        width, height = img.size
+        if max(width, height) > max_image_side:
+            scale = max_image_side / max(width, height)
+            img = img.resize((int(width * scale), int(height * scale)), PILImage.LANCZOS)
+
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=90)
+        return base64.b64encode(buf.getvalue()).decode("utf-8"), "image/jpeg"
+    except Exception as e:
+        logger.warning("Could not open/encode image %s: %s", image_path, e)
+        return None
+
+
+def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
+             mime_type: str = "image/jpeg", label: str = "") -> str | None:
+    """One image + prompt to a vision model; the raw text back, or ``None``.
+
+    ``vlm_model`` is expected to have been through ``normalize_vlm_model``.
+    """
+    if vlm_model.startswith(("ollama/", "ollama_chat/")):
+        # Ollama is called natively rather than through litellm: litellm's
+        # ollama_chat provider maps no parameter to Ollama's `think` flag
+        # (only reasoning_effort -> think=True), so a thinking model spends
+        # its whole num_predict budget on reasoning and returns empty
+        # content. Going direct also means a local-only run does not need
+        # litellm installed at all.
+        try:
+            raw_text = _ollama_vlm_chat(
+                vlm_model.split("/", 1)[1], prompt_text, b64_image
+            ).strip()
+        except Exception as e:
+            logger.error("VLM call failed for %s: %s", label, e)
+            return None
+    else:
+        try:
+            import litellm
+            litellm.drop_params = True
+        except ImportError:
+            logger.error("litellm is not installed.  Run:  pip install litellm")
+            return None
+
+        try:
+            response = litellm.completion(
+                model=vlm_model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt_text},
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:{mime_type};base64,{b64_image}"
+                                },
+                            },
+                        ],
+                    }
+                ],
+                temperature=0.1,
+                drop_params=True,
+            )
+            raw_text = response.choices[0].message.content.strip()
+        except Exception as e:
+            logger.error("VLM call failed for %s: %s", label, e)
+            return None
+
+    if not raw_text:
+        logger.error("VLM returned an empty response for %s", label)
+        return None
+    return raw_text
 
 
 # ── Per-series result schema ──────────────────────────────────────────────

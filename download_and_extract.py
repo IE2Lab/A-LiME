@@ -29,6 +29,39 @@ from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
 from libs.kg import write_paper_graph
 from libs.monitor import report_issue, run_context
+from libs.records import count_measurements
+from libs.table.extract import extract_tables
+from libs.table.miner import mine_table
+from libs.text.statements import harvest, mine_statements
+
+
+# Data sources the pipeline can read. "figures" is the historical pipeline
+# (identify plots, digitize them, mine the surrounding text for cell
+# metadata); the other two are additive and off unless asked for.
+ALL_SOURCES = ("figures", "tables", "text")
+DEFAULT_SOURCES = ("figures",)
+
+
+def parse_sources(value) -> tuple[str, ...]:
+    """``"figures,tables"`` -> ``("figures", "tables")``; validates every name."""
+    if value is None:
+        return DEFAULT_SOURCES
+    if isinstance(value, str):
+        names = [part.strip().lower() for part in value.split(",")]
+    else:
+        names = [str(part).strip().lower() for part in value]
+    names = [name for name in names if name]
+    if not names:
+        return DEFAULT_SOURCES
+    if "all" in names:
+        return ALL_SOURCES
+    unknown = [name for name in names if name not in ALL_SOURCES]
+    if unknown:
+        raise ValueError(
+            f"Unknown source(s): {', '.join(unknown)}. "
+            f"Choose from: {', '.join(ALL_SOURCES)} (or 'all')."
+        )
+    return tuple(name for name in ALL_SOURCES if name in names)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -262,7 +295,8 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 oa_url=None,
                                 use_vlm_filter=True, digitization_method="ocr",
                                 vlm_model="openai/gpt-4o",
-                                build_kg=True, kg_points=False):
+                                build_kg=True, kg_points=False,
+                                sources=DEFAULT_SOURCES, table_method="auto"):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
     Returns the status dict described in ``_extract_one``.
@@ -273,6 +307,7 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             oa_url=oa_url, use_vlm_filter=use_vlm_filter,
             digitization_method=digitization_method, vlm_model=vlm_model,
             build_kg=build_kg, kg_points=kg_points,
+            sources=sources, table_method=table_method,
         )
 
 
@@ -280,7 +315,8 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
                  oa_url=None,
                  use_vlm_filter=True, digitization_method="ocr",
                  vlm_model="openai/gpt-4o",
-                 build_kg=True, kg_points=False):
+                 build_kg=True, kg_points=False,
+                 sources=DEFAULT_SOURCES, table_method="auto"):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -327,6 +363,15 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         a failure is reported as an issue and never fails the extraction.
     kg_points : bool
         Inline every (x, y) data point in the knowledge graph as well.
+    sources : tuple of str
+        Which data sources to read: any of ``"figures"`` (the default and
+        the historical behaviour), ``"tables"`` and ``"text"``. Tables and
+        text produce measurement records (see ``libs.records``) written to
+        ``table_extraction`` / ``text_measurements`` in the output JSON.
+    table_method : str
+        How a table is read: ``"auto"`` (a PDF table region goes to the
+        vision model, publisher XML markup to the text model), ``"vlm"`` or
+        ``"text"``.
 
     Returns
     -------
@@ -399,22 +444,30 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
         build_kg=build_kg, kg_points=kg_points,
+        sources=sources, table_method=table_method,
     )
 
 
 def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              openai_api_key=None, use_vlm_filter=True,
                              digitization_method="ocr", vlm_model="openai/gpt-4o",
-                             build_kg=True, kg_points=False):
+                             build_kg=True, kg_points=False,
+                             sources=DEFAULT_SOURCES, table_method="auto"):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
     path (after ``_prepare_pdf_for_extraction``). ``content_path`` is the
     XML or PDF to read text from; ``paper_image_dir`` already holds the
     ``Figure<N>.png`` images and ``captions.json``.
+
+    ``sources`` selects what is read. ``("figures",)`` is the historical
+    pipeline and the default; adding ``"tables"`` and/or ``"text"`` runs the
+    measurement-record extractors alongside it, writing ``table_extraction``
+    and ``text_measurements`` into the output JSON.
     """
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
+    sources = tuple(sources or DEFAULT_SOURCES)
 
     def _result(status, title=None, output_path=None, kg_path=None, kg_triples=None):
         return {"doi": doi, "provider": provider, "status": status,
@@ -427,23 +480,125 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     print(f"-> Extracted Title: {pp.metadata.get('title', 'N/A')}")
     print(f"-> Total paragraphs parsed: {len(pp.texts)}")
 
-    # 4. CaptionMiner + ResultMiner (publisher-agnostic)
-    print(f"[4/6] Running CaptionMiner and ResultMiner ...")
     text_llm = build_text_llm(openai_api_key=openai_api_key)
-    cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
-    if cm.cycle_figure_index is None or not cm.index:
-        print("CaptionMiner: No target figures/graphs were found to mine in this paper. Terminating.")
-        report_issue(
-            "no_target_figures",
-            f"CaptionMiner found no cycling-performance figures in {doi}",
-            details={"provider": provider, "n_captions": len(pp.caption or [])},
+
+    # Composition sentences and the experimental section ground every
+    # extractor in the article body; both are deterministic and free.
+    composition_context = _composition_context(pp)
+
+    # 4-5. Figures: identify the relevant plots, mine their surrounding text,
+    # then digitize them. Skipped entirely when "figures" is not requested.
+    rm = None
+    graph_digitization = {}
+    text_result = []
+    if "figures" in sources:
+        print(f"[4/6] Running CaptionMiner and ResultMiner ...")
+        cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
+        if cm.cycle_figure_index is None or not cm.index:
+            print("CaptionMiner: No target figures/graphs were found to mine in this paper.")
+            report_issue(
+                "no_target_figures",
+                f"CaptionMiner found no cycling-performance figures in {doi}",
+                details={"provider": provider, "n_captions": len(pp.caption or [])},
+            )
+            if len(sources) == 1:
+                return _result("no_target_figures", title=pp.metadata.get("title"))
+            print("-> Continuing with the remaining sources: "
+                  f"{', '.join(s for s in sources if s != 'figures')}.")
+        else:
+            rm = ResultMiner(cm.index, pp.caption, pp.texts,
+                             openai_api_key=openai_api_key, llm=text_llm)
+            print("-> ResultMiner complete.")
+            graph_digitization = _digitize_figures(
+                doi, cm, rm, pp, paper_image_dir,
+                use_vlm_filter=use_vlm_filter,
+                digitization_method=digitization_method, vlm_model=vlm_model,
+            )
+            text_result = _merge_experimental(pp, rm, openai_api_key, text_llm)
+
+    # Tables: every table of the paper, read into measurement records.
+    table_extraction = []
+    if "tables" in sources:
+        table_extraction = _extract_table_records(
+            doi, content_path, provider, paper_image_dir,
+            vlm_model=vlm_model, table_method=table_method,
+            llm=text_llm, openai_api_key=openai_api_key,
+            context_text=composition_context,
         )
-        return _result("no_target_figures", title=pp.metadata.get("title"))
 
-    rm = ResultMiner(cm.index, pp.caption, pp.texts, openai_api_key=openai_api_key, llm=text_llm)
-    print("-> ResultMiner complete.")
+    # Text: values stated in running prose and never plotted.
+    text_measurements = None
+    if "text" in sources:
+        text_measurements = _extract_text_records(
+            doi, pp, paper_image_dir, llm=text_llm,
+            openai_api_key=openai_api_key, context_text=composition_context,
+        )
 
-    # 5. Graph digitization (publisher-agnostic)
+    # ── Combine every source into the final output ──
+    final_output = {
+        "doi": doi,
+        "provider": provider,
+        "title": pp.metadata.get("title", "N/A"),
+        "sources": list(sources),
+        "text_extraction": text_result,
+        "graph_digitization": graph_digitization,
+    }
+    if "tables" in sources:
+        final_output["table_extraction"] = table_extraction
+    if "text" in sources:
+        final_output["text_measurements"] = text_measurements
+
+    print("\n================= EXTRACTED A-LiME DATA =================\n")
+    print(json.dumps(final_output, indent=4, ensure_ascii=False))
+    print("\n=========================================================\n")
+
+    # Save the final extracted data to a JSON file
+    output_json_path = paper_image_dir / "extracted_data.json"
+    with open(output_json_path, 'w', encoding='utf-8') as f:
+        json.dump(final_output, f, indent=4, ensure_ascii=False)
+    print(f"-> Extracted data successfully saved to: {output_json_path}\n")
+
+    # Knowledge graph: an RDF view of the same JSON with shared identities for
+    # materials and chemicals. Deterministic and offline, so it is cheap; and
+    # the JSON is already on disk, so a failure here must not fail the paper.
+    kg_path = kg_triples = None
+    if build_kg:
+        kg_path, kg_triples = _write_knowledge_graph(final_output, paper_image_dir, kg_points)
+
+    if not (graph_digitization or table_extraction or (text_measurements or {}).get("rows")):
+        return _result("no_data_extracted", title=final_output["title"],
+                       output_path=str(output_json_path),
+                       kg_path=kg_path, kg_triples=kg_triples)
+
+    return _result("extracted", title=final_output["title"],
+                   output_path=str(output_json_path),
+                   kg_path=kg_path, kg_triples=kg_triples)
+
+
+def _composition_context(pp):
+    """Electrolyte-composition sentences plus the experimental section, as one string.
+
+    Solvent ratios and salt concentrations are stated once, usually far from
+    the table or sentence that relies on them, so they are collected
+    separately and handed to every extractor explicitly. Composition
+    statements go first so they survive a prompt's context cap.
+    """
+    parts = []
+    statements = getattr(pp, "electrolyte_statements", None)
+    if isinstance(statements, list) and statements:
+        parts.append(
+            "Electrolyte composition statements found in the paper "
+            "(use these for solvent ratios, salt concentrations and additive "
+            "amounts):\n" + "\n".join(f"- {s}" for s in statements)
+        )
+    if pp.experimental_texts:
+        parts.extend(pp.experimental_texts)
+    return "\n\n".join(parts)
+
+
+def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
+                      digitization_method="ocr", vlm_model="openai/gpt-4o"):
+    """Step 5: digitize every figure CaptionMiner flagged. Returns the dict keyed Figure<N>."""
     method_label = "VLM" if digitization_method == "vlm" else "MatGD (OCR)"
     print(f"[5/6] Digitizing cycling-performance figures with {method_label} ...")
 
@@ -550,56 +705,120 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         print(f"-> Graph digitization complete for {len(graph_digitization)} figure(s).")
     else:
         print("-> No figures were successfully digitized.")
+    return graph_digitization
 
-    # 6. Extract experimental details and merge (publisher-agnostic)
+
+def _merge_experimental(pp, rm, openai_api_key, text_llm):
+    """Step 6: mine the experimental section and merge it into the figure summaries."""
     print(f"[6/6] Extracting experimental details and merging ...")
     if pp.experimental_texts is None:
         print("-> No experimental sections detected. Returning basic summaries.")
-        text_result = rm.caption_result_summary
-    else:
-        em = All_ExperimentalMiner(
-            pp.experimental_texts,
-            rm.caption_result_summary,
-            openai_api_key=openai_api_key,
-            llm=text_llm,
+        return rm.caption_result_summary
+
+    em = All_ExperimentalMiner(
+        pp.experimental_texts,
+        rm.caption_result_summary,
+        openai_api_key=openai_api_key,
+        llm=text_llm,
+    )
+    if not em.material and not em.measurement:
+        print("-> No details matched in experimental sections. Returning basic summaries.")
+        return rm.caption_result_summary
+    mg = Merge(em.cell_summary, em.summary_dict)
+    return mg.merge_summary
+
+
+def _extract_table_records(doi, content_path, provider, paper_image_dir,
+                           vlm_model="openai/gpt-4o", table_method="auto",
+                           llm=None, openai_api_key=None, context_text=""):
+    """Locate every table of the paper and mine it into measurement records."""
+    print("[tables] Locating tables ...")
+    try:
+        tables = extract_tables(content_path, provider, paper_image_dir)
+    except Exception as e:
+        print(f"   Warning: table location failed: {e}")
+        report_issue("table_location_failed",
+                     f"Could not locate tables in {doi}: {e}",
+                     details={"provider": provider, "error": str(e)})
+        return []
+
+    if not tables:
+        print("-> No tables found in this paper.")
+        return []
+    print(f"-> Found {len(tables)} table(s): "
+          f"{', '.join(t.label for t in tables)}")
+
+    records = []
+    out_dir = paper_image_dir / "tables"
+    for table in tables:
+        reader = "VLM" if (table_method == "vlm" or
+                           (table_method == "auto" and table.image_path)) else "text LLM"
+        print(f"   Reading {table.label} with the {reader} ...")
+        try:
+            result = mine_table(
+                table, method=table_method, vlm_model=vlm_model, llm=llm,
+                openai_api_key=openai_api_key, context_text=context_text,
+                output_dir=out_dir,
+            )
+        except Exception as e:
+            print(f"   -> {table.label} failed: {e}")
+            report_issue("table_mining_failed",
+                         f"{table.label} of {doi} could not be mined: {e}",
+                         details={"table": table.label, "error": str(e)})
+            continue
+        if result is None:
+            print(f"   -> {table.label} produced no records.")
+            report_issue("table_no_records",
+                         f"{table.label} of {doi} produced no measurement records",
+                         details={"table": table.label})
+            continue
+        n_measurements = count_measurements(result)
+        quoted = sum(1 for row in result["rows"] if row["is_this_work"] is False)
+        suffix = f" ({quoted} credited to other papers)" if quoted else ""
+        print(f"   -> {len(result['rows'])} row(s), {n_measurements} measurement(s){suffix}.")
+        records.append(result)
+
+    total = sum(count_measurements(r) for r in records)
+    print(f"-> Tables complete: {total} measurement(s) from {len(records)} table(s).")
+    return records
+
+
+def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=None,
+                          context_text=""):
+    """Harvest measurement sentences from the body text and mine them."""
+    print("[text] Harvesting measurement statements ...")
+    sentences = harvest(pp.texts)
+    if not sentences:
+        print("-> No sentences stating a measured value were found.")
+        return None
+    print(f"-> {len(sentences)} candidate sentence(s); mining ...")
+
+    try:
+        result = mine_statements(
+            sentences, llm=llm, openai_api_key=openai_api_key,
+            context_text=context_text, doi=doi,
         )
+    except Exception as e:
+        print(f"   Warning: in-text statement mining failed: {e}")
+        report_issue("text_statement_mining_failed",
+                     f"In-text measurement mining failed for {doi}: {e}",
+                     details={"error": str(e)})
+        return None
 
-        if not em.material and not em.measurement:
-            print("-> No details matched in experimental sections. Returning basic summaries.")
-            text_result = rm.caption_result_summary
-        else:
-            mg = Merge(em.cell_summary, em.summary_dict)
-            text_result = mg.merge_summary
+    if result is None:
+        print("-> No measurement records came back.")
+        return None
 
-    # ── Combine text extraction + graph digitization into final output ──
-    final_output = {
-        "doi": doi,
-        "provider": provider,
-        "title": pp.metadata.get("title", "N/A"),
-        "text_extraction": text_result,
-        "graph_digitization": graph_digitization,
-    }
+    n_measurements = count_measurements(result)
+    quoted = sum(1 for row in result["rows"] if row["is_this_work"] is False)
+    suffix = f" ({quoted} credited to other papers)" if quoted else ""
+    print(f"-> {len(result['rows'])} record(s), {n_measurements} measurement(s){suffix}.")
 
-    print("\n================= EXTRACTED A-LiME DATA =================\n")
-    print(json.dumps(final_output, indent=4, ensure_ascii=False))
-    print("\n=========================================================\n")
-
-    # Save the final extracted data to a JSON file
-    output_json_path = paper_image_dir / "extracted_data.json"
-    with open(output_json_path, 'w', encoding='utf-8') as f:
-        json.dump(final_output, f, indent=4, ensure_ascii=False)
-    print(f"-> Extracted data successfully saved to: {output_json_path}\n")
-
-    # Knowledge graph: an RDF view of the same JSON with shared identities for
-    # materials and chemicals. Deterministic and offline, so it is cheap; and
-    # the JSON is already on disk, so a failure here must not fail the paper.
-    kg_path = kg_triples = None
-    if build_kg:
-        kg_path, kg_triples = _write_knowledge_graph(final_output, paper_image_dir, kg_points)
-
-    return _result("extracted", title=final_output["title"],
-                   output_path=str(output_json_path),
-                   kg_path=kg_path, kg_triples=kg_triples)
+    out_dir = paper_image_dir / "tables"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "text_statements_records.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2, ensure_ascii=False)
+    return result
 
 
 def _write_knowledge_graph(final_output, paper_image_dir, include_points=False):
@@ -629,7 +848,8 @@ LOCAL_IMAGE_DIR = Path("./local_LMB_image")
 def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                              use_vlm_filter=True, digitization_method="ocr",
                              vlm_model="openai/gpt-4o",
-                             build_kg=True, kg_points=False):
+                             build_kg=True, kg_points=False,
+                             sources=DEFAULT_SOURCES, table_method="auto"):
     """Run the extraction pipeline on PDF files that are already on disk.
 
     Nothing is downloaded: figures and captions are pulled from each PDF
@@ -654,6 +874,7 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                 openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method, vlm_model=vlm_model,
                 build_kg=build_kg, kg_points=kg_points,
+                sources=sources, table_method=table_method,
             ))
     return results
 
@@ -661,7 +882,8 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
 def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
                        use_vlm_filter=True, digitization_method="ocr",
                        vlm_model="openai/gpt-4o",
-                       build_kg=True, kg_points=False):
+                       build_kg=True, kg_points=False,
+                       sources=DEFAULT_SOURCES, table_method="auto"):
     provider = "local"
 
     def _result(status, title=None, output_path=None):
@@ -693,6 +915,7 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
         build_kg=build_kg, kg_points=kg_points,
+        sources=sources, table_method=table_method,
     )
 
 
@@ -768,6 +991,24 @@ def parse_args():
              "such as 'ollama/llama3.2-vision'.",
     )
 
+    source_group = parser.add_argument_group("Data sources")
+    source_group.add_argument(
+        "--sources", default=",".join(DEFAULT_SOURCES),
+        help="Comma-separated list of what to extract: 'figures' (identify "
+             "cycling/property plots and digitize them), 'tables' (read every "
+             "table into measurement records) and/or 'text' (mine values stated "
+             "in running prose). 'all' selects every source. Tables and text are "
+             "additive: with the default, nothing about the existing pipeline "
+             "changes.",
+    )
+    source_group.add_argument(
+        "--table-method", choices=["auto", "vlm", "text"], default="auto",
+        help="How a table is read. 'auto' sends a table region rendered from a "
+             "PDF to the vision model (--vlm-model) and publisher XML markup to "
+             "the text LLM. 'vlm' and 'text' force one reader. Only used with "
+             "--sources tables.",
+    )
+
     kg_group = parser.add_argument_group("Knowledge graph")
     kg_group.add_argument(
         "--no-knowledge-graph", dest="build_kg", action="store_false", default=True,
@@ -781,6 +1022,11 @@ def parse_args():
     )
 
     args = parser.parse_args()
+
+    try:
+        args.sources = parse_sources(args.sources)
+    except ValueError as e:
+        parser.error(str(e))
 
     args.doi = args.doi_opt or args.doi
     if args.pdf:
@@ -833,6 +1079,7 @@ if __name__ == "__main__":
             digitization_method=args.digitization_method,
             vlm_model=args.vlm_model,
             build_kg=args.build_kg, kg_points=args.kg_points,
+            sources=args.sources, table_method=args.table_method,
         )
     else:
         run_download_and_extraction(
@@ -843,4 +1090,5 @@ if __name__ == "__main__":
             digitization_method=args.digitization_method,
             vlm_model=args.vlm_model,
             build_kg=args.build_kg, kg_points=args.kg_points,
+            sources=args.sources, table_method=args.table_method,
         )

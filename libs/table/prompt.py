@@ -1,0 +1,217 @@
+"""Prompts that turn one table into per-row measurement records.
+
+Two prompts, one schema. ``PROMPT_TABLE_VLM`` is sent with a rendered image
+of the table region (the PDF path); ``PROMPT_TABLE_TEXT`` is sent with the
+parsed cell matrix (the XML path). The rules are shared, because the
+failure modes are the same in both: units and multipliers factored into the
+column header, cells merged down a column, a reference column that means the
+row belongs to a *different* paper, and values written in scientific
+notation.
+"""
+
+_SHARED_RULES = """\
+A table row is one material or system with one or more measured values on
+it. Return every row, and every measured value in every row.
+
+**What each row is**
+- The row's descriptive columns (filler, system, electrolyte, sample name,
+  composition) describe the cell it was measured on. Put them into the same
+  cell description used elsewhere in this project: "battery_chemistry",
+  "cell_components", "electrolyte".
+- The row's numeric columns are measurements. One row with a conductivity
+  column and a transference-number column yields TWO measurements.
+- "label" is the row's own name, taken from its first descriptive column
+  (e.g. "3D LLZO nanofibers"). Never put a number or unit in the label.
+- **The row's name is usually the material itself, and must also appear in
+  the cell description** — never leave "electrolyte" and "cell_components"
+  empty just because the table has no separate composition column. A row
+  named after an organic solvent or a polymer host (DOL, DME, PC, PEO,
+  PVDF) is that solvent: put it in "electrolyte.solvents". A row named after
+  a salt (LiTFSI, LiClO₄, LiPF₆) goes in "electrolyte.salts". A row named
+  after an inorganic filler or an electrode material goes in
+  "cell_components". Without this the row has no material identity and
+  cannot be matched to the same material elsewhere.
+
+**Tables are sometimes transposed**
+- If the properties run down the left-hand column and the materials run
+  across the top (a header row of substance names), then each MATERIAL is a
+  record and each property row contributes one measurement to it. Return one
+  entry in "rows" per material, not per property.
+
+**Column headers carry units, multipliers and conditions — apply them to
+every value in that column**
+- A header like `Conductivity [×10⁻⁴ S cm⁻¹, @70 °C]` means a cell reading
+  `2.1` is value 0.00021, unit "S/cm", temperature 70 °C. The multiplier is
+  NOT part of the unit and NOT left in the value.
+- A header like `Conductivity [S cm⁻¹]` with a cell reading `1.12 × 10⁻⁴`
+  is value 0.000112, unit "S/cm".
+- Always report "value" as a plain JSON number with the multiplier and the
+  exponent already applied. 1.9 × 10⁻⁴ is 0.00019, never 1.9.
+- Put the cell exactly as printed into "value_as_stated".
+
+**Superscript markers are citations, not digits**
+- `78²¹` is the value 78 with a reference marker 21. `−95²¹` is −95.
+  `0.59^c,26` is 0.59 with footnote c and reference 26. NEVER fuse a
+  superscript into the number: 7821 and 9521 are wrong.
+- A footnote letter often carries a condition ("ᶜAt 25°C") — read the
+  footnotes and apply it to that value's conditions.
+
+**Merged cells run down the column**
+- When a descriptive cell is blank because the entry above spans several
+  rows, repeat the entry above. A `PEO/LLZO` system heading four rows of
+  different filler content applies to all four.
+
+**Citations mean the value belongs to another paper**
+- If the table has a `Ref.`/`References`/`Source` column, or a row carries a
+  bracketed citation such as `[95]` or `[94b]`, that row's measurements were
+  reported by the cited work, NOT by the paper this table appears in.
+  Put the citation text in the row's "cited_reference" and set the row's
+  "is_this_work": false.
+- A superscript numeral attached to a VALUE is also a citation: in `78²¹` the
+  78 is the value and 21 is the reference it was taken from. Put that marker
+  in THAT measurement's own "cited_reference" (as "21"), and set the row's
+  "is_this_work": false. Different cells in one row often cite different
+  references — keep each with its own measurement.
+- A superscript LETTER (`ᵃ`, `ᶜ`) is a footnote marker, not a citation. Read
+  the footnote it points at and apply any condition it states; do not put it
+  in "cited_reference".
+- A row whose values carry no citation at all is this paper's own result:
+  "cited_reference": null and "is_this_work": true.
+
+**Values with a parenthetical second number**
+- `1 × 10⁻⁵ @30 °C (Initial: 10⁻⁶)` is TWO measurements of the same
+  property: the main one (0.00001, qualifier null) and the baseline
+  (0.000001, qualifier "initial").
+- Use "qualifier" for: null, "initial", "maximum", "minimum", or
+  "after_cycling". Nothing else.
+
+**Values that are not measurements**
+- Skip a cell that is empty, "—", "-", "n/a", or plain prose.
+- `>250` is value 250 with qualifier "minimum"; `<0.01` is 0.01 with
+  qualifier "maximum"; `≈3 × 10⁻⁷` is 0.0000003.
+
+**Cell description rules** (same as the figure extractor)
+- "battery_chemistry" comes ONLY from this vocabulary, as a list; use
+  "other" if none fits and never invent a name: {chemistry_vocab}
+- Each cell component is {{"name": ..., "form": ...}}. "name" is the bare
+  material identity with no role word: "LLZO" not "LLZO filler", "Li" not
+  "Li metal foil". "form" is the morphology if stated (nanofiber, nanowire,
+  film, foil, powder, membrane, ...) else null.
+- A polymer host such as PEO, PVDF or PAN is the electrolyte's SOLVENT.
+  A lithium salt (LiTFSI, LiClO₄, LiPF₆) is a SALT. An inorganic filler
+  (LLZO, Al₂O₃, SiO₂, LLZTO) is a cell component under "other", never a
+  solvent. `PEO/LiTFSI` means solvent PEO + salt LiTFSI.
+- Amounts are a NUMBER plus a separate "unit" string: 1 "M", 20 "wt%",
+  12.6 "vol%". The number never stays inside the name.
+
+**Property vocabulary** — "property_fom" for each measurement comes ONLY
+from this list (use "other" if none fits, never invent a name):
+{fom_vocab}
+Put the column header's own wording in "property_as_stated".
+
+**Shared vs per-row**
+- Anything true of EVERY row (the chemistry, a polymer host common to the
+  whole table, a temperature stated once in the caption) goes in "shared"
+  and is left empty in each row. A row's own value always wins.
+
+**Conditions** — each is {{"value": ..., "unit": ...}} or null:
+- "temperature": {{"value": 30, "unit": "°C"}}
+- "C_rate": {{"value": 0.5, "unit": "C"}}
+- "current_density": {{"value": 1, "unit": "mA/cm2"}}
+- "voltage_range": {{"value": [2.0, 4.3], "unit": "V"}}
+Conditions written in a column header or a footnote belong to the
+measurements in that column.
+
+**Output format** — return valid JSON and nothing else:
+{{
+  "shared": {{
+    "battery_chemistry": ["<vocabulary entry>", ...],
+    "cell_components": {{
+      "cathode": {{"name": "<string>", "form": "<string or null>"}} or null,
+      "anode": null, "binder": null, "separator": null,
+      "current_collector": null, "counter_or_reference_electrode": null,
+      "other": [{{"name": "<string>", "form": "<string or null>"}}, ...]
+    }},
+    "electrolyte": {{
+      "solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
+      "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
+      "additives": []
+    }},
+    "conditions": {{"C_rate": null, "current_density": null,
+                    "voltage_range": null, "temperature": null}}
+  }},
+  "rows": [
+    {{
+      "label": "<row name>",
+      "battery_chemistry": [],
+      "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
+      "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
+      "conditions": {{ <same keys as shared.conditions; null when inherited> }},
+      "cited_reference": "<citation text or null>",
+      "is_this_work": <true or false>,
+      "measurements": [
+        {{
+          "property_fom": "<property vocabulary entry>",
+          "property_as_stated": "<column header as printed>",
+          "value": <number, multiplier and exponent applied>,
+          "unit": "<unit without any multiplier>",
+          "value_as_stated": "<cell text exactly as printed>",
+          "qualifier": <null or "initial"/"maximum"/"minimum"/"after_cycling">,
+          "cited_reference": "<this value's own citation marker, or null>",
+          "conditions": {{ <same keys as shared.conditions; null when inherited> }}
+        }}, ...
+      ]
+    }}, ...
+  ],
+  "warnings": ["<anything you could not read confidently>"]
+}}
+
+If the table holds no measured quantities at all (a list of abbreviations, a
+synthesis recipe, a summary of prior reviews with no numbers), return:
+{{"shared": {{}}, "rows": [], "warnings": ["No measured quantities in this table"]}}
+"""
+
+
+PROMPT_TABLE_VLM = """\
+You are a scientific data extraction assistant reading a table from a \
+battery/electrolyte research paper.
+
+The image below shows one complete table: its label and caption, the table \
+itself, and any footnotes beneath it.
+
+**Table label**: {label}
+**Caption**: {caption}
+**Footnotes**: {footnotes}
+
+{context_block}
+
+Read the table from the image. The image is authoritative: superscript \
+reference markers are visible as superscripts there, so use it to tell a \
+value from its citation.
+
+""" + _SHARED_RULES
+
+
+PROMPT_TABLE_TEXT = """\
+You are a scientific data extraction assistant reading a table from a \
+battery/electrolyte research paper.
+
+The table below was parsed from the publisher's markup. Rows are one per \
+line and cells are separated by " | ". Cells that were merged in the \
+original have already been repeated across the rows and columns they span.
+
+**Table label**: {label}
+**Caption**: {caption}
+**Footnotes**: {footnotes}
+
+**Table**:
+```
+{table_text}
+```
+
+{context_block}
+
+""" + _SHARED_RULES
+
+
+__all__ = ["PROMPT_TABLE_VLM", "PROMPT_TABLE_TEXT"]

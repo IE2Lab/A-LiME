@@ -1,0 +1,334 @@
+"""The measurement-record schema shared by the table and text extractors.
+
+A record is one cell description plus the values measured on it. Tables and
+in-text statements both produce records; figures do not, because a curve is
+already fully described by the per-series schema in
+``libs.figure.vlm_digitizer``.
+
+The cell description is deliberately the *same* structure the figure path
+uses, normalised by the *same* functions. That is what lets
+``libs.kg.ontology.cell_hash`` give a table row and a digitized curve
+describing the same electrolyte one identity, so the knowledge graph merges
+them rather than recording two unrelated cells.
+
+On top of the cell description a record carries, per measurement:
+
+* ``property_fom`` from the controlled vocabulary, with the wording as
+  printed in ``property_as_stated``;
+* ``value`` and ``unit`` exactly as reported, and ``canonical_value`` /
+  ``canonical_unit`` converted into the one unit that property is normally
+  reported in, so mS/cm and S/cm become comparable;
+* ``qualifier`` for a value that is a bound or a baseline rather than the
+  headline number;
+* ``warnings`` from the plausibility check.
+
+And, per row, ``cited_reference`` / ``is_this_work``: a review's comparison
+table reports other groups' results, and attributing them to the review
+would be wrong.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from typing import Any
+
+from libs.figure.component_names import (
+    normalize_chemistry, normalize_component, parse_quantity, parse_scientific,
+)
+from libs.figure.property_names import normalize_property_fom
+from libs.figure.property_units import canonical_measurement, normalize_property_unit
+# Reaching into the digitizer's own normalisers is deliberate, not a
+# shortcut: a table row and a figure series must be normalised by the *same*
+# code or ``cell_hash`` will not give them the same identity, and the two
+# sources will never merge. Keep this import if these move or are renamed.
+from libs.figure.vlm_digitizer import (
+    _apply_single_solvent_rule, _clean_value, _normalize_components,
+    _normalize_conditions, _normalize_electrolyte, _resolve_against_shared,
+    empty_components, empty_conditions, empty_electrolyte,
+)
+from libs.records.validate import validate_measurement
+
+logger = logging.getLogger(__name__)
+
+SCHEMA_VERSION = 1
+QUALIFIERS = ("initial", "maximum", "minimum", "after_cycling")
+_BOUND_RE = re.compile(r"^\s*([<>≤≥⩽⩾])")
+_CITATION_RE = re.compile(r"\[\s*\d+[a-z]?(?:\s*[,–-]\s*\d+[a-z]?)*\s*\]")
+
+
+def _as_number(value):
+    """A JSON number, or a number parsed out of whatever string arrived."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if not isinstance(value, str):
+        return None
+    scientific = parse_scientific(value)
+    if scientific is not None:
+        return scientific[0]
+    parsed, _unit = parse_quantity(value)
+    return parsed if isinstance(parsed, float) else None
+
+
+def _citation_text(raw) -> str | None:
+    """A citation marker as a plain string: ``"21"``, ``"[104]"``, else ``None``."""
+    value = _clean_value(raw)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = str(int(value))
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    return value or None
+
+
+def _qualifier(raw, value_as_stated) -> str | None:
+    """The stated qualifier, or one implied by a ``>``/``<`` bound."""
+    if isinstance(raw, str) and raw.strip().lower() in QUALIFIERS:
+        return raw.strip().lower()
+    bound = _BOUND_RE.match(str(value_as_stated or ""))
+    if bound:
+        return "minimum" if bound.group(1) in "≥⩾>" else "maximum"
+    return None
+
+
+def normalize_measurement(raw, row_conditions=None) -> dict | None:
+    """One measured value -> property, number, reported unit, canonical unit.
+
+    Returns ``None`` when no number could be recovered, which is how a "—"
+    or a prose cell is dropped. Conditions default to the row's.
+    """
+    if not isinstance(raw, dict):
+        return None
+    value = _as_number(_clean_value(raw.get("value")))
+    as_stated = _clean_value(raw.get("value_as_stated"))
+    if value is None:
+        # Some models leave the number only in the as-stated text.
+        value = _as_number(as_stated)
+    if value is None:
+        return None
+
+    stated_property = _clean_value(raw.get("property_as_stated"))
+    unit = normalize_property_unit(_clean_value(raw.get("unit")))
+    fom, fom_as_stated = normalize_property_fom(
+        raw.get("property_fom"), stated_property, unit
+    )
+    property_fom = fom[0] if fom else "other"
+    canonical_value, canonical_unit = canonical_measurement(property_fom, value, unit)
+
+    conditions = _normalize_conditions(raw.get("conditions"))
+    for key, condition in (row_conditions or {}).items():
+        if conditions.get(key) is None and condition is not None:
+            conditions[key] = condition
+
+    measurement = {
+        "property_fom": property_fom,
+        "property_as_stated": stated_property or (fom_as_stated[0] if fom_as_stated else None),
+        "value": value,
+        "unit": unit,
+        "canonical_value": canonical_value,
+        "canonical_unit": canonical_unit,
+        "value_as_stated": as_stated,
+        "qualifier": _qualifier(raw.get("qualifier"), as_stated),
+        # A value can carry its own citation even when the row does not: in a
+        # comparison table each cell may be taken from a different paper.
+        "cited_reference": _citation_text(raw.get("cited_reference")),
+        "conditions": conditions,
+    }
+    measurement["warnings"] = validate_measurement(measurement)
+    return measurement
+
+
+def empty_block() -> dict[str, Any]:
+    return {
+        "battery_chemistry": [], "battery_chemistry_as_stated": [],
+        "cell_components": empty_components(), "electrolyte": empty_electrolyte(),
+        "conditions": empty_conditions(),
+    }
+
+
+def normalize_block(raw) -> dict[str, Any]:
+    """The cell description of one row, or of the shared block."""
+    raw = raw if isinstance(raw, dict) else {}
+    chemistry, chemistry_as_stated = normalize_chemistry(raw.get("battery_chemistry"))
+    block = {
+        "battery_chemistry": chemistry,
+        "battery_chemistry_as_stated": chemistry_as_stated,
+        "cell_components": _normalize_components(raw.get("cell_components")),
+        "electrolyte": _normalize_electrolyte(raw.get("electrolyte")),
+        "conditions": _normalize_conditions(raw.get("conditions")),
+    }
+    _apply_single_solvent_rule(block["electrolyte"])
+    return block
+
+
+def _describes_a_cell(block: dict) -> bool:
+    """True if anything in the block actually identifies a material."""
+    if block.get("battery_chemistry"):
+        return True
+    components = block.get("cell_components") or {}
+    if any(components.get(key) for key in components):
+        return True
+    electrolyte = block.get("electrolyte") or {}
+    return any(electrolyte.get(category) for category in electrolyte)
+
+
+def _ensure_cell_identity(row: dict) -> bool:
+    """Fall back to the row's own label as its material. Returns whether it did.
+
+    A model sometimes returns a row as a bare label plus numbers, leaving the
+    cell description empty — common for a table of physicochemical properties
+    whose rows *are* the substances. Every such row would then hash to the
+    same ``alime:Cell`` and five unrelated solvents would merge into one
+    meaningless node. Treating the label as an unidentified material keeps
+    them apart and is the truthful reading: the row is about a thing with
+    that name.
+    """
+    if _describes_a_cell(row):
+        return False
+    component = normalize_component(row.get("label"))
+    if component is None:
+        return False
+    row["cell_components"]["other"] = [component]
+    return True
+
+
+def _citation(raw_row) -> tuple[str | None, bool | None]:
+    """``(cited_reference, is_this_work)`` for one row.
+
+    A row of a review's comparison table reports another group's result. When
+    a model gives a citation but forgets the flag (or the reverse), the two
+    are reconciled here instead of being left contradicting each other.
+    """
+    cited = _clean_value(raw_row.get("cited_reference"))
+    cited = cited.strip() if isinstance(cited, str) and cited.strip() else None
+    is_this_work = raw_row.get("is_this_work")
+    if not isinstance(is_this_work, bool):
+        is_this_work = None
+    if cited and is_this_work is not False:
+        is_this_work = False
+    if is_this_work is False and not cited:
+        # Flagged as someone else's work without saying whose: look for a
+        # bracketed citation in the row's own text.
+        haystack = f"{raw_row.get('label') or ''} {raw_row.get('statement') or ''}"
+        match = _CITATION_RE.search(haystack)
+        cited = match.group(0) if match else None
+    return cited, is_this_work
+
+
+def normalize_records(parsed: dict, provenance: dict, method: str,
+                      model: str | None = None) -> dict[str, Any]:
+    """Coerce a raw model response into the measurement-record schema.
+
+    Rows inherit from ``shared`` exactly as figure series do, so a row naming
+    only its filler still carries the polymer host and salt that the table
+    header or caption established once.
+    """
+    parsed = parsed if isinstance(parsed, dict) else {}
+    shared = normalize_block(parsed.get("shared"))
+
+    rows_out = []
+    for index, raw in enumerate(parsed.get("rows") or []):
+        if not isinstance(raw, dict):
+            continue
+        row = normalize_block(raw)
+        label = _clean_value(raw.get("label"))
+        row["label"] = label.strip() if isinstance(label, str) else ""
+        row["row_index"] = index
+        row["inherited"] = _resolve_against_shared(row, shared)
+        row["cell_from_label"] = _ensure_cell_identity(row)
+        cited, is_this_work = _citation(raw)
+        row["cited_reference"] = cited
+        row["is_this_work"] = is_this_work
+        statement = _clean_value(raw.get("statement"))
+        if isinstance(statement, str) and statement.strip():
+            row["statement"] = statement.strip()
+
+        measurements = [
+            m for m in (normalize_measurement(item, row["conditions"])
+                        for item in raw.get("measurements") or [])
+            if m is not None
+        ]
+        if not measurements:
+            continue                   # a row with no readable number is not a record
+        row["measurements"] = measurements
+
+        # A row whose values each cite a reference is quoting other work even
+        # if the table has no reference column of its own.
+        cited_values = [m["cited_reference"] for m in measurements if m["cited_reference"]]
+        if cited_values and row["is_this_work"] is not False:
+            row["is_this_work"] = False
+        if cited_values and not row["cited_reference"]:
+            row["cited_reference"] = ", ".join(dict.fromkeys(cited_values))
+
+        rows_out.append(row)
+
+    warnings = parsed.get("warnings") or []
+    if not isinstance(warnings, list):
+        warnings = [str(warnings)]
+    warnings = [str(w) for w in warnings]
+    warnings.extend(str(w) for w in (provenance.get("warnings") or []))
+
+    quoted = sum(1 for row in rows_out if row["is_this_work"] is False)
+    if quoted:
+        warnings.append(
+            f"{quoted} of {len(rows_out)} record(s) report values credited to "
+            "other papers; they carry alime:citedReference and are not "
+            "attributed to this paper's own work."
+        )
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "source": {k: v for k, v in provenance.items() if k != "warnings"},
+        "method": method,
+        "model": model,
+        "shared": shared,
+        "rows": rows_out,
+        "warnings": warnings,
+    }
+
+
+# ── SMILES ────────────────────────────────────────────────────────────────
+
+def _iter_electrolyte_items(result: dict):
+    for block in [result["shared"], *result["rows"]]:
+        for category in ("solvents", "salts", "additives"):
+            yield from block["electrolyte"][category]
+
+
+def annotate_smiles(result: dict, label: str) -> None:
+    """Resolve each distinct chemical name once and stamp SMILES onto its entries.
+
+    The same step the figure path runs, and deliberately so: a salt must get
+    the same ``alime:Chemical`` node whether it was read off a curve legend
+    or out of a table cell.
+    """
+    names: list[str] = []
+    for item in _iter_electrolyte_items(result):
+        if item["name"] not in names:
+            names.append(item["name"])
+    if not names:
+        return
+    try:
+        from SMILES.get_smiles import Get_smiles
+
+        helper = Get_smiles(names)
+        cids = getattr(helper, "cid_dict", {}) or {}
+        for item in _iter_electrolyte_items(result):
+            item["SMILES"] = helper.smiles_dict.get(item["name"])
+            if cids.get(item["name"]) is not None:
+                item["pubchem_cid"] = cids[item["name"]]
+    except Exception as e:
+        logger.warning("Could not fetch SMILES for %s: %s", label, e)
+
+
+def count_measurements(result) -> int:
+    """Total measurements across every row of one record set."""
+    if not isinstance(result, dict):
+        return 0
+    return sum(len(row.get("measurements") or []) for row in result.get("rows") or [])
+
+
+__all__ = ["SCHEMA_VERSION", "annotate_smiles", "count_measurements", "empty_block",
+           "normalize_block", "normalize_measurement", "normalize_records"]

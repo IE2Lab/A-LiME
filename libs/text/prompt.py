@@ -1,0 +1,90 @@
+"""Prompt for pulling measured values out of running text.
+
+The sentences reaching this prompt have already been filtered by
+``libs.text.statements.harvest`` — each contains a number with a unit and a
+cue that it is a material property. The model's job is to decide which of
+them actually report a measurement on a named material, and to say whose
+result it is: a review sentence such as "Lin et al. developed ... achieving
+3.6 x 10-4 S cm-1" is not the reviewing authors' own result.
+"""
+
+PROMPT_TEXT_STATEMENTS = """\
+You are a scientific data extraction assistant reading a battery/electrolyte \
+research paper.
+
+Below are sentences from the paper that state a measured value. For each \
+sentence that reports a property of a material, electrolyte or cell, emit \
+one record describing the material and the value(s) it reports.
+
+{context_block}
+
+**Sentences**:
+{statements}
+
+**Rules**
+- Emit a record ONLY for a sentence that states an actual measured value for \
+a named material or system. Skip sentences that state a target, a general \
+range for a class of materials, a value from a figure axis description, or a \
+threshold with no material attached.
+- "label" is the material or system the value belongs to, as named in the \
+sentence (e.g. "PEO/LiTFSI with nanoporous polyimide").
+- If the sentence attributes the result to another group or a citation \
+("Lin et al. developed ...", "... [20]"), set "is_this_work": false and put \
+the attribution text in "cited_reference". A sentence reporting the authors' \
+own result ("in this work", "we obtained") is "is_this_work": true. When the \
+sentence gives no indication either way, use null for both.
+- Report "value" as a plain JSON number with any exponent applied: \
+"3.6 × 10⁻⁴ S cm⁻¹" is value 0.00036, unit "S/cm".
+- Conditions stated in the sentence ("at 30 °C", "at 0.5 C") go into that \
+measurement's "conditions".
+- "qualifier" is null, "initial", "maximum", "minimum" or "after_cycling".
+
+**Property vocabulary** — "property_fom" comes ONLY from this list (use \
+"other" if none fits, never invent a name):
+{fom_vocab}
+
+**Battery chemistry vocabulary** — "battery_chemistry" entries come ONLY \
+from this list: {chemistry_vocab}
+
+**Cell description rules**
+- A polymer host (PEO, PVDF, PAN) is an electrolyte SOLVENT; a lithium salt \
+(LiTFSI, LiClO₄) is a SALT; an inorganic filler (LLZO, Al₂O₃, SiO₂) is a \
+cell component under "other".
+- Amounts are a number plus a separate unit string.
+
+**Output format** — return valid JSON and nothing else:
+{{
+  "rows": [
+    {{
+      "label": "<material or system>",
+      "statement": "<the sentence this came from, verbatim>",
+      "battery_chemistry": ["<vocabulary entry>", ...],
+      "cell_components": {{"cathode": null, "anode": null, "binder": null,
+                          "separator": null, "current_collector": null,
+                          "counter_or_reference_electrode": null,
+                          "other": [{{"name": "<string>", "form": "<string or null>"}}]}},
+      "electrolyte": {{"solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
+                      "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
+                      "additives": []}},
+      "conditions": {{"C_rate": null, "current_density": null,
+                     "voltage_range": null, "temperature": null}},
+      "cited_reference": "<citation text or null>",
+      "is_this_work": <true, false or null>,
+      "measurements": [
+        {{"property_fom": "<vocabulary entry>", "property_as_stated": "<as written>",
+          "value": <number>, "unit": "<string>", "value_as_stated": "<as written>",
+          "qualifier": null,
+          "conditions": {{"C_rate": null, "current_density": null,
+                         "voltage_range": null, "temperature": null}}}}
+      ]
+    }}, ...
+  ],
+  "warnings": []
+}}
+
+If none of the sentences reports a usable measurement, return:
+{{"rows": [], "warnings": ["No measured values in these sentences"]}}
+"""
+
+
+__all__ = ["PROMPT_TEXT_STATEMENTS"]

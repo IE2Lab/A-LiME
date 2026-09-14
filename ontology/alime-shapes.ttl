@@ -38,7 +38,9 @@ shp:SeriesShape a sh:NodeShape ;
 
 shp:CellShape a sh:NodeShape ;
     sh:targetClass alime:Cell ;
-    sh:property [ sh:path alime:extractionSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^(figure|text)$" ] ;
+    # More than one source may describe the same cell: a digitized curve and a
+    # table row that normalise to the same composition share one node.
+    sh:property [ sh:path alime:extractionSource ; sh:minCount 1 ; sh:pattern "^(figure|text|table)$" ] ;
     sh:property [ sh:path alime:batteryChemistry ; sh:class skos:Concept ] ;
     sh:property [ sh:path alime:hasComponent ; sh:class alime:CellComponent ] ;
     sh:property [ sh:path alime:hasElectrolyte ; sh:maxCount 1 ; sh:class alime:Electrolyte ] .
@@ -73,6 +75,25 @@ shp:QuantityShape a sh:NodeShape ;
             [ sh:property [ sh:path alime:minValue ; sh:minCount 1 ] ]
             [ sh:property [ sh:path alime:asStated ; sh:minCount 1 ] ] ) ;
     sh:message "A quantity needs a value, a min/max range, or at least the text as stated." .
+
+shp:TableShape a sh:NodeShape ;
+    sh:targetClass alime:Table ;
+    sh:property [ sh:path alime:tableNumber ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shp:MeasurementShape a sh:NodeShape ;
+    sh:targetClass alime:Measurement ;
+    sh:property [ sh:path alime:value ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A measurement must report a value." ] ;
+    sh:property [ sh:path alime:measuresProperty ; sh:minCount 1 ; sh:class skos:Concept ;
+                  sh:message "A measurement must say which property it measures." ] ;
+    sh:property [ sh:path alime:extractionSource ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:pattern "^(table|text)$" ] ;
+    sh:property [ sh:path alime:underProtocol ; sh:maxCount 1 ; sh:class alime:TestProtocol ] ;
+    sh:property [ sh:path alime:canonicalValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path alime:isThisWork ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path alime:isThisWork ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "A measurement that does not say whose result it is cannot be safely attributed to this paper." ] .
 
 shp:ExtractionRunShape a sh:NodeShape ;
     sh:targetClass alime:ExtractionRun ;

@@ -49,6 +49,7 @@ from libs.monitor.agent import report_run  # noqa: E402
 from run_search_and_extract import (  # noqa: E402
     configure_llm_backend,
     extract_one,
+    parse_sources,
     plan_route,
     search_papers_stage,
 )
@@ -111,7 +112,9 @@ def extract_paper_task(paper: dict, run_id: int | None,
                        use_vlm_filter: bool = False,
                        digitization_method: str = "vlm",
                        vlm_model: str = "openai/gpt-5-mini",
-                       build_kg: bool = True) -> dict:
+                       build_kg: bool = True,
+                       sources: tuple[str, ...] = ("figures",),
+                       table_method: str = "auto") -> dict:
     """Download and extract a single paper, recording the outcome.
 
     Retries cover transient publisher/LLM API failures. Routing decisions that
@@ -150,6 +153,8 @@ def extract_paper_task(paper: dict, run_id: int | None,
             use_vlm_filter=use_vlm_filter,
             digitization_method=digitization_method,
             vlm_model=vlm_model,
+            sources=sources,
+            table_method=table_method,
             decision=decision,
             build_kg=build_kg,
         )
@@ -219,6 +224,8 @@ def report_task(run_id: int, use_llm: bool = True) -> str:
 )
 def alime_flow(only_oa: bool = True,
                use_vlm_filter: bool = False,
+               sources: tuple[str, ...] | str = ("figures",),
+               table_method: str = "auto",
                digitization_method: str = "vlm",
                llm_backend: str | None = None,
                max_papers: int | None = None,
@@ -232,6 +239,13 @@ def alime_flow(only_oa: bool = True,
     ----------
     only_oa : bool
         Process only papers Unpaywall flags as Open Access.
+    sources : tuple of str or str
+        What to read from each paper: ``"figures"`` (the default and the
+        historical behaviour), ``"tables"`` and/or ``"text"``. Accepts a
+        comma-separated string so it can be set from a Prefect deployment
+        parameter.
+    table_method : str
+        ``"auto"``, ``"vlm"`` or ``"text"`` — see ``download_and_extract``.
     use_vlm_filter : bool
         Pre-screen figures with the VLM classifier before digitizing.
     digitization_method : str
@@ -252,6 +266,7 @@ def alime_flow(only_oa: bool = True,
     logger = get_run_logger()
 
     # Keep the text miners and the VLM digitizer on the same backend.
+    sources = parse_sources(sources)
     vlm_model = configure_llm_backend(
         llm_backend or os.getenv("A_LIME_LLM_BACKEND", "openai"),
         ollama_text_model=os.getenv("A_LIME_LLM_MODEL", "llama3.1"),
@@ -281,6 +296,8 @@ def alime_flow(only_oa: bool = True,
             digitization_method=digitization_method,
             vlm_model=vlm_model,
             build_kg=build_kg,
+            sources=sources,
+            table_method=table_method,
         ))
         for paper in new_papers
     ]

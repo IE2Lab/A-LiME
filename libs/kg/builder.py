@@ -15,6 +15,16 @@ The legacy ``text_extraction`` block (the ``cell`` list from the text
 miners) becomes additional ``alime:Cell`` nodes tagged
 ``alime:extractionSource "text"``, linked to their figure.
 
+``table_extraction`` and ``text_measurements`` (the measurement records of
+``libs.records``) become ``alime:Measurement`` nodes hung off the cell they
+were measured on. A measurement is a single reported value, not a curve, so
+it is deliberately not modelled as a one-point ``alime:DataSeries``: the
+series metrics would describe a fabricated axis, and a row with no x-axis
+would lose its value entirely. Because the cell description goes through the
+same normalisers as a figure's, ``cell_hash`` gives a table row and a
+digitized curve describing the same electrolyte one node, and the two
+sources merge.
+
 Nothing here calls a model or the network. A failure to interpret one
 block is recorded as a warning on the graph, never raised, so a strange
 JSON still yields the parts that could be read.
@@ -37,7 +47,8 @@ from libs.kg.ontology import (
     ALIME, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES, ELECTROLYTE_PROPERTIES,
     FORM, PROP, PUBCHEM, XQ, bind_prefixes, cell_hash, cell_iri, chemical_iri,
     concept_iri, doi_safe, extraction_iri, figure_iri, inchikey, material_iri,
-    panel_iri, paper_base, paper_iri, series_iri, unit_iri,
+    measurement_iri, panel_iri, paper_base, paper_iri, series_iri, table_iri,
+    unit_iri,
 )
 
 KG_FILENAME = "knowledge_graph.ttl"
@@ -137,6 +148,18 @@ class PaperGraphBuilder:
             self._add_text_extraction(self.extracted.get("text_extraction"))
         except Exception as e:
             self.warnings.append(f"text_extraction: could not be interpreted ({e})")
+
+        for record_set in self.extracted.get("table_extraction") or []:
+            source = record_set.get("source") if isinstance(record_set, dict) else None
+            label = (source or {}).get("label", "a table") if isinstance(source, dict) else "a table"
+            try:
+                self._add_record_set(record_set)
+            except Exception as e:
+                self.warnings.append(f"{label}: could not be interpreted ({e})")
+        try:
+            self._add_record_set(self.extracted.get("text_measurements"))
+        except Exception as e:
+            self.warnings.append(f"text_measurements: could not be interpreted ({e})")
 
         for warning in self.warnings:
             g.add((self.paper, ALIME.warning, Literal(warning)))
@@ -340,6 +363,10 @@ class PaperGraphBuilder:
         digest = cell_hash(block)
         cell = cell_iri(self.base, digest)
         if cell in self._cells:
+            # Already described by another source (a figure series and a table
+            # row can be the same cell). Record that this source describes it
+            # too, then leave the existing description alone.
+            self.g.add((cell, ALIME.extractionSource, Literal(source)))
             return cell
         self._cells.add(cell)
         g = self.g
@@ -473,6 +500,130 @@ class PaperGraphBuilder:
             self.g.add((node, RDF.type, ALIME.TestProtocol))
         return added
 
+    # ── Measurement records (tables and in-text statements) ─────────────
+
+    def _add_record_set(self, record_set) -> None:
+        """One table's (or the text harvest's) records -> Measurement nodes.
+
+        The cell each row describes goes through ``self._cell``, the same
+        path a figure series takes, so a row and a curve describing the same
+        electrolyte share one ``alime:Cell``.
+        """
+        if not isinstance(record_set, dict):
+            return
+        rows = record_set.get("rows")
+        if not isinstance(rows, list) or not rows:
+            return
+
+        g = self.g
+        source = record_set.get("source") or {}
+        kind = source.get("kind")
+        extraction_source = "table" if kind == "table" else "text"
+        number = source.get("number")
+        run = self._extraction_run(record_set.get("method") or f"{extraction_source}-llm",
+                                   record_set.get("model"),
+                                   record_set.get("schema_version"))
+
+        table = None
+        if extraction_source == "table":
+            table = table_iri(self.scope, number if number is not None else "?")
+            g.add((self.paper, ALIME.hasTable, table))
+            g.add((table, RDF.type, ALIME.Table))
+            g.add((table, PROV.wasGeneratedBy, run))
+            label = source.get("label") or f"Table {number}"
+            g.add((table, RDFS.label, Literal(str(label))))
+            if number is not None:
+                g.add((table, ALIME.tableNumber, Literal(str(number))))
+            if source.get("caption"):
+                g.add((table, ALIME.caption, Literal(str(source["caption"]))))
+            if source.get("image"):
+                g.add((table, ALIME.imageFile, Literal(str(source["image"]))))
+
+        for warning in record_set.get("warnings") or []:
+            target = table if table is not None else self.paper
+            g.add((target, ALIME.warning, Literal(str(warning))))
+
+        for row in rows:
+            if isinstance(row, dict):
+                self._add_row(row, table, number, run, extraction_source)
+
+    def _add_row(self, row, table, table_number, run, extraction_source) -> None:
+        g = self.g
+        cell = self._cell(row, source=extraction_source)
+        row_index = row.get("row_index")
+        row_index = row_index if isinstance(row_index, int) else 0
+
+        # The row's own conditions become a protocol on the cell, so a
+        # measurement that states none still says how the cell was tested.
+        protocol = URIRef(f"{cell}/protocol/{extraction_source}/{row_index}")
+        has_row_protocol = self._protocol(protocol, row.get("conditions"))
+        if has_row_protocol:
+            g.add((cell, ALIME.reportedProtocol, protocol))
+
+        for index, measurement in enumerate(row.get("measurements") or []):
+            if not isinstance(measurement, dict):
+                continue
+            node = measurement_iri(self.scope, table_number, row_index, index)
+            g.add((cell, ALIME.hasMeasurement, node))
+            g.add((node, RDF.type, ALIME.Measurement))
+            g.add((node, PROV.wasGeneratedBy, run))
+            g.add((node, ALIME.extractionSource, Literal(extraction_source)))
+            g.add((node, ALIME.rowIndex, Literal(row_index)))
+            if table is not None:
+                g.add((node, ALIME.fromTable, table))
+
+            fom = measurement.get("property_fom")
+            if isinstance(fom, str) and fom:
+                g.add((node, ALIME.measuresProperty, concept_iri(PROP, fom)))
+            if measurement.get("property_as_stated"):
+                g.add((node, ALIME.propertyAsStated,
+                       Literal(str(measurement["property_as_stated"]))))
+
+            value = _number(measurement.get("value"))
+            if value is not None:
+                g.add((node, ALIME.value, Literal(value, datatype=XSD.decimal)))
+            if measurement.get("unit"):
+                g.add((node, ALIME.unitLabel, Literal(str(measurement["unit"]))))
+                iri = unit_iri(measurement["unit"])
+                if iri is not None:
+                    g.add((node, ALIME.unit, iri))
+            canonical = _number(measurement.get("canonical_value"))
+            if canonical is not None:
+                g.add((node, ALIME.canonicalValue, Literal(canonical, datatype=XSD.decimal)))
+                if measurement.get("canonical_unit") is not None:
+                    g.add((node, ALIME.canonicalUnit,
+                           Literal(str(measurement["canonical_unit"]))))
+            if measurement.get("value_as_stated"):
+                g.add((node, ALIME.valueAsStated,
+                       Literal(str(measurement["value_as_stated"]))))
+            if measurement.get("qualifier"):
+                g.add((node, ALIME.qualifier, Literal(str(measurement["qualifier"]))))
+
+            label = row.get("label")
+            g.add((node, RDFS.label, _measurement_label(label, fom, measurement)))
+            if isinstance(label, str) and label.strip():
+                g.add((node, ALIME.rowLabel, Literal(label.strip())))
+            if row.get("statement"):
+                g.add((node, ALIME.statement, Literal(str(row["statement"]))))
+
+            # Provenance of the *result*, not of the extraction: a review's
+            # comparison table reports other groups' numbers, and attributing
+            # them to the paper being read would be wrong.
+            cited = measurement.get("cited_reference") or row.get("cited_reference")
+            if cited:
+                g.add((node, ALIME.citedReference, Literal(str(cited))))
+            if isinstance(row.get("is_this_work"), bool):
+                g.add((node, ALIME.isThisWork, Literal(row["is_this_work"])))
+
+            own = URIRef(f"{node}/protocol")
+            if self._protocol(own, measurement.get("conditions")):
+                g.add((node, ALIME.underProtocol, own))
+            elif has_row_protocol:
+                g.add((node, ALIME.underProtocol, protocol))
+
+            for warning in measurement.get("warnings") or []:
+                g.add((node, ALIME.warning, Literal(str(warning))))
+
     # ── Legacy text extraction ──────────────────────────────────────────
 
     def _add_text_extraction(self, text) -> None:
@@ -526,6 +677,21 @@ class PaperGraphBuilder:
                     protocol = URIRef(f"{cell}/protocol")
                     if self._protocol(protocol, parsed):
                         g.add((cell, ALIME.reportedProtocol, protocol))
+
+
+def _measurement_label(row_label, fom, measurement) -> Literal:
+    """A readable label: "3D LLZO nanofibers: ionic_conductivity = 0.00032 S/cm"."""
+    parts = []
+    if isinstance(row_label, str) and row_label.strip():
+        parts.append(row_label.strip())
+    right = str(fom) if isinstance(fom, str) and fom else "measurement"
+    value = measurement.get("value")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        right += f" = {value:g}"
+        if measurement.get("unit"):
+            right += f" {measurement['unit']}"
+    parts.append(right)
+    return Literal(": ".join(parts))
 
 
 def _narrow_property(label, fom: list) -> list:

@@ -18,7 +18,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from crawling.provider_detect import detect_provider
-from download_and_extract import run_download_and_extraction
+from download_and_extract import parse_sources, run_download_and_extraction
 from libs.monitor import get_store, report_issue, run_context
 
 # Publishers we have download + image-extraction routes for.
@@ -176,7 +176,8 @@ def plan_route(paper, api_keys):
 
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
                 digitization_method="vlm", vlm_model="openai/gpt-5-mini",
-                decision=None, build_kg=True):
+                decision=None, build_kg=True, sources=("figures",),
+                table_method="auto"):
     """
     Route and extract a single paper; return its outcome as a status dict.
 
@@ -201,6 +202,8 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         digitization_method=digitization_method,
         vlm_model=vlm_model,
         build_kg=build_kg,
+        sources=sources,
+        table_method=table_method,
     ) or {}
 
     return {
@@ -218,6 +221,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
 def route_and_extract(papers, api_keys, openai_api_key=None,
                       use_vlm_filter=False, digitization_method="vlm",
                       vlm_model="openai/gpt-5-mini", routing_report=None,
+                      sources=("figures",), table_method="auto",
                       store=None, max_attempts=3, run_id=None):
     """
     Route every paper in ``papers`` to the correct extraction pipeline.
@@ -292,6 +296,8 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                 use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method,
                 vlm_model=vlm_model,
+                sources=sources,
+                table_method=table_method,
                 decision=decision,
             )
             counts[provider] = counts.get(provider, 0) + 1
@@ -362,6 +368,11 @@ if __name__ == "__main__":
     # ── Per-paper extraction options (forwarded to the pipeline) ─────────
     USE_VLM_FILTER = False
     DIGITIZATION_METHOD = "vlm"
+    # What to read from each paper: "figures" (the historical pipeline),
+    # plus optionally "tables" and "text" for measurement records. Override
+    # without editing this file: A_LIME_SOURCES=figures,tables,text
+    SOURCES = parse_sources(os.getenv("A_LIME_SOURCES", "figures"))
+    TABLE_METHOD = os.getenv("A_LIME_TABLE_METHOD", "auto")
 
     # ── LLM backend ──────────────────────────────────────────────────────
     # "openai" — hosted models via the OpenAI API (default).
@@ -400,6 +411,8 @@ if __name__ == "__main__":
             use_vlm_filter=USE_VLM_FILTER,
             digitization_method=DIGITIZATION_METHOD,
             vlm_model=VLM_MODEL,
+            sources=SOURCES,
+            table_method=TABLE_METHOD,
             routing_report=str(SEARCH_DIR / "processed" / "routing_report.csv"),
             store=store,
             run_id=run_id,

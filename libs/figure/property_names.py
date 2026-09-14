@@ -54,6 +54,16 @@ PROPERTY_FOMS = (
     "pore_size_distribution", "surface_area", "weight_loss", "heat_flow",
     "intensity", "absorbance", "transmittance", "contact_angle",
     "particle_size", "stress", "strain", "thermal_conductivity",
+    # Physicochemical properties of solvents, salts and polymer membranes.
+    # Comparison tables of candidate electrolyte media are built from these,
+    # and a polymer electrolyte paper reports Tg and crystallinity as
+    # routinely as it reports conductivity.
+    "melting_point", "boiling_point", "flash_point",
+    "glass_transition_temperature", "decomposition_temperature",
+    "density", "vapor_pressure", "dielectric_constant", "donor_number",
+    "molecular_weight", "crystallinity", "porosity", "electrolyte_uptake",
+    "activation_energy", "tensile_strength", "elongation_at_break",
+    "youngs_modulus",
     "other",
 )
 
@@ -63,6 +73,7 @@ X_QUANTITIES = (
     "scan_rate", "concentration", "composition", "power_density",
     "pore_width", "wavenumber", "two_theta", "binding_energy", "wavelength",
     "state_of_charge", "depth_of_discharge", "areal_loading", "pressure",
+    "porosity", "molecular_weight", "filler_content",
     "category",
     "other",
 )
@@ -88,6 +99,11 @@ _Y_EXACT = {
     "tli": "transference_number", "t+": "transference_number", "σ": "ionic_conductivity",
     "η": "overpotential", "i": "current", "j": "current_density", "e": "voltage", "u": "voltage",
     "c": "specific_capacitance", "q": "specific_capacity", "z": "impedance",
+    "tg": "glass_transition_temperature", "td": "decomposition_temperature",
+    "tm": "melting_point", "tb": "boiling_point", "ea": "activation_energy",
+    "dn": "donor_number", "mw": "molecular_weight", "mn": "molecular_weight",
+    "εr": "dielectric_constant", "ε": "dielectric_constant",
+    "ρ": "density", "xc": "crystallinity",
 }
 _X_EXACT = {"t": "time", "n": "cycle_number", "e": "voltage", "u": "voltage", "v": "voltage",
             "i": "current", "j": "current_density", "f": "frequency", "z'": "real_impedance",
@@ -130,6 +146,26 @@ _Y_LABEL_PHRASES = [
     ("absorbance", "absorbance"), ("transmittance", "transmittance"),
     ("contactangle", "contact_angle"), ("particlesize", "particle_size"),
     ("stress", "stress"), ("strain", "strain"),
+    ("meltingpoint", "melting_point"), ("meltingtemperature", "melting_point"),
+    ("boilingpoint", "boiling_point"), ("boilingtemperature", "boiling_point"),
+    ("flashpoint", "flash_point"),
+    ("glasstransition", "glass_transition_temperature"),
+    ("decompositiontemperature", "decomposition_temperature"),
+    ("thermalstability", "decomposition_temperature"),
+    ("vaporpressure", "vapor_pressure"), ("vapourpressure", "vapor_pressure"),
+    ("dielectricconstant", "dielectric_constant"), ("permittivity", "dielectric_constant"),
+    ("donornumber", "donor_number"),
+    ("molecularweight", "molecular_weight"), ("molarmass", "molecular_weight"),
+    ("crystallinity", "crystallinity"),
+    ("porosity", "porosity"),
+    ("electrolyteuptake", "electrolyte_uptake"), ("uptake", "electrolyte_uptake"),
+    ("activationenergy", "activation_energy"),
+    ("tensilestrength", "tensile_strength"),
+    ("elongationatbreak", "elongation_at_break"), ("elongation", "elongation_at_break"),
+    ("youngsmodulus", "youngs_modulus"), ("elasticmodulus", "youngs_modulus"),
+    ("tensilemodulus", "youngs_modulus"), ("modulus", "youngs_modulus"),
+    # Last: "energy density", "current density" and friends are matched above.
+    ("density", "density"),
 ]
 
 _Y_UNIT_MAP = [
@@ -144,6 +180,9 @@ _Y_UNIT_MAP = [
     ("mv", "voltage"), ("v", "voltage"),
     ("cm3g", "pore_size_distribution"), ("mpa", "stress"), ("gpa", "stress"), ("m2g", "surface_area"),
     ("mpas", "viscosity"), ("cp", "viscosity"), ("cm2s", "diffusion_coefficient"), ("°", "contact_angle"),
+    ("gcm3", "density"), ("gml", "density"), ("kgm3", "density"),
+    ("hpa", "vapor_pressure"), ("mbar", "vapor_pressure"),
+    ("gmol", "molecular_weight"), ("kcalmol", "donor_number"),
 ]
 
 _X_LABEL_PHRASES = [
@@ -165,6 +204,8 @@ _X_LABEL_PHRASES = [
     ("wavenumber", "wavenumber"), ("2theta", "two_theta"), ("2θ", "two_theta"),
     ("bindingenergy", "binding_energy"), ("wavelength", "wavelength"),
     ("loading", "areal_loading"), ("pressure", "pressure"),
+    ("porosity", "porosity"), ("molecularweight", "molecular_weight"),
+    ("fillercontent", "filler_content"), ("fillerloading", "filler_content"),
     ("time", "time"), ("t/", "time"),
     ("sample", "category"),
 ]

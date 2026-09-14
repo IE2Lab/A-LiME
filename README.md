@@ -47,6 +47,13 @@ The full pipeline proceeds in 6 steps:
 5. **Digitize plots** — MatGD graph digitizer extracts numerical (x, y) data series from the identified cycling figure images using OpenCV + OCR
 6. **Extract & merge** — Mine experimental conditions and merge everything into a unified JSON output, plus an RDF knowledge graph of the same data (`knowledge_graph.ttl`, see [Knowledge graph](#knowledge-graph-knowledge_graphttl))
 
+Figures are the default source. Two more can be switched on with
+[`--sources`](#data-sources---sources): **tables** (every table of the paper,
+read into measurement records) and **text** (values stated in prose and never
+plotted). They matter most where the figure path yields least — a review whose
+figures are all schematics can still hold a hundred conductivities in its
+comparison tables.
+
 ## Installation
 
 ### Shortcut
@@ -175,6 +182,41 @@ SAMPLE_DOI = "10.1007/s10008-020-04517-x"
 SAMPLE_DOI = "10.1002/batt.202300080"
 ```
 
+### Data sources (`--sources`)
+
+By default the pipeline reads **figures** only — exactly as it always has.
+Add `tables` and/or `text` to also extract measurement records:
+
+```bash
+# Figures only (the default; nothing about the existing pipeline changes)
+python download_and_extract.py 10.1002/advs.202201718
+
+# Figures + every table in the paper
+python download_and_extract.py 10.1002/advs.202201718 --sources figures,tables
+
+# Tables only — the right choice for a review whose figures are all schematics
+python download_and_extract.py --pdf review.pdf --sources tables
+
+# Everything
+python download_and_extract.py 10.1002/advs.202201718 --sources all
+```
+
+A table is read by whichever reader suits how it arrived (`--table-method auto`,
+the default):
+
+| Source | Reader | Why |
+|---|---|---|
+| Publisher XML (Elsevier `ce:table`, JATS `table-wrap`) | text LLM | The markup already holds exact cells; there is nothing to recognise. |
+| PDF (Wiley, OpenAlex, `--pdf`) | vision model (`--vlm-model`) | PyMuPDF cannot segment a journal table, and the PDF text layer fuses superscript citation markers into the numbers — `78²¹` arrives as `7821`. The rendered region shows the superscript, so the value and its reference stay separate. |
+
+Force one reader with `--table-method vlm` or `--table-method text`.
+
+For bulk runs and the scheduled flow, set `A_LIME_SOURCES=figures,tables,text`
+(and optionally `A_LIME_TABLE_METHOD`) rather than editing the scripts.
+
+**Cost**: one model call per table (papers have 0–5) plus one or two for the
+whole text harvest, against one vision call per figure in the existing path.
+
 ### Search and extract in bulk
 
 ```bash
@@ -218,9 +260,74 @@ The pipeline produces an `extracted_data.json` in `<provider>_LMB_image/<doi_saf
   },
   "graph_digitization": {
     "Figure7": { "...": "one entry per digitized figure, shape depends on --digitization-method" }
-  }
+  },
+  "table_extraction": [ { "...": "one record set per table; only with --sources tables" } ],
+  "text_measurements": { "...": "one record set for the whole paper; only with --sources text" }
 }
 ```
+
+### Measurement records (`--sources tables` / `--sources text`)
+
+A table row — or a sentence stating a value — is *one cell plus the values
+measured on it*, which is not the shape of a curve. Each becomes a **record**:
+
+```json
+{
+  "schema_version": 1,
+  "source": { "kind": "table", "label": "Table 3", "number": "3",
+              "caption": "Composite polymer electrolytes with active fillers.",
+              "page": 11, "source_kind": "pdf", "image": "Table3_p11.png" },
+  "method": "table-vlm",
+  "shared": { "battery_chemistry": [], "cell_components": {}, "electrolyte": {}, "conditions": {} },
+  "rows": [{
+    "label": "3D LLZO nanofibers",
+    "row_index": 3,
+    "battery_chemistry": ["lithium-metal"],
+    "cell_components": { "other": [{ "name": "LLZO", "form": "nanofiber" }] },
+    "electrolyte": { "solvents": [{ "name": "PEO", "amount": 1.0, "unit": "v:v" }],
+                     "salts": [{ "name": "LiTFSI", "concentration": null, "unit": null }],
+                     "additives": [] },
+    "conditions": { "temperature": { "value": 30, "unit": "°C" } },
+    "inherited": ["solvents", "salts"],
+    "cited_reference": "[104]",
+    "is_this_work": false,
+    "measurements": [{
+      "property_fom": "ionic_conductivity",
+      "property_as_stated": "Conductivity [S cm-1]",
+      "value": 0.00032, "unit": "S/cm",
+      "canonical_value": 0.00032, "canonical_unit": "S/cm",
+      "value_as_stated": "3.2 × 10−4",
+      "qualifier": null, "cited_reference": "[104]",
+      "conditions": { "temperature": { "value": 30, "unit": "°C" } },
+      "warnings": []
+    }]
+  }],
+  "warnings": ["1 of 6 record(s) report values credited to other papers ..."]
+}
+```
+
+Points worth knowing:
+
+- **The cell description is the same structure a figure series uses**, and is
+  normalised by the same functions. A table row and a digitized curve that
+  describe the same electrolyte therefore hash to the same `alime:Cell` and
+  **merge in the knowledge graph** instead of becoming two unrelated cells.
+- **`canonical_value` / `canonical_unit`** restate the value in the one unit
+  that property is normally reported in (S/cm for conductivity, mAh/g for
+  capacity), so mS/cm and S/cm are comparable without re-reading the unit.
+  The reported `value` / `unit` are never overwritten.
+- **`cited_reference` / `is_this_work`**: a review's comparison table reports
+  *other groups'* results, and so does a superscript marker on a value
+  (`78²¹` is 78 from reference 21). Those measurements are recorded with the
+  citation and are **not** attributed to the paper being read. A citation can
+  sit on the whole row or on a single value.
+- **`qualifier`** marks a value that is a bound or a baseline rather than the
+  headline number: `>250` is `250` with qualifier `minimum`, and
+  `1 × 10⁻⁵ (Initial: 10⁻⁶)` yields two measurements, the second `initial`.
+- **`warnings`** flag values outside a plausible range for their property —
+  a polymer electrolyte at 1.12 S/cm is a dropped exponent, not a discovery.
+  Nothing is corrected or dropped; the warning reaches `alime:warning`.
+
 
 ### VLM digitization (`--digitization-method vlm`, `schema_version` 5)
 
@@ -429,6 +536,45 @@ resolved by label from a local copy of the ontology once:
 `python build_knowledge_graph.py --emmo-ttl battery.ttl electrochemistry.ttl`.
 
 ```sparql
+
+**Measurements from tables and text** (`--sources tables,text`) become
+`alime:Measurement` nodes hung off the cell they were measured on:
+
+```turtle
+res:.../cell/a8e107a05f
+    alime:extractionSource "figure", "table" ;     # both sources describe it
+    alime:hasMeasurement res:.../table/3/row/3/measurement/0 .
+
+res:.../table/3/row/3/measurement/0
+    a alime:Measurement ;
+    alime:measuresProperty prop:ionic_conductivity ;
+    alime:value 0.00032 ; alime:unitLabel "S/cm" ;
+    alime:canonicalValue 0.00032 ; alime:canonicalUnit "S/cm" ;
+    alime:valueAsStated "3.2 × 10−4" ;
+    alime:fromTable res:.../table/3 ;
+    alime:citedReference "[104]" ; alime:isThisWork false ;
+    alime:underProtocol res:.../measurement/0/protocol .
+```
+
+A single reported value is deliberately **not** modelled as a one-point
+`alime:DataSeries`. A table row has no x-axis, and the series metrics
+(`xMin`, `yMin`, `retention`, ...) summarise a curve — given a fabricated
+axis they would describe nothing, and given an honest `null` the value would
+be dropped before it reached the graph. `alime:Measurement` says what it is.
+
+Because `alime:measuresProperty` is the same concept IRI the panels use, one
+query spans curves and table values:
+
+```sparql
+# Every ionic conductivity this paper reports as its own work, any source
+SELECT ?cell ?v ?unit WHERE {
+  ?cell alime:hasMeasurement ?m .
+  ?m alime:measuresProperty prop:ionic_conductivity ;
+     alime:canonicalValue ?v ; alime:canonicalUnit ?unit .
+  FILTER NOT EXISTS { ?m alime:isThisWork false }
+}
+```
+
 # Lithium-metal cells with LiTFSI, sorted by capacity retention
 SELECT ?doi ?label ?retention WHERE {
   ?series alime:testedCell ?cell ; alime:retention ?retention ; rdfs:label ?label .
@@ -507,3 +653,6 @@ literal properties as attributes, one typed edge per relationship.
 - ~~**Log scales**: Not currently supported by MatGD.~~
 - **Wiley figure extraction**: Since Wiley only provides PDFs, figure extraction relies on embedded image extraction from pdfminer.six, which may miss some figures or produce lower quality compared to XML-based pipelines.
 - **Springer image availability**: Some Springer Nature articles may not include downloadable graphic URLs in their TDM XML, limiting figure extraction.
+- **Tables spanning two pages**: a PDF table region is located on one page. A table continuing onto the next page is extracted only as far as the page break, and the record set carries a warning saying so.
+- **PDF table detection**: a table is found by its `TABLE n` caption anchor. A table with no caption label, or one typeset inside a single column, may be missed. XML sources are unaffected — they carry the table as markup.
+- **Attribution in reviews**: whether a value belongs to the paper or to a citation is decided by the model from the reference column and the superscript markers. `alime:isThisWork` is absent when it could not be determined, and the SHACL shapes report that as a warning rather than guessing.

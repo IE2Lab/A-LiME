@@ -1,0 +1,581 @@
+"""Tables, in-text statements, and the measurement records they produce."""
+
+import json
+
+import pytest
+from rdflib.namespace import RDF
+
+from libs.figure.component_names import parse_quantity, parse_scientific
+from libs.figure.property_units import canonical_measurement, normalize_property_unit
+from libs.kg.builder import build_paper_graph
+from libs.kg.ontology import ALIME
+from libs.records import normalize_records, validate_measurement
+from libs.table.extract import (
+    TableSource, extract_tables, tables_from_elsevier_xml, tables_from_jats_xml,
+    tables_from_pdf,
+)
+from libs.table.miner import _choose_method
+from libs.text.statements import harvest, statement_score
+
+
+# ── Scientific notation ────────────────────────────────────────────────────
+# Every conductivity in the literature is written this way; without it the
+# mantissa becomes the value and the exponent is mistaken for a unit.
+
+class TestScientificNotation:
+    @pytest.mark.parametrize("text,expected", [
+        ("1.12 × 10−4", 0.000112),      # unicode minus and multiplication sign
+        ("1.12 x 10^-4", 0.000112),
+        ("3.81e-4", 0.000381),
+        ("1.2 × 10⁻⁴", 0.00012),        # superscript digits
+        ("≈3 × 10−7", 3e-07),
+        ("10−6", 1e-06),                # a bare power of ten
+        ("5 × 10−4 @25 °C", 0.0005),
+    ])
+    def test_value_is_fully_resolved(self, text, expected):
+        assert parse_quantity(text)[0] == pytest.approx(expected)
+
+    def test_unit_is_read_from_what_follows(self):
+        assert parse_quantity("1.2 × 10⁻⁴ S cm⁻¹") == (0.00012, "S cm-1")
+
+    def test_plain_numbers_are_untouched(self):
+        assert parse_quantity("0.56") == (0.56, None)
+        assert parse_quantity("1.2 S cm−1")[0] == 1.2
+
+    def test_composition_units_still_work(self):
+        assert parse_quantity("1 M") == (1.0, "M")
+        assert parse_quantity("1:1 v/v") == ("1:1", "v:v")
+        assert parse_quantity("2 wt%") == (2.0, "wt%")
+
+    def test_a_spaced_pair_of_numbers_is_not_an_exponent(self):
+        # "10 20" must not become 1e20: the bare form requires a signed exponent.
+        assert parse_scientific("10 20") is None
+
+
+# ── Property units ─────────────────────────────────────────────────────────
+
+class TestPropertyUnits:
+    @pytest.mark.parametrize("unit,expected", [
+        ("S cm−1", "S/cm"), ("S cm-1", "S/cm"), ("S·cm⁻¹", "S/cm"), ("S/cm", "S/cm"),
+        ("mS cm-1", "mS/cm"), ("mAh g−1", "mAh/g"), ("cP", "mPa.s"), ("Ω", "ohm"),
+        ("F cm−3", "F/cm3"), ("-", ""), ("a.u.", ""),
+    ])
+    def test_one_spelling_per_unit(self, unit, expected):
+        assert normalize_property_unit(unit) == expected
+
+    def test_conversion_makes_values_comparable(self):
+        assert canonical_measurement("ionic_conductivity", 1.9, "mS/cm") == (0.0019, "S/cm")
+        assert canonical_measurement("ionic_conductivity", 1.9e-4, "S cm−1") == (0.00019, "S/cm")
+        assert canonical_measurement("ionic_conductivity", 0.43, "S/m") == (0.0043, "S/cm")
+
+    def test_dimensionless_properties_need_no_unit(self):
+        assert canonical_measurement("transference_number", 0.33, None) == (0.33, "")
+
+    def test_unconvertible_values_are_left_alone(self):
+        assert canonical_measurement("ionic_conductivity", 3, "furlongs") == (None, None)
+        assert canonical_measurement("other", 5, "S/cm") == (None, None)
+
+
+# ── Table extraction from markup ───────────────────────────────────────────
+
+JATS_TABLE = """<article><table-wrap>
+  <label>Table 3</label>
+  <caption><p>Composite polymer electrolytes with active fillers.</p></caption>
+  <table>
+    <thead><tr><th>Filler</th><th>System</th><th>Conductivity</th><th>Ref.</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">3D LLZO</td><td>PEO/LiTFSI</td><td>1.2 × 10−4</td><td>[75a]</td></tr>
+      <tr><td>PAN/LiClO4</td><td>2.4 × 10−4</td><td>[76]</td></tr>
+      <tr><td colspan="2">Mg2B2O5 nanowires in PEO</td><td>1.53 × 10−4</td><td>[97]</td></tr>
+    </tbody>
+  </table>
+  <table-wrap-foot><p>Measured at 30 °C.</p></table-wrap-foot>
+</table-wrap></article>"""
+
+ELSEVIER_TABLE = """<doc xmlns:ce="x"><ce:table id="t1">
+  <ce:label>Table 1</ce:label>
+  <ce:caption><ce:simple-para>Cation transference numbers.</ce:simple-para></ce:caption>
+  <tgroup><tbody>
+    <row><entry>Concentration</entry><entry>Transference number</entry></row>
+    <row><entry>34.8</entry><entry>0.25</entry></row>
+    <row><entry>23.2</entry><entry>0.20</entry></row>
+  </tbody></tgroup>
+  <ce:table-footnote><ce:note-para>At 70 °C.</ce:note-para></ce:table-footnote>
+</ce:table></doc>"""
+
+
+class TestTableExtractionFromXml:
+    def test_jats_table_is_parsed(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(JATS_TABLE, encoding="utf-8")
+        tables = tables_from_jats_xml(path)
+        assert len(tables) == 1
+        table = tables[0]
+        assert table.number == "3"
+        assert "active fillers" in table.caption
+        assert "30" in table.footnotes
+        assert table.rows[0] == ["Filler", "System", "Conductivity", "Ref."]
+
+    def test_rowspan_is_filled_forward(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(JATS_TABLE, encoding="utf-8")
+        rows = tables_from_jats_xml(path)[0].rows
+        # The second data row inherits "3D LLZO" from the cell spanning it.
+        assert rows[1][0] == "3D LLZO"
+        assert rows[2][0] == "3D LLZO"
+        assert rows[2][1] == "PAN/LiClO4"
+
+    def test_colspan_is_repeated_across_columns(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(JATS_TABLE, encoding="utf-8")
+        rows = tables_from_jats_xml(path)[0].rows
+        assert rows[3][0] == rows[3][1] == "Mg2B2O5 nanowires in PEO"
+        assert rows[3][2] == "1.53 × 10−4"
+
+    def test_every_row_is_rectangular(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(JATS_TABLE, encoding="utf-8")
+        rows = tables_from_jats_xml(path)[0].rows
+        assert len({len(row) for row in rows}) == 1
+
+    def test_elsevier_cals_table_is_parsed(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(ELSEVIER_TABLE, encoding="utf-8")
+        tables = tables_from_elsevier_xml(path)
+        assert len(tables) == 1
+        assert tables[0].number == "1"
+        assert tables[0].rows[1] == ["34.8", "0.25"]
+        assert "70" in tables[0].footnotes
+
+    def test_dispatcher_routes_by_provider(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(ELSEVIER_TABLE, encoding="utf-8")
+        assert len(extract_tables(path, "elsevier", tmp_path)) == 1
+        # An Elsevier response carrying JATS instead of ce: markup still works.
+        jats = tmp_path / "jats.xml"
+        jats.write_text(JATS_TABLE, encoding="utf-8")
+        assert len(extract_tables(jats, "elsevier", tmp_path)) == 1
+
+    def test_as_text_renders_a_pipe_table(self, tmp_path):
+        path = tmp_path / "paper.xml"
+        path.write_text(ELSEVIER_TABLE, encoding="utf-8")
+        text = tables_from_elsevier_xml(path)[0].as_text()
+        assert "Concentration | Transference number" in text
+
+    def test_missing_file_is_reported_not_raised(self, tmp_path):
+        assert extract_tables(tmp_path / "nope.xml", "springer", tmp_path) == []
+
+
+# ── Table location in a PDF ────────────────────────────────────────────────
+
+SAMPLE_PDF = "wiley_LMB_xml/10.1002-bte2.20240002.pdf"
+
+
+class TestTableExtractionFromPdf:
+    @pytest.fixture
+    def tables(self, tmp_path):
+        pytest.importorskip("pymupdf")
+        import pathlib
+        if not pathlib.Path(SAMPLE_PDF).is_file():
+            pytest.skip(f"sample PDF not available: {SAMPLE_PDF}")
+        return tables_from_pdf(SAMPLE_PDF, tmp_path)
+
+    def test_the_real_table_is_found_and_rendered(self, tables):
+        assert len(tables) == 1
+        table = tables[0]
+        assert table.number == "1"
+        assert table.page == 4
+        assert table.image_path.exists()
+        assert table.image_path.stat().st_size > 1000
+
+    def test_caption_and_footnotes_come_with_it(self, tables):
+        assert "Physicochemical properties" in tables[0].caption
+        assert "20°C" in tables[0].footnotes
+
+    def test_an_in_text_mention_is_not_mistaken_for_a_table(self, tables):
+        # Page 3 has "Table 1 provides an overview ..." in running prose; only
+        # the real table on page 4 must be picked up.
+        assert [t.page for t in tables] == [4]
+
+
+# ── Choosing a reader ──────────────────────────────────────────────────────
+
+class TestReaderChoice:
+    def test_auto_prefers_the_image_when_there_is_one(self, tmp_path):
+        table = TableSource(number="1", label="Table 1", image_path=tmp_path / "t.png")
+        assert _choose_method(table, "auto") == "vlm"
+
+    def test_auto_uses_markup_when_there_is_no_image(self):
+        table = TableSource(number="1", label="Table 1", rows=[["a", "b"]])
+        assert _choose_method(table, "auto") == "text"
+
+    def test_forcing_a_reader_falls_back_when_its_input_is_missing(self, tmp_path):
+        assert _choose_method(TableSource(number="1", label="T", rows=[["a"]]), "vlm") == "text"
+        image_only = TableSource(number="1", label="T", image_path=tmp_path / "t.png")
+        assert _choose_method(image_only, "text") == "vlm"
+
+    def test_a_table_with_neither_is_skipped(self):
+        assert _choose_method(TableSource(number="1", label="T"), "auto") is None
+
+
+# ── Record normalisation ───────────────────────────────────────────────────
+
+def _records(rows, shared=None, warnings=None):
+    provenance = {"kind": "table", "label": "Table 3", "number": "3",
+                  "caption": "c", "page": 11, "source_kind": "pdf",
+                  "image": "Table3_p11.png", "warnings": []}
+    parsed = {"shared": shared or {}, "rows": rows, "warnings": warnings or []}
+    return normalize_records(parsed, provenance, method="table-vlm", model="openai/gpt-4o")
+
+
+class TestRecordNormalisation:
+    def test_a_row_yields_one_record_per_measured_column(self):
+        result = _records([{
+            "label": "3D LLZO nanofibers",
+            "measurements": [
+                {"property_fom": "ionic_conductivity", "value": "3.2 × 10−4", "unit": "S cm−1"},
+                {"property_fom": "transference_number", "value": 0.33},
+            ]}])
+        assert len(result["rows"]) == 1
+        measurements = result["rows"][0]["measurements"]
+        assert [m["property_fom"] for m in measurements] == [
+            "ionic_conductivity", "transference_number"]
+        assert measurements[0]["value"] == pytest.approx(0.00032)
+        assert measurements[0]["canonical_unit"] == "S/cm"
+
+    def test_rows_inherit_the_shared_electrolyte(self):
+        result = _records(
+            [{"label": "LLZO", "measurements": [
+                {"property_fom": "ionic_conductivity", "value": 1e-4, "unit": "S/cm"}]}],
+            shared={"electrolyte": {"solvents": [{"name": "PEO"}],
+                                    "salts": [{"name": "LiTFSI"}], "additives": []}},
+        )
+        row = result["rows"][0]
+        assert [s["name"] for s in row["electrolyte"]["solvents"]] == ["PEO"]
+        assert "solvents" in row["inherited"]
+
+    def test_a_row_with_no_readable_number_is_dropped(self):
+        result = _records([
+            {"label": "no data", "measurements": [{"property_fom": "ionic_conductivity",
+                                                   "value": "—"}]},
+            {"label": "real", "measurements": [{"property_fom": "ionic_conductivity",
+                                                "value": 1e-4, "unit": "S/cm"}]},
+        ])
+        assert [row["label"] for row in result["rows"]] == ["real"]
+
+    def test_a_number_left_only_in_the_as_stated_text_is_recovered(self):
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "ionic_conductivity", "value": None,
+             "unit": "S/cm", "value_as_stated": "1.07 × 10−5"}]}])
+        assert result["rows"][0]["measurements"][0]["value"] == pytest.approx(1.07e-5)
+
+    def test_bounds_become_qualifiers(self):
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "voltage", "value": 250, "unit": "V", "value_as_stated": ">250"},
+            {"property_fom": "voltage", "value": 0.01, "unit": "V", "value_as_stated": "<0.01"},
+        ]}])
+        assert [m["qualifier"] for m in result["rows"][0]["measurements"]] == [
+            "minimum", "maximum"]
+
+    def test_stated_qualifiers_are_kept(self):
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "ionic_conductivity", "value": 1e-6, "unit": "S/cm",
+             "qualifier": "initial"}]}])
+        assert result["rows"][0]["measurements"][0]["qualifier"] == "initial"
+
+    def test_measurements_inherit_the_rows_conditions(self):
+        result = _records([{
+            "label": "x", "conditions": {"temperature": {"value": 70, "unit": "°C"}},
+            "measurements": [{"property_fom": "ionic_conductivity", "value": 2.1e-4,
+                              "unit": "S/cm"}]}])
+        conditions = result["rows"][0]["measurements"][0]["conditions"]
+        assert conditions["temperature"] == {"value": 70.0, "unit": "°C"}
+
+
+class TestCellIdentity:
+    """Rows must not collapse into one cell when the model omits composition."""
+
+    def test_a_bare_label_becomes_the_rows_material(self):
+        result = _records([
+            {"label": name, "measurements": [
+                {"property_fom": "viscosity", "value": value, "unit": "mPa·s"}]}
+            for name, value in [("DOL", 0.59), ("DME", 0.48), ("PEGDME", 5.49)]
+        ])
+        from libs.kg.ontology import cell_hash
+        assert {cell_hash(row) for row in result["rows"]} .__len__() == 3
+        assert all(row["cell_from_label"] for row in result["rows"])
+        assert [row["cell_components"]["other"][0]["name"] for row in result["rows"]] == [
+            "DOL", "DME", "PEGDME"]
+
+    def test_a_stated_composition_is_left_alone(self):
+        result = _records([{
+            "label": "3D LLZO nanofibers",
+            "electrolyte": {"solvents": [{"name": "PEO"}], "salts": [{"name": "LiTFSI"}],
+                            "additives": []},
+            "measurements": [{"property_fom": "ionic_conductivity", "value": 1e-4,
+                              "unit": "S/cm"}]}])
+        row = result["rows"][0]
+        assert row["cell_from_label"] is False
+        assert row["cell_components"]["other"] == []
+
+    def test_unrelated_solvents_get_their_own_graph_nodes(self):
+        doc = {"doi": "10.1/x", "provider": "wiley", "title": "T",
+               "text_extraction": [], "graph_digitization": {},
+               "table_extraction": [_records([
+                   {"label": name, "measurements": [
+                       {"property_fom": "boiling_point", "value": value, "unit": "°C"}]}
+                   for name, value in [("DOL", 78), ("DME", 84), ("PEGDME", 250)]])]}
+        g = build_paper_graph(doc)
+        assert len(list(g.subjects(RDF.type, ALIME.Cell))) == 3
+        assert len(list(g.subjects(RDF.type, ALIME.Measurement))) == 3
+
+
+class TestCitationAttribution:
+    """A review's comparison table reports other groups' results."""
+
+    def test_a_superscript_marker_on_one_value_is_that_values_citation(self):
+        result = _records([{"label": "DOL", "measurements": [
+            {"property_fom": "boiling_point", "value": 78, "unit": "°C",
+             "value_as_stated": "78\u00b2\u00b9", "cited_reference": "21"},
+            {"property_fom": "viscosity", "value": 0.59, "unit": "mPa·s",
+             "value_as_stated": "0.59\u1d9c,26", "cited_reference": "26"},
+        ]}])
+        row = result["rows"][0]
+        assert [m["cited_reference"] for m in row["measurements"]] == ["21", "26"]
+        # The row is quoting even though the table has no reference column.
+        assert row["is_this_work"] is False
+        assert row["cited_reference"] == "21, 26"
+
+    def test_a_citation_forces_is_this_work_false(self):
+        result = _records([{"label": "x", "cited_reference": "[104]",
+                            "measurements": [{"property_fom": "ionic_conductivity",
+                                              "value": 1e-4, "unit": "S/cm"}]}])
+        row = result["rows"][0]
+        assert row["cited_reference"] == "[104]"
+        assert row["is_this_work"] is False
+
+    def test_a_missing_citation_is_recovered_from_the_row_text(self):
+        result = _records([{"label": "3D LLZO [105a]", "is_this_work": False,
+                            "measurements": [{"property_fom": "ionic_conductivity",
+                                              "value": 1e-4, "unit": "S/cm"}]}])
+        assert result["rows"][0]["cited_reference"] == "[105a]"
+
+    def test_the_papers_own_result_stays_attributed_to_it(self):
+        result = _records([{"label": "x", "is_this_work": True,
+                            "measurements": [{"property_fom": "ionic_conductivity",
+                                              "value": 1e-4, "unit": "S/cm"}]}])
+        assert result["rows"][0]["is_this_work"] is True
+        assert result["rows"][0]["cited_reference"] is None
+
+    def test_quoted_rows_are_summarised_in_the_warnings(self):
+        result = _records([
+            {"label": "a", "cited_reference": "[1]",
+             "measurements": [{"property_fom": "ionic_conductivity", "value": 1e-4,
+                               "unit": "S/cm"}]},
+            {"label": "b", "is_this_work": True,
+             "measurements": [{"property_fom": "ionic_conductivity", "value": 2e-4,
+                               "unit": "S/cm"}]},
+        ])
+        assert any("credited to other papers" in w for w in result["warnings"])
+
+
+# ── Plausibility ───────────────────────────────────────────────────────────
+
+class TestPlausibility:
+    def test_a_dropped_exponent_is_flagged(self):
+        # Table 3 of Adv. Sci. 2023, 10, 2201718 really does print 1.12 S/cm.
+        warnings = validate_measurement({
+            "property_fom": "ionic_conductivity", "value": 1.12, "unit": "S/cm",
+            "canonical_value": 1.12, "canonical_unit": "S/cm", "value_as_stated": "1.12"})
+        assert len(warnings) == 1
+        assert "outside the plausible range" in warnings[0]
+
+    def test_a_normal_value_passes(self):
+        assert validate_measurement({
+            "property_fom": "ionic_conductivity", "value": 3.2e-4, "unit": "S/cm",
+            "canonical_value": 3.2e-4, "canonical_unit": "S/cm"}) == []
+
+    def test_a_transference_number_above_one_is_flagged(self):
+        warnings = validate_measurement({
+            "property_fom": "transference_number", "value": 1.4, "unit": None,
+            "canonical_value": 1.4, "canonical_unit": ""})
+        assert warnings and "plausible range" in warnings[0]
+
+    def test_a_missing_unit_is_flagged_for_a_dimensional_property(self):
+        warnings = validate_measurement({
+            "property_fom": "ionic_conductivity", "value": 3.2e-4, "unit": None,
+            "canonical_value": None, "canonical_unit": None})
+        assert any("without a unit" in w for w in warnings)
+
+    def test_an_unknown_property_is_not_second_guessed(self):
+        assert validate_measurement({
+            "property_fom": "other", "value": 1e9, "unit": "blobs",
+            "canonical_value": None, "canonical_unit": None}) == []
+
+
+# ── In-text statements ─────────────────────────────────────────────────────
+
+PARAGRAPH = (
+    "Lin et al. developed a modified silyl-terminated polyether-based polymer "
+    "electrolyte with a 3D network structure, and achieved an improved ionic "
+    "conductivity of 3.6 × 10−4 S cm−1. Consequently, the composite exhibited an "
+    "ionic conductivity of 1.07 × 10−5 S cm−1 at 30 °C and a high Li+ transference "
+    "number of 0.56. The cells were assembled in an argon-filled glovebox at 25 °C "
+    "using Celgard 2400 separators. Understanding the mechanisms for the fast ionic "
+    "conduction is extremely important."
+)
+
+
+class TestStatementHarvest:
+    def test_sentences_stating_a_value_are_kept(self):
+        harvested = harvest([PARAGRAPH])
+        assert any("3.6 × 10−4" in s for s in harvested)
+        assert any("transference" in s for s in harvested)
+
+    def test_assembly_and_prose_sentences_are_rejected(self):
+        harvested = harvest([PARAGRAPH])
+        assert not any("glovebox" in s for s in harvested)
+        assert not any("Understanding the mechanisms" in s for s in harvested)
+
+    def test_a_condition_unit_alone_does_not_qualify(self):
+        assert statement_score("The cell was cycled at 25 °C for 100 h.") == 0
+
+    def test_a_sentence_with_two_properties_scores_higher(self):
+        two = ("the composite exhibited an ionic conductivity of 1.07 × 10−5 S cm−1 "
+               "at 30 °C and a high Li+ transference number of 0.56")
+        one = "the ionic conductivity reached 3.6 × 10−4 S cm−1"
+        assert statement_score(two) > statement_score(one)
+
+    def test_the_budget_keeps_the_richest_sentences(self):
+        harvested = harvest([PARAGRAPH], max_statements=1)
+        assert len(harvested) == 1
+        assert "transference" in harvested[0]
+
+    def test_no_candidates_gives_an_empty_list(self):
+        assert harvest(["This paragraph states no measured value at all."]) == []
+
+
+# ── Knowledge graph ────────────────────────────────────────────────────────
+
+def _series(label="PEO/LiTFSI + LLZO"):
+    return {
+        "label": label, "panel": "main", "inherited": [],
+        "battery_chemistry": ["lithium-metal"], "battery_chemistry_as_stated": ["Li metal"],
+        "cell_components": {"cathode": None, "anode": None, "binder": None,
+                            "separator": None, "current_collector": None,
+                            "counter_or_reference_electrode": None,
+                            "other": [{"name": "LLZO", "form": "nanofiber"}]},
+        "electrolyte": {"solvents": [{"name": "PEO", "amount": 1.0, "unit": "v:v"}],
+                        "salts": [{"name": "LiTFSI", "concentration": None, "unit": None}],
+                        "additives": []},
+        "conditions": {"C_rate": None, "current_density": None,
+                       "voltage_range": None, "temperature": None},
+        "data_points": [{"x": 1, "y": 150}, {"x": 100, "y": 120}],
+        "property_fom": ["specific_capacity"], "x_quantity": "cycle_number",
+    }
+
+
+def _document(with_figure=True, with_table=True):
+    doc = {"doi": "10.1002/advs.202201718", "provider": "wiley", "title": "Ionic Conduction",
+           "text_extraction": [], "graph_digitization": {}}
+    if with_figure:
+        doc["graph_digitization"] = {"Figure8": {
+            "schema_version": 5, "method": "vlm", "source": "Figure8.png",
+            "target_panels": ["b"],
+            "shared": {"battery_chemistry": [], "battery_chemistry_as_stated": [],
+                       "cell_components": {"other": []},
+                       "electrolyte": {"solvents": [], "salts": [], "additives": []},
+                       "conditions": {}},
+            "panels": {"main": {"y_label": "Capacity", "y_unit": "mAh/g", "x_label": "Cycle",
+                                "x_unit": "", "property_fom": ["specific_capacity"],
+                                "property_fom_as_stated": ["Capacity"],
+                                "x_quantity": "cycle_number"}},
+            "series": [_series()], "warnings": []}}
+    if with_table:
+        doc["table_extraction"] = [_records([{
+            "label": "3D LLZO nanofibers",
+            "cell_components": {"other": [{"name": "LLZO", "form": "nanofiber"}]},
+            "cited_reference": "[104]", "is_this_work": False,
+            "measurements": [
+                {"property_fom": "ionic_conductivity", "value": "3.2 × 10−4",
+                 "unit": "S cm−1", "value_as_stated": "3.2 × 10−4",
+                 "conditions": {"temperature": {"value": 30, "unit": "°C"}}},
+                {"property_fom": "transference_number", "value": 0.33}],
+        }], shared={"battery_chemistry": ["lithium-metal"],
+                    "electrolyte": {"solvents": [{"name": "PEO"}],
+                                    "salts": [{"name": "LiTFSI"}], "additives": []}})]
+    return doc
+
+
+class TestKnowledgeGraph:
+    def test_a_measurement_carries_its_value_directly(self):
+        g = build_paper_graph(_document(with_figure=False))
+        measurements = list(g.subjects(RDF.type, ALIME.Measurement))
+        assert len(measurements) == 2
+        conductivity = next(
+            m for m in measurements
+            if (m, ALIME.measuresProperty, None) in g
+            and any("ionic_conductivity" in str(o)
+                    for o in g.objects(m, ALIME.measuresProperty)))
+        assert g.value(conductivity, ALIME.value).toPython() == pytest.approx(0.00032)
+        assert str(g.value(conductivity, ALIME.unitLabel)) == "S/cm"
+        assert g.value(conductivity, ALIME.canonicalValue).toPython() == pytest.approx(0.00032)
+        assert str(g.value(conductivity, ALIME.canonicalUnit)) == "S/cm"
+
+    def test_the_value_survives_without_an_x_axis(self):
+        """The reason a row is not modelled as a one-point series."""
+        g = build_paper_graph(_document(with_figure=False))
+        values = [o.toPython() for _s, o in g.subject_objects(ALIME.value)]
+        assert pytest.approx(0.00032) in values
+        assert 0.33 in values
+
+    def test_a_table_row_and_a_curve_of_the_same_cell_merge(self):
+        g = build_paper_graph(_document())
+        cells = list(g.subjects(RDF.type, ALIME.Cell))
+        assert len(cells) == 1
+        sources = {str(o) for o in g.objects(cells[0], ALIME.extractionSource)}
+        assert sources == {"figure", "table"}
+        assert len(list(g.objects(cells[0], ALIME.hasMeasurement))) == 2
+        assert len(list(g.subjects(ALIME.testedCell, cells[0]))) == 1
+
+    def test_the_table_node_records_its_provenance(self):
+        g = build_paper_graph(_document(with_figure=False))
+        tables = list(g.subjects(RDF.type, ALIME.Table))
+        assert len(tables) == 1
+        assert str(g.value(tables[0], ALIME.tableNumber)) == "3"
+        assert str(g.value(tables[0], ALIME.imageFile)) == "Table3_p11.png"
+
+    def test_a_quoted_row_is_not_attributed_to_this_paper(self):
+        g = build_paper_graph(_document(with_figure=False))
+        measurement = next(iter(g.subjects(RDF.type, ALIME.Measurement)))
+        assert str(g.value(measurement, ALIME.citedReference)) == "[104]"
+        assert g.value(measurement, ALIME.isThisWork).toPython() is False
+
+    def test_measurement_conditions_become_a_protocol(self):
+        g = build_paper_graph(_document(with_figure=False))
+        protocols = list(g.subjects(RDF.type, ALIME.TestProtocol))
+        assert protocols
+        assert any((None, ALIME.underProtocol, p) in g for p in protocols)
+
+    def test_a_document_without_records_is_unchanged(self):
+        """The default --sources figures must produce exactly what it did before."""
+        with_records = build_paper_graph(_document())
+        without = build_paper_graph(_document(with_table=False))
+        assert len(list(without.subjects(RDF.type, ALIME.Measurement))) == 0
+        assert len(list(without.subjects(RDF.type, ALIME.Table))) == 0
+        assert len(without) < len(with_records)
+
+    def test_a_malformed_record_set_is_a_warning_not_a_crash(self):
+        doc = _document(with_figure=False)
+        doc["table_extraction"] = ["not a dict", {"rows": "not a list"}, None]
+        graph = build_paper_graph(doc)
+        assert len(list(graph.subjects(RDF.type, ALIME.Measurement))) == 0
+
+    def test_the_graph_conforms_to_the_shapes(self):
+        pyshacl = pytest.importorskip("pyshacl")
+        from libs.kg import validate_graph
+
+        report = validate_graph(build_paper_graph(_document()))
+        violations = [r for r in report.get("results", [])
+                      if r.get("severity", "").endswith("Violation")]
+        assert not violations, json.dumps(violations, indent=2)[:2000]

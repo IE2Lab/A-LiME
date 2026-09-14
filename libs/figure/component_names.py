@@ -265,6 +265,64 @@ _UNIT_LOOKUP["M"] = "M"
 _NUMBER = r"\d+(?:[.,]\d+)?"
 _RATIO_RE = re.compile(rf"^\s*({_NUMBER}(?:\s*[:/]\s*{_NUMBER})+)\s*(.*)$")
 _VALUE_RE = re.compile(rf"^\s*(~|≈|ca\.?|about)?\s*({_NUMBER})\s*(.*)$", re.IGNORECASE)
+
+# Scientific notation, which is how every conductivity, diffusivity and
+# leakage current in the literature is written. Without this, ``_VALUE_RE``
+# reads "1.12 × 10−4" as the value 1.12 with "× 10−4" mistaken for a unit,
+# putting the number four orders of magnitude out.
+_SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", "0123456789+-")
+_APPROX = r"(?:[~≈∼≃]|ca\.?|about|approx\.?|[<>]|[≤≥⩽⩾])?"
+_SCI_RE = re.compile(
+    rf"^\s*{_APPROX}\s*"
+    # "1.12 × 10-4", "1.12e-4", "3E-4" ... mantissa times a power of ten
+    rf"(?:(?P<mant>{_NUMBER})\s*(?:[×x✕*·]\s*10|[eE])\s*(?:\^|\*\*)?\s*(?P<exp>[-+]?\d+)"
+    # "10-6" on its own. The sign is required so "10 20" is not read as 1e20.
+    r"|10\s*(?:\^|\*\*)?\s*(?P<bare_exp>[-+]\d+))"
+    r"(?P<rest>.*)$",
+    re.IGNORECASE,
+)
+
+
+def parse_scientific(text) -> tuple[float, str] | None:
+    """``"1.12 × 10⁻⁴ S cm⁻¹"`` -> ``(0.000112, "S cm-1")``; ``None`` if not scientific.
+
+    Returns the full value (mantissa applied to the exponent) and whatever
+    followed it, so the caller can read a unit off the remainder. Superscript
+    digits, unicode minus signs, ``e``/``E`` and ``× 10^`` spellings all work,
+    as does a bare power of ten ("10−6").
+    """
+    if not isinstance(text, str):
+        return None
+    normalised = text.translate(_SUPERSCRIPTS).translate(_MINUS)
+    match = _SCI_RE.match(normalised)
+    if not match:
+        return None
+    exponent = match.group("exp") or match.group("bare_exp")
+    mantissa = match.group("mant")
+    try:
+        # Composed as a literal rather than multiplied, so 1.12 and -4 give
+        # exactly 0.000112 instead of 0.00011200000000000001.
+        value = float(f"{(mantissa or '1').replace(',', '.')}e{int(exponent)}")
+    except (ValueError, OverflowError):
+        return None
+    return value, (match.group("rest") or "").strip()
+
+
+def _trailing_unit(rest: str, fallback):
+    """Read a unit off the text following a number, else fall back.
+
+    The remainder of a table cell is often "S cm-1 @30 °C (Initial: 10-6)":
+    the unit is the leading token, the rest is commentary. Cutting at the
+    first "@", "(" or "," keeps the unit that a length check alone would
+    reject.
+    """
+    if not isinstance(rest, str):
+        return fallback
+    head = re.split(r"[@(,;]", rest, maxsplit=1)[0].strip(" \t·")
+    if not head:
+        return fallback
+    unit = normalize_unit(head)
+    return unit if unit and len(head) <= 12 else fallback
 _LEADING_CONC_RE = re.compile(
     rf"^\s*({_NUMBER})\s*(M|m|mol\s*/?\s*L(?:-1)?|mol\s*/?\s*kg|wt\.?\s*%|vol\.?\s*%|mM)\s+(.+)$"
 )
@@ -301,6 +359,11 @@ def parse_quantity(value, unit=None) -> tuple[float | str | None, str | None]:
     text = value.strip()
     if not text or text.lower() in {"null", "none", "n/a", "not specified", "unknown"}:
         return None, unit
+
+    scientific = parse_scientific(text)
+    if scientific is not None:
+        number, rest = scientific
+        return number, _trailing_unit(rest, unit)
 
     ratio = _RATIO_RE.match(text)
     if ratio:

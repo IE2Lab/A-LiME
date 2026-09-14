@@ -130,6 +130,21 @@ def series_iri(base: Namespace, figure_number, index: int) -> URIRef:
     return base[f"figure/{_q(figure_number)}/series/{index}"]
 
 
+def table_iri(base: Namespace, table_number) -> URIRef:
+    return base[f"table/{_q(table_number)}"]
+
+
+def measurement_iri(base: Namespace, table_number, row_index, index) -> URIRef:
+    """A measurement's IRI, scoped by where it was read from.
+
+    ``table_number`` is the table it came from, or ``None`` for a value mined
+    out of running prose. Two extraction runs of the same paper keep their
+    own measurements, exactly as they keep their own figures and series.
+    """
+    where = f"table/{_q(table_number)}" if table_number is not None else "statement"
+    return base[f"{where}/row/{int(row_index)}/measurement/{int(index)}"]
+
+
 def extraction_iri(base: Namespace, method, model) -> URIRef:
     digest = hashlib.sha1(f"{method}|{model}".encode("utf-8")).hexdigest()[:8]
     return base[f"extraction/{digest}"]
@@ -231,6 +246,10 @@ _CLASSES = [
     ("Solvent", "ElectrolyteComponent", None), ("Salt", "ElectrolyteComponent", None),
     ("Additive", "ElectrolyteComponent", None),
     ("Chemical", None, "A chemical substance shared across papers, identified by InChIKey/SMILES."),
+    ("Table", None, "A table of a paper that measurement records were read from."),
+    ("Measurement", None,
+     "One value reported for a property of a cell: a table cell or a sentence, "
+     "not a point on a curve."),
     ("TestProtocol", None, "Measurement conditions a series was recorded under."),
     ("Quantity", None, "A numerical value with a unit."),
     ("ExtractionRun", "prov:Activity", "The extraction method and model that produced a figure's data."),
@@ -238,9 +257,11 @@ _CLASSES = [
 
 _OBJECT_PROPERTIES = [
     ("hasFigure", "Paper", "Figure"), ("hasCell", "Paper", "Cell"),
+    ("hasTable", "Paper", "Table"), ("hasMeasurement", "Cell", "Measurement"),
+    ("fromTable", "Measurement", "Table"),
     ("hasPanel", "Figure", "Panel"), ("hasSeries", "Figure", "DataSeries"),
     ("inPanel", "DataSeries", "Panel"), ("testedCell", "DataSeries", "Cell"),
-    ("underProtocol", "DataSeries", "TestProtocol"), ("reportedProtocol", "Cell", "TestProtocol"),
+    ("underProtocol", None, "TestProtocol"), ("reportedProtocol", "Cell", "TestProtocol"),
     ("describesFigure", "Cell", "Figure"), ("hasPoint", "DataSeries", "DataPoint"),
     ("measuresProperty", None, "skos:Concept"), ("againstQuantity", None, "skos:Concept"),
     ("batteryChemistry", "Cell", "skos:Concept"), ("hasComponent", "Cell", "CellComponent"),
@@ -250,13 +271,13 @@ _OBJECT_PROPERTIES = [
     ("chemical", "ElectrolyteComponent", "Chemical"), ("amount", "ElectrolyteComponent", "Quantity"),
     ("cRate", "TestProtocol", "Quantity"), ("currentDensity", "TestProtocol", "Quantity"),
     ("voltageRange", "TestProtocol", "Quantity"), ("temperature", "TestProtocol", "Quantity"),
-    ("unit", "Quantity", "qudt:Unit"),
+    ("unit", None, "qudt:Unit"),
 ]
 
 _DATATYPE_PROPERTIES = [
     ("provider", "Paper", XSD.string), ("sourceFile", "Paper", XSD.string), ("builtAt", "Paper", XSD.dateTime),
     ("figureNumber", "Figure", XSD.string), ("imageFile", "Figure", XSD.string),
-    ("caption", "Figure", XSD.string), ("targetPanel", "Figure", XSD.string), ("warning", None, XSD.string),
+    ("caption", None, XSD.string), ("targetPanel", "Figure", XSD.string), ("warning", None, XSD.string),
     ("panelLabel", "Panel", XSD.string), ("description", "Panel", XSD.string),
     ("xLabel", "Panel", XSD.string), ("xUnit", "Panel", XSD.string),
     ("yLabel", "Panel", XSD.string), ("yUnit", "Panel", XSD.string),
@@ -269,11 +290,19 @@ _DATATYPE_PROPERTIES = [
     ("retention", "DataSeries", XSD.decimal), ("cycleCount", "DataSeries", XSD.decimal),
     ("meanValue", "DataSeries", XSD.decimal),
     ("pointIndex", "DataPoint", XSD.integer), ("x", "DataPoint", XSD.decimal), ("y", "DataPoint", XSD.decimal),
-    ("chemistryAsStated", "Cell", XSD.string), ("extractionSource", "Cell", XSD.string),
+    ("tableNumber", "Table", XSD.string), ("rowIndex", "Measurement", XSD.integer),
+    ("rowLabel", "Measurement", XSD.string), ("qualifier", "Measurement", XSD.string),
+    ("valueAsStated", "Measurement", XSD.string),
+    ("canonicalValue", "Measurement", XSD.decimal),
+    ("canonicalUnit", "Measurement", XSD.string),
+    ("citedReference", "Measurement", XSD.string),
+    ("isThisWork", "Measurement", XSD.boolean),
+    ("statement", "Measurement", XSD.string),
+    ("chemistryAsStated", "Cell", XSD.string), ("extractionSource", None, XSD.string),
     ("cellHash", "Cell", XSD.string), ("role", "CellComponent", XSD.string), ("asStated", None, XSD.string),
     ("smiles", "Chemical", XSD.string), ("inchiKey", "Chemical", XSD.string),
-    ("value", "Quantity", XSD.decimal), ("minValue", "Quantity", XSD.decimal), ("maxValue", "Quantity", XSD.decimal),
-    ("unitLabel", "Quantity", XSD.string),
+    ("value", None, XSD.decimal), ("minValue", "Quantity", XSD.decimal), ("maxValue", "Quantity", XSD.decimal),
+    ("unitLabel", None, XSD.string),
     ("method", "ExtractionRun", XSD.string), ("model", "ExtractionRun", XSD.string),
     ("schemaVersion", "ExtractionRun", XSD.integer),
 ]
