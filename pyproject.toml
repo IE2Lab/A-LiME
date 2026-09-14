@@ -30,6 +30,7 @@ dependencies = [
     "pymupdf>=1.24,<2.0",
     "pytesseract>=0.3.10,<0.4",
     "python-dotenv==1.0.1",
+    "rdflib>=7.0,<8",
     "regex==2024.7.24",
     "requests",
     "scikit-learn>=1.3,<2.0",
@@ -40,6 +41,12 @@ dependencies = [
     "transformers>=4.40.0",
     "wiley-tdm>=1.2,<2.0",
 ]
+
+[project.optional-dependencies]
+# Knowledge-graph extras: InChIKey identity for chemicals (rdkit), SHACL
+# validation (pyshacl), persistent Oxigraph store (oxrdflib).
+# Install with: uv pip install rdkit pyshacl oxrdflib
+kg = ["rdkit", "pyshacl>=0.26", "oxrdflib>=0.4"]
 
 [tool.uv]
 package = false

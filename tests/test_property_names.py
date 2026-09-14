@@ -79,3 +79,15 @@ class TestRefinementByUnit:
     ])
     def test_refined_when_unit_is_more_specific(self, choice, unit, expected):
         assert normalize_property_fom([choice], None, unit)[0] == [expected]
+
+
+class TestDegreeSign:
+    """``_key`` strips "°", which is all that separates °C (temperature) from C (C-rate)."""
+
+    def test_temperature_unit_without_a_label(self):
+        assert normalize_x_quantity(None, "", "°C") == "temperature"
+        assert normalize_x_quantity(None, "", "℃") == "temperature"
+        assert normalize_x_quantity(None, "", "C") == "c_rate"
+
+    def test_bare_degree_is_contact_angle(self):
+        assert normalize_property_fom(None, "θ", "°") == (["contact_angle"], ["θ"])

@@ -98,6 +98,25 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         default_severity="error",
         hint="Unhandled exception during the extraction pipeline.",
     ),
+    "kg_validation": IssueKind(
+        key="kg_validation",
+        label="Knowledge graph SHACL validation reported problems",
+        default_severity="info",
+        important=False,
+        hint="The merged graph breaks a shape in ontology/alime-shapes.ttl (a salt "
+             "without a concentration, a chemical without SMILES, ...). Run "
+             "`python build_knowledge_graph.py --validate` for the list; fixes "
+             "belong on the extraction side, the graph only reports them.",
+    ),
+    "kg_build_failed": IssueKind(
+        key="kg_build_failed",
+        label="Knowledge graph could not be built",
+        default_severity="warning",
+        hint="extracted_data.json was written but its knowledge_graph.ttl was "
+             "not. The JSON is intact; rebuild with "
+             "`python build_knowledge_graph.py <path/to/extracted_data.json>` "
+             "after fixing the cause.",
+    ),
 }
 
 

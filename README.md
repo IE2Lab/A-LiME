@@ -24,6 +24,7 @@
 - **LLM-powered extraction** — Identify cycling figures and mine battery materials, cell metadata, and experimental conditions.
 - **Graph digitization** — Recover numerical series from cycling plots with OpenCV, OCR, and vision models.
 - **Automation-ready** — Run one paper, process searches in bulk, or schedule resilient Prefect workflows.
+- **Knowledge graph** — Every paper's materials, cells, electrolytes, test protocols and performance land in an ontology-backed RDF graph you can query across papers with SPARQL.
 
 ## Supported Publishers
 
@@ -44,7 +45,7 @@ The full pipeline proceeds in 6 steps:
 3. **Preprocess text** — Parse paragraphs, headings, and experimental sections from XML/PDF
 4. **Identify cycling figures** — LLM-based CaptionMiner identifies which figures show cycling performance; ResultMiner extracts battery metadata from text
 5. **Digitize plots** — MatGD graph digitizer extracts numerical (x, y) data series from the identified cycling figure images using OpenCV + OCR
-6. **Extract & merge** — Mine experimental conditions and merge everything into a unified JSON output
+6. **Extract & merge** — Mine experimental conditions and merge everything into a unified JSON output, plus an RDF knowledge graph of the same data (`knowledge_graph.ttl`, see [Knowledge graph](#knowledge-graph-knowledge_graphttl))
 
 ## Installation
 
@@ -368,10 +369,141 @@ Each OCR-digitized figure also produces per-series CSV files
 debug overlay PNG, and a JSON summary. The OCR path extracts no electrolyte
 or condition metadata.
 
+### Knowledge graph (`knowledge_graph.ttl`)
+
+Every extraction also writes `knowledge_graph.ttl` next to `extracted_data.json`:
+the same data as RDF, so that the same material or chemical is **one node
+across papers** and questions like "every lithium-metal cell that used LiTFSI
+in DME with capacity retention above 80 %" become a single SPARQL query
+instead of a script over hundreds of JSON files. It is built offline from the
+JSON (no model call, no network), so the JSON stays the source of truth and the
+graph can always be rebuilt. Disable it with `--no-knowledge-graph`; inline
+the raw data points with `--kg-points` (they are otherwise summarised, see
+below).
+
+```bash
+python build_knowledge_graph.py            # backfill every paper already on disk
+python build_knowledge_graph.py --merge    # ... and merge them into data/alime_kg.ttl
+python build_knowledge_graph.py --query salts       # canned queries: papers, salts, solvents, additives, materials, retention
+python build_knowledge_graph.py --query query.rq    # or any SPARQL SELECT (file or inline)
+python build_knowledge_graph.py --ontology          # regenerate ontology/alime.ttl from the code's vocabularies
+```
+
+What the graph holds (ontology in [`ontology/alime.ttl`](ontology/alime.ttl),
+generated from `libs/kg/ontology.py`):
+
+- `alime:Paper` (`https://doi.org/<doi>`) → `alime:Figure` → `alime:Panel` /
+  `alime:DataSeries`. Figures and series are scoped by extraction (provider,
+  plus the output directory for a rerun), so a paper extracted twice keeps
+  both sets under one paper node, each with its own `alime:ExtractionRun`. A panel says what it plots (`alime:measuresProperty`,
+  `alime:againstQuantity`, SKOS concepts generated from `PROPERTY_FOMS` and
+  `X_QUANTITIES`); a series points at the cell it was measured on
+  (`alime:testedCell`), the conditions (`alime:underProtocol`), which fields it
+  inherited from the figure's `shared` block, and its data file.
+- `alime:Cell` — one node per distinct description (chemistry + components +
+  electrolyte; wording differences do not split a cell), reachable from its
+  paper by `alime:hasCell`. Components are typed
+  by role (`alime:Cathode`, `alime:Binder`, `alime:CurrentCollector`, …) and
+  link to a cross-paper `alime:Material` (`res:material/Ni`) plus a `form`
+  concept (`foam`, `foil`, …). The electrolyte lists `alime:Solvent` /
+  `alime:Salt` / `alime:Additive` entries, each with an `alime:Quantity`
+  (value + QUDT unit where known + the unit string) and a cross-paper
+  `alime:Chemical` keyed on its SMILES (InChIKey when RDKit is installed),
+  linked to PubChem by `skos:exactMatch` when the lookup went through PubChem.
+- Performance as facts, not curves: `pointCount`, x/y extents and, for a
+  capacity-like quantity plotted against cycle number or time,
+  `initialValue`, `finalValue`, `retention` (final / initial) and
+  `cycleCount`; `meanValue` for efficiencies.
+- Provenance: `prov:wasGeneratedBy` → `alime:ExtractionRun` with method,
+  model and `schema_version`; every canonicalised value keeps its raw text in
+  `alime:asStated`; figure warnings are carried over.
+- The legacy `text_extraction` cells become `alime:Cell` nodes tagged
+  `alime:extractionSource "text"`; OCR (MatGD) figures contribute series and
+  points only; pre-schema-4 VLM outputs are normalised on the way in.
+
+Alignment with the community battery ontology (EMMO domain-battery /
+[BattINFO](https://github.com/BIG-MAP/BattINFO)) is declared as
+`rdfs:subClassOf` links from a pinned mapping file
+(`libs/kg/mappings/emmo_battery.json`). EMMO IRIs are UUID-based, so they are
+resolved by label from a local copy of the ontology once:
+`python build_knowledge_graph.py --emmo-ttl battery.ttl electrochemistry.ttl`.
+
+```sparql
+# Lithium-metal cells with LiTFSI, sorted by capacity retention
+SELECT ?doi ?label ?retention WHERE {
+  ?series alime:testedCell ?cell ; alime:retention ?retention ; rdfs:label ?label .
+  ?cell alime:batteryChemistry chem:lithium-metal ;
+        alime:hasElectrolyte/alime:hasSalt/alime:chemical/rdfs:label "LiTFSI" .
+  ?paper alime:hasFigure/alime:hasSeries ?series ; dcterms:identifier ?doi .
+} ORDER BY DESC(?retention)
+```
+
+The usual prefixes (`alime:`, `chem:`, `prop:`, `xq:`, `form:`, `res:`,
+`unit:`, `prov:`, `dcterms:`, `skos:`) are pre-declared for `--query`. The
+scheduled flow rebuilds `data/alime_kg.ttl` after every run that extracted
+something, and records each paper's graph path and size in `data/alime.db`.
+
+#### Asking in plain language
+
+```bash
+python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI, and what retention did they reach?"
+```
+
+The configured text LLM (same backend as the miners: OpenAI-compatible, Ollama
+or a command) is given a summary of the ontology and writes one SPARQL query;
+a query that fails or returns nothing gets one retry with the error. The
+SPARQL is printed above the rows, so check it rather than trust it. The
+backend comes from `.env` (`A_LIME_LLM_BACKEND=ollama`, `A_LIME_LLM_MODEL=...`,
+see above) or from the flags, which win:
+
+```bash
+python build_knowledge_graph.py --ask "..." --llm-backend ollama --llm-model llama3.1
+```
+
+#### Validation, alignment and the optional extras
+
+```bash
+uv pip install rdkit pyshacl oxrdflib      # all optional; see [project.optional-dependencies] kg
+python build_knowledge_graph.py --validate  # SHACL shapes in ontology/alime-shapes.ttl (pyshacl)
+python build_knowledge_graph.py --fetch-emmo   # download EMMO domain modules, pin the alignment
+```
+
+- **RDKit** gives chemicals an InChIKey, so two papers whose SMILES spell the
+  same substance differently still share one node. Without it the SMILES
+  string itself is the key.
+- **pySHACL** runs [`ontology/alime-shapes.ttl`](ontology/alime-shapes.ttl)
+  over the merged corpus: a salt without a concentration, a chemical without
+  SMILES, a series without a label. Violations are a to-do list for the
+  extraction side; the scheduled flow records them as a `kg_validation` issue.
+- **EMMO alignment.** `--fetch-emmo` downloads the EMMO domain-battery and
+  domain-electrochemistry modules (pinned versions in
+  `libs/kg/mappings/emmo_battery.json`) into `ontology/external/` (not
+  committed) and resolves each mapped label to its UUID IRI, which the
+  ontology then declares as `rdfs:subClassOf` (`alime:Cell` ⊂ EMMO
+  `BatteryCell`, `alime:Cathode` ⊂ `PositiveElectrode`, …). No domain module
+  defines an electrolyte-salt class, so `alime:Salt` stays unaligned.
+
+#### Scaling and browsing
+
+```bash
+python build_knowledge_graph.py --merge --store data/alime_kg.oxigraph   # persistent store (oxrdflib)
+python build_knowledge_graph.py --query salts --store data/alime_kg.oxigraph
+python build_knowledge_graph.py --export graphml --out kg.graphml   # Gephi, Cytoscape, yEd
+python build_knowledge_graph.py --export neo4j --out neo4j_import/  # nodes.csv + edges.csv for neo4j-admin import
+```
+
+The Turtle corpus is loaded into memory on every query, which is fine to
+roughly a million triples (thousands of papers). Past that, `--store` (or
+`A_LIME_KG_STORE=...` in `.env`, which the scheduled flow also honours) keeps
+the corpus in an on-disk Oxigraph database that `--query`, `--ask`,
+`--validate` and `--export` read directly. The exports turn the instance data
+(not the ontology) into a property graph: one node per resource with its
+literal properties as attributes, one typed edge per relationship.
+
 ## Known Limitations
 
 - **Multi-panel figures**: Publishers serve composite figures (e.g., Figure 3 with panels a–d). MatGD processes the full image; sub-panel cropping is not yet implemented.
 - **OCR accuracy**: Axis tick labels may be misread on low-resolution images or unusual fonts.
-- **Log scales**: Not currently supported by MatGD.
+- ~~**Log scales**: Not currently supported by MatGD.~~
 - **Wiley figure extraction**: Since Wiley only provides PDFs, figure extraction relies on embedded image extraction from pdfminer.six, which may miss some figures or produce lower quality compared to XML-based pipelines.
 - **Springer image availability**: Some Springer Nature articles may not include downloadable graphic URLs in their TDM XML, limiting figure extraction.

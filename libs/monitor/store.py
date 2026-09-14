@@ -79,6 +79,13 @@ CREATE INDEX IF NOT EXISTS idx_issues_kind ON issues (kind);
 CREATE INDEX IF NOT EXISTS idx_papers_status ON papers (status);
 """
 
+# Columns added after the first release. ``CREATE TABLE IF NOT EXISTS`` leaves
+# an existing database untouched, so each is added on open if missing.
+MIGRATIONS = (
+    ("papers", "kg_path", "TEXT"),        # per-paper knowledge_graph.ttl
+    ("papers", "kg_triples", "INTEGER"),  # its size, a cheap "did it build" signal
+)
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -101,6 +108,8 @@ class PaperRecord:
     attempts: int = 0
     output_path: str | None = None
     last_error: str | None = None
+    kg_path: str | None = None
+    kg_triples: int | None = None
 
 
 class Store:
@@ -126,6 +135,10 @@ class Store:
     def _init_schema(self) -> None:
         with self._connect() as conn:
             conn.executescript(SCHEMA)
+            for table, column, col_type in MIGRATIONS:
+                existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+                if column not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_type}")
 
     # ── Runs ─────────────────────────────────────────────────────────────
 
@@ -152,8 +165,8 @@ class Store:
     def get_paper(self, doi: str) -> PaperRecord | None:
         with self._connect() as conn:
             row = conn.execute(
-                "SELECT doi, title, provider, status, attempts, output_path, last_error "
-                "FROM papers WHERE doi = ?",
+                "SELECT doi, title, provider, status, attempts, output_path, last_error, "
+                "kg_path, kg_triples FROM papers WHERE doi = ?",
                 (doi,),
             ).fetchone()
         if row is None:
@@ -166,6 +179,8 @@ class Store:
             attempts=row["attempts"] or 0,
             output_path=row["output_path"],
             last_error=row["last_error"],
+            kg_path=row["kg_path"],
+            kg_triples=row["kg_triples"],
         )
 
     def is_done(self, doi: str, max_attempts: int = 3) -> bool:
@@ -207,13 +222,19 @@ class Store:
             )
 
     def record_attempt(self, doi: str, status: str, provider=None, title=None,
-                       output_path=None, error=None, run_id=None) -> None:
-        """Record the outcome of one extraction attempt for a DOI."""
+                       output_path=None, error=None, run_id=None,
+                       kg_path=None, kg_triples=None) -> None:
+        """Record the outcome of one extraction attempt for a DOI.
+
+        ``kg_path`` / ``kg_triples`` describe the paper's knowledge graph when
+        one was written; they are kept from an earlier attempt when omitted.
+        """
         with self._connect() as conn:
             conn.execute(
                 "INSERT INTO papers (doi, title, provider, status, output_path, "
-                "first_seen_at, last_attempt_at, attempts, last_error, run_id) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?) "
+                "first_seen_at, last_attempt_at, attempts, last_error, run_id, "
+                "kg_path, kg_triples) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?) "
                 "ON CONFLICT(doi) DO UPDATE SET "
                 "  status = excluded.status, "
                 "  title = COALESCE(excluded.title, papers.title), "
@@ -222,9 +243,11 @@ class Store:
                 "  last_attempt_at = excluded.last_attempt_at, "
                 "  attempts = papers.attempts + 1, "
                 "  last_error = excluded.last_error, "
-                "  run_id = excluded.run_id",
+                "  run_id = excluded.run_id, "
+                "  kg_path = COALESCE(excluded.kg_path, papers.kg_path), "
+                "  kg_triples = COALESCE(excluded.kg_triples, papers.kg_triples)",
                 (doi, title, provider, status, output_path, _now(), _now(),
-                 error, run_id),
+                 error, run_id, kg_path, kg_triples),
             )
 
     def counts_by_status(self) -> dict[str, int]:

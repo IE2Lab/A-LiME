@@ -1,0 +1,592 @@
+"""Turn one ``extracted_data.json`` into an RDF graph.
+
+The JSON stays the source of truth; this module is a second serialisation
+of it with stable, shareable identities (see ``libs.kg.ontology``). It
+understands three figure layouts:
+
+* ``schema_version`` >= 4 (the per-series VLM schema): panels, series, a
+  cell and protocol per series.
+* Older VLM output (figure-level ``metadata`` + ``axes``): mapped through
+  ``normalize_vlm_result`` first, exactly as the digitizer would today.
+* MatGD/OCR output (``x_axis``/``y_axis`` + ``points``): series and
+  points only; no cell is described.
+
+The legacy ``text_extraction`` block (the ``cell`` list from the text
+miners) becomes additional ``alime:Cell`` nodes tagged
+``alime:extractionSource "text"``, linked to their figure.
+
+Nothing here calls a model or the network. A failure to interpret one
+block is recorded as a warning on the graph, never raised, so a strange
+JSON still yields the parts that could be read.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib.namespace import DCTERMS, PROV, RDF, RDFS, SKOS, XSD
+
+from libs.figure.component_names import CONDITION_PARSERS, normalize_component
+from libs.figure.property_names import normalize_property_fom, normalize_x_quantity
+from libs.kg.metrics import numeric_points, series_metrics
+from libs.kg.ontology import (
+    ALIME, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES, ELECTROLYTE_PROPERTIES,
+    FORM, PROP, PUBCHEM, XQ, bind_prefixes, cell_hash, cell_iri, chemical_iri,
+    concept_iri, doi_safe, extraction_iri, figure_iri, inchikey, material_iri,
+    panel_iri, paper_base, paper_iri, series_iri, unit_iri,
+)
+
+KG_FILENAME = "knowledge_graph.ttl"
+ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives")
+_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount"}
+_PROTOCOL_PROPERTIES = {
+    "C_rate": "cRate", "current_density": "currentDensity",
+    "voltage_range": "voltageRange", "temperature": "temperature",
+}
+_TEXT_COMPONENT_FIELDS = {
+    "name_cathode": "cathode", "name_anode": "anode", "name_separator": "separator",
+    "name_current_collector": "current_collector", "name_interlayer": "interlayer",
+}
+_CELL_KEYS = ("battery_chemistry", "cell_components", "electrolyte")
+_FIGURE_KEY_RE = re.compile(r"^\s*(?:figure|fig\.?)\s*", re.IGNORECASE)
+
+
+def _lit(value):
+    if isinstance(value, bool):
+        return Literal(value)
+    if isinstance(value, int):
+        return Literal(value)
+    if isinstance(value, float):
+        return Literal(value, datatype=XSD.decimal)
+    return Literal(str(value))
+
+
+def _number(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.replace(",", "").strip())
+        except ValueError:
+            return None
+    return None
+
+
+class PaperGraphBuilder:
+    """Stateful helper: one instance builds the graph for one paper."""
+
+    def __init__(self, extracted: dict, paper_dir=None, include_points: bool = False):
+        self.extracted = extracted if isinstance(extracted, dict) else {}
+        self.paper_dir = Path(paper_dir) if paper_dir is not None else None
+        self.include_points = include_points
+        self.g = bind_prefixes(Graph())
+        identifier = self.extracted.get("doi") or (self.paper_dir.name if self.paper_dir else "unknown")
+        self.identifier = str(identifier)
+        self.paper = paper_iri(self.identifier)
+        self.base = paper_base(self.identifier)
+        # Figures, panels, series and extraction runs are scoped by *extraction*
+        # (provider, plus the output directory when it is not the plain DOI),
+        # so a paper extracted twice -- a local PDF and the OpenAlex copy, or a
+        # rerun with another model -- keeps both sets under one paper node
+        # instead of colliding. Cells stay paper-scoped: identical descriptions
+        # from two runs are the same cell.
+        provider = str(self.extracted.get("provider") or "unknown")
+        slot = provider
+        if self.paper_dir is not None and self.paper_dir.name != doi_safe(self.identifier):
+            slot = f"{provider}/{self.paper_dir.name}"
+        self.scope = Namespace(self.base[slot.strip("/") + "/"])
+        self.warnings: list[str] = []
+        self._cells: set[URIRef] = set()
+        self._runs: set[URIRef] = set()
+        self._figures: set[URIRef] = set()
+        self._captions = self._load_captions()
+
+    # ── Entry point ─────────────────────────────────────────────────────
+
+    def build(self) -> Graph:
+        g = self.g
+        g.add((self.paper, RDF.type, ALIME.Paper))
+        g.add((self.paper, DCTERMS.identifier, Literal(self.identifier)))
+        title = self.extracted.get("title")
+        if isinstance(title, str) and title.strip() and title.strip() != "N/A":
+            g.add((self.paper, DCTERMS.title, Literal(title.strip())))
+            g.add((self.paper, RDFS.label, Literal(title.strip())))
+        else:
+            g.add((self.paper, RDFS.label, Literal(self.identifier)))
+        provider = self.extracted.get("provider")
+        if provider:
+            g.add((self.paper, ALIME.provider, Literal(str(provider))))
+        g.add((self.paper, ALIME.sourceFile, Literal("extracted_data.json")))
+        g.add((self.paper, ALIME.builtAt, Literal(
+            datetime.now(timezone.utc).isoformat(timespec="seconds"), datatype=XSD.dateTime)))
+
+        digitization = self.extracted.get("graph_digitization")
+        if isinstance(digitization, dict):
+            for key, entry in digitization.items():
+                try:
+                    self._add_figure(key, entry)
+                except Exception as e:  # keep the rest of the paper
+                    self.warnings.append(f"{key}: could not be interpreted ({e})")
+        try:
+            self._add_text_extraction(self.extracted.get("text_extraction"))
+        except Exception as e:
+            self.warnings.append(f"text_extraction: could not be interpreted ({e})")
+
+        for warning in self.warnings:
+            g.add((self.paper, ALIME.warning, Literal(warning)))
+        return g
+
+    # ── Figures ─────────────────────────────────────────────────────────
+
+    def _figure_node(self, number) -> URIRef:
+        fig = figure_iri(self.scope, number)
+        if fig not in self._figures:
+            self._figures.add(fig)
+            self.g.add((self.paper, ALIME.hasFigure, fig))
+            self.g.add((fig, RDF.type, ALIME.Figure))
+            self.g.add((fig, ALIME.figureNumber, Literal(str(number))))
+            self.g.add((fig, RDFS.label, Literal(f"Figure {number}")))
+            caption = self._captions.get(str(number))
+            if caption:
+                self.g.add((fig, ALIME.caption, Literal(caption)))
+        return fig
+
+    def _add_figure(self, key: str, entry) -> None:
+        if not isinstance(entry, dict):
+            return
+        number = _FIGURE_KEY_RE.sub("", str(key)).strip() or str(key)
+        fig = self._figure_node(number)
+        g = self.g
+        if entry.get("source"):
+            g.add((fig, ALIME.imageFile, Literal(str(entry["source"]))))
+        for panel in entry.get("target_panels") or []:
+            if isinstance(panel, str) and panel.strip():
+                g.add((fig, ALIME.targetPanel, Literal(panel.strip())))
+        for warning in entry.get("warnings") or []:
+            g.add((fig, ALIME.warning, Literal(str(warning))))
+
+        method = entry.get("method") or ("ocr" if "x_axis" in entry else "vlm")
+        run = self._extraction_run(method, entry.get("model"), entry.get("schema_version"))
+        g.add((fig, PROV.wasGeneratedBy, run))
+
+        normalized = self._normalize_entry(entry, method)
+        panels = normalized.get("panels") or {}
+        for label, panel in panels.items():
+            self._add_panel(fig, number, label, panel)
+        data_file = self._data_file(number)
+        for index, series in enumerate(normalized.get("series") or []):
+            if isinstance(series, dict):
+                self._add_series(fig, number, index, series, panels, run, data_file)
+
+    def _extraction_run(self, method, model, schema_version) -> URIRef:
+        run = extraction_iri(self.scope, method, model)
+        if run not in self._runs:
+            self._runs.add(run)
+            self.g.add((run, RDF.type, ALIME.ExtractionRun))
+            self.g.add((run, RDF.type, PROV.Activity))
+            self.g.add((run, ALIME.method, Literal(str(method))))
+            if model:
+                self.g.add((run, ALIME.model, Literal(str(model))))
+            if isinstance(schema_version, int):
+                self.g.add((run, ALIME.schemaVersion, Literal(schema_version)))
+        return run
+
+    def _normalize_entry(self, entry: dict, method: str) -> dict:
+        version = entry.get("schema_version")
+        if isinstance(version, int) and version >= 4:
+            return entry
+        series = entry.get("series") or []
+        is_ocr = method == "ocr" or "x_axis" in entry or any(
+            isinstance(s, dict) and "points" in s and "data_points" not in s for s in series)
+        if is_ocr:
+            return self._ocr_layout(entry)
+        # Older VLM layouts: the digitizer's own normaliser maps them.
+        from libs.figure.vlm_digitizer import normalize_vlm_result
+        return normalize_vlm_result(entry)
+
+    @staticmethod
+    def _ocr_layout(entry: dict) -> dict:
+        x_axis = entry.get("x_axis") if isinstance(entry.get("x_axis"), dict) else {}
+        y_axis = entry.get("y_axis") if isinstance(entry.get("y_axis"), dict) else {}
+        panel = {"x_label": x_axis.get("label"), "x_unit": x_axis.get("unit"),
+                 "y_label": y_axis.get("label"), "y_unit": y_axis.get("unit")}
+        series_out = []
+        for raw in entry.get("series") or []:
+            if not isinstance(raw, dict):
+                continue
+            series_out.append({
+                "label": raw.get("label") or "",
+                "panel": "main",
+                "data_points": raw.get("points") or raw.get("data_points") or [],
+            })
+        return {"panels": {"main": panel}, "series": series_out}
+
+    def _data_file(self, number) -> str:
+        candidate = f"digitized_Figure{number}/Figure{number}_vlm.json"
+        if self.paper_dir is not None and (self.paper_dir / candidate).exists():
+            return candidate
+        return "extracted_data.json"
+
+    def _load_captions(self) -> dict[str, str]:
+        if self.paper_dir is None:
+            return {}
+        path = self.paper_dir / "captions.json"
+        if not path.exists():
+            return {}
+        try:
+            with open(path, encoding="utf-8") as f:
+                entries = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return {}
+        captions = {}
+        for entry in entries if isinstance(entries, list) else []:
+            if not isinstance(entry, dict):
+                continue
+            numbers = re.findall(r"\d+", str(entry.get("label", "")))
+            if numbers and entry.get("caption"):
+                captions.setdefault(numbers[0], str(entry["caption"]))
+        return captions
+
+    # ── Panels and series ───────────────────────────────────────────────
+
+    @staticmethod
+    def _panel_concepts(panel: dict) -> tuple[list[str], list[str], str | None]:
+        """``(property_fom, property_fom_as_stated, x_quantity)``, inferred when absent."""
+        fom = panel.get("property_fom")
+        as_stated = panel.get("property_fom_as_stated") or []
+        if not isinstance(fom, list):
+            fom, as_stated = normalize_property_fom(None, panel.get("y_label"), panel.get("y_unit"))
+        xq = panel.get("x_quantity")
+        if not isinstance(xq, str):
+            xq = normalize_x_quantity(None, panel.get("x_label"), panel.get("x_unit"))
+        return list(fom), list(as_stated), xq
+
+    def _add_panel(self, fig, number, label, panel) -> None:
+        if not isinstance(panel, dict):
+            return
+        node = panel_iri(self.scope, number, label)
+        g = self.g
+        g.add((fig, ALIME.hasPanel, node))
+        g.add((node, RDF.type, ALIME.Panel))
+        g.add((node, ALIME.panelLabel, Literal(str(label))))
+        g.add((node, RDFS.label, Literal(f"Figure {number} panel {label}")))
+        for key, prop in (("description", ALIME.description), ("x_label", ALIME.xLabel),
+                          ("x_unit", ALIME.xUnit), ("y_label", ALIME.yLabel), ("y_unit", ALIME.yUnit)):
+            if panel.get(key):
+                g.add((node, prop, Literal(str(panel[key]))))
+        fom, as_stated, xq = self._panel_concepts(panel)
+        for concept in fom:
+            g.add((node, ALIME.measuresProperty, concept_iri(PROP, concept)))
+        for stated in as_stated:
+            g.add((node, ALIME.propertyAsStated, Literal(str(stated))))
+        if xq:
+            g.add((node, ALIME.againstQuantity, concept_iri(XQ, xq)))
+
+    def _add_series(self, fig, number, index, series, panels, run, data_file) -> None:
+        g = self.g
+        node = series_iri(self.scope, number, index)
+        g.add((fig, ALIME.hasSeries, node))
+        g.add((node, RDF.type, ALIME.DataSeries))
+        g.add((node, ALIME.seriesIndex, Literal(index)))
+        g.add((node, RDFS.label, Literal(str(series.get("label") or f"series {index}"))))
+        g.add((node, PROV.wasGeneratedBy, run))
+        g.add((node, ALIME.dataFile, Literal(data_file)))
+
+        panel_label = series.get("panel")
+        panel = panels.get(panel_label) if panel_label is not None else None
+        if panel_label is not None and isinstance(panel, dict):
+            g.add((node, ALIME.inPanel, panel_iri(self.scope, number, panel_label)))
+        fom = series.get("property_fom")
+        xq = series.get("x_quantity")
+        if isinstance(panel, dict) and (not isinstance(fom, list) or not isinstance(xq, str)):
+            panel_fom, _, panel_xq = self._panel_concepts(panel)
+            fom = fom if isinstance(fom, list) else panel_fom
+            xq = xq if isinstance(xq, str) else panel_xq
+        fom = _narrow_property(series.get("label"), fom if isinstance(fom, list) else [])
+        for concept in fom:
+            g.add((node, ALIME.measuresProperty, concept_iri(PROP, concept)))
+        if isinstance(xq, str):
+            g.add((node, ALIME.againstQuantity, concept_iri(XQ, xq)))
+
+        if any(series.get(key) for key in _CELL_KEYS):
+            g.add((node, ALIME.testedCell, self._cell(series)))
+        protocol = URIRef(f"{node}/protocol")
+        if self._protocol(protocol, series.get("conditions")):
+            g.add((node, ALIME.underProtocol, protocol))
+        for field in series.get("inherited") or []:
+            g.add((node, ALIME.inheritedFromShared, Literal(str(field))))
+
+        points = numeric_points(series.get("data_points"))
+        for name, value in series_metrics(points, xq, fom).items():
+            g.add((node, ALIME[name], _lit(value)))
+        if self.include_points:
+            for i, (x, y) in enumerate(points):
+                point = URIRef(f"{node}/point/{i}")
+                g.add((node, ALIME.hasPoint, point))
+                g.add((point, RDF.type, ALIME.DataPoint))
+                g.add((point, ALIME.pointIndex, Literal(i)))
+                g.add((point, ALIME.x, Literal(x, datatype=XSD.decimal)))
+                g.add((point, ALIME.y, Literal(y, datatype=XSD.decimal)))
+
+    # ── Cells ───────────────────────────────────────────────────────────
+
+    def _cell(self, block: dict, source: str = "figure") -> URIRef:
+        digest = cell_hash(block)
+        cell = cell_iri(self.base, digest)
+        if cell in self._cells:
+            return cell
+        self._cells.add(cell)
+        g = self.g
+        g.add((cell, RDF.type, ALIME.Cell))
+        g.add((self.paper, ALIME.hasCell, cell))
+        g.add((cell, ALIME.cellHash, Literal(digest)))
+        g.add((cell, ALIME.extractionSource, Literal(source)))
+        chemistry = block.get("battery_chemistry") or []
+        for value in (chemistry if isinstance(chemistry, list) else [chemistry]):
+            if isinstance(value, str) and value:
+                g.add((cell, ALIME.batteryChemistry, concept_iri(CHEM, value)))
+        for stated in block.get("battery_chemistry_as_stated") or []:
+            g.add((cell, ALIME.chemistryAsStated, Literal(str(stated))))
+        components = block.get("cell_components") or {}
+        for role, value in (components.items() if isinstance(components, dict) else []):
+            if role == "other":
+                for i, comp in enumerate(value if isinstance(value, list) else []):
+                    self._component(cell, role, comp, i)
+            elif isinstance(value, dict):
+                self._component(cell, role, value)
+        self._electrolyte(cell, block.get("electrolyte"))
+        parts = [c for c in chemistry if isinstance(c, str)]
+        for role in ("cathode", "anode"):
+            comp = components.get(role) if isinstance(components, dict) else None
+            if isinstance(comp, dict) and comp.get("name"):
+                parts.append(f"{role}: {comp['name']}")
+        g.add((cell, RDFS.label, Literal("; ".join(parts) if parts else f"cell {digest}")))
+        return cell
+
+    def _component(self, cell, role, comp, index=None) -> None:
+        if not isinstance(comp, dict) or not comp.get("name"):
+            return
+        g = self.g
+        node = URIRef(f"{cell}/component/{role}" + (f"/{index}" if index is not None else ""))
+        g.add((cell, ALIME.hasComponent, node))
+        g.add((node, RDF.type, ALIME[COMPONENT_CLASSES.get(role, "OtherComponent")]))
+        g.add((node, ALIME.role, Literal(role)))
+        material = material_iri(comp["name"])
+        g.add((node, ALIME.material, material))
+        g.add((material, RDF.type, ALIME.Material))
+        g.add((material, RDFS.label, Literal(str(comp["name"]))))
+        if comp.get("form"):
+            g.add((node, ALIME.form, concept_iri(FORM, str(comp["form"]))))
+        if comp.get("as_stated"):
+            g.add((node, ALIME.asStated, Literal(str(comp["as_stated"]))))
+
+    def _electrolyte(self, cell, electrolyte) -> None:
+        if not isinstance(electrolyte, dict):
+            return
+        if not any(electrolyte.get(cat) for cat in ELECTROLYTE_CATEGORIES):
+            return
+        g = self.g
+        node = URIRef(f"{cell}/electrolyte")
+        g.add((cell, ALIME.hasElectrolyte, node))
+        g.add((node, RDF.type, ALIME.Electrolyte))
+        for cat in ELECTROLYTE_CATEGORIES:
+            items = electrolyte.get(cat) or []
+            for i, item in enumerate(items if isinstance(items, list) else []):
+                if not isinstance(item, dict) or not item.get("name"):
+                    continue
+                comp = URIRef(f"{node}/{cat[:-1]}/{i}")
+                g.add((node, ALIME[ELECTROLYTE_PROPERTIES[cat]], comp))
+                g.add((comp, RDF.type, ALIME[ELECTROLYTE_CLASSES[cat]]))
+                g.add((comp, ALIME.asStated, Literal(str(item["name"]))))
+                g.add((comp, ALIME.chemical, self._chemical(item)))
+                field = _QUANTITY_FIELD[cat]
+                value = item.get(field)
+                if value is None:
+                    value = item.get("concentration" if field == "amount" else "amount")
+                if value is not None:
+                    amount = URIRef(f"{comp}/amount")
+                    self._quantity(amount, value, item.get("unit"))
+                    g.add((comp, ALIME.amount, amount))
+
+    def _chemical(self, item: dict) -> URIRef:
+        name = str(item["name"])
+        smiles = item.get("SMILES")
+        smiles = smiles if isinstance(smiles, str) and smiles.strip() else None
+        chem = chemical_iri(name, smiles)
+        g = self.g
+        g.add((chem, RDF.type, ALIME.Chemical))
+        g.add((chem, RDFS.label, Literal(name)))
+        if smiles:
+            g.add((chem, ALIME.smiles, Literal(smiles)))
+            key = inchikey(smiles)
+            if key:
+                g.add((chem, ALIME.inchiKey, Literal(key)))
+        cid = item.get("pubchem_cid")
+        if isinstance(cid, int) and not isinstance(cid, bool):
+            g.add((chem, SKOS.exactMatch, URIRef(f"{PUBCHEM}{cid}")))
+        return chem
+
+    # ── Quantities and protocols ────────────────────────────────────────
+
+    def _quantity(self, node, value, unit) -> None:
+        g = self.g
+        g.add((node, RDF.type, ALIME.Quantity))
+        if isinstance(value, (list, tuple)):
+            numbers = [n for n in (_number(v) for v in value) if n is not None]
+            if len(numbers) == 2:
+                g.add((node, ALIME.minValue, Literal(min(numbers), datatype=XSD.decimal)))
+                g.add((node, ALIME.maxValue, Literal(max(numbers), datatype=XSD.decimal)))
+            else:
+                for n in numbers:
+                    g.add((node, ALIME.value, Literal(n, datatype=XSD.decimal)))
+        else:
+            number = _number(value)
+            if number is not None:
+                g.add((node, ALIME.value, Literal(number, datatype=XSD.decimal)))
+            else:
+                g.add((node, ALIME.asStated, Literal(str(value))))
+        if isinstance(unit, str) and unit.strip():
+            g.add((node, ALIME.unitLabel, Literal(unit.strip())))
+            iri = unit_iri(unit)
+            if iri is not None:
+                g.add((node, ALIME.unit, iri))
+
+    def _protocol(self, node, conditions) -> bool:
+        if not isinstance(conditions, dict):
+            return False
+        added = False
+        for key, prop in _PROTOCOL_PROPERTIES.items():
+            cond = conditions.get(key)
+            if not isinstance(cond, dict) or cond.get("value") is None:
+                continue
+            quantity = URIRef(f"{node}/{prop}")
+            self._quantity(quantity, cond["value"], cond.get("unit"))
+            self.g.add((node, ALIME[prop], quantity))
+            added = True
+        if added:
+            self.g.add((node, RDF.type, ALIME.TestProtocol))
+        return added
+
+    # ── Legacy text extraction ──────────────────────────────────────────
+
+    def _add_text_extraction(self, text) -> None:
+        if not isinstance(text, list):
+            return
+        g = self.g
+        for entry in text:
+            if not isinstance(entry, dict):
+                continue
+            graph_data = entry.get("graph_data") if isinstance(entry.get("graph_data"), dict) else {}
+            number = graph_data.get("figure")
+            fig = self._figure_node(number) if number is not None else None
+            panel_label = graph_data.get("graph_label")
+            for i, raw in enumerate(entry.get("cell") or []):
+                if not isinstance(raw, dict):
+                    continue
+                block = {
+                    "battery_chemistry": [],
+                    "cell_components": {role: normalize_component(raw.get(field))
+                                        for field, role in _TEXT_COMPONENT_FIELDS.items()},
+                    "electrolyte": {},
+                }
+                block["cell_components"] = {k: v for k, v in block["cell_components"].items() if v}
+                name = raw.get("name_cell")
+                digest_input = dict(block, text_label=name, figure=number, index=i)
+                cell = cell_iri(self.base, cell_hash(digest_input))
+                if cell in self._cells:
+                    continue
+                self._cells.add(cell)
+                g.add((cell, RDF.type, ALIME.Cell))
+                g.add((self.paper, ALIME.hasCell, cell))
+                g.add((cell, ALIME.extractionSource, Literal("text")))
+                g.add((cell, ALIME.cellHash, Literal(str(cell).rsplit("/", 1)[-1])))
+                g.add((cell, RDFS.label, Literal(str(name) if name else f"text cell {i}")))
+                if fig is not None:
+                    g.add((cell, ALIME.describesFigure, fig))
+                if isinstance(panel_label, str) and panel_label.strip():
+                    g.add((cell, ALIME.panelLabel, Literal(panel_label.strip())))
+                for role, comp in block["cell_components"].items():
+                    self._component(cell, role, comp)
+                electrolyte = raw.get("name_electrolyte")
+                if isinstance(electrolyte, str) and electrolyte.strip():
+                    node = URIRef(f"{cell}/electrolyte")
+                    g.add((cell, ALIME.hasElectrolyte, node))
+                    g.add((node, RDF.type, ALIME.Electrolyte))
+                    g.add((node, ALIME.asStated, Literal(electrolyte.strip())))
+                conditions = raw.get("measurement_condition")
+                if isinstance(conditions, dict):
+                    parsed = {key: CONDITION_PARSERS[key](_unwrap_condition(conditions.get(key)))
+                              for key in _PROTOCOL_PROPERTIES if key in CONDITION_PARSERS}
+                    protocol = URIRef(f"{cell}/protocol")
+                    if self._protocol(protocol, parsed):
+                        g.add((cell, ALIME.reportedProtocol, protocol))
+
+
+def _narrow_property(label, fom: list) -> list:
+    """On a dual-axis panel, pick the property the series label names.
+
+    The digitizer copies the panel's whole ``property_fom`` list onto every
+    series, so a Coulombic-efficiency curve on a capacity/efficiency panel
+    would otherwise be given a capacity retention. When the label itself
+    names a property ("... Coulombic Efficiency"), that one is used;
+    otherwise the panel's list is left as it is.
+    """
+    if not isinstance(label, str) or not label.strip():
+        return fom
+    named = [c for c in normalize_property_fom([label])[0] if c != "other"]
+    if not named:
+        return fom
+    chosen = [c for c in named if c in fom]
+    if chosen:
+        return chosen
+    # The label names a property the panel does not list (typically the
+    # right-hand axis of a dual-axis plot that the panel only described by
+    # its left axis): the label is the more specific evidence.
+    return named
+
+
+def _unwrap_condition(raw):
+    """Text-miner conditions: ``[null]``, ``{"value": null, "unit": null}`` -> ``None``."""
+    if isinstance(raw, list):
+        values = [v for v in raw if v is not None]
+        return values if values else None
+    if isinstance(raw, dict) and raw.get("value") is None:
+        return None
+    return raw
+
+
+# ── Public API ─────────────────────────────────────────────────────────────
+
+def build_paper_graph(extracted: dict, paper_dir=None, include_points: bool = False) -> Graph:
+    """Graph for one paper's ``extracted_data.json`` content."""
+    return PaperGraphBuilder(extracted, paper_dir, include_points=include_points).build()
+
+
+def write_paper_graph(extracted: dict, paper_dir, include_points: bool = False,
+                      jsonld: bool = False) -> tuple[Path, int]:
+    """Build and write ``<paper_dir>/knowledge_graph.ttl``; return ``(path, n_triples)``."""
+    paper_dir = Path(paper_dir)
+    graph = build_paper_graph(extracted, paper_dir, include_points=include_points)
+    path = paper_dir / KG_FILENAME
+    graph.serialize(destination=str(path), format="turtle")
+    if jsonld:
+        graph.serialize(destination=str(path.with_suffix(".jsonld")), format="json-ld", indent=2)
+    return path, len(graph)
+
+
+def build_from_file(json_path, include_points: bool = False, jsonld: bool = False) -> tuple[Path, int]:
+    """Convenience for the backfill CLI: read a JSON file, write its graph beside it."""
+    json_path = Path(json_path)
+    with open(json_path, encoding="utf-8") as f:
+        extracted = json.load(f)
+    return write_paper_graph(extracted, json_path.parent, include_points=include_points, jsonld=jsonld)
+
+
+__all__ = ["KG_FILENAME", "PaperGraphBuilder", "build_paper_graph", "write_paper_graph",
+           "build_from_file", "doi_safe"]

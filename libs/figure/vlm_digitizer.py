@@ -726,8 +726,13 @@ def _annotate_smiles(result: dict, image_name: str) -> None:
         from SMILES.get_smiles import Get_smiles
 
         helper = Get_smiles(names)
+        cids = getattr(helper, "cid_dict", {}) or {}
         for item in _iter_electrolyte_items(result):
             item["SMILES"] = helper.smiles_dict.get(item["name"])
+            # Only present when PubChem was the source; the knowledge graph
+            # turns it into a link to the PubChem record.
+            if cids.get(item["name"]) is not None:
+                item["pubchem_cid"] = cids[item["name"]]
         if helper.none_smiles_list:
             logger.warning(
                 "%d of %d distinct chemical name(s) in %s have no SMILES: %s",

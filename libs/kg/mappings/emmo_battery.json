@@ -1,0 +1,91 @@
+{
+  "_comment": "Alignment of A-LiME classes to EMMO domain-battery / domain-electrochemistry concepts. EMMO IRIs are UUID-based, so 'iri' is filled by `python build_knowledge_graph.py --fetch-emmo` (downloads the domain modules to ontology/external/ and resolves each 'emmo_label' as a skos:prefLabel). Entries with a null iri emit no alignment triple. No domain module defines an electrolyte-salt class, so 'Salt' stays unresolved on purpose.",
+  "emmo_domain_battery_version": "0.20.2",
+  "emmo_domain_electrochemistry_version": "0.37.2",
+  "sources": [
+    "battery-cell-geometry.ttl",
+    "battery-manufacturing.ttl",
+    "battery-quantities.ttl",
+    "battery-reference.ttl",
+    "battery-testing.ttl",
+    "battery.ttl",
+    "chameo.ttl",
+    "chemical-substance.ttl",
+    "contributors.ttl",
+    "dependencies.ttl",
+    "electrochemistry-manufacturing.ttl",
+    "electrochemistry-quantities.ttl",
+    "electrochemistry-reference.ttl",
+    "electrochemistry-testing.ttl",
+    "electrochemistry.ttl",
+    "manufacturing-equipment.ttl",
+    "manufacturing-processes.ttl"
+  ],
+  "mappings": [
+    {
+      "alime": "Cell",
+      "emmo_label": "BatteryCell",
+      "iri": "https://w3id.org/emmo/domain/battery#battery_68ed592a_7924_45d0_a108_94d6275d57f0"
+    },
+    {
+      "alime": "Cathode",
+      "emmo_label": "PositiveElectrode",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_aff732a9_238a_4734_977c_b2ba202af126"
+    },
+    {
+      "alime": "Anode",
+      "emmo_label": "NegativeElectrode",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_c94c041b_8ea6_43e7_85cc_d2bce7785b4c"
+    },
+    {
+      "alime": "Electrolyte",
+      "emmo_label": "Electrolyte",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_fb0d9eef_92af_4628_8814_e065ca255d59"
+    },
+    {
+      "alime": "Separator",
+      "emmo_label": "Separator",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_331e6cca_f260_4bf8_af55_35304fe1bbe0"
+    },
+    {
+      "alime": "CurrentCollector",
+      "emmo_label": "CurrentCollector",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_212af058_3bbb_419f_a9c6_90ba9ebb3706"
+    },
+    {
+      "alime": "Binder",
+      "emmo_label": "Binder",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_68eb5e35_5bd8_47b1_9b7f_f67224fa291e"
+    },
+    {
+      "alime": "Additive",
+      "emmo_label": "ElectrolyteAdditive",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_554286d4_1f46_44c0_bebc_4ddae00dbce1"
+    },
+    {
+      "alime": "CounterOrReferenceElectrode",
+      "emmo_label": "ReferenceElectrode",
+      "iri": "https://w3id.org/emmo/domain/electrochemistry#electrochemistry_7729c34e_1ae9_403d_b933_1765885e7f29"
+    },
+    {
+      "alime": "Solvent",
+      "emmo_label": "Solvent",
+      "iri": "https://w3id.org/emmo/domain/chemical-substance#substance_0f2f65a7_5cc4_4c86_a4d0_676771c646f1"
+    },
+    {
+      "alime": "Salt",
+      "emmo_label": "ElectrolyteSalt",
+      "iri": null
+    }
+  ],
+  "versions": {
+    "battery-reference.ttl": "0.20.2",
+    "battery.ttl": "0.20.2",
+    "chameo.ttl": "1.0.2",
+    "chemical-substance.ttl": "0.15.0",
+    "contributors.ttl": "1.0.1",
+    "electrochemistry-quantities.ttl": "0.37.2",
+    "electrochemistry-reference.ttl": "0.37.2",
+    "electrochemistry.ttl": "0.37.2"
+  }
+}

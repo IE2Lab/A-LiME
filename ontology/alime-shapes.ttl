@@ -1,0 +1,79 @@
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix alime: <https://ie2lab.github.io/A-LiME/ns/alime#> .
+@prefix shp:   <https://ie2lab.github.io/A-LiME/ns/shapes#> .
+
+# SHACL shapes for the A-LiME knowledge graph. Run with
+#   python build_knowledge_graph.py --validate
+# A violation means the graph says less than it should (a salt without a
+# chemical, a series without a label); it does not stop anything, it is a
+# to-do list for the extraction side.
+
+shp:PaperShape a sh:NodeShape ;
+    sh:targetClass alime:Paper ;
+    sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "A paper must carry exactly one identifier (DOI or local name)." ] ;
+    sh:property [ sh:path alime:hasFigure ; sh:class alime:Figure ] .
+
+shp:FigureShape a sh:NodeShape ;
+    sh:targetClass alime:Figure ;
+    sh:property [ sh:path alime:figureNumber ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path alime:hasSeries ; sh:class alime:DataSeries ] ;
+    sh:property [ sh:path alime:hasPanel ; sh:class alime:Panel ] .
+
+shp:SeriesShape a sh:NodeShape ;
+    sh:targetClass alime:DataSeries ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Every series needs one label." ] ;
+    sh:property [ sh:path alime:inPanel ; sh:maxCount 1 ; sh:class alime:Panel ] ;
+    sh:property [ sh:path alime:testedCell ; sh:maxCount 1 ; sh:class alime:Cell ] ;
+    sh:property [ sh:path alime:underProtocol ; sh:maxCount 1 ; sh:class alime:TestProtocol ] ;
+    sh:property [ sh:path alime:measuresProperty ; sh:class skos:Concept ] ;
+    sh:property [ sh:path alime:pointCount ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path alime:retention ; sh:maxCount 1 ; sh:minInclusive 0 ;
+                  sh:message "Retention is final/initial and cannot be negative." ] .
+
+shp:CellShape a sh:NodeShape ;
+    sh:targetClass alime:Cell ;
+    sh:property [ sh:path alime:extractionSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^(figure|text)$" ] ;
+    sh:property [ sh:path alime:batteryChemistry ; sh:class skos:Concept ] ;
+    sh:property [ sh:path alime:hasComponent ; sh:class alime:CellComponent ] ;
+    sh:property [ sh:path alime:hasElectrolyte ; sh:maxCount 1 ; sh:class alime:Electrolyte ] .
+
+shp:ComponentShape a sh:NodeShape ;
+    sh:targetClass alime:CellComponent ;
+    sh:property [ sh:path alime:role ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path alime:material ; sh:minCount 1 ; sh:maxCount 1 ; sh:class alime:Material ;
+                  sh:message "A cell component must name its material." ] .
+
+shp:ElectrolyteComponentShape a sh:NodeShape ;
+    sh:targetClass alime:ElectrolyteComponent ;
+    sh:property [ sh:path alime:chemical ; sh:minCount 1 ; sh:maxCount 1 ; sh:class alime:Chemical ;
+                  sh:message "A solvent/salt/additive entry must point at a chemical." ] ;
+    sh:property [ sh:path alime:amount ; sh:maxCount 1 ; sh:class alime:Quantity ] .
+
+shp:SaltShape a sh:NodeShape ;
+    sh:targetClass alime:Salt ;
+    sh:property [ sh:path alime:amount ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "A salt without a concentration: the paper probably states it (check electrolyte statements)." ] .
+
+shp:ChemicalShape a sh:NodeShape ;
+    sh:targetClass alime:Chemical ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path alime:smiles ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path alime:smiles ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Chemical has no SMILES: it will not merge with the same substance in other papers." ] .
+
+shp:QuantityShape a sh:NodeShape ;
+    sh:targetClass alime:Quantity ;
+    sh:or ( [ sh:property [ sh:path alime:value ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path alime:minValue ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path alime:asStated ; sh:minCount 1 ] ] ) ;
+    sh:message "A quantity needs a value, a min/max range, or at least the text as stated." .
+
+shp:ExtractionRunShape a sh:NodeShape ;
+    sh:targetClass alime:ExtractionRun ;
+    sh:property [ sh:path alime:method ; sh:minCount 1 ; sh:maxCount 1 ] .

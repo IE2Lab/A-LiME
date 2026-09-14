@@ -200,8 +200,14 @@ def _from_unit(unit, table) -> str | None:
     "mAh g⁻¹", "mAh g-1", "mAh/g" and "mAh g−1" all key to "mahg"; "F cm⁻³"
     keys to "fcm3".
     """
-    key = _key(str(unit).replace("−", "-")).replace("-", "").replace("'", "").replace('"', "")
+    text = str(unit).replace("−", "-").replace("℃", "°C").replace("º", "°")
+    key = _key(text).replace("-", "").replace("'", "").replace('"', "")
     key = re.sub(r"(?<=[a-z])1(?=[a-z]|$)", "", key)   # per-unit exponents: g1 -> g
+    # ``_key`` drops the degree sign, which is the only thing separating a
+    # temperature axis (°C) from a C-rate axis (C) and a bare "°" (contact
+    # angle) from nothing at all; put it back in front.
+    if "°" in text:
+        key = "°" + key
     if not key:
         return None
     for unit_key, canonical in table:

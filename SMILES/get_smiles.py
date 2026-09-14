@@ -35,6 +35,11 @@ class Get_smiles:
     def __init__(self, name_list, report=True):
         self.name_list = name_list
         self.failures = []
+        # name -> PubChem CID for names resolved through PubChem (the local
+        # table and the exception file carry no CID). Lets a consumer link the
+        # chemical to its PubChem record, e.g. as skos:exactMatch in the
+        # knowledge graph.
+        self.cid_dict = {}
         self.smiles_list, self.smiles_dict, self.none_smiles_list = self.get_smiles_dict()
         if report and self.failures:
             self._report_failures()
@@ -90,6 +95,7 @@ class Get_smiles:
 
                 cid = mol[0].cid
                 cid_list.append(cid)
+                self.cid_dict[name] = cid
 
                 cmpnd = pcp.Compound.from_cid(cid)
                 if not formula_consistent(name, getattr(cmpnd, "molecular_formula", None)):

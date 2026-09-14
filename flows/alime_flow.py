@@ -43,6 +43,7 @@ from dotenv import load_dotenv  # noqa: E402
 from prefect import flow, get_run_logger, task  # noqa: E402
 from prefect.task_runners import ThreadPoolTaskRunner  # noqa: E402
 
+from libs.kg import build_corpus, resolve_store_dir  # noqa: E402
 from libs.monitor import Store, report_issue, run_context  # noqa: E402
 from libs.monitor.agent import report_run  # noqa: E402
 from run_search_and_extract import (  # noqa: E402
@@ -109,7 +110,8 @@ def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
 def extract_paper_task(paper: dict, run_id: int | None,
                        use_vlm_filter: bool = False,
                        digitization_method: str = "vlm",
-                       vlm_model: str = "openai/gpt-5-mini") -> dict:
+                       vlm_model: str = "openai/gpt-5-mini",
+                       build_kg: bool = True) -> dict:
     """Download and extract a single paper, recording the outcome.
 
     Retries cover transient publisher/LLM API failures. Routing decisions that
@@ -149,14 +151,49 @@ def extract_paper_task(paper: dict, run_id: int | None,
             digitization_method=digitization_method,
             vlm_model=vlm_model,
             decision=decision,
+            build_kg=build_kg,
         )
 
     store.record_attempt(
         doi, outcome["status"], provider=provider, title=outcome["title"],
         output_path=outcome["output_path"], run_id=run_id,
+        kg_path=outcome.get("kg_path"), kg_triples=outcome.get("kg_triples"),
     )
     logger.info("%s -> %s", doi, outcome["status"])
     return outcome
+
+
+@task(log_prints=True)
+def merge_kg_task() -> dict:
+    """Rebuild the corpus knowledge graph (data/alime_kg.ttl) from every paper on disk.
+
+    Cheap (file parsing only) and idempotent, so it simply runs after every
+    pass that extracted something rather than tracking which papers changed.
+    """
+    logger = get_run_logger()
+    summary = build_corpus(PROJECT_ROOT, store_dir=resolve_store_dir())
+    logger.info("Knowledge graph: %d paper(s), %d triples -> %s%s",
+                summary["papers"], summary["triples"], summary["path"],
+                f" (+ store {summary['store']})" if "store" in summary else "")
+    # SHACL is optional (pyshacl): a validation result is a to-do for the
+    # extraction side, recorded as an informational issue, never a failure.
+    try:
+        from libs.kg import validate_graph, open_corpus
+        report = validate_graph(open_corpus(root=PROJECT_ROOT, store_dir=resolve_store_dir()))
+    except ImportError:
+        return summary
+    summary["validation"] = {k: report[k] for k in ("conforms", "violation", "warning", "info")}
+    if not report["conforms"]:
+        logger.info("Knowledge graph SHACL: %d violation(s), %d warning(s)",
+                    report["violation"], report["warning"])
+        report_issue(
+            "kg_validation",
+            f"Knowledge graph has {report['violation']} SHACL violation(s) and "
+            f"{report['warning']} warning(s)",
+            details={"violations": report["violation"], "warnings": report["warning"],
+                     "examples": report["results"][:10]},
+        )
+    return summary
 
 
 @task(log_prints=True)
@@ -186,7 +223,8 @@ def alime_flow(only_oa: bool = True,
                llm_backend: str | None = None,
                max_papers: int | None = None,
                max_attempts: int = 3,
-               report_with_llm: bool = True) -> dict:
+               report_with_llm: bool = True,
+               build_kg: bool = True) -> dict:
     """
     One periodic pass: search → skip known DOIs → extract new ones → report.
 
@@ -207,6 +245,9 @@ def alime_flow(only_oa: bool = True,
         Stop retrying a paper after this many failed runs.
     report_with_llm : bool
         Let the reporting agent call the LLM for triage.
+    build_kg : bool
+        Write each paper's ``knowledge_graph.ttl`` and, when anything was
+        extracted, rebuild the merged ``data/alime_kg.ttl``.
     """
     logger = get_run_logger()
 
@@ -239,6 +280,7 @@ def alime_flow(only_oa: bool = True,
             use_vlm_filter=use_vlm_filter,
             digitization_method=digitization_method,
             vlm_model=vlm_model,
+            build_kg=build_kg,
         ))
         for paper in new_papers
     ]
@@ -280,6 +322,17 @@ def alime_flow(only_oa: bool = True,
         notes=json.dumps(dict(by_status)),
     )
 
+    kg_summary = None
+    if build_kg and extracted:
+        try:
+            kg_summary = merge_kg_task()
+        except Exception as e:  # the per-paper graphs are on disk; merging can be redone
+            logger.warning("Corpus knowledge graph not rebuilt: %s", e)
+            with run_context(run_id=run_id):
+                report_issue("kg_build_failed",
+                             f"Corpus knowledge graph merge failed: {e}",
+                             details={"error": str(e), "stage": "merge"})
+
     report_task(run_id, use_llm=report_with_llm)
 
     summary = {
@@ -291,6 +344,7 @@ def alime_flow(only_oa: bool = True,
         "not_extracted": not_extracted,
         "failed": failed,
         "by_status": dict(by_status),
+        "knowledge_graph": kg_summary,
     }
     logger.info("Run %s summary: %s", run_id, summary)
     return summary
@@ -312,6 +366,9 @@ def _parse_args():
     parser.add_argument("--digitization", choices=["vlm", "ocr"], default="vlm")
     parser.add_argument("--no-report-llm", action="store_true",
                         help="Digest-only report; do not call the LLM for triage.")
+    parser.add_argument("--no-knowledge-graph", action="store_true",
+                        help="Skip writing per-paper knowledge_graph.ttl files and "
+                             "rebuilding data/alime_kg.ttl.")
     parser.add_argument("--allow-ephemeral", action="store_true",
                         help="Allow --serve without a running Prefect server. "
                              "The cron schedule will NOT fire; runs must be "
@@ -358,6 +415,7 @@ if __name__ == "__main__":
         max_papers=args.max_papers,
         digitization_method=args.digitization,
         report_with_llm=not args.no_report_llm,
+        build_kg=not args.no_knowledge_graph,
     )
 
     if args.serve:

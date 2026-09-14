@@ -41,6 +41,11 @@ api_client.log
 data/alime.db
 data/alime.db-wal
 data/alime.db-shm
+# Merged knowledge graph; rebuilt from the per-paper graphs by
+# `python build_knowledge_graph.py --merge`.
+data/alime_kg.ttl
+# Optional persistent Oxigraph store (`--store data/alime_kg.oxigraph`).
+data/alime_kg.oxigraph/
 reports/
 
 # Prefect local state (created by `prefect server` / flow.serve)
@@ -54,3 +59,5 @@ SOUL.md
 TOOLS.md
 USER.md
 libs/__pycache__/Preprocess.cpython-310.pyc
+# EMMO domain modules downloaded by `build_knowledge_graph.py --fetch-emmo`.
+ontology/external/

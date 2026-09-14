@@ -229,6 +229,21 @@ rm data/alime.db
 `python run_search_and_extract.py` uses the same database, so it is idempotent
 too — running it twice will not re-download anything.
 
+The `papers` table also records each paper's knowledge graph (`kg_path`,
+`kg_triples`, see the README "Knowledge graph" section). After every run that
+extracted something, the flow rebuilds the merged corpus graph
+`data/alime_kg.ttl` from all per-paper `knowledge_graph.ttl` files; it is a
+derived artifact, so deleting it is harmless and
+`python build_knowledge_graph.py --merge` recreates it. Pass
+`--no-knowledge-graph` to skip both. If `A_LIME_KG_STORE` names a directory,
+the merge also refreshes that persistent Oxigraph store, and if `pyshacl` is
+installed the corpus is validated afterwards (problems become a
+`kg_validation` issue in the report).
+
+```bash
+sqlite3 data/alime.db "SELECT doi, kg_triples FROM papers WHERE kg_path IS NOT NULL;"
+```
+
 ## The reporting agent
 
 The extraction code is forgiving by design: a PubChem lookup that finds
@@ -297,7 +312,11 @@ raises — reporting a problem must not create one.
 
 Failure types wired up so far: `smiles_lookup_failed`,
 `smiles_lookup_unavailable`, `download_failed`, `no_target_figures`,
-`digitization_failed`, `extraction_failed`.
+`digitization_failed`, `extraction_failed`, `kg_build_failed` (the JSON was
+written but its knowledge graph was not; rebuild it with
+`python build_knowledge_graph.py <path/to/extracted_data.json>`),
+`kg_validation` (informational: the merged graph breaks a SHACL shape; list
+them with `python build_knowledge_graph.py --validate`).
 
 ## Notes and limits
 

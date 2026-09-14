@@ -1,8 +1,16 @@
 # Knowledge Graph Export for Extracted Battery Data
 
-> Status: **plan only** (Sept 2026). No code has been written yet. Read the
-> "User Review Required" section first; the rest is the proposed design and
-> where it plugs into the existing pipeline.
+> Status: **all four phases implemented** (8 Sept 2026) with the defaults from
+> the "User Review Required" table. Code lives in `libs/kg/`,
+> `ontology/alime.ttl`, `ontology/alime-shapes.ttl` and
+> `build_knowledge_graph.py`; the README "Knowledge graph" section documents
+> usage. Phase 2: EMMO alignment pinned from domain-battery 0.20.2 /
+> domain-electrochemistry 0.37.2 (`--fetch-emmo`), PubChem CID + InChIKey
+> identity, SHACL shapes (`--validate`). Phase 3: Oxigraph store (`--store`),
+> GraphML / Neo4j export (`--export`), question → SPARQL (`--ask`). One deviation
+> from the text below: `property_names.py` already existed under
+> `libs/figure/` (schema 5 added `property_fom` / `x_quantity`), so the
+> builder reuses it instead of adding a copy under `libs/kg/`.
 
 ## Summary
 

@@ -25,6 +25,7 @@ beautifulsoup4
 
 # Environment Configuration
 python-dotenv
+rdflib>=7.0,<8
 
 # Graph Digitization (MatGD) — pinned for numpy<2.0 compat
 opencv-python

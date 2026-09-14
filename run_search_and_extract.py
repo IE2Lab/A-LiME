@@ -176,7 +176,7 @@ def plan_route(paper, api_keys):
 
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
                 digitization_method="vlm", vlm_model="openai/gpt-5-mini",
-                decision=None):
+                decision=None, build_kg=True):
     """
     Route and extract a single paper; return its outcome as a status dict.
 
@@ -190,7 +190,8 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
 
     if decision["action"] == "skip":
         return {"doi": doi, "provider": provider, "status": decision["status"],
-                "title": title, "output_path": None, "record": decision["record"]}
+                "title": title, "output_path": None, "kg_path": None,
+                "kg_triples": None, "record": decision["record"]}
 
     outcome = run_download_and_extraction(
         doi, api_keys, openai_api_key,
@@ -199,6 +200,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method,
         vlm_model=vlm_model,
+        build_kg=build_kg,
     ) or {}
 
     return {
@@ -207,6 +209,8 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         "status": outcome.get("status", "extracted"),
         "title": outcome.get("title") or title,
         "output_path": outcome.get("output_path"),
+        "kg_path": outcome.get("kg_path"),
+        "kg_triples": outcome.get("kg_triples"),
         "record": True,
     }
 
@@ -245,11 +249,13 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     counts = {"elsevier": 0, "wiley": 0, "springer": 0, "openalex": 0,
               "skipped": 0, "failed": 0, "already_done": 0}
 
-    def _record(doi, provider, status, title=None, output_path=None, error=None):
+    def _record(doi, provider, status, title=None, output_path=None, error=None,
+                kg_path=None, kg_triples=None):
         if store is not None:
             store.record_attempt(
                 doi, status, provider=provider, title=title,
                 output_path=output_path, error=error, run_id=run_id,
+                kg_path=kg_path, kg_triples=kg_triples,
             )
 
     for idx, paper in enumerate(papers, 1):
@@ -291,7 +297,8 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
             counts[provider] = counts.get(provider, 0) + 1
             results.append((doi, provider, outcome["status"]))
             _record(doi, provider, outcome["status"],
-                    title=outcome["title"], output_path=outcome["output_path"])
+                    title=outcome["title"], output_path=outcome["output_path"],
+                    kg_path=outcome.get("kg_path"), kg_triples=outcome.get("kg_triples"))
         except Exception as e:
             print(f"   -> Extraction failed for {doi}: {e}\n")
             counts["failed"] += 1

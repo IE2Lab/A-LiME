@@ -1,0 +1,114 @@
+"""Ask the knowledge graph a question in plain language.
+
+The configured text LLM (``libs.llm.build_text_llm``, so the same backend as
+the miners: OpenAI-compatible, Ollama or a command) is given a compact
+description of the ontology and asked for one SPARQL SELECT. The query is
+run; if it does not parse or returns nothing the model gets one more turn
+with the error. The SPARQL is always returned with the rows so the answer
+can be checked rather than trusted.
+"""
+
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+
+from rdflib import Graph
+from rdflib.namespace import OWL, RDF, RDFS, SKOS
+
+from libs.kg.corpus import CANNED_QUERIES, PREFIXES, query
+from libs.kg.ontology import ALIME, VOCAB, build_ontology_graph
+
+_FENCE_RE = re.compile(r"```(?:sparql)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
+
+
+def _local(iri) -> str:
+    return str(iri).rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+
+
+@lru_cache(maxsize=1)
+def schema_summary() -> str:
+    """Classes, properties and vocabularies, derived from the ontology graph."""
+    g = build_ontology_graph()
+    lines = ["PREFIXES:"]
+    lines += [f"  {prefix}: <{ns}>" for prefix, ns in PREFIXES.items()]
+    lines.append("CLASSES (alime:):")
+    for cls in sorted(g.subjects(RDF.type, OWL.Class), key=str):
+        parent = g.value(cls, RDFS.subClassOf)
+        comment = g.value(cls, RDFS.comment)
+        suffix = f" (subclass of {_local(parent)})" if parent else ""
+        lines.append(f"  {_local(cls)}{suffix}: {comment or ''}".rstrip(": "))
+    lines.append("OBJECT PROPERTIES (alime:), domain -> range:")
+    for prop in sorted(g.subjects(RDF.type, OWL.ObjectProperty), key=str):
+        dom, rng = g.value(prop, RDFS.domain), g.value(prop, RDFS.range)
+        lines.append(f"  {_local(prop)}: {_local(dom) if dom else 'any'} -> {_local(rng) if rng else 'any'}")
+    lines.append("DATATYPE PROPERTIES (alime:), domain (type):")
+    for prop in sorted(g.subjects(RDF.type, OWL.DatatypeProperty), key=str):
+        dom, rng = g.value(prop, RDFS.domain), g.value(prop, RDFS.range)
+        lines.append(f"  {_local(prop)}: {_local(dom) if dom else 'any'} ({_local(rng)})")
+    lines.append("CONTROLLED VOCABULARIES (SKOS concepts; use the prefixed IRI, e.g. chem:lithium-ion, prop:discharge_capacity, xq:cycle_number, form:foam):")
+    for scheme in sorted(g.subjects(RDF.type, SKOS.ConceptScheme), key=str):
+        prefix = {"chemistry": "chem", "form": "form", "property": "prop", "quantity": "xq"}[_local(scheme)]
+        values = sorted(str(n) for c in g.subjects(SKOS.inScheme, scheme) for n in g.objects(c, SKOS.notation))
+        lines.append(f"  {prefix}: {', '.join(values)}")
+    lines.append("EXAMPLE QUERY:")
+    lines.append(CANNED_QUERIES["retention"].strip())
+    lines.append("NOTES: Papers are <https://doi.org/...>; dcterms:identifier holds the DOI string. "
+                 "Every cell hangs off its paper via ?paper alime:hasCell ?cell (use this to reach the paper; "
+                 "cells extracted from text have no series, so alime:testedCell alone would miss them). "
+                 "Performance numbers live on DataSeries linked by ?series alime:testedCell ?cell. "
+                 "Chemicals and materials are matched by rdfs:label. Quantities are nodes: "
+                 "?q alime:value ?v ; alime:unitLabel ?u (or alime:minValue/alime:maxValue for a range). "
+                 "Series metrics (retention, initialValue, finalValue, cycleCount, meanValue) are on the DataSeries. "
+                 "Do not use owl or shapes terms; the prefixes above are already declared.")
+    return "\n".join(lines)
+
+
+PROMPT = """You translate questions about a battery-literature knowledge graph into SPARQL.
+
+{schema}
+
+Question: {question}
+{feedback}
+Reply with exactly one SPARQL SELECT query in a ```sparql fenced block and nothing else.
+Rules: plain SPARQL 1.1, no comments. Match a chemical or material by binding its label in a
+triple pattern and filtering on it, e.g. ?chem rdfs:label ?name . FILTER(CONTAINS(LCASE(?name), "litfsi")) ;
+never put a property inside a function. Prefer OPTIONAL for fields a row may lack, LIMIT 50
+unless the question asks for everything, and return human-readable columns (labels, DOIs)
+rather than IRIs where possible."""
+
+
+def extract_sparql(text: str) -> str:
+    match = _FENCE_RE.search(text or "")
+    body = match.group(1) if match else (text or "")
+    body = body.strip()
+    # Strip any prose before the query itself.
+    start = re.search(r"\b(PREFIX|SELECT|ASK|CONSTRUCT|DESCRIBE)\b", body, re.IGNORECASE)
+    return body[start.start():] if start else body
+
+
+def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
+    """Return ``{"sparql", "rows", "attempts", "error"}`` for a plain-language question."""
+    if llm is None:
+        from libs.llm import build_text_llm
+        llm = build_text_llm()
+    feedback = ""
+    sparql, rows, error = "", [], None
+    attempts = 0
+    for attempt in range(retries + 1):
+        attempts = attempt + 1
+        prompt = PROMPT.format(schema=schema_summary(), question=question, feedback=feedback)
+        sparql = extract_sparql(llm.predict(prompt))
+        try:
+            rows = query(graph, sparql)
+            error = None
+        except Exception as e:  # a query that does not parse or bind
+            error = f"{type(e).__name__}: {e}"
+            feedback = (f"Your previous query failed:\n```sparql\n{sparql}\n```\nError: {error}\n"
+                        "Fix it.")
+            continue
+        if rows:
+            break
+        feedback = (f"Your previous query ran but returned no rows:\n```sparql\n{sparql}\n```\n"
+                    "Loosen it (OPTIONAL, CONTAINS/LCASE on labels) or reconsider the properties used.")
+    return {"sparql": sparql, "rows": rows, "attempts": attempts, "error": error}

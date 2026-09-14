@@ -27,6 +27,7 @@ from libs.figure.graph_digitizer import digitize_figure
 from libs.figure.vlm_digitizer import digitize_figure_vlm
 from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
+from libs.kg import write_paper_graph
 from libs.monitor import report_issue, run_context
 
 
@@ -260,7 +261,8 @@ def _download_openalex(doi, oa_url, pdf_dir, image_dir):
 def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=None,
                                 oa_url=None,
                                 use_vlm_filter=True, digitization_method="ocr",
-                                vlm_model="openai/gpt-4o"):
+                                vlm_model="openai/gpt-4o",
+                                build_kg=True, kg_points=False):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
     Returns the status dict described in ``_extract_one``.
@@ -270,13 +272,15 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             doi, api_keys, openai_api_key=openai_api_key, provider=provider,
             oa_url=oa_url, use_vlm_filter=use_vlm_filter,
             digitization_method=digitization_method, vlm_model=vlm_model,
+            build_kg=build_kg, kg_points=kg_points,
         )
 
 
 def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
                  oa_url=None,
                  use_vlm_filter=True, digitization_method="ocr",
-                 vlm_model="openai/gpt-4o"):
+                 vlm_model="openai/gpt-4o",
+                 build_kg=True, kg_points=False):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -317,14 +321,21 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         ``"anthropic/claude-sonnet-4-20250514"``, or a local Ollama model
         such as ``"ollama/llama3.2-vision"``.
         Ignored when ``digitization_method="ocr"``.
+    build_kg : bool
+        Also write ``knowledge_graph.ttl`` (an RDF view of the extracted JSON,
+        see ``libs.kg``) next to ``extracted_data.json``. Offline and cheap;
+        a failure is reported as an issue and never fails the extraction.
+    kg_points : bool
+        Inline every (x, y) data point in the knowledge graph as well.
 
     Returns
     -------
     dict
-        ``{"doi", "provider", "status", "title", "output_path"}``. ``status`` is
-        one of ``extracted``, ``no_api_key``, ``unsupported_provider``,
-        ``download_failed``, or ``no_target_figures``. Callers that only want
-        the side effects (the written JSON) can ignore it.
+        ``{"doi", "provider", "status", "title", "output_path", "kg_path",
+        "kg_triples"}``. ``status`` is one of ``extracted``, ``no_api_key``,
+        ``unsupported_provider``, ``download_failed``, or
+        ``no_target_figures``. Callers that only want the side effects (the
+        written JSON) can ignore it.
     """
     # 0. Detect provider
     if provider is None:
@@ -333,7 +344,8 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
 
     def _result(status, title=None, output_path=None):
         return {"doi": doi, "provider": provider, "status": status,
-                "title": title, "output_path": output_path}
+                "title": title, "output_path": output_path,
+                "kg_path": None, "kg_triples": None}
 
     api_key = api_keys.get(provider)
     if provider != "openalex" and not api_key:
@@ -386,12 +398,14 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         doi, provider, content_path, paper_image_dir,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
+        build_kg=build_kg, kg_points=kg_points,
     )
 
 
 def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              openai_api_key=None, use_vlm_filter=True,
-                             digitization_method="ocr", vlm_model="openai/gpt-4o"):
+                             digitization_method="ocr", vlm_model="openai/gpt-4o",
+                             build_kg=True, kg_points=False):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -402,9 +416,10 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
 
-    def _result(status, title=None, output_path=None):
+    def _result(status, title=None, output_path=None, kg_path=None, kg_triples=None):
         return {"doi": doi, "provider": provider, "status": status,
-                "title": title, "output_path": output_path}
+                "title": title, "output_path": output_path,
+                "kg_path": kg_path, "kg_triples": kg_triples}
 
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
@@ -575,8 +590,33 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         json.dump(final_output, f, indent=4, ensure_ascii=False)
     print(f"-> Extracted data successfully saved to: {output_json_path}\n")
 
+    # Knowledge graph: an RDF view of the same JSON with shared identities for
+    # materials and chemicals. Deterministic and offline, so it is cheap; and
+    # the JSON is already on disk, so a failure here must not fail the paper.
+    kg_path = kg_triples = None
+    if build_kg:
+        kg_path, kg_triples = _write_knowledge_graph(final_output, paper_image_dir, kg_points)
+
     return _result("extracted", title=final_output["title"],
-                   output_path=str(output_json_path))
+                   output_path=str(output_json_path),
+                   kg_path=kg_path, kg_triples=kg_triples)
+
+
+def _write_knowledge_graph(final_output, paper_image_dir, include_points=False):
+    """Write ``knowledge_graph.ttl`` beside the JSON; report (never raise) on failure."""
+    try:
+        path, n_triples = write_paper_graph(final_output, paper_image_dir,
+                                            include_points=include_points)
+    except Exception as e:
+        print(f"   Warning: knowledge graph not built: {e}")
+        report_issue(
+            "kg_build_failed",
+            f"Knowledge graph could not be built for {final_output.get('doi')}: {e}",
+            details={"error": str(e), "output_dir": str(paper_image_dir)},
+        )
+        return None, None
+    print(f"-> Knowledge graph ({n_triples} triples) saved to: {path}\n")
+    return str(path), n_triples
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -588,7 +628,8 @@ LOCAL_IMAGE_DIR = Path("./local_LMB_image")
 
 def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                              use_vlm_filter=True, digitization_method="ocr",
-                             vlm_model="openai/gpt-4o"):
+                             vlm_model="openai/gpt-4o",
+                             build_kg=True, kg_points=False):
     """Run the extraction pipeline on PDF files that are already on disk.
 
     Nothing is downloaded: figures and captions are pulled from each PDF
@@ -612,18 +653,21 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                 pdf_path, identifier,
                 openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method, vlm_model=vlm_model,
+                build_kg=build_kg, kg_points=kg_points,
             ))
     return results
 
 
 def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
                        use_vlm_filter=True, digitization_method="ocr",
-                       vlm_model="openai/gpt-4o"):
+                       vlm_model="openai/gpt-4o",
+                       build_kg=True, kg_points=False):
     provider = "local"
 
     def _result(status, title=None, output_path=None):
         return {"doi": identifier, "provider": provider, "status": status,
-                "title": title, "output_path": output_path}
+                "title": title, "output_path": output_path,
+                "kg_path": None, "kg_triples": None}
 
     pdf_path = Path(pdf_path)
     if not pdf_path.is_file():
@@ -648,6 +692,7 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
         identifier, provider, str(pdf_path), paper_image_dir,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
+        build_kg=build_kg, kg_points=kg_points,
     )
 
 
@@ -723,6 +768,18 @@ def parse_args():
              "such as 'ollama/llama3.2-vision'.",
     )
 
+    kg_group = parser.add_argument_group("Knowledge graph")
+    kg_group.add_argument(
+        "--no-knowledge-graph", dest="build_kg", action="store_false", default=True,
+        help="Do not write knowledge_graph.ttl next to extracted_data.json. The graph "
+             "is an offline RDF view of the JSON (see libs/kg and "
+             "build_knowledge_graph.py); it costs no model calls.",
+    )
+    kg_group.add_argument(
+        "--kg-points", action="store_true", default=False,
+        help="Also inline every digitized (x, y) point into the knowledge graph.",
+    )
+
     args = parser.parse_args()
 
     args.doi = args.doi_opt or args.doi
@@ -775,6 +832,7 @@ if __name__ == "__main__":
             use_vlm_filter=args.use_vlm_filter,
             digitization_method=args.digitization_method,
             vlm_model=args.vlm_model,
+            build_kg=args.build_kg, kg_points=args.kg_points,
         )
     else:
         run_download_and_extraction(
@@ -784,4 +842,5 @@ if __name__ == "__main__":
             use_vlm_filter=args.use_vlm_filter,
             digitization_method=args.digitization_method,
             vlm_model=args.vlm_model,
+            build_kg=args.build_kg, kg_points=args.kg_points,
         )
