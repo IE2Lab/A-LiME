@@ -227,6 +227,27 @@ Searches Crossref or OpenAlex using `libs/search-paper/config.py`, then routes
 every Open Access hit through the extraction pipeline. Papers already in the
 database are skipped, so running this repeatedly re-downloads nothing.
 
+Topics are OpenAlex boolean queries (`AND` / `OR` / `NOT`, quotes for phrases)
+matched against title + abstract — not the full text, which is where most
+off-topic hits come from. The default topic, `LIQUID_ELECTROLYTE_QUERY`, asks
+for a battery term, a liquid-electrolyte term and a figure of merit (ionic
+conductivity, Coulombic efficiency, capacity retention …) while excluding
+solid/polymer electrolytes; `openalex_title_terms` additionally requires an
+electrolyte word in the title so the hits are electrolyte studies rather than
+electrode papers that mention the electrolyte.
+
+Search hits are filtered before any API call or download (all configured in
+`config.py`): by OpenAlex work type (`work_types` — research articles,
+conference papers, preprints by default), by title (`exclude_title_pattern`
+drops reviews, perspectives, comments, errata …, since OpenAlex types most
+reviews as `article`), and by relevance — with `relevance_filter` on, each
+hit's title + abstract is scored with SPECTER2 against a prototype paper per
+battery chemistry (`libs/search-paper/relevance.py`) and hits below
+`relevance_threshold` are dropped. Every hit, kept or dropped, lands in
+`libs/search-paper/processed/filtered_search_hits.csv` with its drop reason
+and score. The SPECTER2 model (~440 MB) is fetched from the Hugging Face Hub
+on first use.
+
 ### Continuously, on a schedule
 
 ```bash
