@@ -218,6 +218,13 @@ CANNED_QUERIES = {
           ?paper alime:hasCell ?cell .
         } GROUP BY ?additive ORDER BY DESC(?papers) ?additive
     """,
+    "fillers": """
+        SELECT ?filler (COUNT(DISTINCT ?paper) AS ?papers) (COUNT(DISTINCT ?cell) AS ?cells) WHERE {
+          ?cell alime:hasElectrolyte/alime:hasFiller/alime:chemical ?chem .
+          ?chem rdfs:label ?filler .
+          ?paper alime:hasCell ?cell .
+        } GROUP BY ?filler ORDER BY DESC(?papers) ?filler
+    """,
     "materials": """
         SELECT ?material ?role (COUNT(DISTINCT ?cell) AS ?cells) WHERE {
           ?cell alime:hasComponent ?comp .

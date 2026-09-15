@@ -46,8 +46,12 @@ every value in that column**
 - A header like `Conductivity [S cm⁻¹]` with a cell reading `1.12 × 10⁻⁴`
   is value 0.000112, unit "S/cm".
 - Always report "value" as a plain JSON number with the multiplier and the
-  exponent already applied. 1.9 × 10⁻⁴ is 0.00019, never 1.9.
-- Put the cell exactly as printed into "value_as_stated".
+  exponent already applied. 1.9 × 10⁻⁴ is 0.00019, never 1.9. Check the
+  exponent digit by digit: 10⁻⁵ is 0.00001 (five decimal places), 10⁻⁴ is
+  0.0001.
+- Put the cell exactly as printed into "value_as_stated", including the
+  exponent and any ≈, <, > sign. This is re-read by the pipeline and used
+  to verify "value".
 
 **Superscript markers are citations, not digits**
 - `78²¹` is the value 78 with a reference marker 21. `−95²¹` is −95.
@@ -56,10 +60,17 @@ every value in that column**
 - A footnote letter often carries a condition ("ᶜAt 25°C") — read the
   footnotes and apply it to that value's conditions.
 
-**Merged cells run down the column**
+**Merged cells run down the column — but every sub-row is its own record**
 - When a descriptive cell is blank because the entry above spans several
-  rows, repeat the entry above. A `PEO/LLZO` system heading four rows of
-  different filler content applies to all four.
+  rows, repeat the entry above in each of them.
+- A spanning cell such as `PEO/LLZO` heading four sub-rows with different
+  filler contents (0 / 20 / 50 / 80 wt%) and different conductivities is
+  FOUR records, one per sub-row, each with `PEO/LLZO` repeated, its own
+  filler content, and its own value. NEVER fold several sub-rows into one
+  record with several measurements: the content that goes with each value
+  would be lost.
+- Give such a record a label that says which sub-row it is:
+  "PEO/LLZO, 20 wt% LLZO".
 
 **Citations mean the value belongs to another paper**
 - If the table has a `Ref.`/`References`/`Source` column, or a row carries a
@@ -98,11 +109,19 @@ every value in that column**
   "Li metal foil". "form" is the morphology if stated (nanofiber, nanowire,
   film, foil, powder, membrane, ...) else null.
 - A polymer host such as PEO, PVDF or PAN is the electrolyte's SOLVENT.
-  A lithium salt (LiTFSI, LiClO₄, LiPF₆) is a SALT. An inorganic filler
-  (LLZO, Al₂O₃, SiO₂, LLZTO) is a cell component under "other", never a
-  solvent. `PEO/LiTFSI` means solvent PEO + salt LiTFSI.
+  A lithium salt (LiTFSI, LiClO₄, LiPF₆) is a SALT. `PEO/LiTFSI` means
+  solvent PEO + salt LiTFSI.
+- An inorganic filler dispersed in a polymer electrolyte (LLZO, LLZTO,
+  LLTO, LATP, LAGP, LGPS, Al₂O₃, SiO₂, TiO₂, Mg₂B₂O₅ ...) goes in
+  "electrolyte.fillers" with its content as "amount" + "unit" (20 "wt%",
+  12.6 "vol%"; null when the table does not state it). `PEO/LLZO` means
+  solvent PEO + filler LLZO. A filler is never a solvent and never a cell
+  component.
+- Electrode materials, separators and current collectors are cell
+  components.
 - Amounts are a NUMBER plus a separate "unit" string: 1 "M", 20 "wt%",
-  12.6 "vol%". The number never stays inside the name.
+  12.6 "vol%". "<10 wt%" is amount 10, unit "wt%", and the row's
+  "value_as_stated" keeps the "<". The number never stays inside the name.
 
 **Property vocabulary** — "property_fom" for each measurement comes ONLY
 from this list (use "other" if none fits, never invent a name):
@@ -135,7 +154,8 @@ measurements in that column.
     "electrolyte": {{
       "solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
       "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
-      "additives": []
+      "additives": [],
+      "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
     }},
     "conditions": {{"C_rate": null, "current_density": null,
                     "voltage_range": null, "temperature": null}}

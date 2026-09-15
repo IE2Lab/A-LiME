@@ -197,6 +197,75 @@ class TestTableExtractionFromPdf:
         # the real table on page 4 must be picked up.
         assert [t.page for t in tables] == [4]
 
+    def test_footnotes_are_only_footnotes(self, tables):
+        # Rows starting with two capitals ("GHS symbol") are not footnotes.
+        assert tables[0].footnotes.startswith("Note:")
+        assert "GHS" not in tables[0].footnotes
+
+
+REVIEW_PDF = "openalex_LMB_pdf/10.1002_advs.202201718/10.1002_advs.202201718.pdf"
+
+
+class TestTableLocationInTwoColumnLayout:
+    """Adv. Sci. 2023, 10, 2201718: four tables, three of them one column wide.
+
+    The first locator required a block wider than a column to follow the
+    caption, which is true of a table spanning both columns and false of
+    every table typeset inside one; it found one table of four and cut that
+    one off at the first wrapped cell. These pin the geometry that matters:
+    column membership and block height, not width.
+    """
+
+    @pytest.fixture(scope="class")
+    def tables(self, tmp_path_factory):
+        pytest.importorskip("pymupdf")
+        import pathlib
+        if not pathlib.Path(REVIEW_PDF).is_file():
+            pytest.skip(f"sample PDF not available: {REVIEW_PDF}")
+        return {t.number: t for t in tables_from_pdf(REVIEW_PDF, tmp_path_factory.mktemp("t"))}
+
+    def test_every_table_is_found(self, tables):
+        assert sorted(tables) == ["1", "2", "3", "4"]
+        assert {t.page for t in tables.values()} == {6, 9, 11}
+
+    def test_a_single_column_table_is_found(self, tables):
+        # Table 1 sits at the top of the right column; nothing about it is wide.
+        assert tables["1"].page == 6
+        assert "transference numbers" in tables["1"].caption
+
+    def test_side_by_side_tables_are_kept_apart(self, tables):
+        from PIL import Image
+        with Image.open(tables["3"].image_path) as left, Image.open(tables["4"].image_path) as right:
+            # Each crop is one column wide, not the page: they cannot overlap.
+            page_width_px = 595 * 200 / 72
+            assert left.width < page_width_px * 0.55
+            assert right.width < page_width_px * 0.55
+
+    def test_a_wrapped_cell_does_not_end_the_table(self, tables):
+        # Table 2's second filler name wraps onto a second line, which the
+        # text layer emits as a separate narrow block. The crop must run on
+        # to the last row, not stop there.
+        from PIL import Image
+        with Image.open(tables["2"].image_path) as img:
+            rows_visible = img.height * 72 / 200          # back to points
+        # Caption + header + nine rows (two of them wrapped) is well over 100 pt;
+        # the truncated crop was ~50 pt.
+        assert rows_visible > 140
+
+    def test_a_group_of_sub_rows_does_not_end_the_table(self, tables):
+        # Table 4 has "PEO/LLZO" entries heading four sub-rows each, which
+        # arrive as one 4-line block taller than any single row.
+        from PIL import Image
+        with Image.open(tables["4"].image_path) as img:
+            assert img.height * 72 / 200 > 280
+
+    def test_the_rotated_sidebar_is_not_in_the_crop(self, tables):
+        # The "Downloaded from ..." text runs down the right margin; a
+        # full-page-width clip used to include it.
+        from PIL import Image
+        with Image.open(tables["2"].image_path) as img:
+            assert img.width * 72 / 200 < 520
+
 
 # ── Choosing a reader ──────────────────────────────────────────────────────
 
@@ -328,6 +397,84 @@ class TestCellIdentity:
         g = build_paper_graph(doc)
         assert len(list(g.subjects(RDF.type, ALIME.Cell))) == 3
         assert len(list(g.subjects(RDF.type, ALIME.Measurement))) == 3
+
+
+class TestValueGuard:
+    """The printed cell outranks the model's arithmetic."""
+
+    def test_a_slipped_exponent_is_corrected_from_the_cell_text(self):
+        # Seen live: gpt-4o read "7.2 × 10⁻⁵" and reported 7.2e-06.
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "ionic_conductivity", "value": 7.2e-6, "unit": "S/cm",
+             "value_as_stated": "7.2 × 10⁻⁵"}]}])
+        m = result["rows"][0]["measurements"][0]
+        assert m["value"] == pytest.approx(7.2e-5)
+        assert any("did not match the cell as printed" in w for w in m["warnings"])
+
+    def test_a_header_multiplier_is_left_to_the_model(self):
+        # "2.1" under a "[×10⁻⁴ S cm⁻¹]" header: the cell has no exponent, so
+        # the model's 0.00021 is right and must not be "corrected" to 2.1.
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "ionic_conductivity", "value": 2.1e-4, "unit": "S/cm",
+             "value_as_stated": "2.1"}]}])
+        m = result["rows"][0]["measurements"][0]
+        assert m["value"] == pytest.approx(2.1e-4)
+        assert m["warnings"] == []
+
+    def test_agreement_is_silent(self):
+        result = _records([{"label": "x", "measurements": [
+            {"property_fom": "ionic_conductivity", "value": 3.2e-4, "unit": "S/cm",
+             "value_as_stated": "3.2 × 10−4"}]}])
+        assert result["rows"][0]["measurements"][0]["warnings"] == []
+
+
+class TestFillers:
+    """A composite polymer electrolyte's ceramic phase, with its content."""
+
+    def test_fillers_are_an_electrolyte_category(self):
+        result = _records([{"label": "PEO/LLZO, 20 wt% LLZO",
+                            "electrolyte": {"solvents": [{"name": "PEO"}],
+                                            "fillers": [{"name": "LLZO", "amount": 20, "unit": "wt%"}]},
+                            "measurements": [{"property_fom": "ionic_conductivity",
+                                              "value": 2e-4, "unit": "S/cm"}]}])
+        electrolyte = result["rows"][0]["electrolyte"]
+        assert electrolyte["fillers"] == [{"name": "LLZO", "amount": 20.0, "unit": "wt%"}]
+        assert electrolyte["solvents"][0]["name"] == "PEO"
+
+    def test_sub_rows_with_different_content_are_different_cells(self):
+        from libs.kg.ontology import cell_hash
+        rows = [{"label": f"PEO/LLZO, {content} wt% LLZO",
+                 "electrolyte": {"solvents": [{"name": "PEO"}],
+                                 "fillers": [{"name": "LLZO", "amount": content, "unit": "wt%"}]},
+                 "measurements": [{"property_fom": "ionic_conductivity", "value": v, "unit": "S/cm"}]}
+                for content, v in [(0, 3.5e-6), (20, 2e-4), (50, 4.5e-5), (80, 3.2e-4)]]
+        result = _records(rows)
+        assert len({cell_hash(row) for row in result["rows"]}) == 4
+
+    def test_the_graph_links_a_filler_with_its_amount(self):
+        doc = {"doi": "10.1/x", "provider": "wiley", "title": "T",
+               "text_extraction": [], "graph_digitization": {},
+               "table_extraction": [_records([{
+                   "label": "PEO/LLZO, 20 wt% LLZO",
+                   "electrolyte": {"solvents": [{"name": "PEO"}],
+                                   "fillers": [{"name": "LLZO", "amount": 20, "unit": "wt%"}]},
+                   "measurements": [{"property_fom": "ionic_conductivity",
+                                     "value": 2e-4, "unit": "S/cm"}]}])]}
+        g = build_paper_graph(doc)
+        fillers = list(g.subjects(RDF.type, ALIME.Filler))
+        assert len(fillers) == 1
+        amount = g.value(fillers[0], ALIME.amount)
+        assert g.value(amount, ALIME.value).toPython() == 20
+        assert str(g.value(amount, ALIME.unitLabel)) == "wt%"
+
+    def test_the_figure_path_accepts_fillers_too(self):
+        from libs.figure.vlm_digitizer import normalize_vlm_result
+        result = normalize_vlm_result({
+            "shared": {"electrolyte": {"solvents": [{"name": "PEO"}],
+                                       "fillers": [{"name": "LLZO", "amount": 12.6, "unit": "vol%"}]}},
+            "series": [{"label": "a", "data_points": [{"x": 1, "y": 2}]}]})
+        assert result["series"][0]["electrolyte"]["fillers"][0]["amount"] == 12.6
+        assert "fillers" in result["series"][0]["inherited"]
 
 
 class TestCitationAttribution:

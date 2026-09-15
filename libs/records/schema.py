@@ -43,9 +43,9 @@ from libs.figure.property_units import canonical_measurement, normalize_property
 # code or ``cell_hash`` will not give them the same identity, and the two
 # sources will never merge. Keep this import if these move or are renamed.
 from libs.figure.vlm_digitizer import (
-    _apply_single_solvent_rule, _clean_value, _normalize_components,
-    _normalize_conditions, _normalize_electrolyte, _resolve_against_shared,
-    empty_components, empty_conditions, empty_electrolyte,
+    ELECTROLYTE_CATEGORIES, _apply_single_solvent_rule, _clean_value,
+    _normalize_components, _normalize_conditions, _normalize_electrolyte,
+    _resolve_against_shared, empty_components, empty_conditions, empty_electrolyte,
 )
 from libs.records.validate import validate_measurement
 
@@ -103,9 +103,14 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         return None
     value = _as_number(_clean_value(raw.get("value")))
     as_stated = _clean_value(raw.get("value_as_stated"))
+    value_warnings: list[str] = []
     if value is None:
         # Some models leave the number only in the as-stated text.
         value = _as_number(as_stated)
+    else:
+        value, arithmetic_warning = _verify_against_stated(value, as_stated)
+        if arithmetic_warning:
+            value_warnings.append(arithmetic_warning)
     if value is None:
         return None
 
@@ -136,8 +141,35 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         "cited_reference": _citation_text(raw.get("cited_reference")),
         "conditions": conditions,
     }
-    measurement["warnings"] = validate_measurement(measurement)
+    measurement["warnings"] = value_warnings + validate_measurement(measurement)
     return measurement
+
+
+def _verify_against_stated(value: float, as_stated) -> tuple[float, str | None]:
+    """Trust the printed cell over the model's arithmetic when they disagree.
+
+    ``value_as_stated`` is copied from the table verbatim; ``value`` is the
+    model's own conversion of it, and models do slip an exponent ("7.2 ×
+    10⁻⁵" reported as 7.2e-06). When the stated text carries its own
+    exponent it is complete, ``parse_scientific`` reads it exactly, and it
+    wins. A stated cell with no exponent ("2.1" under a "×10⁻⁴" header) is
+    left to the model, because the header multiplier is not in the cell.
+    """
+    if not isinstance(as_stated, str):
+        return value, None
+    scientific = parse_scientific(as_stated)
+    if scientific is None:
+        return value, None
+    stated_value = scientific[0]
+    if stated_value == 0 or value == 0:
+        return value, None
+    if abs(value - stated_value) <= 1e-9 * max(abs(value), abs(stated_value)) \
+            or abs(value / stated_value - 1) < 0.02:
+        return value, None
+    return stated_value, (
+        f"value {value:g} did not match the cell as printed ({as_stated!r} = "
+        f"{stated_value:g}); the printed value was used."
+    )
 
 
 def empty_block() -> dict[str, Any]:
@@ -293,7 +325,7 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
 
 def _iter_electrolyte_items(result: dict):
     for block in [result["shared"], *result["rows"]]:
-        for category in ("solvents", "salts", "additives"):
+        for category in ELECTROLYTE_CATEGORIES:
             yield from block["electrolyte"][category]
 
 

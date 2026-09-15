@@ -52,8 +52,9 @@ from libs.kg.ontology import (
 )
 
 KG_FILENAME = "knowledge_graph.ttl"
-ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives")
-_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount"}
+ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives", "fillers")
+_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount",
+                   "fillers": "amount"}
 _PROTOCOL_PROPERTIES = {
     "C_rate": "cRate", "current_density": "currentDensity",
     "voltage_range": "voltageRange", "temperature": "temperature",

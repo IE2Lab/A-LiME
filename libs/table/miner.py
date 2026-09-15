@@ -36,8 +36,11 @@ def context_block(context_text: str, max_chars: int = 3000) -> str:
     if not context_text:
         return ""
     return (
-        "**Related paper text** (use it for the electrolyte composition and "
-        "measurement conditions the table does not spell out):\n"
+        "**Related paper text** (use it ONLY to complete something the table "
+        "or its caption actually names — a salt concentration for a salt the "
+        "table lists, a temperature the caption alludes to. Never add a filler, "
+        "electrode or salt that the table does not mention just because the "
+        "paper discusses it elsewhere):\n"
         f'"""\n{context_text[:max_chars]}\n"""'
     )
 
@@ -60,7 +63,8 @@ def _choose_method(table, method: str) -> str | None:
 
 def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
                llm=None, openai_api_key: str | None = None,
-               context_text: str = "", output_dir=None) -> dict[str, Any] | None:
+               context_text: str = "", output_dir=None,
+               retries: int = 1) -> dict[str, Any] | None:
     """Extract measurement records from one :class:`~libs.table.extract.TableSource`.
 
     ``method`` is ``"auto"`` (a rendered PDF region goes to the vision model,
@@ -68,6 +72,10 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
     ``None`` when the model could not be called or its answer was not JSON;
     an empty ``rows`` list is a valid answer meaning the table holds no
     measurements.
+
+    A failed or empty model call is retried ``retries`` times: the largest
+    table of a paper is the one most likely to hit a timeout, and it is also
+    the one with the most data in it.
     """
     chosen = _choose_method(table, method)
     if chosen is None:
@@ -88,8 +96,22 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
             return None
         b64_image, mime_type = encoded
         model = normalize_vlm_model(vlm_model)
-        raw_text = call_vlm(model, prompt, b64_image, mime_type=mime_type,
-                            label=str(table.image_path))
+        raw_text = None
+        for attempt in range(1 + max(0, retries)):
+            raw_text = call_vlm(model, prompt, b64_image, mime_type=mime_type,
+                                label=str(table.image_path))
+            if raw_text:
+                break
+            logger.warning("Vision model returned nothing for %s (attempt %d of %d).",
+                           table.label, attempt + 1, 1 + max(0, retries))
+        if not raw_text:
+            report_issue("table_vlm_call_failed",
+                         f"The vision model returned no answer for {table.label} "
+                         f"after {1 + max(0, retries)} attempt(s); see the log for "
+                         "the API error.",
+                         details={"table": table.label, "model": model,
+                                  "image": str(table.image_path)})
+            return None
     else:
         prompt = PROMPT_TABLE_TEXT.format(
             label=table.label, caption=table.caption or "(none)",
@@ -99,17 +121,22 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
             fom_vocab=", ".join(PROPERTY_FOMS),
         )
         llm = llm or build_text_llm(openai_api_key=openai_api_key)
-        try:
-            raw_text = llm.predict(prompt)
-        except Exception as e:
-            logger.error("Table mining call failed for %s: %s", table.label, e)
+        raw_text, error = None, None
+        for attempt in range(1 + max(0, retries)):
+            try:
+                raw_text = llm.predict(prompt)
+            except Exception as e:
+                error = e
+                logger.warning("Table mining call failed for %s (attempt %d): %s",
+                               table.label, attempt + 1, e)
+                continue
+            if raw_text:
+                break
+        if not raw_text:
             report_issue("table_mining_failed",
-                         f"LLM call failed for {table.label}: {e}",
-                         details={"table": table.label, "error": str(e)})
+                         f"LLM call failed for {table.label}: {error or 'empty answer'}",
+                         details={"table": table.label, "error": str(error or "")})
             return None
-
-    if not raw_text:
-        return None
     parsed = parse_llm_json(raw_text)
     if not isinstance(parsed, dict):
         logger.error("Could not parse the model response for %s. First 400 chars: %s",

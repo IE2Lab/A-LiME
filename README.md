@@ -324,6 +324,15 @@ Points worth knowing:
 - **`qualifier`** marks a value that is a bound or a baseline rather than the
   headline number: `>250` is `250` with qualifier `minimum`, and
   `1 × 10⁻⁵ (Initial: 10⁻⁶)` yields two measurements, the second `initial`.
+- **`value_as_stated` outranks the model's arithmetic.** Models do slip an
+  exponent (`7.2 × 10⁻⁵` reported as `7.2e-06`). When the printed cell
+  carries its own exponent it is re-parsed and wins, with a warning; a cell
+  with no exponent (`2.1` under a `×10⁻⁴` header) is left to the model.
+- **Fillers** — the ceramic phase of a composite polymer electrolyte (LLZO in
+  PEO) — are a fourth electrolyte category, `electrolyte.fillers`, with the
+  content as `amount` + `unit`. That content is what such studies vary, so
+  `PEO/LLZO, 20 wt%` and `PEO/LLZO, 50 wt%` are distinct cells, each with its
+  own conductivity. The figure path accepts the same category.
 - **`warnings`** flag values outside a plausible range for their property —
   a polymer electrolyte at 1.12 S/cm is a dropped exponent, not a discovery.
   Nothing is corrected or dropped; the warning reaches `alime:warning`.
@@ -654,5 +663,5 @@ literal properties as attributes, one typed edge per relationship.
 - **Wiley figure extraction**: Since Wiley only provides PDFs, figure extraction relies on embedded image extraction from pdfminer.six, which may miss some figures or produce lower quality compared to XML-based pipelines.
 - **Springer image availability**: Some Springer Nature articles may not include downloadable graphic URLs in their TDM XML, limiting figure extraction.
 - **Tables spanning two pages**: a PDF table region is located on one page. A table continuing onto the next page is extracted only as far as the page break, and the record set carries a warning saying so.
-- **PDF table detection**: a table is found by its `TABLE n` caption anchor. A table with no caption label, or one typeset inside a single column, may be missed. XML sources are unaffected — they carry the table as markup.
+- **PDF table detection**: a table is found by its `Table n` caption anchor and walked by block height and column, so tables typeset inside one column of a two-column page, side-by-side tables, wrapped cells and grouped sub-rows are all handled. A table with no caption label at all is missed. XML sources are unaffected — they carry the table as markup.
 - **Attribution in reviews**: whether a value belongs to the paper or to a citation is decided by the model from the reference column and the superscript markers. `alime:isThisWork` is absent when it could not be determined, and the SHACL shapes report that as a warning rather than guessing.

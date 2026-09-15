@@ -767,7 +767,8 @@ def _extract_table_records(doi, content_path, provider, paper_image_dir,
                          details={"table": table.label, "error": str(e)})
             continue
         if result is None:
-            print(f"   -> {table.label} produced no records.")
+            print(f"   -> {table.label} produced no records (the model call failed or "
+                  "its answer was not JSON; the monitor issue log has the reason).")
             report_issue("table_no_records",
                          f"{table.label} of {doi} produced no measurement records",
                          details={"table": table.label})

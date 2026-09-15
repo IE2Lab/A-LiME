@@ -189,21 +189,31 @@ def cell_hash(cell: dict) -> str:
     """Stable digest of a cell description: chemistry + components + electrolyte.
 
     ``as_stated`` wording is excluded so two series that describe the same
-    cell in different words share one cell node.
+    cell in different words share one cell node. Empty categories and
+    unfilled roles are excluded too: they carry no identity, and leaving
+    them in would make a description produced when the schema had three
+    electrolyte categories hash differently from the same description
+    produced after a fourth was added.
     """
     components = cell.get("cell_components") or {}
+    component_keys = {}
+    for role, value in sorted(components.items()):
+        if isinstance(value, list):
+            entries = [(c.get("name"), c.get("form")) for c in value if isinstance(c, dict)]
+            if entries:
+                component_keys[role] = entries
+        elif isinstance(value, dict) and value.get("name"):
+            component_keys[role] = (value.get("name"), value.get("form"))
+    electrolyte_keys = {}
+    for cat, items in sorted((cell.get("electrolyte") or {}).items()):
+        entries = [(i.get("name"), i.get("amount", i.get("concentration")), i.get("unit"))
+                   for i in (items or []) if isinstance(i, dict)]
+        if entries:
+            electrolyte_keys[cat] = entries
     canonical = {
         "chemistry": sorted(cell.get("battery_chemistry") or []),
-        "components": {
-            role: ([(c.get("name"), c.get("form")) for c in value] if isinstance(value, list)
-                   else (value.get("name"), value.get("form")) if isinstance(value, dict) else None)
-            for role, value in sorted(components.items())
-        },
-        "electrolyte": {
-            cat: [(i.get("name"), i.get("amount", i.get("concentration")), i.get("unit"))
-                  for i in items]
-            for cat, items in sorted((cell.get("electrolyte") or {}).items())
-        },
+        "components": component_keys,
+        "electrolyte": electrolyte_keys,
     }
     payload = json.dumps(canonical, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:10]
@@ -225,8 +235,10 @@ COMPONENT_CLASSES = {
     "counter_or_reference_electrode": "CounterOrReferenceElectrode",
     "other": "OtherComponent", "interlayer": "Interlayer",
 }
-ELECTROLYTE_CLASSES = {"solvents": "Solvent", "salts": "Salt", "additives": "Additive"}
-ELECTROLYTE_PROPERTIES = {"solvents": "hasSolvent", "salts": "hasSalt", "additives": "hasAdditive"}
+ELECTROLYTE_CLASSES = {"solvents": "Solvent", "salts": "Salt", "additives": "Additive",
+                       "fillers": "Filler"}
+ELECTROLYTE_PROPERTIES = {"solvents": "hasSolvent", "salts": "hasSalt", "additives": "hasAdditive",
+                          "fillers": "hasFiller"}
 
 _CLASSES = [
     ("Paper", None, "A scientific article the pipeline extracted data from."),
@@ -245,6 +257,8 @@ _CLASSES = [
     ("ElectrolyteComponent", None, "One solvent/salt/additive entry of an electrolyte with its amount."),
     ("Solvent", "ElectrolyteComponent", None), ("Salt", "ElectrolyteComponent", None),
     ("Additive", "ElectrolyteComponent", None),
+    ("Filler", "ElectrolyteComponent",
+     "The inorganic phase of a composite polymer electrolyte, with its content."),
     ("Chemical", None, "A chemical substance shared across papers, identified by InChIKey/SMILES."),
     ("Table", None, "A table of a paper that measurement records were read from."),
     ("Measurement", None,
@@ -268,6 +282,7 @@ _OBJECT_PROPERTIES = [
     ("material", "CellComponent", "Material"), ("form", "CellComponent", "skos:Concept"),
     ("hasElectrolyte", "Cell", "Electrolyte"), ("hasSolvent", "Electrolyte", "Solvent"),
     ("hasSalt", "Electrolyte", "Salt"), ("hasAdditive", "Electrolyte", "Additive"),
+    ("hasFiller", "Electrolyte", "Filler"),
     ("chemical", "ElectrolyteComponent", "Chemical"), ("amount", "ElectrolyteComponent", "Quantity"),
     ("cRate", "TestProtocol", "Quantity"), ("currentDensity", "TestProtocol", "Quantity"),
     ("voltageRange", "TestProtocol", "Quantity"), ("temperature", "TestProtocol", "Quantity"),

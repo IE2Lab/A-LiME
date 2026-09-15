@@ -48,8 +48,9 @@ from this list: {chemistry_vocab}
 
 **Cell description rules**
 - A polymer host (PEO, PVDF, PAN) is an electrolyte SOLVENT; a lithium salt \
-(LiTFSI, LiClO₄) is a SALT; an inorganic filler (LLZO, Al₂O₃, SiO₂) is a \
-cell component under "other".
+(LiTFSI, LiClO₄) is a SALT; an inorganic filler dispersed in the polymer \
+(LLZO, Al₂O₃, SiO₂) goes in "electrolyte.fillers" with its content as \
+amount + unit.
 - Amounts are a number plus a separate unit string.
 
 **Output format** — return valid JSON and nothing else:
@@ -65,7 +66,8 @@ cell component under "other".
                           "other": [{{"name": "<string>", "form": "<string or null>"}}]}},
       "electrolyte": {{"solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
                       "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
-                      "additives": []}},
+                      "additives": [],
+                      "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]}},
       "conditions": {{"C_rate": null, "current_density": null,
                      "voltage_range": null, "temperature": null}},
       "cited_reference": "<citation text or null>",

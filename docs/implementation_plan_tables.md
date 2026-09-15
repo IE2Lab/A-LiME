@@ -66,12 +66,30 @@ fragments of one table with the cells merged (`['Boiling point [°C] 7821
 8422', '18922', '>25025']`), `strategy="text"` returns sixteen "tables" of
 shapes like 70×8 that are just page text, and `lines_strict` returns nothing.
 
-What *is* reliable is the caption anchor. `tables_from_pdf` finds a block
-starting `TABLE n`, requires a block wider than 1.3 × the body-column width
-to follow it within two blocks (which rejects "Table 1 provides an overview
-of ..." in running prose), then walks down through the full-width row blocks
-and the footnotes beneath them, stopping at the first narrow prose block or
-the next figure/table label. That region is rendered at 200 dpi.
+What *is* reliable is the caption anchor, followed by the *shape* of what
+comes after it. `tables_from_pdf` accepts a block as a caption when the
+text after `Table n` is punctuation, a capitalised word or nothing —
+"Table 1 provides an overview of ..." in running prose starts with a
+lower-case verb and is rejected. From there it walks down through the
+blocks that share the caption's column and are short enough to be rows,
+header cells, wrapped-cell fragments, sub-row groups or footnotes, and
+stops at the first tall or number-poor prose block, the next figure/table
+label or numbered section heading, or a gap wider than a row. The region
+is rendered at 200 dpi, clipped to the columns the table occupies.
+
+Block *width* is deliberately not used. The first version demanded a block
+wider than a body column after the caption, on the theory that a table is
+"wide". On *Adv. Sci.* 2023, **10**, 2201718 that found one table of four
+— Tables 1, 3 and 4 are typeset inside a single column and are exactly as
+wide as the prose beside them — and truncated the one it found at the first
+wrapped cell, because the wrapped fragment is a narrow block. The column
+assignment also has to ignore the rotated "Downloaded from ..." sidebar some
+publishers print down the margin: it is a long text block, and counting it
+as body text moves the column midpoint 20 pt to the right, which is enough
+to file every right-column caption under the left column. Height and
+column membership, plus a word/number test for the 4-line blocks that a
+sub-row group and a short paragraph both produce, get all four tables whole
+and keep the side-by-side pair on page 11 apart.
 
 The rendered image is not a fallback, it is the better representation: the
 PDF text layer fuses superscript citation markers into the numbers, so
@@ -125,6 +143,36 @@ the polymer-membrane properties (glass transition temperature,
 crystallinity, porosity, electrolyte uptake, tensile strength, Young's
 modulus, elongation at break). Without them a physicochemical table maps
 entirely to `other`.
+
+### The printed cell outranks the model's arithmetic
+
+Live on Table 4 of the review, gpt-4o copied `7.2 × 10⁻⁵` into
+`value_as_stated` correctly and then reported `value: 7.2e-06` — one order
+out, and the same on three other cells in the same table. The as-stated
+text is verbatim from the image and `parse_scientific` reads it exactly,
+so `normalize_measurement` re-parses it and, when it carries its own
+exponent and disagrees with the model's number by more than 2 %, uses the
+parsed value and attaches a warning. A cell with no exponent of its own
+(`2.1` under a `[×10⁻⁴ S cm⁻¹]` header) is left to the model, because the
+multiplier lives in the header, not the cell.
+
+### Fillers are an electrolyte category
+
+The ceramic phase of a composite polymer electrolyte is what those papers
+vary: Table 4 of the review is `PEO/LLZO` at 0, 20, 50 and 80 wt%, each
+with its own conductivity. A component `{name, form}` has nowhere to put
+the content, and the first live run lost it entirely and folded the four
+sub-rows into one record with four values. `fillers` is now the fourth
+electrolyte category alongside solvents, salts and additives — in the
+figure digitizer, the record schema, the ontology (`alime:Filler`,
+`alime:hasFiller`) and the corpus queries — with an amount and unit like a
+salt has a concentration. `cell_hash` then keeps the four contents apart.
+
+`cell_hash` was also changed to ignore empty categories and unfilled
+roles, so a description written when there were three categories hashes
+the same as the same description written with four. Cell IRIs are derived
+from the JSON, so existing `knowledge_graph.ttl` files should be rebuilt
+once with `python build_knowledge_graph.py` to pick up the new identities.
 
 ### Plausibility
 
@@ -188,7 +236,7 @@ against a JATS fixture and a prose paragraph.
 
 - A table continuing across a page break is captured only to the break, with
   a warning on the record set.
-- PDF detection is caption-anchored: a table with no `TABLE n` label, or one
-  typeset inside a single column, can be missed. XML sources are unaffected.
+- PDF detection is caption-anchored: a table with no `Table n` label at all
+  is missed. XML sources are unaffected.
 - `alime:isThisWork` is a model judgement. It is left absent rather than
   guessed when the evidence is not there.

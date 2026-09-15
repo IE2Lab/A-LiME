@@ -122,8 +122,12 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
   20 "wt%". "1 M LiPF6" -> name "LiPF6", concentration 1, unit "M" — the \
   number never stays inside the name.
 - Additives: number + unit, e.g. 2 "wt%", 5 "vol%".
-- Copy solvent/salt/additive names exactly as printed (e.g. "PC", "DMC", \
-  "LiPF6", "EMIMBF4"), without commentary.
+- Fillers: the inorganic phase dispersed in a polymer electrolyte (LLZO, \
+  LLZTO, Al2O3, SiO2, LATP in PEO/PAN/PVDF), with its content as number + \
+  unit, e.g. 20 "wt%", 12.6 "vol%". A polymer host (PEO, PVDF, PAN) is a \
+  SOLVENT, its lithium salt a SALT, the ceramic a FILLER.
+- Copy solvent/salt/additive/filler names exactly as printed (e.g. "PC", \
+  "DMC", "LiPF6", "EMIMBF4", "LLZO"), without commentary.
 - Use null only when the paper genuinely does not state the value.
 
 **What each panel plots** — so nobody has to guess it from the axis text:
@@ -168,7 +172,8 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
     "electrolyte": {{
       "solvents": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
       "salts": [{{"name": "<string>", "concentration": <number or null>, "unit": "<string or null>"}}],
-      "additives": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
+      "additives": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}],
+      "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
     }},
     "conditions": {{
       "C_rate": {{"value": <number or list>, "unit": "C"}} or null,
@@ -427,7 +432,11 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
 # ── Per-series result schema ──────────────────────────────────────────────
 
 SCHEMA_VERSION = 5
-ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives")
+# "fillers" is the ceramic/inorganic phase of a composite polymer electrolyte
+# (LLZO in PEO, Al2O3 in PAN). Its content is the variable such studies
+# sweep, so it carries an amount like a salt carries a concentration; that
+# is also what lets ``cell_hash`` keep "PEO/LLZO 20 wt%" and "50 wt%" apart.
+ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives", "fillers")
 CONDITION_KEYS = ("C_rate", "current_density", "voltage_range", "temperature")
 COMPONENT_KEYS = ("cathode", "anode", "binder", "separator", "current_collector",
                   "counter_or_reference_electrode")
@@ -436,7 +445,8 @@ _NULL_STRINGS = {"", "null", "none", "n/a", "na", "not specified", "not stated",
 _PANEL_SUFFIX_RE = re.compile(
     r"\s*[\(\[]\s*panel\s+([A-Za-z0-9]+)\s*[\)\]]\s*$", re.IGNORECASE
 )
-_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount"}
+_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount",
+                   "fillers": "amount"}
 
 
 def empty_electrolyte() -> dict[str, list]:
