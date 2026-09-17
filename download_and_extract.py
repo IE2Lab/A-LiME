@@ -68,6 +68,23 @@ def parse_sources(value) -> tuple[str, ...]:
 # Provider-specific download helpers
 # ═══════════════════════════════════════════════════════════════════════════
 
+class EntitlementError(RuntimeError):
+    """The publisher API answered, but without the full text.
+
+    Elsevier serves metadata + abstract to any key and the body only to
+    entitled requests (an institutional IP range, or an article Elsevier
+    itself flags as open access). Nothing in the pipeline can fix that, so it
+    is reported as its own error and the flow does not retry it.
+    """
+
+
+_ELSEVIER_FULLTEXT_MARKERS = ("<ce:sections", "<xocs:rawtext", "<ce:para")
+
+
+def _elsevier_has_fulltext(xml_text):
+    return any(marker in xml_text for marker in _ELSEVIER_FULLTEXT_MARKERS)
+
+
 def _download_elsevier(doi, api_key, xml_dir, image_dir):
     """Download XML + images from Elsevier and return (content_path, image_dir)."""
     doi_safe = doi.replace("/", "_")
@@ -76,7 +93,17 @@ def _download_elsevier(doi, api_key, xml_dir, image_dir):
     paper_image_dir.mkdir(exist_ok=True, parents=True)
 
     print(f"[1/6] Downloading XML for DOI: {doi} (Elsevier) ...")
-    elsevier_text_download(api_key, doi, output=str(xml_path))
+    xml_text = elsevier_text_download(api_key, doi, output=str(xml_path))
+    # A metadata-only answer would sail through as "extracted" with no
+    # figures and no text, so refuse it here.
+    if isinstance(xml_text, str) and not _elsevier_has_fulltext(xml_text):
+        xml_path.unlink(missing_ok=True)
+        raise EntitlementError(
+            f"Elsevier API returned metadata only for {doi} — no full-text "
+            f"entitlement for this key from this network (Elsevier flags the "
+            f"article as openaccess="
+            f"{'true' if '<openaccessArticle>true' in xml_text else 'false'})."
+        )
     print(f"-> Saved XML successfully: {xml_path}")
 
     print(f"[2/6] Parsing figure info and downloading images ...")
@@ -246,21 +273,10 @@ def _prepare_pdf_for_extraction(pdf_path, paper_image_dir):
     print("-> Successfully prepared captions.json and figure images.")
 
 
-def _download_openalex(doi, oa_url, pdf_dir, image_dir):
-    """Download an OA PDF URL and prepare it for the extraction pipeline."""
-    if not oa_url:
-        raise ValueError(f"No Open Access PDF URL available for DOI {doi}")
-
-    doi_safe = doi.replace("/", "_")
-    paper_pdf_dir = pdf_dir / doi_safe
-    paper_pdf_dir.mkdir(exist_ok=True, parents=True)
-    paper_image_dir = image_dir / doi_safe
-    paper_image_dir.mkdir(exist_ok=True, parents=True)
-    pdf_path = paper_pdf_dir / f"{doi_safe}.pdf"
-
-    print(f"[1/6] Downloading Open Access PDF for DOI: {doi} ...")
+def _fetch_pdf(url, pdf_path):
+    """Stream ``url`` to ``pdf_path``; raise if it is not a PDF."""
     response = requests.get(
-        oa_url,
+        url,
         headers={"User-Agent": "A-LiME Research Bot"},
         timeout=60,
         stream=True,
@@ -281,6 +297,40 @@ def _download_openalex(doi, oa_url, pdf_dir, image_dir):
         for chunk in chunks:
             if chunk:
                 f.write(chunk)
+
+
+def _download_openalex(doi, oa_url, pdf_dir, image_dir):
+    """
+    Download an OA PDF and prepare it for the extraction pipeline.
+
+    ``oa_url`` is one URL or a list of candidates (best first). Each is tried
+    in turn — a publisher page may refuse the request while a repository copy
+    of the same paper is fine — and the last error is raised if none works.
+    """
+    urls = [u for u in (oa_url if isinstance(oa_url, (list, tuple)) else [oa_url]) if u]
+    if not urls:
+        raise ValueError(f"No Open Access PDF URL available for DOI {doi}")
+
+    doi_safe = doi.replace("/", "_")
+    paper_pdf_dir = pdf_dir / doi_safe
+    paper_pdf_dir.mkdir(exist_ok=True, parents=True)
+    paper_image_dir = image_dir / doi_safe
+    paper_image_dir.mkdir(exist_ok=True, parents=True)
+    pdf_path = paper_pdf_dir / f"{doi_safe}.pdf"
+
+    print(f"[1/6] Downloading Open Access PDF for DOI: {doi} ...")
+    last_error = None
+    for i, url in enumerate(urls, 1):
+        try:
+            _fetch_pdf(url, pdf_path)
+            break
+        except (requests.RequestException, ValueError) as e:
+            last_error = e
+            if i < len(urls):
+                print(f"   {url} failed ({e}); trying the next OA location "
+                      f"({i}/{len(urls)} tried)")
+    else:
+        raise last_error
 
     print(f"-> Saved PDF successfully: {pdf_path}")
     _prepare_pdf_for_extraction(pdf_path, paper_image_dir)

@@ -24,6 +24,13 @@ from libs.monitor import get_store, report_issue, run_context
 # Publishers we have download + image-extraction routes for.
 SUPPORTED_PROVIDERS = {"elsevier", "wiley", "springer"}
 
+# OpenAlex hits from these publishers are fetched through the publisher API
+# instead of the Open Access URL, because their websites refuse programmatic
+# downloads (HTTP 403) even for OA papers. Springer is deliberately absent:
+# its OA PDFs on link.springer.com / nature.com download directly, and its
+# API pipeline is unreliable.
+API_ROUTED_PUBLISHERS = {"elsevier", "wiley"}
+
 # The bundled search stage lives in this directory (hyphen ⇒ not a package).
 SEARCH_DIR = Path(__file__).resolve().parent / "libs" / "search-paper"
 
@@ -121,57 +128,84 @@ def configure_llm_backend(backend, ollama_text_model="llama3.1",
     return f"ollama/{ollama_vlm_model}"
 
 
+def oa_pdf_urls(paper):
+    """
+    Candidate Open Access PDF URLs for a search result, best first.
+
+    The search stage records every OA location Unpaywall knows in ``oa_urls``
+    (``" | "``-separated, or a list); ``oa_url`` holds only the best one.
+    Landing pages (``https://doi.org/...``) are left out — they never serve a
+    PDF, so trying them only produces a 403 or an HTML page.
+    """
+    raw = paper.get("oa_urls") or paper.get("oa_url") or ""
+    candidates = raw if isinstance(raw, (list, tuple)) else str(raw).split(" | ")
+    urls = []
+    for url in candidates:
+        url = (url or "").strip()
+        if url and not url.startswith(("https://doi.org/", "http://doi.org/",
+                                       "https://dx.doi.org/")) and url not in urls:
+            urls.append(url)
+    return urls
+
+
 def plan_route(paper, api_keys):
     """
     Decide how one search result should be handled — without downloading.
+
+    The same rules apply whichever index (OpenAlex or Crossref) found the
+    paper; both get their Open Access locations from Unpaywall in the search
+    stage:
+
+    1. Wiley and Elsevier (``API_ROUTED_PUBLISHERS``) go through the
+       publisher API when a key is configured — their sites refuse direct
+       downloads even for OA papers.
+    2. Otherwise the paper is downloaded from its OA locations, tried in
+       turn, under the ``openalex`` route (named after the index that
+       introduced direct OA downloads; it serves Crossref hits too).
+    3. With no OA location the paper is skipped.
 
     Returns a dict with:
 
     ``action``
         ``"extract"`` or ``"skip"``.
     ``provider``
-        Resolved provider name (``openalex`` for direct OA URLs).
+        Resolved provider name (``openalex`` for direct OA downloads).
     ``oa_url``
-        Direct OA PDF URL when the provider is ``openalex``.
+        Candidate OA PDF URLs (a list, best first) when the provider is
+        ``openalex``.
     ``status``
         For skips, the status to record.
     ``record``
         Whether a skip should count as an attempt against the paper. A missing
         API key is a local configuration gap, not a property of the paper, so
-        it is not recorded — the paper stays eligible once the key is set.
+        it is not recorded — the paper stays eligible once the key is set. A
+        missing OA copy is recorded, but not terminal: an OA copy can appear
+        later (embargo ends, repository deposit).
     """
     doi = (paper.get("doi") or "").strip()
+    provider = resolve_provider(doi)
 
-    # OpenAlex results already carry a direct OA URL. Use it instead of a
-    # publisher API; Crossref results keep the existing provider routing.
-    if paper.get("search_provider") == "openalex":
-        oa_url = (paper.get("oa_url") or "").strip()
-        if not oa_url:
-            return {"action": "skip", "provider": "openalex", "oa_url": None,
-                    "status": "skipped_no_oa_url", "record": True,
-                    "reason": "no direct OA PDF URL available"}
-        return {"action": "extract", "provider": "openalex", "oa_url": oa_url,
+    if provider in API_ROUTED_PUBLISHERS and api_keys.get(provider):
+        return {"action": "extract", "provider": provider, "oa_url": None,
+                "status": None, "record": True,
+                "reason": f"routing to {provider} pipeline (publisher site "
+                          f"blocks direct downloads)"}
+
+    oa_urls = oa_pdf_urls(paper)
+    if oa_urls:
+        return {"action": "extract", "provider": "openalex", "oa_url": oa_urls,
                 "status": None, "record": True,
                 "reason": "downloading directly from the Open Access URL"}
 
-    provider = resolve_provider(doi)
-
-    if provider not in SUPPORTED_PROVIDERS:
-        label = provider or "unknown"
-        # Terminal: an unsupported publisher will not become supported by
-        # retrying, so record it and never look at this DOI again.
-        return {"action": "skip", "provider": label, "oa_url": None,
-                "status": "unsupported_provider", "record": True,
-                "reason": f"provider '{label}' not supported"}
-
-    if not api_keys.get(provider):
+    if provider in API_ROUTED_PUBLISHERS:
         return {"action": "skip", "provider": provider, "oa_url": None,
                 "status": "skipped_no_key", "record": False,
-                "reason": f"no API key configured for '{provider}'"}
+                "reason": f"no API key configured for '{provider}' and no "
+                          f"Open Access PDF URL"}
 
-    return {"action": "extract", "provider": provider, "oa_url": None,
-            "status": None, "record": True,
-            "reason": f"routing to {provider} pipeline"}
+    return {"action": "skip", "provider": provider or "unknown", "oa_url": None,
+            "status": "skipped_no_oa_url", "record": True,
+            "reason": "no direct OA PDF URL available"}
 
 
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,

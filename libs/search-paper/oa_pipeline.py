@@ -368,6 +368,20 @@ def _openalex_search_params(topic, filter_string, sort_string):
     return params
 
 
+def _openalex_pdf_urls(work):
+    """Direct PDF links OpenAlex itself lists for a work, best first."""
+    urls = []
+    best = work.get("best_oa_location") or {}
+    candidates = [best.get("pdf_url"), (work.get("open_access") or {}).get("oa_url")]
+    candidates += [loc.get("pdf_url") for loc in (work.get("locations") or [])
+                   if loc and loc.get("is_oa")]
+    for url in candidates:
+        url = (url or "").strip()
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
 def search_openalex(topic):
     """
     Search the OpenAlex Works API and return the same paper schema as Crossref.
@@ -479,6 +493,7 @@ def search_openalex(topic):
             "authors": "; ".join(author_names) if author_names else "Unknown",
             "type": paper.get("type") or "",
             "abstract": _abstract_from_inverted_index(paper.get("abstract_inverted_index")),
+            "openalex_pdf_urls": " | ".join(_openalex_pdf_urls(paper)),
             "is_oa": None,
             "oa_status": None,
             "oa_url": None,
@@ -609,14 +624,40 @@ def filter_search_hits(all_papers):
 # PART 2: CHECK UNPAYWALL
 # ==========================
 
+def _oa_pdf_locations(data):
+    """
+    Every PDF URL Unpaywall lists for a work, best location first.
+
+    Direct PDF links (``url_for_pdf``) come before bare location URLs, and
+    repository copies (PMC, arXiv, institutional) are kept alongside the
+    publisher's: a publisher site may refuse programmatic downloads while a
+    repository copy of the same paper downloads fine.
+    """
+    locations = []
+    best = data.get("best_oa_location") or {}
+    if best:
+        locations.append(best)
+    locations.extend(loc for loc in (data.get("oa_locations") or []) if loc)
+
+    urls = []
+    for key in ("url_for_pdf", "url"):
+        for loc in locations:
+            url = (loc.get(key) or "").strip()
+            if url and url not in urls:
+                urls.append(url)
+    return urls
+
+
 def check_unpaywall(doi):
     """
     Check if a paper is open access using Unpaywall API.
-    Returns (is_oa, oa_status, oa_url)
+    Returns (is_oa, oa_status, oa_url, oa_urls) — ``oa_url`` is the best
+    location, ``oa_urls`` every location Unpaywall knows (see
+    ``_oa_pdf_locations``).
     """
     
     if not doi:
-        return None, None, None
+        return None, None, None, []
     
     url = f"https://api.unpaywall.org/v2/{doi}"
     
@@ -632,38 +673,30 @@ def check_unpaywall(doi):
         )
         
         if response.status_code == 404:
-            return False, "not_found", None
+            return False, "not_found", None, []
         
         response.raise_for_status()
         
     except requests.RequestException as e:
         log_message(f"Unpaywall check failed for {doi}: {str(e)}", "WARNING")
-        return None, "error", None
+        return None, "error", None, []
     
     try:
         data = response.json()
     except json.JSONDecodeError:
-        return None, "error", None
+        return None, "error", None, []
     
     # Extract OA information
     is_oa = data.get("is_oa", False)
     
     oa_status = data.get("oa_status", "closed")
     
-    # Get OA URL (preferred locations)
-    oa_url = None
-    if is_oa:
-        best_oa_location = data.get("best_oa_location", {})
-        if best_oa_location:
-            # Prefer a direct PDF. ``url`` may point to a publisher landing
-            # page, which cannot be consumed by the PDF extraction pipeline.
-            oa_url = (
-                best_oa_location.get("url_for_pdf")
-                or best_oa_location.get("url")
-                or ""
-            )
+    # Every OA location, direct PDFs first. ``url`` may point to a publisher
+    # landing page, which cannot be consumed by the PDF extraction pipeline.
+    oa_urls = _oa_pdf_locations(data) if is_oa else []
+    oa_url = oa_urls[0] if oa_urls else None
     
-    return is_oa, oa_status, oa_url
+    return is_oa, oa_status, oa_url, oa_urls
 
 # ==========================
 # PART 3: PROCESS ALL PAPERS
@@ -682,12 +715,18 @@ def process_all_papers(all_papers):
         doi = paper["doi"]
         
         # Check with Unpaywall
-        is_oa, oa_status, oa_url = check_unpaywall(doi)
+        is_oa, oa_status, oa_url, oa_urls = check_unpaywall(doi)
         
-        # Update paper
+        # Update paper. OpenAlex's own PDF links go after Unpaywall's as
+        # further candidates — the two services do not always list the same
+        # locations.
+        for url in (paper.get("openalex_pdf_urls") or "").split(" | "):
+            if url and url not in oa_urls:
+                oa_urls.append(url)
         paper["is_oa"] = is_oa
         paper["oa_status"] = oa_status
-        paper["oa_url"] = oa_url
+        paper["oa_url"] = oa_url or (oa_urls[0] if oa_urls and is_oa else None)
+        paper["oa_urls"] = " | ".join(oa_urls)
         
         # Progress
         if idx % 10 == 0:

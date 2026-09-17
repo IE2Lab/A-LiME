@@ -18,6 +18,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch, MagicMock, call, mock_open
 from io import BytesIO
 import pytest
+import requests
 from download_and_extract import (
     run_download_and_extraction,
     _download_elsevier,
@@ -332,6 +333,48 @@ class TestDownloadElsevier:
 # ───────────── SPRINGER DOWNLOAD TESTS ──────────────────────────
 # ══════════════════════════════════════════════════════════════════
 
+    @patch('download_and_extract.elsevier_text_download')
+    def test_elsevier_metadata_only_response_is_rejected(
+        self,
+        mock_text_download,
+        temp_workspace,
+        api_keys,
+    ):
+        """An abstract-only answer (no entitlement) must not pass as extracted."""
+        from download_and_extract import EntitlementError
+
+        doi = "10.1016/j.jpowsour.2026.241452"
+        xml_path = temp_workspace['xml_dir'] / "10.1016_j.jpowsour.2026.241452.xml"
+
+        def write_stub(api_key, doi, output):
+            Path(output).write_text("<full-text-retrieval-response><coredata>"
+                                    "<openaccessArticle>false</openaccessArticle>"
+                                    "</coredata><originalText/></full-text-retrieval-response>")
+            return Path(output).read_text()
+        mock_text_download.side_effect = write_stub
+
+        with pytest.raises(EntitlementError, match="metadata only"):
+            _download_elsevier(doi, api_keys['elsevier'],
+                               temp_workspace['xml_dir'], temp_workspace['image_dir'])
+        assert not xml_path.exists()
+
+    @patch('download_and_extract.elsevier_text_download')
+    @patch('download_and_extract.get_figure_info', return_value=[])
+    def test_elsevier_fulltext_response_is_accepted(
+        self,
+        _mock_figures,
+        mock_text_download,
+        temp_workspace,
+        api_keys,
+    ):
+        mock_text_download.return_value = ("<full-text-retrieval-response><originalText>"
+                                           "<ce:sections><ce:para>Body</ce:para></ce:sections>"
+                                           "</originalText></full-text-retrieval-response>")
+        content_path, _ = _download_elsevier("10.1016/j.est.2023.108706", api_keys['elsevier'],
+                                             temp_workspace['xml_dir'], temp_workspace['image_dir'])
+        assert content_path.endswith(".xml")
+
+
 class TestDownloadSpringer:
     """Test suite for Springer Nature JATS XML + image download."""
 
@@ -611,6 +654,67 @@ class TestDownloadOpenAlex:
 # ══════════════════════════════════════════════════════════════════
 # ───────────── PDF EXTRACTION TESTS ────────────────────────────
 # ══════════════════════════════════════════════════════════════════
+
+    @patch('download_and_extract.requests.get')
+    def test_openalex_falls_back_to_next_oa_location(
+        self,
+        mock_requests_get,
+        temp_workspace,
+        capsys,
+    ):
+        """A blocked publisher URL is skipped in favour of a repository copy."""
+        doi = "10.1234/example.2023.001"
+        blocked = MagicMock()
+        blocked.raise_for_status.side_effect = requests.HTTPError(
+            "403 Client Error: Forbidden", response=MagicMock(status_code=403))
+        landing = MagicMock()
+        landing.headers = {'Content-Type': 'text/html'}
+        landing.iter_content.return_value = [b'<html>landing page</html>']
+        pdf = MagicMock()
+        pdf.headers = {'Content-Type': 'application/pdf'}
+        pdf.iter_content.return_value = [b'%PDF-1.4\n', b'content']
+        mock_requests_get.side_effect = [blocked, landing, pdf]
+
+        with patch('download_and_extract._prepare_pdf_for_extraction'):
+            content_path, _ = _download_openalex(
+                doi,
+                ["https://publisher.example/pdf", "https://publisher.example/landing",
+                 "https://repository.example/paper.pdf"],
+                temp_workspace['pdf_dir'],
+                temp_workspace['image_dir'],
+            )
+
+        assert content_path.endswith('.pdf')
+        assert mock_requests_get.call_count == 3
+        assert mock_requests_get.call_args_list[2].args[0] == "https://repository.example/paper.pdf"
+        out = capsys.readouterr().out
+        assert 'trying the next OA location' in out
+        assert 'Saved PDF successfully' in out
+
+    @patch('download_and_extract.requests.get')
+    def test_openalex_raises_last_error_when_every_location_fails(
+        self,
+        mock_requests_get,
+        temp_workspace,
+    ):
+        doi = "10.1234/example.2023.001"
+        blocked = MagicMock()
+        blocked.raise_for_status.side_effect = requests.HTTPError(
+            "403 Client Error: Forbidden", response=MagicMock(status_code=403))
+        landing = MagicMock()
+        landing.headers = {'Content-Type': 'text/html'}
+        landing.iter_content.return_value = [b'<html></html>']
+        mock_requests_get.side_effect = [blocked, landing]
+
+        with pytest.raises(ValueError, match="did not return a PDF"):
+            _download_openalex(
+                doi,
+                ["https://publisher.example/pdf", "https://publisher.example/landing"],
+                temp_workspace['pdf_dir'],
+                temp_workspace['image_dir'],
+            )
+        assert mock_requests_get.call_count == 2
+
 
 class TestPreparePDFForExtraction:
     """Test suite for PDF figure/caption extraction."""

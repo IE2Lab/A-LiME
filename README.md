@@ -236,6 +236,16 @@ solid/polymer electrolytes; `openalex_title_terms` additionally requires an
 electrolyte word in the title so the hits are electrolyte studies rather than
 electrode papers that mention the electrolyte.
 
+Whichever index found a paper, Wiley and Elsevier hits are downloaded through
+the publisher API pipelines (`TDM_API_KEY`, `ELSEVIER_API_KEY` in `.env`)
+rather than from the Open Access URL — those two sites refuse programmatic
+downloads (HTTP 403) even for OA papers. Wiley's TDM token and Elsevier's full-text entitlement are
+tied to your institution's IP range, so run from the campus network or VPN; a
+paper that fails for that reason is recorded without in-run retries and is
+picked up again on a later run. Every other publisher (Springer and Nature
+included) is fetched directly, trying each PDF location Unpaywall and OpenAlex
+list in turn.
+
 Search hits are filtered before any API call or download (all configured in
 `config.py`): by OpenAlex work type (`work_types` — research articles,
 conference papers, preprints by default), by title (`exclude_title_pattern`

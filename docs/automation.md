@@ -204,8 +204,9 @@ state:
 |---|---|
 | `extracted` | No — the data is already in the database |
 | `no_target_figures` | No — the paper genuinely has no cycling figures |
-| `unsupported_provider` | No — the publisher will not become supported by waiting |
+| `unsupported_provider` | No — the publisher will not become supported by waiting (older records only; every publisher now has the direct-OA route) |
 | `failed`, `download_failed` | Yes, up to `max_attempts` (default 3) runs |
+| `skipped_no_oa_url` | Yes, up to `max_attempts` runs — an OA copy may appear later (embargo ends, repository deposit) |
 | `skipped_no_key` | Yes — a missing API key is a local gap, not a property of the paper |
 
 Papers that keep failing are given a budget of `max_attempts` **runs**, not

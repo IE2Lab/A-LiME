@@ -126,11 +126,67 @@ class SearchProviderTests(unittest.TestCase):
         }
         mock_get.return_value = response
 
-        is_oa, status, url = oa_pipeline.check_unpaywall("10.1234/example")
+        is_oa, status, url, urls = oa_pipeline.check_unpaywall("10.1234/example")
 
         self.assertTrue(is_oa)
         self.assertEqual(status, "green")
         self.assertEqual(url, "https://example.org/paper.pdf")
+        self.assertEqual(urls, ["https://example.org/paper.pdf", "https://example.org/landing"])
+
+    def test_openalex_pdf_urls_are_collected(self):
+        work = {
+            "best_oa_location": {"pdf_url": "https://pub.example/best.pdf", "is_oa": True},
+            "open_access": {"oa_url": "https://pub.example/best.pdf"},
+            "locations": [
+                {"is_oa": True, "pdf_url": "https://pub.example/best.pdf"},
+                {"is_oa": True, "pdf_url": "https://repo.example/copy.pdf"},
+                {"is_oa": False, "pdf_url": "https://closed.example/x.pdf"},
+                {"is_oa": True, "pdf_url": None},
+            ],
+        }
+        self.assertEqual(oa_pipeline._openalex_pdf_urls(work),
+                         ["https://pub.example/best.pdf", "https://repo.example/copy.pdf"])
+        self.assertEqual(oa_pipeline._openalex_pdf_urls({}), [])
+
+    @patch.object(oa_pipeline, "check_unpaywall")
+    def test_process_all_papers_merges_openalex_and_unpaywall_urls(self, mock_check):
+        mock_check.return_value = (True, "gold", "https://unpaywall.example/a.pdf",
+                                   ["https://unpaywall.example/a.pdf", "https://doi.org/10.1/a"])
+        papers = [{"doi": "10.1/a",
+                   "openalex_pdf_urls": "https://unpaywall.example/a.pdf | https://openalex.example/a.pdf"}]
+        with patch.object(oa_pipeline, "REQUEST_DELAY", 0):
+            oa_pipeline.process_all_papers(papers)
+
+        self.assertEqual(papers[0]["oa_url"], "https://unpaywall.example/a.pdf")
+        self.assertEqual(papers[0]["oa_urls"],
+                         "https://unpaywall.example/a.pdf | https://doi.org/10.1/a | "
+                         "https://openalex.example/a.pdf")
+
+    @patch.object(oa_pipeline, "check_unpaywall")
+    def test_openalex_pdf_url_fills_in_when_unpaywall_has_none(self, mock_check):
+        mock_check.return_value = (True, "bronze", None, [])
+        papers = [{"doi": "10.1/b", "openalex_pdf_urls": "https://openalex.example/b.pdf"}]
+        with patch.object(oa_pipeline, "REQUEST_DELAY", 0):
+            oa_pipeline.process_all_papers(papers)
+
+        self.assertEqual(papers[0]["oa_url"], "https://openalex.example/b.pdf")
+        self.assertEqual(papers[0]["oa_urls"], "https://openalex.example/b.pdf")
+
+    def test_unpaywall_collects_every_oa_location(self):
+        data = {
+            "is_oa": True,
+            "best_oa_location": {"url_for_pdf": None,
+                                 "url": "https://doi.org/10.1/x", "host_type": "publisher"},
+            "oa_locations": [
+                {"url_for_pdf": None, "url": "https://doi.org/10.1/x", "host_type": "publisher"},
+                {"url_for_pdf": "https://repo.example/x.pdf",
+                 "url": "https://repo.example/x", "host_type": "repository"},
+            ],
+        }
+        self.assertEqual(oa_pipeline._oa_pdf_locations(data),
+                         ["https://repo.example/x.pdf", "https://doi.org/10.1/x",
+                          "https://repo.example/x"])
+        self.assertEqual(oa_pipeline._oa_pdf_locations({"is_oa": True}), [])
 
 
 class AbstractTests(unittest.TestCase):

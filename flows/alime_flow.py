@@ -39,10 +39,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 os.chdir(PROJECT_ROOT)
 
+import requests  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from prefect import flow, get_run_logger, task  # noqa: E402
 from prefect.task_runners import ThreadPoolTaskRunner  # noqa: E402
 
+from crawling.wiley_download import WileyDownloadError  # noqa: E402
+from download_and_extract import EntitlementError  # noqa: E402
 from libs.kg import build_corpus, resolve_store_dir  # noqa: E402
 from libs.monitor import Store, report_issue, run_context  # noqa: E402
 from libs.monitor.agent import report_run  # noqa: E402
@@ -70,6 +73,26 @@ def _api_keys() -> dict:
         "wiley": os.getenv("TDM_API_KEY"),
         "springer": os.getenv("SPRINGER_API_KEY"),
     }
+
+
+# HTTP statuses that waiting will not change: the key is rejected (401), the
+# site refuses programmatic access (403), or the resource is gone (404, 410).
+_PERMANENT_HTTP_STATUSES = {401, 403, 404, 410}
+
+
+def _retry_unless_permanent(task, task_run, state) -> bool:
+    """Prefect ``retry_condition_fn``: don't burn the retry delays on errors
+    that cannot succeed later. A publisher's 403 is the same five minutes on,
+    and so is a TDM "access denied from IP" or an Elsevier metadata-only
+    answer — those need the institutional network, i.e. another run."""
+    exc = getattr(state, "data", None)
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        return exc.response.status_code not in _PERMANENT_HTTP_STATUSES
+    if isinstance(exc, EntitlementError):
+        return False
+    if isinstance(exc, WileyDownloadError) and "access denied" in str(exc).lower():
+        return False
+    return True
 
 
 # ── Tasks ────────────────────────────────────────────────────────────────
@@ -107,7 +130,8 @@ def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
     return to_process
 
 
-@task(retries=2, retry_delay_seconds=[60, 300], log_prints=True)
+@task(retries=2, retry_delay_seconds=[60, 300], log_prints=True,
+      retry_condition_fn=_retry_unless_permanent)
 def extract_paper_task(paper: dict, run_id: int | None,
                        use_vlm_filter: bool = False,
                        digitization_method: str = "vlm",

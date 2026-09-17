@@ -13,7 +13,7 @@
 #   the query below                           47/50 survive, all electrolyte-
 #                                             centric, no solid/polymer papers
 _BATTERY = (
-    '(battery OR batteries OR anode OR cathode OR "full cell" OR "coin cell" '
+    '(battery OR batteries OR anode OR cathode OR "full cell" OR "half cell" OR "coin cell" OR "pouch cell"'
     'OR "symmetric cell")'
 )
 _LIQUID = (
@@ -125,7 +125,7 @@ CONFIG = {
 
     # ── backfill mode ──
     # Year range for the historical catalogue. Ignored in incremental mode.
-    "start_year": 2020,
+    "start_year": 2000,
     "end_year": 2026,
 
     # Results per topic (per run). In incremental mode this is a safety cap,
@@ -175,7 +175,7 @@ CONFIG = {
     # losing papers. Lower it (0.87) if a topic's papers are being dropped;
     # raise it (0.91) to be stricter.
     "relevance_filter": True,
-    "relevance_threshold": 0.89,
+    "relevance_threshold": 0.87, ## 0.89 initially
 
     # Restrict the gate to some chemistries (names from BATTERY_CHEMISTRIES,
     # e.g. ["lithium-metal", "lithium-ion"]). Empty = any battery chemistry.
