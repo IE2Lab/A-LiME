@@ -17,6 +17,7 @@ import re
 
 _FENCE_RE = re.compile(r"^\s*(?:```|~~~)[ \t]*[A-Za-z0-9_+-]*[ \t]*\r?\n")
 _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_CLOSER = {"{": "}", "[": "]"}
 
 
 def parse_llm_json(raw, default=None):
@@ -56,16 +57,85 @@ def parse_llm_json(raw, default=None):
         candidate = stripped
 
     # Last resort: the outermost balanced-looking object or array in the text,
-    # which also covers a leading "Here is the JSON:" sentence.
-    for opener, closer in (("{", "}"), ("[", "]")):
-        start = candidate.find(opener)
-        end = candidate.rfind(closer)
-        if start != -1 and end > start:
+    # which also covers a leading "Here is the JSON:" sentence. Only the
+    # opener that comes first is tried: a truncated object still contains
+    # complete inner arrays, and returning one of those as "the answer" is
+    # worse than returning nothing.
+    starts = [(candidate.find(o), o) for o in _CLOSER]
+    starts = [(i, o) for i, o in starts if i != -1]
+    if starts:
+        start, opener = min(starts)
+        end = candidate.rfind(_CLOSER[opener])
+        if end > start:
             parsed = _try_load(candidate[start:end + 1])
             if parsed is not None:
                 return parsed
 
     return default
+
+
+def repair_truncated_json(raw):
+    """Best-effort parse of JSON that was cut off mid-stream.
+
+    A model that hits its output cap (Ollama ``num_predict``, ``max_tokens``)
+    stops in the middle of a value, so nothing in ``parse_llm_json`` can load
+    it. This drops the trailing partial element and closes every open object
+    and array, returning the parsed leading part — or ``None`` when the text is
+    not truncated JSON at all. Only for callers that can use a partial payload;
+    whatever came after the cut is gone, so they should say so in their output.
+    """
+    if not isinstance(raw, str):
+        return None
+    text = _strip_fences(_THINK_RE.sub("", raw).strip())
+    starts = [i for i in (text.find("{"), text.find("[")) if i != -1]
+    if not starts:
+        return None
+    text = text[min(starts):]
+
+    stack = []
+    cuts = []  # (index of a ',', open containers at that point)
+    in_string = escaped = False
+    for i, ch in enumerate(text):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in _CLOSER:
+            stack.append(ch)
+        elif ch in ("}", "]"):
+            if not stack:
+                return None  # malformed rather than truncated
+            stack.pop()
+            if not stack:
+                # The top-level value is complete; anything after it is noise.
+                return _try_load(text[:i + 1])
+        elif ch == ",":
+            cuts.append((i, tuple(stack)))
+    if not stack:
+        return None
+
+    def closed(prefix, open_stack):
+        return prefix + "".join(_CLOSER[c] for c in reversed(open_stack))
+
+    candidates = []
+    # Only trust the tail as-is when it ends on a closed container. A trailing
+    # number or literal may itself be cut short ("3.14" from "3.14159"), and a
+    # wrong point is worse than one point fewer.
+    if not in_string and text.rstrip()[-1:] in ("}", "]"):
+        candidates.append(closed(text.rstrip(), stack))
+    for i, open_stack in reversed(cuts[-200:]):
+        candidates.append(closed(text[:i], open_stack))
+    for candidate in candidates:
+        parsed = _try_load(candidate)
+        if parsed is not None:
+            return parsed
+    return None
 
 
 def _try_load(text):

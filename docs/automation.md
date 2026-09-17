@@ -22,11 +22,31 @@ python flows/alime_flow.py --once
 
 # Cap the cost the first time a broad topic matches hundreds of papers
 python flows/alime_flow.py --once --max-papers 10
+
+# Choose the models and what to read from each paper
+python flows/alime_flow.py --once --llm-backend openai \
+    --llm-model gpt-5-mini --vlm-model openai/gpt-5-mini \
+    --sources figures,tables,text
 ```
 
 Search topics, journals, and year range still come from
-`libs/search-paper/config.py`; API keys and the LLM backend still come from
-`.env`. Nothing about configuring the pipeline changes.
+`libs/search-paper/config.py`; API keys come from `.env`.
+
+Every per-paper option of `download_and_extract.py` is available on the flow
+under the same name — `--llm-backend`, `--llm-model`, `--llm-base-url`,
+`--vlm-model`, `--sources`, `--table-method`, `--digitization-method`,
+`--use-vlm-filter`, `--no-knowledge-graph`, `--kg-points` — plus the run-level
+`--max-papers`, `--max-attempts`, `--max-workers`, `--include-closed` and
+`--no-report-llm`. `python flows/alime_flow.py --help` lists them all.
+
+The LLM backend and models default to `A_LIME_LLM_BACKEND`, `A_LIME_LLM_MODEL`,
+`A_LIME_VLM_MODEL` and `A_LIME_LLM_BASE_URL` in `.env`, so a scheduled run
+needs no flags. The model names in `.env` belong with the backend written next
+to them: if `.env` says `ollama` / `qwen3.6:35b` and you pass
+`--llm-backend openai`, those Ollama tags are not used as OpenAI model ids —
+the run falls back to `gpt-5-mini` / `openai/gpt-5-mini` unless you also pass
+`--llm-model` / `--vlm-model`. Likewise `--sources` and `--table-method` default
+to `A_LIME_SOURCES` and `A_LIME_TABLE_METHOD`.
 
 ## Scheduling it
 
@@ -321,10 +341,9 @@ them with `python build_knowledge_graph.py --validate`).
 
 ## Notes and limits
 
-- **Tuning concurrency**: the flow runs 2 papers in parallel
-  (`ThreadPoolTaskRunner(max_workers=2)` in `flows/alime_flow.py`). Raise it
-  cautiously — publisher APIs rate-limit, and the VLM digitizer is the real
-  bottleneck.
+- **Tuning concurrency**: the flow runs 2 papers in parallel; change it with
+  `--max-workers`. Raise it cautiously — publisher APIs rate-limit, and the
+  VLM digitizer is the real bottleneck.
 - **Prefect's own database**: Prefect keeps its run history in
   `~/.prefect/prefect.db`. Starting several flow runs at the exact same moment
   can produce `database is locked` warnings from *Prefect's* SQLite (not

@@ -140,6 +140,12 @@ multimodal one (e.g. `llama3.2-vision`, `qwen2.5vl`, `llava`). Thinking
 models (e.g. the qwen3 family) are detected automatically and run with
 thinking disabled — otherwise they reason for minutes per extraction call.
 
+The vision model's answer is capped at `A_LIME_VLM_NUM_PREDICT` tokens
+(default 16384). A figure with many long series can exceed it; the log then
+says `Ollama stopped <model> after num_predict=... tokens`, the leading part
+of the answer is kept with a "response was cut off" warning on the figure,
+and raising the cap recovers the missing series.
+
 ## Usage
 
 ### Single paper
@@ -212,7 +218,8 @@ the default):
 Force one reader with `--table-method vlm` or `--table-method text`.
 
 For bulk runs and the scheduled flow, set `A_LIME_SOURCES=figures,tables,text`
-(and optionally `A_LIME_TABLE_METHOD`) rather than editing the scripts.
+(and optionally `A_LIME_TABLE_METHOD`) rather than editing the scripts; the
+flow also takes `--sources` / `--table-method` directly.
 
 **Cost**: one model call per table (papers have 0–5) plus one or two for the
 whole text harvest, against one vision call per figure in the existing path.
@@ -262,12 +269,18 @@ on first use.
 
 ```bash
 python flows/alime_flow.py --once   # run the whole pipeline now
+
+# same per-paper options as download_and_extract.py, plus run-level caps
+python flows/alime_flow.py --once --llm-backend openai --llm-model gpt-5-mini \
+    --vlm-model openai/gpt-5-mini --sources figures,tables,text --max-papers 10
 ```
 
 A Prefect flow that searches for new papers, extracts only the ones not already
 in the database, retries transient failures per paper, and finishes with an
 agent-written report of anything that needs attention (failed SMILES
-conversions, download failures, …) in `reports/`.
+conversions, download failures, …) in `reports/`. Without flags the LLM
+backend and models come from `A_LIME_LLM_*` in `.env`; `--help` lists every
+option.
 
 To make it recur, schedule `--once` with `launchd`. Prefect's own `--serve
 --cron` scheduler also works but additionally requires a running

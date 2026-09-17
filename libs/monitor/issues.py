@@ -92,6 +92,16 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         default_severity="warning",
         hint="A figure was identified as a target but produced no data series.",
     ),
+    "experimental_merge_failed": IssueKind(
+        key="experimental_merge_failed",
+        label="Experimental-section merge failed",
+        default_severity="warning",
+        hint="All_ExperimentalMiner raised while enriching the figure summaries "
+             "with the experimental section, usually because the model's JSON "
+             "did not match the expected shape. The digitized figures were "
+             "kept; only the text_extraction block fell back to the caption "
+             "summaries.",
+    ),
     "extraction_failed": IssueKind(
         key="extraction_failed",
         label="Extraction raised an error",

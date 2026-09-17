@@ -41,7 +41,7 @@ from libs.figure.component_names import (
 from libs.figure.property_names import (
     PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
 )
-from libs.llm import parse_llm_json
+from libs.llm import parse_llm_json, repair_truncated_json
 from libs.monitor import report_issue
 
 logger = logging.getLogger(__name__)
@@ -156,7 +156,10 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
     temperature is {{"value": 25, "unit": "°C"}}.
 - Use null for anything not clearly stated; never write "Not specified".
 
-**Output format** — return valid JSON and nothing else:
+**Output format** — return valid JSON and nothing else. Write it COMPACT, \
+on a single line with no indentation or line breaks: long series with many \
+data points must fit in the response, and pretty-printing wastes that room. \
+The layout below is indented only for readability:
 {{
   "shared": {{
     "battery_chemistry": ["<vocabulary entry>", ...],
@@ -313,10 +316,9 @@ def digitize_figure_vlm(
 
     if parsed is None:
         logger.error(
-            "Could not parse VLM JSON response for %s. "
-            "First 500 chars: %s",
-            image_path,
-            raw_text[:500],
+            "Could not parse VLM JSON response for %s (%d chars). "
+            "First 300 chars: %s ... last 200 chars: %s",
+            image_path, len(raw_text), raw_text[:300], raw_text[-200:],
         )
         return None
 
@@ -418,7 +420,12 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
                 temperature=0.1,
                 drop_params=True,
             )
-            raw_text = response.choices[0].message.content.strip()
+            choice = response.choices[0]
+            raw_text = (choice.message.content or "").strip()
+            if getattr(choice, "finish_reason", None) == "length":
+                logger.warning(
+                    "VLM response for %s hit the model's output limit and is "
+                    "truncated; the JSON will be incomplete.", label)
         except Exception as e:
             logger.error("VLM call failed for %s: %s", label, e)
             return None
@@ -816,13 +823,20 @@ def normalize_vlm_model(vlm_model: str) -> str:
 
 # ── Helper: native Ollama vision chat ─────────────────────────────────────
 
+# Generation cap for the native Ollama vision call. A full-figure answer is
+# `shared` + panels + every data point of every series; with four cycling
+# curves that runs well past 8k tokens, and a response cut off by the cap is
+# unparseable JSON. Override with A_LIME_VLM_NUM_PREDICT.
+DEFAULT_VLM_NUM_PREDICT = 16384
+
+
 def _ollama_vlm_chat(
     model_tag: str,
     prompt_text: str,
     b64_image: str,
     temperature: float = 0.1,
-    num_predict: int = 8192,
-    timeout: int = 900,
+    num_predict: int | None = None,
+    timeout: int = 1200,
 ) -> str:
     """Send one image + prompt to Ollama's ``/api/chat`` and return the text.
 
@@ -830,12 +844,17 @@ def _ollama_vlm_chat(
     an image. Ollama takes raw base64 in ``messages[].images`` — not a
     ``data:`` URI, which it rejects as "illegal base64 data at input byte 4".
     ``think`` is switched off for thinking-capable models so the generation
-    budget produces an answer instead of reasoning tokens.
+    budget produces an answer instead of reasoning tokens. A response that
+    Ollama stopped at ``num_predict`` (``done_reason == "length"``) is
+    returned as-is but logged, since it is the usual cause of "could not
+    parse" errors downstream.
     """
     import os
 
     import requests
 
+    if num_predict is None:
+        num_predict = int(os.getenv("A_LIME_VLM_NUM_PREDICT", DEFAULT_VLM_NUM_PREDICT))
     base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
     payload: dict[str, Any] = {
         "model": model_tag,
@@ -864,7 +883,13 @@ def _ollama_vlm_chat(
         )
     response.raise_for_status()
 
-    return (response.json().get("message") or {}).get("content") or ""
+    body = response.json()
+    if body.get("done_reason") == "length":
+        logger.warning(
+            "Ollama stopped %s after num_predict=%d tokens; the response is "
+            "truncated. Raise A_LIME_VLM_NUM_PREDICT if this recurs.",
+            model_tag, num_predict)
+    return (body.get("message") or {}).get("content") or ""
 
 
 # ── Helper: Ollama model capabilities ─────────────────────────────────────
@@ -890,7 +915,35 @@ def _ollama_model_thinks(model_tag: str) -> bool:
 
 # ── Helper: robust JSON extraction from LLM text ──────────────────────────
 
+TRUNCATED_WARNING = ("VLM response was cut off at the model's output limit; "
+                     "series after the cut are missing and the last one may "
+                     "be incomplete")
+
+
 def _parse_vlm_json(raw: str) -> dict | None:
-    """Extract the JSON object from possibly fenced or prefixed VLM output."""
+    """Extract the JSON object from possibly fenced or prefixed VLM output.
+
+    A response the model could not finish is repaired to its complete leading
+    part rather than thrown away: the shared metadata and the first series
+    are usually intact, and the caller is told via ``warnings``.
+    """
     parsed = parse_llm_json(raw)
-    return parsed if isinstance(parsed, dict) else None
+    if isinstance(parsed, dict):
+        return parsed
+    repaired = repair_truncated_json(raw)
+    if not isinstance(repaired, dict):
+        return None
+    logger.warning("VLM JSON response was truncated; recovered its leading "
+                   "part (%d series).", len(repaired.get("series") or []))
+    for series in repaired.get("series") or []:
+        if isinstance(series, dict) and isinstance(series.get("data_points"), list):
+            # The cut usually lands inside a point, leaving {"x": 3} behind.
+            series["data_points"] = [
+                pt for pt in series["data_points"]
+                if not isinstance(pt, dict) or ("x" in pt and "y" in pt)
+            ]
+    warnings = repaired.get("warnings")
+    if not isinstance(warnings, list):
+        warnings = [str(warnings)] if warnings else []
+    repaired["warnings"] = warnings + [TRUNCATED_WARNING]
+    return repaired

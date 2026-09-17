@@ -210,8 +210,8 @@ def plan_route(paper, api_keys):
 
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
                 digitization_method="vlm", vlm_model="openai/gpt-5-mini",
-                decision=None, build_kg=True, sources=("figures",),
-                table_method="auto"):
+                decision=None, build_kg=True, kg_points=False,
+                sources=("figures",), table_method="auto"):
     """
     Route and extract a single paper; return its outcome as a status dict.
 
@@ -236,6 +236,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         digitization_method=digitization_method,
         vlm_model=vlm_model,
         build_kg=build_kg,
+        kg_points=kg_points,
         sources=sources,
         table_method=table_method,
     ) or {}
@@ -256,6 +257,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                       use_vlm_filter=False, digitization_method="vlm",
                       vlm_model="openai/gpt-5-mini", routing_report=None,
                       sources=("figures",), table_method="auto",
+                      build_kg=True, kg_points=False,
                       store=None, max_attempts=3, run_id=None):
     """
     Route every paper in ``papers`` to the correct extraction pipeline.
@@ -333,6 +335,8 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                 sources=sources,
                 table_method=table_method,
                 decision=decision,
+                build_kg=build_kg,
+                kg_points=kg_points,
             )
             counts[provider] = counts.get(provider, 0) + 1
             results.append((doi, provider, outcome["status"]))

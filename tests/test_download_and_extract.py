@@ -1147,6 +1147,63 @@ class TestRunDownloadAndExtraction:
         mock_em_cls.assert_called_once()
         mock_merge_cls.assert_called_once()
 
+    @patch('download_and_extract.detect_provider')
+    @patch('download_and_extract._download_elsevier')
+    @patch('download_and_extract.Preprocessing')
+    @patch('download_and_extract.build_text_llm')
+    @patch('download_and_extract.CaptionMiner')
+    @patch('download_and_extract.ResultMiner')
+    @patch('download_and_extract.All_ExperimentalMiner')
+    @patch('download_and_extract.report_issue')
+    def test_experimental_miner_failure_keeps_digitized_figures(
+        self,
+        mock_report,
+        mock_em_cls,
+        mock_result_miner_cls,
+        mock_caption_miner_cls,
+        mock_build_llm,
+        mock_preprocessing_cls,
+        mock_download,
+        mock_detect,
+        temp_workspace,
+        api_keys,
+        sample_preprocessing_output,
+        sample_caption_miner_output,
+        sample_result_miner_output,
+    ):
+        """Step 6 blowing up must not throw away steps 1-5 (or fail the paper)."""
+        doi = "10.1016/j.est.2023.108706"
+        mock_detect.return_value = 'elsevier'
+
+        xml_file = temp_workspace['xml_dir'] / "test.xml"
+        xml_file.write_text("<article></article>")
+        mock_download.return_value = (str(xml_file), temp_workspace['image_dir'])
+        (temp_workspace['image_dir'] / "Figure1.png").write_bytes(b"fake")
+
+        prep = sample_preprocessing_output
+        prep.experimental_texts = ['Materials: ...', 'Method: ...']
+        mock_preprocessing_cls.return_value = prep
+        mock_caption_miner_cls.return_value = sample_caption_miner_output
+        mock_result_miner_cls.return_value = sample_result_miner_output
+        mock_build_llm.return_value = MagicMock()
+        # The error from the failing runs: the model answered PROMPT_CELL
+        # with something that was not a list of cells.
+        mock_em_cls.side_effect = TypeError("string indices must be integers")
+
+        digitized = {"series": [{"label": "A", "data_points": [{"x": 1, "y": 2}]}],
+                     "warnings": []}
+        with patch('download_and_extract.is_relevant_plot', return_value=True), \
+             patch('download_and_extract.digitize_figure', return_value=digitized):
+            result = run_download_and_extraction(doi, api_keys, openai_api_key='test_key')
+
+        assert result["status"] == "extracted"
+        saved = json.loads(Path(result["output_path"]).read_text())
+        assert saved["graph_digitization"]  # figures survived
+        assert saved["text_extraction"] == sample_result_miner_output.caption_result_summary
+        kinds = [c.args[0] for c in mock_report.call_args_list]
+        assert "experimental_merge_failed" in kinds
+        assert "extraction_failed" not in kinds
+
 
 # ══════════════════════════════════════════════════════════════════
 # ───────────── VLM FILTERING TESTS ─────────────────────────────

@@ -5,6 +5,54 @@ from langchain.prompts import PromptTemplate
 from libs.llm import build_text_llm, parse_llm_json
 from .prompt import * 
 
+SUB_CATEGORIES = ("cathode", "electrolyte", "anode", "separator", "current_collector")
+SUB_MEASUREMENTS = ("cycle_performance", "EIS")
+
+
+def _as_category_list(parsed, allowed):
+    """Normalise a categorisation answer to the known labels in ``allowed``.
+
+    The prompts ask for ``["cathode", ...]`` but models also answer with a
+    bare string, ``{"categories": [...]}``, "Cathode" or "current collector";
+    anything that is not a known label (including "else") is dropped.
+    """
+    if isinstance(parsed, dict):
+        parsed = [v for values in parsed.values()
+                  for v in (values if isinstance(values, list) else [values])]
+    elif isinstance(parsed, str):
+        parsed = [parsed]
+    elif not isinstance(parsed, list):
+        return []
+    by_key = {label.lower(): label for label in allowed}
+    seen = []
+    for item in parsed:
+        if not isinstance(item, str):
+            continue
+        key = item.strip().lower().replace(" ", "_").replace("-", "_")
+        label = by_key.get(key)
+        if label is not None and label not in seen:
+            seen.append(label)
+    return seen
+
+
+def _as_cell_list(parsed):
+    """Normalise a PROMPT_CELL answer to a list of cell dicts.
+
+    The prompt asks for a JSON array, but for a single cell models often
+    return the bare object, and some wrap the array as ``{"cells": [...]}``.
+    Iterating either as if it were the array yields strings, and the merge
+    then fails with "string indices must be integers".
+    """
+    if isinstance(parsed, dict):
+        if "name_cell" in parsed:
+            return [parsed]
+        lists = [v for v in parsed.values() if isinstance(v, list)]
+        parsed = lists[0] if len(lists) == 1 else []
+    if not isinstance(parsed, list):
+        return []
+    return [cell for cell in parsed if isinstance(cell, dict)]
+
+
 class All_ExperimentalMiner:
     def __init__(self, experimental_texts, original_summary, openai_api_key=None, llm=None):
         
@@ -52,9 +100,9 @@ class All_ExperimentalMiner:
         prompt = PromptTemplate.from_template(PROMPT_SUB_CATEGORIZE)
         for index in self.material:
             output = self.llm.predict(prompt.format(paragraph=self.experimental_texts[index]))
-            if isinstance(output, str):
-                output = parse_llm_json(output, default=[])
-            sub_categories.append([index, output])
+            # A bare, unquoted label is not JSON; let the normaliser see it.
+            output = parse_llm_json(output, default=output)
+            sub_categories.append([index, _as_category_list(output, SUB_CATEGORIES)])
         return sub_categories
 
     def get_sub_measurement(self):
@@ -62,9 +110,8 @@ class All_ExperimentalMiner:
         prompt_measurement = PromptTemplate.from_template(PROMPT_SUB_MEASUREMENT)
         for index in self.measurement:
             output = self.llm.predict(prompt_measurement.format(paragraph=self.experimental_texts[index]))
-            if isinstance(output, str):
-                output = parse_llm_json(output, default=[])
-            sub_measurement.append([index, output])
+            output = parse_llm_json(output, default=output)
+            sub_measurement.append([index, _as_category_list(output, SUB_MEASUREMENTS)])
         return sub_measurement
     
     def get_sub_(self):
@@ -120,7 +167,7 @@ class All_ExperimentalMiner:
                         else:
                             sorted_cell["exist"].append(f"{key}: {value}")
 
-                if "measurement_condition" in cell:
+                if isinstance(cell.get("measurement_condition"), dict):
                     exist_cond = []
                     none_cond = []
                     for cond_key, cond_value in cell["measurement_condition"].items():
@@ -130,7 +177,11 @@ class All_ExperimentalMiner:
                             else:
                                 exist_cond.append(f"{cond_key}: {cond_value}")
                         else:
-                            if 'value' not in cond_value:
+                            # ResultMiner is asked for {"value", "unit"} objects
+                            # but a bare null or "1 C" comes back often enough.
+                            if not isinstance(cond_value, dict):
+                                cond_value = {'value': cond_value, 'unit': None}
+                            elif 'value' not in cond_value:
                                 cond_value = {'value': None, 'unit': None}
                             elif 'unit' not in cond_value:
                                 cond_value['unit'] = None
@@ -206,7 +257,7 @@ class All_ExperimentalMiner:
                 # The usual cause is a context-length overflow on the combined
                 # paragraphs; retry with the shorter material/measurement text.
                 output = self.llm.predict(short_prompt)
-            new_graph["cell"] = parse_llm_json(output, default=[])
+            new_graph["cell"] = _as_cell_list(parse_llm_json(output, default=[]))
             new_summary.append(new_graph)
         return new_summary
     
@@ -217,16 +268,24 @@ class All_ExperimentalMiner:
             original_graph = updated_summary[i]
             new_graph = new_summary[i]
             for original_cell in original_graph['cell']:
-                new_cell = next((item for item in new_graph['cell'] if item['name_cell'] == original_cell['name_cell']), None)
+                new_cell = next((item for item in new_graph['cell']
+                                 if item.get('name_cell') == original_cell['name_cell']), None)
                 if new_cell:
                     for key, value in original_cell.items():
                         if value is None and key in new_cell:
-                            original_cell[key] = new_cell[key]
-                        elif key == "measurement_condition" and value is not None:
+                            # Names are hashed into sets downstream, so only a
+                            # plain string may fill one in; conditions are dicts.
+                            wanted = dict if key == "measurement_condition" else str
+                            if isinstance(new_cell[key], wanted):
+                                original_cell[key] = new_cell[key]
+                        elif key == "measurement_condition" and isinstance(value, dict):
+                            new_conditions = new_cell.get(key)
+                            if not isinstance(new_conditions, dict):
+                                continue
                             for cond_key, cond_value in value.items():
                                 if cond_value is None or (isinstance(cond_value, dict) and cond_value.get("value") is None):
-                                    if new_cell[key] and cond_key in new_cell[key]:
-                                        original_cell[key][cond_key] = new_cell[key][cond_key]
+                                    if cond_key in new_conditions:
+                                        original_cell[key][cond_key] = new_conditions[cond_key]
         return updated_summary  
     
     def get_material_dictionary(self):

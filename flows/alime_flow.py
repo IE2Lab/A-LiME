@@ -14,12 +14,23 @@ Run it once, right now::
 
     python flows/alime_flow.py --once
 
+Choose the models and what to read from each paper (the same flags as
+``download_and_extract.py``)::
+
+    python flows/alime_flow.py --once --llm-backend openai \
+        --llm-model gpt-5-mini --vlm-model openai/gpt-5-mini \
+        --sources figures,tables,text
+
+    python flows/alime_flow.py --once --llm-backend ollama \
+        --llm-model llama3.1 --vlm-model llama3.2-vision
+
 Serve it on a schedule (long-running process; Ctrl-C to stop)::
 
     python flows/alime_flow.py --serve --cron "0 3 * * *"     # 03:00 daily
 
-Everything the pipeline needs (API keys, LLM backend) still comes from ``.env``
-exactly as before — see README.md.
+API keys still come from ``.env``. The LLM backend and models default to the
+``A_LIME_LLM_*`` variables there as well; ``--llm-backend``, ``--llm-model``,
+``--vlm-model`` and ``--llm-base-url`` override them for a run — see README.md.
 """
 
 from __future__ import annotations
@@ -60,6 +71,110 @@ from run_search_and_extract import (  # noqa: E402
 # Load .env from the project root explicitly: python-dotenv's search starts at
 # the *calling file's* directory, and this module lives one level down.
 load_dotenv(PROJECT_ROOT / ".env")
+
+
+# ── LLM backend and model selection ──────────────────────────────────────
+
+# Backends whose text LLM is an OpenAI-style API (or an external command); all
+# of them use a litellm model id for the vision model. See libs/llm/client.py.
+_HOSTED_BACKENDS = {"openai", "openai-compatible", "langchain", "command"}
+LLM_BACKENDS = ("openai", "openai-compatible", "ollama", "command")
+
+# Per-backend defaults when neither the command line nor .env names a model.
+# The hosted vision default matches run_search_and_extract.py.
+DEFAULT_MODELS = {
+    "ollama": {"text": "llama3.1", "vlm": "llama3.2-vision",
+               "base_url": "http://localhost:11434"},
+    "hosted": {"text": "gpt-5-mini", "vlm": "openai/gpt-5-mini",
+               "base_url": None},
+}
+
+
+def _backend_family(backend: str) -> str:
+    return "ollama" if backend == "ollama" else "hosted"
+
+
+def resolve_llm_config(llm_backend: str | None = None,
+                       llm_model: str | None = None,
+                       vlm_model: str | None = None,
+                       llm_base_url: str | None = None,
+                       env: dict | None = None) -> dict:
+    """Decide the backend, text model, vision model and base URL for a run.
+
+    Explicit values win, then ``.env`` (``A_LIME_LLM_BACKEND``,
+    ``A_LIME_LLM_MODEL``, ``A_LIME_VLM_MODEL``, ``A_LIME_LLM_BASE_URL``), then
+    ``DEFAULT_MODELS``.
+
+    The model names in ``.env`` belong with the backend written next to them:
+    an Ollama tag such as ``qwen3.6:35b`` is not an OpenAI model id, and the
+    Ollama URL is not an OpenAI endpoint. So when the backend is switched on
+    the command line to a different kind, those ``.env`` values are left out
+    and the new backend's defaults apply unless a model is also given
+    explicitly. Switching between hosted backends (``openai`` ⇄
+    ``openai-compatible``) keeps them.
+
+    Returns ``{"backend", "text_model", "vlm_model", "base_url"}``. For
+    Ollama the vision model is the bare tag (no ``ollama/`` prefix);
+    ``configure_llm_backend`` adds it.
+    """
+    env = os.environ if env is None else env
+    env_backend = (env.get("A_LIME_LLM_BACKEND") or "openai").lower()
+    backend = (llm_backend or env_backend).lower()
+    if backend not in _HOSTED_BACKENDS and backend != "ollama":
+        raise ValueError(
+            f"Unsupported LLM backend '{backend}'. "
+            f"Use one of: {', '.join(LLM_BACKENDS)}."
+        )
+
+    env_applies = _backend_family(backend) == _backend_family(env_backend)
+    defaults = DEFAULT_MODELS[_backend_family(backend)]
+
+    def pick(explicit, env_name, default):
+        if explicit:
+            return explicit
+        if env_applies and env.get(env_name):
+            return env[env_name]
+        return default
+
+    text_model = pick(llm_model, "A_LIME_LLM_MODEL", defaults["text"])
+    vision_model = pick(vlm_model, "A_LIME_VLM_MODEL", defaults["vlm"])
+    base_url = pick(llm_base_url, "A_LIME_LLM_BASE_URL", defaults["base_url"])
+
+    if backend == "ollama" and vision_model.startswith("ollama/"):
+        vision_model = vision_model[len("ollama/"):]
+
+    return {"backend": backend, "text_model": text_model,
+            "vlm_model": vision_model, "base_url": base_url}
+
+
+def apply_llm_config(config: dict) -> str:
+    """Configure the text miners and the VLM digitizer from ``config``.
+
+    Returns the litellm model id for the vision model. The text miners read
+    their backend from ``A_LIME_LLM_*`` at call time (``libs/llm/client.py``),
+    so the resolved values are written there — for hosted backends too, which
+    ``configure_llm_backend`` leaves alone: without this, a ``.env`` set to
+    Ollama would still win over ``--llm-backend openai``.
+    """
+    if config["backend"] != "ollama":
+        os.environ["A_LIME_LLM_BACKEND"] = config["backend"]
+        os.environ["A_LIME_LLM_MODEL"] = config["text_model"]
+        if config["base_url"]:
+            os.environ["A_LIME_LLM_BASE_URL"] = config["base_url"]
+        else:
+            os.environ.pop("A_LIME_LLM_BASE_URL", None)
+    vlm_model = configure_llm_backend(
+        config["backend"],
+        ollama_text_model=config["text_model"],
+        ollama_vlm_model=config["vlm_model"],
+        ollama_base_url=config["base_url"] or DEFAULT_MODELS["ollama"]["base_url"],
+        default_vlm_model=config["vlm_model"],
+    )
+    # Text on Ollama but figures on a hosted vision model: a model id that
+    # already names its litellm provider (``anthropic/...``) is used as given.
+    if config["backend"] == "ollama" and "/" in config["vlm_model"]:
+        return config["vlm_model"]
+    return vlm_model
 
 
 def _api_keys() -> dict:
@@ -137,6 +252,7 @@ def extract_paper_task(paper: dict, run_id: int | None,
                        digitization_method: str = "vlm",
                        vlm_model: str = "openai/gpt-5-mini",
                        build_kg: bool = True,
+                       kg_points: bool = False,
                        sources: tuple[str, ...] = ("figures",),
                        table_method: str = "auto") -> dict:
     """Download and extract a single paper, recording the outcome.
@@ -181,6 +297,7 @@ def extract_paper_task(paper: dict, run_id: int | None,
             table_method=table_method,
             decision=decision,
             build_kg=build_kg,
+            kg_points=kg_points,
         )
 
     store.record_attempt(
@@ -243,39 +360,58 @@ def report_task(run_id: int, use_llm: bool = True) -> str:
 @flow(
     name="a-lime-literature-mining",
     description="Search for new papers, extract battery data, report failures.",
-    task_runner=ThreadPoolTaskRunner(max_workers=2),
+    task_runner=ThreadPoolTaskRunner(max_workers=2),  # see --max-workers
     log_prints=True,
 )
 def alime_flow(only_oa: bool = True,
                use_vlm_filter: bool = False,
-               sources: tuple[str, ...] | str = ("figures",),
-               table_method: str = "auto",
+               sources: tuple[str, ...] | str | None = None,
+               table_method: str | None = None,
                digitization_method: str = "vlm",
                llm_backend: str | None = None,
+               llm_model: str | None = None,
+               llm_base_url: str | None = None,
+               vlm_model: str | None = None,
                max_papers: int | None = None,
                max_attempts: int = 3,
                report_with_llm: bool = True,
-               build_kg: bool = True) -> dict:
+               build_kg: bool = True,
+               kg_points: bool = False) -> dict:
     """
     One periodic pass: search → skip known DOIs → extract new ones → report.
 
     Parameters
     ----------
     only_oa : bool
-        Process only papers Unpaywall flags as Open Access.
-    sources : tuple of str or str
-        What to read from each paper: ``"figures"`` (the default and the
-        historical behaviour), ``"tables"`` and/or ``"text"``. Accepts a
+        Process only papers Unpaywall flags as Open Access. With ``False``,
+        closed papers are still routed — which only helps for Elsevier and
+        Wiley, whose API keys can fetch entitled papers.
+    sources : tuple of str, str or None
+        What to read from each paper: ``"figures"`` (the historical
+        behaviour), ``"tables"`` and/or ``"text"``, or ``"all"``. Accepts a
         comma-separated string so it can be set from a Prefect deployment
-        parameter.
-    table_method : str
+        parameter. ``None`` reads ``A_LIME_SOURCES`` (default ``figures``).
+    table_method : str or None
         ``"auto"``, ``"vlm"`` or ``"text"`` — see ``download_and_extract``.
+        ``None`` reads ``A_LIME_TABLE_METHOD`` (default ``auto``).
     use_vlm_filter : bool
         Pre-screen figures with the VLM classifier before digitizing.
     digitization_method : str
         ``"vlm"`` or ``"ocr"`` — see ``download_and_extract``.
     llm_backend : str or None
-        ``"openai"`` or ``"ollama"``. Defaults to ``A_LIME_LLM_BACKEND``.
+        ``"openai"``, ``"openai-compatible"``, ``"ollama"`` or ``"command"``.
+        Defaults to ``A_LIME_LLM_BACKEND``.
+    llm_model : str or None
+        Text-mining model: a raw OpenAI id (``gpt-5-mini``) or an Ollama tag
+        (``llama3.1``). Defaults to ``A_LIME_LLM_MODEL``.
+    llm_base_url : str or None
+        Ollama server URL or a custom OpenAI-compatible endpoint. Defaults to
+        ``A_LIME_LLM_BASE_URL``.
+    vlm_model : str or None
+        Vision model for figure digitization and PDF tables: a litellm id
+        (``openai/gpt-5-mini``) or, with the Ollama backend, an Ollama tag
+        (``llama3.2-vision``). Defaults to ``A_LIME_VLM_MODEL``. See
+        ``resolve_llm_config`` for how these interact with ``.env``.
     max_papers : int or None
         Cap how many new papers one run will process. Useful to bound cost
         when a new topic first matches hundreds of results.
@@ -286,18 +422,24 @@ def alime_flow(only_oa: bool = True,
     build_kg : bool
         Write each paper's ``knowledge_graph.ttl`` and, when anything was
         extracted, rebuild the merged ``data/alime_kg.ttl``.
+    kg_points : bool
+        Also inline every digitized (x, y) point into the knowledge graph.
     """
     logger = get_run_logger()
 
+    sources = parse_sources(sources if sources is not None
+                            else os.getenv("A_LIME_SOURCES"))
+    table_method = table_method or os.getenv("A_LIME_TABLE_METHOD", "auto")
+
     # Keep the text miners and the VLM digitizer on the same backend.
-    sources = parse_sources(sources)
-    vlm_model = configure_llm_backend(
-        llm_backend or os.getenv("A_LIME_LLM_BACKEND", "openai"),
-        ollama_text_model=os.getenv("A_LIME_LLM_MODEL", "llama3.1"),
-        ollama_vlm_model=os.getenv("A_LIME_VLM_MODEL", "llama3.2-vision"),
-        ollama_base_url=os.getenv("A_LIME_LLM_BASE_URL", "http://localhost:11434"),
-        default_vlm_model=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-5-mini"),
-    )
+    llm_config = resolve_llm_config(llm_backend, llm_model, vlm_model, llm_base_url)
+    vlm_model = apply_llm_config(llm_config)
+    logger.info("LLM backend: %s (text: %s, vision: %s%s)",
+                llm_config["backend"], llm_config["text_model"], vlm_model,
+                f", at {llm_config['base_url']}" if llm_config["base_url"] else "")
+    logger.info("Sources: %s (tables: %s); digitization: %s%s",
+                ", ".join(sources), table_method, digitization_method,
+                " with VLM pre-filter" if use_vlm_filter else "")
 
     store = Store()
     run_id = store.start_run(trigger="prefect")
@@ -320,6 +462,7 @@ def alime_flow(only_oa: bool = True,
             digitization_method=digitization_method,
             vlm_model=vlm_model,
             build_kg=build_kg,
+            kg_points=kg_points,
             sources=sources,
             table_method=table_method,
         ))
@@ -393,28 +536,136 @@ def alime_flow(only_oa: bool = True,
 
 # ── Entry point ──────────────────────────────────────────────────────────
 
-def _parse_args():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+DEFAULT_MAX_WORKERS = 2
+
+
+def _parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n")[0],
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true",
                       help="Run the flow immediately and exit (default).")
     mode.add_argument("--serve", action="store_true",
                       help="Stay running and trigger on --cron.")
     parser.add_argument("--cron", default="0 3 * * *",
-                        help="Cron schedule for --serve (default: 03:00 daily).")
-    parser.add_argument("--max-papers", type=int, default=None,
-                        help="Cap new papers processed per run.")
-    parser.add_argument("--digitization", choices=["vlm", "ocr"], default="vlm")
-    parser.add_argument("--no-report-llm", action="store_true",
-                        help="Digest-only report; do not call the LLM for triage.")
-    parser.add_argument("--no-knowledge-graph", action="store_true",
-                        help="Skip writing per-paper knowledge_graph.ttl files and "
-                             "rebuilding data/alime_kg.ttl.")
+                        help="Cron schedule for --serve (03:00 daily).")
     parser.add_argument("--allow-ephemeral", action="store_true",
                         help="Allow --serve without a running Prefect server. "
                              "The cron schedule will NOT fire; runs must be "
                              "triggered manually.")
-    return parser.parse_args()
+
+    run_group = parser.add_argument_group("Run size")
+    run_group.add_argument("--max-papers", type=int, default=None,
+                           help="Cap new papers processed per run. Papers found "
+                                "but not extracted stay 'discovered' and are "
+                                "picked up by later runs.")
+    run_group.add_argument("--max-attempts", type=int, default=3,
+                           help="Stop retrying a paper after this many failed runs.")
+    run_group.add_argument("--max-workers", type=int, default=DEFAULT_MAX_WORKERS,
+                           help="Papers extracted in parallel. Raise cautiously: "
+                                "publisher APIs rate-limit, and the vision model "
+                                "is the real bottleneck.")
+    run_group.add_argument("--include-closed", action="store_true",
+                           help="Also route papers Unpaywall does not flag as Open "
+                                "Access. Only Elsevier and Wiley can then be "
+                                "fetched, through their API keys, and only when "
+                                "the key is entitled to the paper.")
+
+    llm_group = parser.add_argument_group(
+        "LLM backend and models",
+        "Defaults come from A_LIME_LLM_BACKEND / A_LIME_LLM_MODEL / "
+        "A_LIME_VLM_MODEL / A_LIME_LLM_BASE_URL in .env. Switching --llm-backend "
+        "to a different kind than .env names ignores the .env model names (an "
+        "Ollama tag is not an OpenAI model id) and uses that backend's defaults "
+        f"unless --llm-model/--vlm-model are given: hosted "
+        f"{DEFAULT_MODELS['hosted']['text']} / {DEFAULT_MODELS['hosted']['vlm']}, "
+        f"Ollama {DEFAULT_MODELS['ollama']['text']} / {DEFAULT_MODELS['ollama']['vlm']}.",
+    )
+    llm_group.add_argument("--llm-backend", choices=LLM_BACKENDS, default=None,
+                           help="Backend for text mining (the vision model follows "
+                                "it): 'openai' (hosted), 'openai-compatible' "
+                                "(custom endpoint via --llm-base-url), 'ollama' "
+                                "(local) or 'command' (A_LIME_LLM_COMMAND).")
+    llm_group.add_argument("--llm-model", default=None,
+                           help="Text-mining model: a raw OpenAI id such as "
+                                "'gpt-5-mini', or an Ollama tag such as 'llama3.1'.")
+    llm_group.add_argument("--llm-base-url", default=None,
+                           help="Ollama server URL or a custom OpenAI-compatible "
+                                "endpoint for the text backend.")
+    llm_group.add_argument("--vlm-model", default=None,
+                           help="Vision model for figure digitization and PDF "
+                                "tables: a litellm id such as 'openai/gpt-5-mini' "
+                                "or 'gemini/gemini-2.0-flash', or with --llm-backend "
+                                "ollama an Ollama tag such as 'llama3.2-vision'.")
+
+    fig_group = parser.add_argument_group("Figure digitization")
+    fig_group.add_argument("--digitization-method", "--digitization",
+                           dest="digitization_method", choices=["vlm", "ocr"],
+                           default="vlm",
+                           help="'vlm' sends each plot to the vision model; 'ocr' "
+                                "uses MatGD/Tesseract.")
+    fig_group.add_argument("--use-vlm-filter", action="store_true",
+                           help="Pre-screen figures with the VLM classifier (reject "
+                                "icons/logos/photos) before digitization.")
+
+    source_group = parser.add_argument_group("Data sources")
+    source_group.add_argument("--sources", default=None,
+                              help="Comma-separated list of what to extract from "
+                                   "each paper: 'figures', 'tables', 'text', or "
+                                   "'all'. Defaults to A_LIME_SOURCES, else "
+                                   "'figures'.")
+    source_group.add_argument("--table-method", choices=["auto", "vlm", "text"],
+                              default=None,
+                              help="How a table is read: 'auto' (PDF tables to the "
+                                   "vision model, publisher XML to the text model), "
+                                   "'vlm' or 'text'. Defaults to A_LIME_TABLE_METHOD, "
+                                   "else 'auto'. Only used with --sources tables.")
+
+    kg_group = parser.add_argument_group("Knowledge graph")
+    kg_group.add_argument("--no-knowledge-graph", action="store_true",
+                          help="Skip writing per-paper knowledge_graph.ttl files and "
+                               "rebuilding data/alime_kg.ttl.")
+    kg_group.add_argument("--kg-points", action="store_true",
+                          help="Also inline every digitized (x, y) point into the "
+                               "knowledge graph.")
+
+    report_group = parser.add_argument_group("Reporting")
+    report_group.add_argument("--no-report-llm", action="store_true",
+                              help="Digest-only report; do not call the LLM for triage.")
+
+    args = parser.parse_args(argv)
+
+    # Fail on a typo now rather than after the search stage has run.
+    if args.sources is not None:
+        try:
+            args.sources = parse_sources(args.sources)
+        except ValueError as e:
+            parser.error(str(e))
+    if args.max_workers < 1:
+        parser.error("--max-workers must be at least 1.")
+    return args
+
+
+def _flow_options(args) -> dict:
+    """Flow parameters from parsed command-line arguments."""
+    return dict(
+        only_oa=not args.include_closed,
+        use_vlm_filter=args.use_vlm_filter,
+        sources=args.sources,
+        table_method=args.table_method,
+        digitization_method=args.digitization_method,
+        llm_backend=args.llm_backend,
+        llm_model=args.llm_model,
+        llm_base_url=args.llm_base_url,
+        vlm_model=args.vlm_model,
+        max_papers=args.max_papers,
+        max_attempts=args.max_attempts,
+        report_with_llm=not args.no_report_llm,
+        build_kg=not args.no_knowledge_graph,
+        kg_points=args.kg_points,
+    )
 
 
 SERVE_WITHOUT_SERVER_HELP = """\
@@ -452,11 +703,11 @@ To bypass this check anyway (for example to trigger runs manually with
 
 if __name__ == "__main__":
     args = _parse_args()
-    options = dict(
-        max_papers=args.max_papers,
-        digitization_method=args.digitization,
-        report_with_llm=not args.no_report_llm,
-        build_kg=not args.no_knowledge_graph,
+    options = _flow_options(args)
+    # The task runner is fixed at decoration time; swap it for one sized by
+    # --max-workers without redefining the flow.
+    runnable = alime_flow.with_options(
+        task_runner=ThreadPoolTaskRunner(max_workers=args.max_workers),
     )
 
     if args.serve:
@@ -469,10 +720,10 @@ if __name__ == "__main__":
         print(f"Serving a-lime-literature-mining on cron '{args.cron}' "
               f"against {os.getenv('PREFECT_API_URL', 'an ephemeral server')}. "
               f"Ctrl-C to stop.")
-        alime_flow.serve(
+        runnable.serve(
             name="a-lime-scheduled",
             cron=args.cron,
             parameters=options,
         )
     else:
-        alime_flow(**options)
+        runnable(**options)

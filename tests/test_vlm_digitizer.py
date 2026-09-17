@@ -189,6 +189,60 @@ class TestParseVlmJson:
         assert V._parse_vlm_json("[1, 2]") is None
         assert V._parse_vlm_json("not json") is None
 
+    def test_truncated_response_is_repaired_and_flagged(self):
+        # What a response stopped at num_predict looks like: the leading part
+        # of the schema, cut in the middle of a data point.
+        raw = ('```json\n{"shared": {"battery_chemistry": ["lithium-metal"]},\n'
+               '"panels": {"a": {"x_label": "Cycle number", "y_label": "Capacity"}},\n'
+               '"series": [{"label": "1 M LiPF6", "panel": "a", "data_points": ['
+               '{"x": 1, "y": 150.2}, {"x": 2, "y": 149.8}, {"x": 3, "y": 14')
+        got = V._parse_vlm_json(raw)
+        assert got["shared"]["battery_chemistry"] == ["lithium-metal"]
+        assert got["panels"]["a"]["x_label"] == "Cycle number"
+        assert got["series"][0]["data_points"] == [{"x": 1, "y": 150.2}, {"x": 2, "y": 149.8}]
+        assert got["warnings"] == [V.TRUNCATED_WARNING]
+        # ... and the usual normalisation still accepts it.
+        result = V.normalize_vlm_result(got)
+        assert len(result["series"]) == 1
+        assert V.TRUNCATED_WARNING in result["warnings"]
+
+
+class TestOllamaVlmChat:
+    def _fake_post(self, body):
+        class _Resp:
+            status_code = 200
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return body
+
+        return lambda *a, **k: _Resp()
+
+    def test_truncation_is_logged(self, caplog):
+        body = {"message": {"content": "{\"shared\": "}, "done_reason": "length"}
+        with patch("requests.post", side_effect=self._fake_post(body)), \
+             patch.object(V, "_ollama_model_thinks", return_value=False), \
+             caplog.at_level("WARNING", logger=V.logger.name):
+            text = V._ollama_vlm_chat("qwen", "prompt", "b64", num_predict=64)
+        assert text == "{\"shared\": "
+        assert any("num_predict=64" in r.message and "truncated" in r.message
+                   for r in caplog.records)
+
+    def test_num_predict_comes_from_the_environment(self, monkeypatch):
+        seen = {}
+
+        def post(url, json=None, timeout=None):
+            seen.update(json["options"])
+            return self._fake_post({"message": {"content": "{}"}, "done_reason": "stop"})()
+
+        monkeypatch.setenv("A_LIME_VLM_NUM_PREDICT", "24000")
+        with patch("requests.post", side_effect=post), \
+             patch.object(V, "_ollama_model_thinks", return_value=False):
+            V._ollama_vlm_chat("qwen", "prompt", "b64")
+        assert seen["num_predict"] == 24000
+
 
 def test_prompt_formats_and_lists_vocabulary():
     text = V._EXTRACTION_PROMPT.format(caption_block="CAP", context_block="CTX",

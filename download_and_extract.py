@@ -564,7 +564,20 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method, vlm_model=vlm_model,
             )
-            text_result = _merge_experimental(pp, rm, openai_api_key, text_llm)
+            # The digitized figures are already in hand; a bad answer from
+            # the experimental-section miner must not throw them away (and
+            # have Prefect redo all six steps).
+            try:
+                text_result = _merge_experimental(pp, rm, openai_api_key, text_llm)
+            except Exception as e:
+                print(f"   Warning: experimental-section merge failed: {e}. "
+                      "Returning basic summaries.")
+                report_issue(
+                    "experimental_merge_failed",
+                    f"Experimental-section merge failed for {doi}: {e}",
+                    details={"provider": provider, "error": str(e)},
+                )
+                text_result = rm.caption_result_summary
 
     # Tables: every table of the paper, read into measurement records.
     table_extraction = []
