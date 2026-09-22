@@ -1,0 +1,258 @@
+{
+ "doi": "10.1038/s41467-026-74051-7",
+ "figures_with_gt": [
+  3
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  3
+ ],
+ "n_gt_series": 11,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 5,
+ "n_pred_other_quantity": 19,
+ "n_matched": 5,
+ "n_pred_multi_fom": 5,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 6,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 3,
+   "panel": null,
+   "n_gt": 11,
+   "n_pred": 5,
+   "n_matched": 5,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity / mAh",
+      "unit": "mAh",
+      "sheet": "Figure 3"
+     },
+     "pred": {
+      "label": "0.5 C, 25 °C",
+      "property_fom": [
+       "discharge_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9755501222493888,
+     "initial_gt": 8.4,
+     "initial_pred": 8.5,
+     "initial_err_pct": 1.1904761904761862,
+     "final_gt": 8.5,
+     "final_pred": 8.5,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0119047619047619,
+     "retention_pred": 1.0,
+     "retention_err_pp": 1.1904761904761862,
+     "cycles_gt": 410.0,
+     "cycles_pred": 400.0,
+     "n_gt": 410,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency / %",
+      "unit": "%",
+      "sheet": "Figure 3"
+     },
+     "pred": {
+      "label": "0.3 C, -40 °C",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 32.98,
+     "point_mape": 33.64981158794731,
+     "nmae": 0.46048589779391225,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 96.77,
+     "initial_pred": 65.0,
+     "initial_err_pct": 32.830422651648234,
+     "final_gt": 99.19,
+     "final_pred": 65.0,
+     "final_err_pct": 34.469200524246396,
+     "retention_gt": 1.025007750335848,
+     "retention_pred": 1.0,
+     "retention_err_pp": 2.50077503358479,
+     "cycles_gt": 410.0,
+     "cycles_pred": 500.0,
+     "n_gt": 410,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity / mAh g-1",
+      "unit": "mAh g-1",
+      "sheet": "Figure 3"
+     },
+     "pred": {
+      "label": "Temperature sweep",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 3.799999999999997,
+     "point_mape": 3.3391915641476246,
+     "nmae": 0.03231292517006801,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 62.7,
+     "initial_pred": 60.0,
+     "initial_err_pct": 4.306220095693784,
+     "final_gt": 113.8,
+     "final_pred": 110.0,
+     "final_err_pct": 3.3391915641476246,
+     "retention_gt": 1.8149920255183412,
+     "retention_pred": 1.8333333333333333,
+     "retention_err_pp": 1.8341307814992103,
+     "cycles_gt": 60.0,
+     "cycles_pred": 60.0,
+     "n_gt": 60,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity / mAh g-1",
+      "unit": "mAh g-1",
+      "sheet": "Figure 3"
+     },
+     "pred": {
+      "label": "5 C, 50 °C",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.5,
+     "point_mape": 0.45662100456621,
+     "nmae": 0.004251700680272109,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 109.8,
+     "initial_pred": 110.0,
+     "initial_err_pct": 0.18214936247723393,
+     "final_gt": 109.5,
+     "final_pred": 110.0,
+     "final_err_pct": 0.45662100456621,
+     "retention_gt": 0.9972677595628415,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.2732240437158473,
+     "cycles_gt": 500.0,
+     "cycles_pred": 500.0,
+     "n_gt": 500,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency / %",
+      "unit": "%",
+      "sheet": "Figure 3"
+     },
+     "pred": {
+      "label": "1 C, 25 °C",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 2.1599999999999966,
+     "point_mape": 2.1634615384615348,
+     "nmae": 0.09473684210526302,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 120.72,
+     "initial_pred": 102.0,
+     "initial_err_pct": 15.506958250497016,
+     "final_gt": 99.84,
+     "final_pred": 102.0,
+     "final_err_pct": 2.1634615384615348,
+     "retention_gt": 0.827037773359841,
+     "retention_pred": 1.0,
+     "retention_err_pp": 17.296222664015904,
+     "cycles_gt": 1600.0,
+     "cycles_pred": 1600.0,
+     "n_gt": 1600,
+     "n_pred": 2,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

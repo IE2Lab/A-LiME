@@ -61,3 +61,6 @@ USER.md
 libs/__pycache__/Preprocess.cpython-310.pyc
 # EMMO domain modules downloaded by `build_knowledge_graph.py --fetch-emmo`.
 ontology/external/
+
+# Source-Data benchmark downloads (figures + publisher workbooks)
+benchmarks/source_data/data/*

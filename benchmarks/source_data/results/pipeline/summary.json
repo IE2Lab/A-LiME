@@ -1,0 +1,72 @@
+{
+ "papers": 1,
+ "figures_with_gt": 2,
+ "figures_predicted": 0,
+ "panels_with_gt": 7,
+ "panels_with_a_match": 0,
+ "gt_series": 22,
+ "pred_series_in_gt_panels": 0,
+ "matched": 0,
+ "series_recall": 0.0,
+ "series_precision": null,
+ "series_f1": null,
+ "pred_series_multi_fom": 0,
+ "all": {
+  "n": 0,
+  "point_mape_median": null,
+  "point_mape_mean": null,
+  "nmae_median": null,
+  "within_5pct": null,
+  "within_10pct": null,
+  "initial_err_pct_median": null,
+  "final_err_pct_median": null,
+  "retention_err_pp_median": null,
+  "x_coverage_median": null,
+  "label_exact_rate": null,
+  "points_per_series_median": null
+ },
+ "by_quantity": {
+  "capacity": {
+   "n": 0,
+   "point_mape_median": null,
+   "point_mape_mean": null,
+   "nmae_median": null,
+   "within_5pct": null,
+   "within_10pct": null,
+   "initial_err_pct_median": null,
+   "final_err_pct_median": null,
+   "retention_err_pp_median": null,
+   "x_coverage_median": null,
+   "label_exact_rate": null,
+   "points_per_series_median": null
+  },
+  "efficiency": {
+   "n": 0,
+   "point_mape_median": null,
+   "point_mape_mean": null,
+   "nmae_median": null,
+   "within_5pct": null,
+   "within_10pct": null,
+   "initial_err_pct_median": null,
+   "final_err_pct_median": null,
+   "retention_err_pp_median": null,
+   "x_coverage_median": null,
+   "label_exact_rate": null,
+   "points_per_series_median": null
+  },
+  "retention": {
+   "n": 0,
+   "point_mape_median": null,
+   "point_mape_mean": null,
+   "nmae_median": null,
+   "within_5pct": null,
+   "within_10pct": null,
+   "initial_err_pct_median": null,
+   "final_err_pct_median": null,
+   "retention_err_pp_median": null,
+   "x_coverage_median": null,
+   "label_exact_rate": null,
+   "points_per_series_median": null
+  }
+ }
+}

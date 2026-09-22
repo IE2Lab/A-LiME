@@ -1,0 +1,372 @@
+{
+ "doi": "10.1038/s41467-026-76505-4",
+ "figures_with_gt": [
+  4,
+  5
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4,
+  5
+ ],
+ "n_gt_series": 15,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 9,
+ "n_pred_other_quantity": 0,
+ "n_matched": 7,
+ "n_pred_multi_fom": 7,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 2,
+  "rejected_implausible": 6,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": null,
+   "n_gt": 4,
+   "n_pred": 2,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "LPSC/NCM83",
+     "quantity": "capacity",
+     "property_fom": [
+      "specific_capacity",
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "AlC-LPSC/NCM83",
+     "quantity": "capacity",
+     "property_fom": [
+      "specific_capacity",
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": []
+  },
+  {
+   "figure": 5,
+   "panel": null,
+   "n_gt": 11,
+   "n_pred": 7,
+   "n_matched": 7,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "LPSC",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 31.449999999999996,
+     "point_mape": 22.719294204108596,
+     "nmae": 0.17788461538461534,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.07605070046697798,
+     "initial_gt": 165.1,
+     "initial_pred": 125.0,
+     "initial_err_pct": 24.288310115081764,
+     "final_gt": 107.8,
+     "final_pred": 85.0,
+     "final_err_pct": 21.150278293135433,
+     "retention_gt": 0.6529376135675349,
+     "retention_pred": 0.68,
+     "retention_err_pp": 2.706238643246517,
+     "cycles_gt": 1500.0,
+     "cycles_pred": 115.0,
+     "n_gt": 1500,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "AlC-LPSC",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 19.045,
+     "point_mape": 26.011441897359056,
+     "nmae": 0.11732996550024644,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "initial_gt": 68.99,
+     "initial_pred": 100.0,
+     "initial_err_pct": 44.94854326714018,
+     "final_gt": 100.08,
+     "final_pred": 93.0,
+     "final_err_pct": 7.074340527577936,
+     "retention_gt": 1.4506450210175388,
+     "retention_pred": 0.93,
+     "retention_err_pp": 52.064502101753874,
+     "cycles_gt": 1500.0,
+     "cycles_pred": 1500.0,
+     "n_gt": 1500,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "AlC-LPSC",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 14.849999999999994,
+     "point_mape": 8.444124646896482,
+     "nmae": 0.08399321266968322,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "initial_gt": 176.1,
+     "initial_pred": 146.5,
+     "initial_err_pct": 16.808631459398065,
+     "final_gt": 125.6,
+     "final_pred": 125.5,
+     "final_err_pct": 0.07961783439489994,
+     "retention_gt": 0.7132311186825667,
+     "retention_pred": 0.856655290102389,
+     "retention_err_pp": 14.342417141982233,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "AlC-LPSC",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 29.05714285714286,
+     "point_mape": 23.160577724523144,
+     "nmae": 0.16435035552682611,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9774436090225563,
+     "initial_gt": 147.9,
+     "initial_pred": 175.8,
+     "initial_err_pct": 18.864097363083168,
+     "final_gt": 119.7,
+     "final_pred": 120.0,
+     "final_err_pct": 0.2506265664160377,
+     "retention_gt": 0.8093306288032455,
+     "retention_pred": 0.68259385665529,
+     "retention_err_pp": 12.673677214795543,
+     "cycles_gt": 400.0,
+     "cycles_pred": 400.0,
+     "n_gt": 400,
+     "n_pred": 7,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "LPSC",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 23.8,
+     "point_mape": 20.731551335525094,
+     "nmae": 0.1346153846153846,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9230769230769231,
+     "initial_gt": 117.6,
+     "initial_pred": 175.8,
+     "initial_err_pct": 49.48979591836736,
+     "final_gt": 85.9,
+     "final_pred": 85.0,
+     "final_err_pct": 1.0477299185099018,
+     "retention_gt": 0.7304421768707484,
+     "retention_pred": 0.48350398179749715,
+     "retention_err_pp": 24.693819507325127,
+     "cycles_gt": 118.0,
+     "cycles_pred": 400.0,
+     "n_gt": 118,
+     "n_pred": 7,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "LPSC",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 16.040000000000006,
+     "point_mape": 19.247084686618127,
+     "nmae": 0.2678243446318251,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.11965811965811966,
+     "initial_gt": 77.71,
+     "initial_pred": 100.0,
+     "initial_err_pct": 28.683567108480258,
+     "final_gt": 99.79,
+     "final_pred": 90.0,
+     "final_err_pct": 9.810602264755994,
+     "retention_gt": 1.2841333161755246,
+     "retention_pred": 0.9,
+     "retention_err_pp": 38.41333161755246,
+     "cycles_gt": 118.0,
+     "cycles_pred": 15.0,
+     "n_gt": 118,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure5"
+     },
+     "pred": {
+      "label": "AlC-LPSC",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 23.699999999999996,
+     "point_mape": 13.823830079700278,
+     "nmae": 0.13404977375565608,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "initial_gt": 172.1,
+     "initial_pred": 125.0,
+     "initial_err_pct": 27.367809413131898,
+     "final_gt": 107.2,
+     "final_pred": 107.5,
+     "final_err_pct": 0.279850746268654,
+     "retention_gt": 0.6228936664729808,
+     "retention_pred": 0.86,
+     "retention_err_pp": 23.710633352701915,
+     "cycles_gt": 800.0,
+     "cycles_pred": 800.0,
+     "n_gt": 800,
+     "n_pred": 2,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

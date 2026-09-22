@@ -1,0 +1,58 @@
+{
+ "doi": "10.1038/s41467-026-72839-1",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 2,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 0,
+ "n_pred_other_quantity": 16,
+ "n_matched": 0,
+ "n_pred_multi_fom": 4,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 2,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "c",
+   "n_gt": 1,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 4,
+   "panel": "r",
+   "n_gt": 1,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  }
+ ]
+}

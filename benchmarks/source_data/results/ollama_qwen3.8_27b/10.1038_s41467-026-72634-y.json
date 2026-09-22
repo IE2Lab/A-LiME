@@ -1,0 +1,127 @@
+{
+ "doi": "10.1038/s41467-026-72634-y",
+ "figures_with_gt": [
+  3
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [],
+ "n_gt_series": 14,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 0,
+ "n_pred_other_quantity": 2,
+ "n_matched": 0,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 14,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 3,
+   "panel": "b",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 3,
+   "panel": "d",
+   "n_gt": 8,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 3,
+   "panel": "h",
+   "n_gt": 2,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "figure_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "figure_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  }
+ ]
+}

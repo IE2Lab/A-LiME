@@ -1,0 +1,375 @@
+{
+ "doi": "10.1038/s41467-026-74049-1",
+ "figures_with_gt": [
+  5
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  5
+ ],
+ "n_gt_series": 15,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 8,
+ "n_pred_other_quantity": 12,
+ "n_matched": 8,
+ "n_pred_multi_fom": 6,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 6,
+  "rejected_implausible": 1,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 5,
+   "panel": null,
+   "n_gt": 15,
+   "n_pred": 8,
+   "n_matched": 8,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "dual_axis_collapsed"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li-In-S|LPSC|LCO",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 11.100000000000001,
+     "point_mape": 9.914349921123897,
+     "nmae": 0.0507451769223736,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 121.8,
+     "initial_pred": 130.0,
+     "initial_err_pct": 6.732348111658459,
+     "final_gt": 106.9,
+     "final_pred": 120.9,
+     "final_err_pct": 13.096351730589333,
+     "retention_gt": 0.8776683087027916,
+     "retention_pred": 0.93,
+     "retention_err_pp": 5.233169129720849,
+     "cycles_gt": 1003.0,
+     "cycles_pred": 2000.0,
+     "n_gt": 1003,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li|LPSC|NCM811",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 1.2000000000000028,
+     "point_mape": 2.1352313167259838,
+     "nmae": 0.00548596507268905,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9462025316455697,
+     "initial_gt": 93.91,
+     "initial_pred": 90.0,
+     "initial_err_pct": 4.163560856138853,
+     "final_gt": 56.2,
+     "final_pred": 55.0,
+     "final_err_pct": 2.1352313167259838,
+     "retention_gt": 0.5984453199872218,
+     "retention_pred": 0.6111111111111112,
+     "retention_err_pp": 1.2665791123889325,
+     "cycles_gt": 317.0,
+     "cycles_pred": 300.0,
+     "n_gt": 317,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "charge_capacity",
+      "y_name": "Charge capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li-In-S|LPSC|NCM811 pouch cell",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 18.099999999999994,
+     "point_mape": 11.277258566978189,
+     "nmae": 0.08274663984639295,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.19387755102040816,
+     "initial_gt": 218.74,
+     "initial_pred": 152.4,
+     "initial_err_pct": 30.32824357684923,
+     "final_gt": 160.5,
+     "final_pred": 142.4,
+     "final_err_pct": 11.277258566978189,
+     "retention_gt": 0.7337478284721587,
+     "retention_pred": 0.9343832020997376,
+     "retention_err_pp": 20.063537362757888,
+     "cycles_gt": 99.0,
+     "cycles_pred": 20.0,
+     "n_gt": 99,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "discharge_capacity",
+      "y_name": "Discharge capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li-In-S|LPSC|NCM811",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.29999999999999716,
+     "point_mape": 0.2008032128514037,
+     "nmae": 0.0013714912681722462,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 173.2,
+     "initial_pred": 173.2,
+     "initial_err_pct": 0.0,
+     "final_gt": 149.4,
+     "final_pred": 150.0,
+     "final_err_pct": 0.4016064257028074,
+     "retention_gt": 0.8625866050808315,
+     "retention_pred": 0.8660508083140879,
+     "retention_err_pp": 0.34642032332563577,
+     "cycles_gt": 99.0,
+     "cycles_pred": 100.0,
+     "n_gt": 99,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li-In-S|LPSC|NCM811",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 22.69,
+     "point_mape": 14.974470535151937,
+     "nmae": 0.10373045624942855,
+     "points_outside_gt_range": 4,
+     "x_coverage": 1.0,
+     "initial_gt": 152.44,
+     "initial_pred": 193.7,
+     "initial_err_pct": 27.066386775124634,
+     "final_gt": 142.4,
+     "final_pred": 190.0,
+     "final_err_pct": 33.42696629213482,
+     "retention_gt": 0.9341380215166624,
+     "retention_pred": 0.980898296334538,
+     "retention_err_pp": 4.676027481787559,
+     "cycles_gt": 20.0,
+     "cycles_pred": 40.0,
+     "n_gt": 20,
+     "n_pred": 9,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li-In-S|LPSC|NCM811",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 4.0,
+     "point_mape": 3.8910505836575875,
+     "nmae": 0.01828655024229679,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.499000999000999,
+     "initial_gt": 130.0,
+     "initial_pred": 121.8,
+     "initial_err_pct": 6.30769230769231,
+     "final_gt": 102.8,
+     "final_pred": 106.8,
+     "final_err_pct": 3.8910505836575875,
+     "retention_gt": 0.7907692307692308,
+     "retention_pred": 0.8768472906403941,
+     "retention_err_pp": 8.607805987116334,
+     "cycles_gt": 2003.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 2003,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li|LPSC|LCO",
+      "property_fom": [
+       "specific_capacity",
+       "coulombic_efficiency"
+      ],
+      "multi_fom": true,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.00999999999999801,
+     "point_mape": 0.020828993959587608,
+     "nmae": 4.571637560573288e-05,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9708029197080292,
+     "initial_gt": 119.1,
+     "initial_pred": 80.0,
+     "initial_err_pct": 32.82955499580184,
+     "final_gt": 48.01,
+     "final_pred": 48.0,
+     "final_err_pct": 0.020828993959587608,
+     "retention_gt": 0.4031066330814442,
+     "retention_pred": 0.6,
+     "retention_err_pp": 19.68933669185558,
+     "cycles_gt": 412.0,
+     "cycles_pred": 400.0,
+     "n_gt": 412,
+     "n_pred": 2,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Figure 5"
+     },
+     "pred": {
+      "label": "Li|LPSC|NCM811",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 90.91250000000001,
+     "point_mape": 343.74304318912635,
+     "nmae": 0.41561899972570177,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 0.0,
+     "initial_pred": 180.0,
+     "initial_err_pct": null,
+     "final_gt": 93.8,
+     "final_pred": 160.0,
+     "final_err_pct": 70.57569296375267,
+     "retention_gt": null,
+     "retention_pred": 0.8888888888888888,
+     "retention_err_pp": null,
+     "cycles_gt": 37.0,
+     "cycles_pred": 40.0,
+     "n_gt": 37,
+     "n_pred": 9,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

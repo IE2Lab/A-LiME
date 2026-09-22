@@ -1,0 +1,230 @@
+{
+ "doi": "10.1038/s41467-026-72527-0",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 15,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 3,
+ "n_pred_other_quantity": 28,
+ "n_matched": 3,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 12,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "g",
+   "n_gt": 3,
+   "n_pred": 3,
+   "n_matched": 3,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "PVDF",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig. 4g"
+     },
+     "pred": {
+      "label": "PVDF",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 8.518181818181818,
+     "point_mape": 9.292669424856664,
+     "nmae": 0.0521149086459579,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9074074074074074,
+     "initial_gt": 174.12,
+     "initial_pred": 180.0,
+     "initial_err_pct": 3.376981392143347,
+     "final_gt": 171.57,
+     "final_pred": 180.0,
+     "final_err_pct": 4.913446406714464,
+     "retention_gt": 0.985354927636113,
+     "retention_pred": 1.0,
+     "retention_err_pp": 1.4645072363887013,
+     "cycles_gt": 55.0,
+     "cycles_pred": 50.0,
+     "n_gt": 55,
+     "n_pred": 11,
+     "label_match": "exact"
+    },
+    {
+     "gt": {
+      "label": "PVDF-BTO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig. 4g"
+     },
+     "pred": {
+      "label": "PVDF+BTO",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 11.32454545454546,
+     "point_mape": 8.448088207665812,
+     "nmae": 0.06928446286048003,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9074074074074074,
+     "initial_gt": 182.8,
+     "initial_pred": 180.0,
+     "initial_err_pct": 1.5317286652078836,
+     "final_gt": 176.29,
+     "final_pred": 180.0,
+     "final_err_pct": 2.1044869249532066,
+     "retention_gt": 0.9643873085339167,
+     "retention_pred": 1.0,
+     "retention_err_pp": 3.5612691466083257,
+     "cycles_gt": 55.0,
+     "cycles_pred": 50.0,
+     "n_gt": 55,
+     "n_pred": 11,
+     "label_match": "exact"
+    },
+    {
+     "gt": {
+      "label": "PVDF-BCTZ",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig. 4g"
+     },
+     "pred": {
+      "label": "PVDF+BCTZ",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 22.53090909090909,
+     "point_mape": 16.636892339560625,
+     "nmae": 0.13784588003003423,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9074074074074074,
+     "initial_gt": 189.31,
+     "initial_pred": 183.7,
+     "initial_err_pct": 2.9633933759442255,
+     "final_gt": 180.52,
+     "final_pred": 183.7,
+     "final_err_pct": 1.7615776645246943,
+     "retention_gt": 0.9535682214357404,
+     "retention_pred": 1.0,
+     "retention_err_pp": 4.643177856425962,
+     "cycles_gt": 55.0,
+     "cycles_pred": 50.0,
+     "n_gt": 55,
+     "n_pred": 11,
+     "label_match": "exact"
+    }
+   ]
+  },
+  {
+   "figure": 4,
+   "panel": "h",
+   "n_gt": 6,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": "PVDF",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BTO",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BTO",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BCTZ",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BCTZ",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 4,
+   "panel": "i",
+   "n_gt": 6,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": "PVDF",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BTO",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BTO",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BCTZ",
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": "PVDF-BCTZ",
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  }
+ ]
+}
