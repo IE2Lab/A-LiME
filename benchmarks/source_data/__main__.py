@@ -1,4 +1,4 @@
-"""CLI: ``python -m benchmarks.source_data <collect|parse|digitize|score|report> ...``
+"""CLI: ``python -m benchmarks.source_data <collect|parse|digitize|score|report|export> ...``
 
 Typical run, from the repository root::
 
@@ -6,11 +6,18 @@ Typical run, from the repository root::
     python -m benchmarks.source_data digitize --vlm-model ollama/qwen3.8:27b
     python -m benchmarks.source_data score    --vlm-model ollama/qwen3.8:27b
     python -m benchmarks.source_data report   --vlm-model ollama/qwen3.8:27b
+    python -m benchmarks.source_data export   --vlm-model ollama/qwen3.8:27b   # -> benchmark_LMB_image/
 
 ``score --pipeline <image_dir>`` scores the full pipeline's
 ``extracted_data.json`` files instead (one directory per DOI, as the
 pipeline writes them), which measures figure recovery and panel selection on
 top of the digitizer.
+
+``export`` wraps each paper's ``Fig*_vlm.json`` predictions into a
+pipeline-style ``extracted_data.json`` under ``benchmark_LMB_image/<doi>/``
+so ``corpus_stats.py`` and ``build_knowledge_graph.py`` see the benchmark
+papers like any other. It is an export of the digitizer's output only: no
+text extraction, and only the figures that had Source Data ground truth.
 """
 
 from __future__ import annotations
@@ -19,6 +26,8 @@ import argparse
 import json
 import logging
 import os
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -31,6 +40,7 @@ from .score import (load_digitizer_predictions, load_ground_truth, model_slug,
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA = ROOT / "data"
 DEFAULT_RESULTS = ROOT / "results"
+DEFAULT_EXPORT = ROOT.parent.parent / "benchmark_LMB_image"
 
 
 def _papers(data_dir: Path, only: list[str] | None, status: str | None = "tabular") -> list[Path]:
@@ -148,6 +158,65 @@ def cmd_score(args):
     print(f"\nWritten to {out_dir}")
 
 
+def export_paper(paper_dir: Path, slug: str, out_root: Path) -> dict | None:
+    """Wrap one paper's ``pred/<slug>/Fig*_vlm.json`` into an ``extracted_data.json``.
+
+    Mirrors what ``download_and_extract.py`` writes: ``Figure<n>`` keys, the
+    figure image copied beside the JSON as ``Figure<n>.png``, ``source`` and
+    ``target_panels`` on each entry. Returns the document, or ``None`` when the
+    paper has no predictions.
+    """
+    record = json.loads((paper_dir / "article.json").read_text())
+    figures = {}
+    for path in sorted((paper_dir / "pred" / slug).glob("Fig*_vlm.json")):
+        m = re.match(r"Fig(\d+)_vlm\.json", path.name)
+        if not m:
+            continue
+        n = int(m.group(1))
+        entry = json.loads(path.read_text())
+        panels = sorted({s.get("panel") for s in entry.get("series") or [] if s.get("panel")})
+        figures[f"Figure{n}"] = {"target_panels": panels, "source": f"Figure{n}.png", **entry}
+    if not figures:
+        return None
+    out_dir = out_root / paper_dir.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for key in figures:
+        image = paper_dir / f"Fig{key[len('Figure'):]}.png"
+        if image.exists() and not (out_dir / f"{key}.png").exists():
+            shutil.copy2(image, out_dir / f"{key}.png")
+    extracted = {
+        "doi": record["doi"], "provider": "benchmark", "title": record.get("title"),
+        "sources": ["figures"],
+        "benchmark": {"route": slug, "url": record.get("url"), "figures_with_data": record.get("figures_with_data", [])},
+        "text_extraction": {},
+        "graph_digitization": dict(sorted(figures.items(), key=lambda kv: int(kv[0][len("Figure"):]))),
+    }
+    (out_dir / "extracted_data.json").write_text(json.dumps(extracted, indent=1, ensure_ascii=False), encoding="utf-8")
+    return extracted
+
+
+def cmd_export(args):
+    slug = model_slug(args.vlm_model)
+    store = None
+    if args.register:
+        from libs.monitor.store import Store
+        store = Store()
+    n_papers = n_figures = n_series = 0
+    for paper_dir in _papers(args.data_dir, args.papers):
+        extracted = export_paper(paper_dir, slug, args.out)
+        if extracted is None:
+            print(f"{paper_dir.name:32s} no predictions under pred/{slug}; skipped")
+            continue
+        figures = extracted["graph_digitization"]
+        series = sum(len(f.get("series") or []) for f in figures.values())
+        n_papers += 1; n_figures += len(figures); n_series += series
+        print(f"{paper_dir.name:32s} {len(figures)} figures, {series:3d} series -> {args.out.name}/{paper_dir.name}/")
+        if store:
+            store.record_attempt(extracted["doi"], "extracted", provider="benchmark", title=extracted["title"],
+                                 output_path=os.path.relpath(args.out / paper_dir.name / "extracted_data.json"))
+    print(f"\n{n_papers} papers, {n_figures} figures, {n_series} series exported to {args.out}")
+
+
 def cmd_report(args):
     route = "pipeline" if args.pipeline else model_slug(args.vlm_model)
     path = Path(args.results_dir) / route / "summary.md"
@@ -195,6 +264,14 @@ def main(argv=None):
     p.add_argument("--min-coverage", type=float, default=0.8,
                    help="min fraction of the curve's x range a correct prediction must span (default 0.8)")
     p.set_defaults(func=cmd_score)
+
+    p = sub.add_parser("export", help="write pipeline-style extracted_data.json files from the digitizer's predictions")
+    p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))
+    p.add_argument("--out", type=Path, default=DEFAULT_EXPORT, help=f"image dir to write (default {DEFAULT_EXPORT.name}/)")
+    p.add_argument("--papers", nargs="*")
+    p.add_argument("--register", action="store_true",
+                   help="also record each paper as 'extracted' in data/alime.db (a later search run will then skip it)")
+    p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("report", help="print the last summary")
     p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))

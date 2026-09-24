@@ -482,3 +482,53 @@ class TestArticlePage:
         # Cached on the second call without --force.
         again = C.collect_article("10.1038/s41467-023-40394-8", tmp_path, session=FakeSession(good))
         assert again["status"] == "no_tabular_sheets"
+
+
+class TestExport:
+    def _paper(self, tmp_path, with_preds=True):
+        paper = tmp_path / "data" / "10.1038_s41467-026-00001-x"
+        paper.mkdir(parents=True)
+        (paper / "article.json").write_text(json.dumps({
+            "doi": "10.1038/s41467-026-00001-x", "title": "A paper", "url": "https://www.nature.com/x",
+            "status": "tabular", "figures_with_data": [4, 2], "figures": []}))
+        (paper / "Fig4.png").write_bytes(b"\x89PNG")
+        if with_preds:
+            pred = paper / "pred" / "ollama_qwen3.8_27b"
+            pred.mkdir(parents=True)
+            for n, panels in ((4, ["b", "a"]), (2, ["c"])):
+                (pred / f"Fig{n}_vlm.json").write_text(json.dumps({
+                    "schema_version": 5, "shared": {}, "panels": {}, "warnings": [], "method": "vlm", "model": "m",
+                    "series": [{"label": f"s{p}", "panel": p, "data_points": []} for p in panels]}))
+        return paper
+
+    def test_export_writes_a_pipeline_style_document(self, tmp_path):
+        from benchmarks.source_data.__main__ import export_paper
+        paper = self._paper(tmp_path)
+        out_root = tmp_path / "benchmark_LMB_image"
+        extracted = export_paper(paper, "ollama_qwen3.8_27b", out_root)
+
+        assert extracted["doi"] == "10.1038/s41467-026-00001-x" and extracted["provider"] == "benchmark"
+        assert list(extracted["graph_digitization"]) == ["Figure2", "Figure4"]
+        fig4 = extracted["graph_digitization"]["Figure4"]
+        assert fig4["source"] == "Figure4.png" and fig4["target_panels"] == ["a", "b"]
+        assert fig4["schema_version"] == 5 and len(fig4["series"]) == 2
+        assert extracted["text_extraction"] == {}
+        out_dir = out_root / paper.name
+        assert json.loads((out_dir / "extracted_data.json").read_text()) == extracted
+        assert (out_dir / "Figure4.png").read_bytes() == b"\x89PNG"
+        assert not (out_dir / "Figure2.png").exists()   # no image on disk for Fig2
+
+    def test_export_skips_papers_without_predictions(self, tmp_path):
+        from benchmarks.source_data.__main__ import export_paper
+        paper = self._paper(tmp_path, with_preds=False)
+        assert export_paper(paper, "ollama_qwen3.8_27b", tmp_path / "out") is None
+        assert not (tmp_path / "out").exists()
+
+    def test_exported_document_is_readable_by_corpus_stats(self, tmp_path):
+        import corpus_stats as cs
+        from benchmarks.source_data.__main__ import export_paper
+        paper = self._paper(tmp_path)
+        export_paper(paper, "ollama_qwen3.8_27b", tmp_path / "out")
+        papers = cs.load_papers([str(tmp_path / "out" / paper.name / "extracted_data.json")], tracked=set())
+        stats = cs.compute_stats(papers, status_counts={})
+        assert stats["corpus"]["papers"] == 1 and stats["corpus"]["figures"] == 2 and stats["corpus"]["series"] == 3
