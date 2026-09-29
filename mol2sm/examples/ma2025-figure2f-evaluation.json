@@ -1,0 +1,67 @@
+{
+  "reference_note": "Provisional manual transcription of Figure 2f molecular drawings, made separately from model output. These are not author-supplied ground truth and should be confirmed by a chemist. Crop boundaries were tuned on this paper, so this is a smoke test, not an independent benchmark.",
+  "matches": 10,
+  "total": 10,
+  "comparisons": [
+    {
+      "label": "4-6",
+      "expected": "CCCCOC",
+      "observed": "CCCCOC",
+      "exact_match": true
+    },
+    {
+      "label": "2-3",
+      "expected": "COC(CC(F)(F)F)OC",
+      "observed": "COC(CC(F)(F)F)OC",
+      "exact_match": true
+    },
+    {
+      "label": "3-6",
+      "expected": "COCCOCCOCC(F)(F)C(F)F",
+      "observed": "COCCOCCOCC(F)(F)C(F)F",
+      "exact_match": true
+    },
+    {
+      "label": "5-7",
+      "expected": "COCCCOC",
+      "observed": "COCCCOC",
+      "exact_match": true
+    },
+    {
+      "label": "6-3",
+      "expected": "COC1CCCC1",
+      "observed": "COC1CCCC1",
+      "exact_match": true
+    },
+    {
+      "label": "7-16",
+      "expected": "COCCCOCC(F)(F)C(F)F",
+      "observed": "COCCCOCC(F)(F)C(F)F",
+      "exact_match": true
+    },
+    {
+      "label": "7-12",
+      "expected": "COCCCCOCC(F)(F)F",
+      "observed": "COCCCCOCC(F)(F)F",
+      "exact_match": true
+    },
+    {
+      "label": "7-15",
+      "expected": "CCOCCCCOC",
+      "observed": "CCOCCCCOC",
+      "exact_match": true
+    },
+    {
+      "label": "7-14",
+      "expected": "CCCCOCCCOC",
+      "observed": "CCCCOCCCOC",
+      "exact_match": true
+    },
+    {
+      "label": "7-1",
+      "expected": "COCCOCC(F)F",
+      "observed": "COCCOCC(F)F",
+      "exact_match": true
+    }
+  ]
+}

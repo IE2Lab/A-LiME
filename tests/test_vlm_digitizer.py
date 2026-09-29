@@ -314,3 +314,116 @@ class TestPanelPropertyCleanup:
         assert r["panels"]["A"]["property_fom"] == ["current_density"]
         assert r["panels"]["C"]["property_fom"] == ["volumetric_capacitance"]
         assert r["series"][0]["property_fom"] == ["current_density"]
+
+
+def _dual_panel(**extra):
+    panel = {"property_fom": ["discharge_capacity", "coulombic_efficiency"], "x_quantity": "cycle_number",
+             "x_label": "Cycle number", "y_label": "Capacity (Ah)", "y_unit": "Ah"}
+    panel.update(extra)
+    return panel
+
+
+def _qwen38_dual_axis():
+    """Figure 6d as qwen3.8 returns it: one capacity series per legend entry."""
+    return {"shared": {"battery_chemistry": ["lithium-metal"]},
+            "panels": {"d": _dual_panel()},
+            "series": [
+                {"label": "Cu-DEL", "panel": "d", "data_points": [{"x": 1, "y": 1.1}, {"x": 30, "y": 0.35}]},
+                {"label": "RH-DEL", "panel": "d",
+                 "electrolyte": {"salts": [{"name": "LiPF6", "concentration": 1.3, "unit": "m"}]},
+                 "conditions": {"C_rate": {"value": 0.5, "unit": "C"}},
+                 "data_points": [{"x": 1, "y": 1.1}, {"x": 80, "y": 0.81}]},
+            ],
+            "warnings": []}
+
+
+class TestDualAxis:
+    def test_prompt_asks_for_both_axes(self):
+        text = V._EXTRACTION_PROMPT.format(caption_block="", context_block="", chemistry_vocab="",
+                                           fom_vocab="", xq_vocab="")
+        assert '"y_axis"' in text and '"y2_label"' in text and "right-axis" in text
+
+    def test_left_and_right_series_get_their_own_property(self):
+        r = V.normalize_vlm_result({"panels": {"d": _dual_panel(y2_label="Coulombic efficiency", y2_unit="%")},
+                                    "series": [
+            {"label": "RH-DEL", "panel": "d", "y_axis": "left", "data_points": [{"x": 1, "y": 1.1}]},
+            {"label": "RH-DEL", "panel": "d", "y_axis": "Right", "data_points": [{"x": 1, "y": 99.5}]}]})
+        assert [(s["y_axis"], s["property_fom"]) for s in r["series"]] == [
+            ("left", ["discharge_capacity"]), ("right", ["coulombic_efficiency"])]
+        assert not any("right-axis" in w for w in r["warnings"])
+
+    def test_model_per_series_choice_wins(self):
+        r = V.normalize_vlm_result({"panels": {"d": _dual_panel()}, "series": [
+            {"label": "A", "panel": "d", "y_axis": "right", "property_fom": ["Coulombic efficiency"], "data_points": []},
+            {"label": "A", "panel": "d", "y_axis": "left", "property_fom": ["discharge_capacity"], "data_points": []}]})
+        assert [s["property_fom"] for s in r["series"]] == [["coulombic_efficiency"], ["discharge_capacity"]]
+
+    def test_right_axis_label_extends_the_panel_property(self):
+        r = V.normalize_vlm_result({"panels": {"d": {"x_label": "Cycle number", "y_label": "Capacity", "y_unit": "mAh g-1",
+                                                     "y2_label": "Coulombic efficiency", "y2_unit": "%"}},
+                                    "series": []})
+        assert "coulombic_efficiency" in r["panels"]["d"]["property_fom"]
+        assert len(r["panels"]["d"]["property_fom"]) == 2
+
+    def test_ce_named_in_label_counts_as_right_axis(self):
+        r = V.normalize_vlm_result({"panels": {"d": _dual_panel()}, "series": [
+            {"label": "RH-DEL", "panel": "d", "data_points": []},
+            {"label": "RH-DEL Coulombic efficiency", "panel": "d", "data_points": []}]})
+        assert r["series"][1]["property_fom"] == ["coulombic_efficiency"]
+        assert V.panels_missing_right_axis(r) == []
+
+    def test_left_only_answer_is_detected_and_warned(self):
+        r = V.normalize_vlm_result(_qwen38_dual_axis())
+        assert V.panels_missing_right_axis(r) == ["d"]
+        assert any("no right-axis series" in w and "d" in w for w in r["warnings"])
+        # Not narrowed on the left label alone: it may really be a CE curve.
+        assert r["series"][0]["property_fom"] == ["discharge_capacity", "coulombic_efficiency"]
+
+    def test_single_axis_or_same_axis_panels_are_not_dual(self):
+        r = V.normalize_vlm_result({"panels": {
+            "a": {"property_fom": ["discharge_capacity", "charge_capacity"], "y_label": "Capacity"},
+            "b": {"property_fom": ["coulombic_efficiency"], "y_label": "CE", "y_unit": "%"}},
+            "series": [{"label": "x", "panel": "a", "data_points": []},
+                       {"label": "x", "panel": "b", "data_points": []}]})
+        assert V.panels_missing_right_axis(r) == []
+
+    def test_recovered_series_copy_their_twin_and_narrow_it(self, tmp_path):
+        from PIL import Image
+        image = tmp_path / "Figure6.png"
+        Image.new("RGB", (20, 20), "white").save(image)
+        replies = [
+            V.json.dumps(_qwen38_dual_axis()),
+            V.json.dumps({"panels": {"d": {"y2_label": "Coulombic efficiency", "y2_unit": "%",
+                                           "property_fom": "coulombic_efficiency"}},
+                          "series": [{"label": "RH-DEL", "panel": "d", "data_points": [{"x": 1, "y": 97.0}, {"x": 80, "y": 99.6}]},
+                                     {"label": "Cu-DEL", "panel": "d", "data_points": [{"x": 1, "y": 95.0}]},
+                                     {"label": "ghost", "panel": "z", "data_points": [{"x": 1, "y": 1}]}]}),
+        ]
+        prompts = []
+
+        def fake_call(model, prompt, b64, mime_type="", label=""):
+            prompts.append(prompt)
+            return replies[len(prompts) - 1]
+
+        with patch.object(V, "call_vlm", side_effect=fake_call), patch.object(V, "_annotate_smiles"):
+            r = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/qwen3.8:27b")
+        assert len(prompts) == 2 and 'panel "d"' in prompts[1] and "Cu-DEL, RH-DEL" in prompts[1]
+        got = [(s["label"], s["y_axis"], s["property_fom"]) for s in r["series"]]
+        assert got == [("Cu-DEL", "left", ["discharge_capacity"]), ("RH-DEL", "left", ["discharge_capacity"]),
+                       ("RH-DEL", "right", ["coulombic_efficiency"]), ("Cu-DEL", "right", ["coulombic_efficiency"])]
+        ce = r["series"][2]
+        assert ce["data_points"] == [{"x": 1, "y": 97.0}, {"x": 80, "y": 99.6}]
+        assert ce["electrolyte"]["salts"][0]["name"] == "LiPF6" and ce["conditions"]["C_rate"]["value"] == 0.5
+        assert r["panels"]["d"]["y2_label"] == "Coulombic efficiency"
+        assert not any("no right-axis series" in w for w in r["warnings"])
+        assert any("recovered by a follow-up" in w for w in r["warnings"])
+
+    def test_recovery_can_be_switched_off(self, tmp_path):
+        from PIL import Image
+        image = tmp_path / "Figure6.png"
+        Image.new("RGB", (20, 20), "white").save(image)
+        with patch.object(V, "call_vlm", return_value=V.json.dumps(_qwen38_dual_axis())) as call, \
+             patch.object(V, "_annotate_smiles"):
+            r = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/x:1", recover_right_axis=False)
+        assert call.call_count == 1
+        assert any("no right-axis series" in w for w in r["warnings"])

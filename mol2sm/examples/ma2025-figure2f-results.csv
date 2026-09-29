@@ -1,0 +1,11 @@
+id,label,page,raw_smiles,canonical_smiles,valid,confidence,status,needs_review,crop
+molecule-001,4-6,5,CCCCOC,CCCCOC,True,0.6327409148216248,predicted,True,crops/molecule-001.png
+molecule-002,2-3,5,COC(CC(F)(F)F)OC,COC(CC(F)(F)F)OC,True,0.9587746262550354,predicted,True,crops/molecule-002.png
+molecule-003,3-6,5,COCCOCCOCC(C(F)F)(F)F,COCCOCCOCC(F)(F)C(F)F,True,0.9710653424263,predicted,True,crops/molecule-003.png
+molecule-004,5-7,5,COCCCOC,COCCCOC,True,0.7184891700744629,predicted,True,crops/molecule-004.png
+molecule-005,6-3,5,COC1CCCC1,COC1CCCC1,True,0.6424210667610168,predicted,True,crops/molecule-005.png
+molecule-006,7-16,5,COCCCOCC(C(F)F)(F)F,COCCCOCC(F)(F)C(F)F,True,0.9558071494102478,predicted,True,crops/molecule-006.png
+molecule-007,7-12,5,COCCCCOCC(F)(F)F,COCCCCOCC(F)(F)F,True,0.888363778591156,predicted,True,crops/molecule-007.png
+molecule-008,7-15,5,CCOCCCCOC,CCOCCCCOC,True,0.7784543633460999,predicted,True,crops/molecule-008.png
+molecule-009,7-14,5,CCCCOCCCOC,CCCCOCCCOC,True,0.8453888893127441,predicted,True,crops/molecule-009.png
+molecule-010,7-1,5,COCCOCC(F)F,COCCOCC(F)F,True,0.92729252576828,predicted,True,crops/molecule-010.png

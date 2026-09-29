@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Select molecular structures</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#163044;font:15px system-ui}
+header{padding:24px 28px;background:#fff;border-bottom:1px solid #d2dce4}h1{font-size:23px;margin:0 0 8px}
+p{margin:6px 0;line-height:1.5}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:24px}
+.stage{overflow:auto;max-height:80vh;border:1px solid #c8d5df;background:#fff;position:relative}
+canvas{display:block;touch-action:none;cursor:crosshair}aside{background:white;padding:18px;border-radius:10px;align-self:start}
+button{background:#155e75;color:white;border:0;border-radius:6px;padding:10px 14px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5;cursor:default}button.remove{background:#edf2f5;color:#8a2530;padding:6px 9px}
+input{width:100%;padding:8px;border:1px solid #b9c9d6;border-radius:4px;font:inherit}
+label{display:block;margin:14px 0 6px}ol{padding-left:22px}li{margin:14px 0}li>div{display:flex;gap:5px}
+small{color:#536b7e}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+@media(max-width:850px){main{grid-template-columns:1fr}.stage{max-height:60vh}}
+</style>
+<header><h1>Select molecular structures</h1><p>Drag a box around each molecule. Include every atom and bond; leave out compound labels, arrows and plot marks.</p>
+<p>Give each box an optional label, then download the crop manifest. Your image stays in this browser.</p></header>
+<main><section><div class="toolbar"><button id="minus">− Zoom</button><button id="plus">+ Zoom</button><span id="zoom"></span><span id="status" aria-live="polite"></span></div>
+<div class="stage"><canvas id="canvas" aria-label="Draw rectangular molecular regions"></canvas></div></section>
+<aside><h2>Selected regions</h2><small>Boxes use normalized page coordinates and can be reused at a higher extraction DPI.</small>
+<ol id="regions"></ol><button id="download" disabled>Download regions.json</button>
+<p><small>Run <code>csr2 paper.pdf --regions regions.json --output output/run</code> using your source file. Check all predictions in the resulting review page.</small></p></aside></main>
+<script>
+const config = /* CONFIG */;
+const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+const img = new Image(), regions = [];
+let zoom = 1, start = null, current = null;
+const status = document.getElementById('status');
+function render() {
+  canvas.width = Math.round(config.width * zoom); canvas.height = Math.round(config.height * zoom);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#ce2549'; ctx.font = 'bold 16px system-ui'; ctx.fillStyle = '#a30d30';
+  regions.forEach((r, i) => {
+    const [x0,y0,x1,y1] = r.box;
+    ctx.strokeRect(x0*canvas.width,y0*canvas.height,(x1-x0)*canvas.width,(y1-y0)*canvas.height);
+    ctx.fillText(String(i+1), x0*canvas.width+3, y0*canvas.height+18);
+  });
+  if (start && current) {
+    ctx.setLineDash([5,3]);
+    ctx.strokeRect(start[0]*canvas.width,start[1]*canvas.height,(current[0]-start[0])*canvas.width,(current[1]-start[1])*canvas.height);
+  }
+  document.getElementById('zoom').textContent = Math.round(zoom*100)+'%';
+}
+function updateList() {
+  const list = document.getElementById('regions'); list.replaceChildren();
+  regions.forEach((r, i) => {
+    const li = document.createElement('li'), row = document.createElement('div');
+    const input = document.createElement('input'); input.value = r.label; input.placeholder = 'Optional label';
+    input.setAttribute('aria-label','Label for region '+(i+1)); input.oninput = () => { r.label = input.value; };
+    const remove = document.createElement('button'); remove.textContent = '×'; remove.className = 'remove';
+    remove.setAttribute('aria-label','Remove region '+(i+1)); remove.onclick = () => { regions.splice(i,1); updateList(); render(); };
+    row.append(input,remove); li.append(row); list.append(li);
+  });
+  document.getElementById('download').disabled = regions.length === 0;
+  status.textContent = regions.length+' regions';
+}
+function point(e) {
+  const rect = canvas.getBoundingClientRect();
+  return [Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))];
+}
+canvas.onpointerdown = e => { if(e.button !== 0) return; start = point(e); current = start; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if(start) {current = point(e); render();} };
+canvas.onpointerup = e => {
+  if(!start) return;
+  const end = point(e), box = [Math.min(start[0],end[0]),Math.min(start[1],end[1]),Math.max(start[0],end[0]),Math.max(start[1],end[1])];
+  if ((box[2]-box[0])*config.width >= 5 && (box[3]-box[1])*config.height >= 5) regions.push({label:'',box});
+  start = current = null; updateList(); render();
+};
+canvas.onpointercancel = () => { start = current = null; render(); };
+document.getElementById('minus').onclick = () => {zoom = Math.max(.1, zoom/1.25); render();};
+document.getElementById('plus').onclick = () => {zoom = Math.min(2, zoom*1.25); render();};
+document.getElementById('download').onclick = () => {
+  const blob = new Blob([JSON.stringify({schema_version:1,page:config.page,units:'normalized',regions},null,2)+'\n'],{type:'application/json'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'regions.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+img.onload = () => {zoom = Math.min(1, Math.max(300,window.innerWidth-390)/config.width); render(); updateList();};
+img.onerror = () => {status.textContent = 'Could not load source.png; keep it beside this HTML file.';};
+img.src = 'source.png';
+</script>
+</html>

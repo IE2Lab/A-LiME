@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "page": 5,
+  "units": "normalized",
+  "description": "Manually reviewed structure-only boxes for Figure 2f, Ma et al. Nature Communications 16, 8396 (2025), doi:10.1038/s41467-025-63303-7. Labels manually transcribed; no SMILES supplied to recognizer.",
+  "regions": [
+    {
+      "label": "4-6",
+      "box": [
+        0.797649,
+        0.4513274,
+        0.8589421,
+        0.4652339
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "2-3",
+      "box": [
+        0.7968094,
+        0.4835651,
+        0.8623006,
+        0.5101138
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "3-6",
+      "box": [
+        0.7531486,
+        0.5208597,
+        0.8799328,
+        0.5530973
+      ],
+      "exclude_polygons": [
+        [
+          [
+            0.7531486,
+            0.5208597
+          ],
+          [
+            0.8564232,
+            0.5208597
+          ],
+          [
+            0.8564232,
+            0.5290771
+          ],
+          [
+            0.7531486,
+            0.5290771
+          ]
+        ]
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "5-7",
+      "box": [
+        0.3845508,
+        0.5998736,
+        0.456759,
+        0.6156764
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "6-3",
+      "box": [
+        0.5424013,
+        0.5986094,
+        0.5902603,
+        0.6207332
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "7-16",
+      "box": [
+        0.6246851,
+        0.6005057,
+        0.7287993,
+        0.6295828
+      ],
+      "exclude_polygons": [
+        [
+          [
+            0.6246851,
+            0.6175727
+          ],
+          [
+            0.6985726,
+            0.6346397
+          ],
+          [
+            0.6246851,
+            0.6346397
+          ]
+        ]
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "7-12",
+      "box": [
+        0.7573468,
+        0.5998736,
+        0.8664987,
+        0.6232617
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "7-15",
+      "box": [
+        0.4080605,
+        0.6340076,
+        0.5012594,
+        0.6510746
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "7-14",
+      "box": [
+        0.5457599,
+        0.6340076,
+        0.6507137,
+        0.6472819
+      ],
+      "remove_colored_ink": true
+    },
+    {
+      "label": "7-1",
+      "box": [
+        0.7338371,
+        0.6289507,
+        0.8194794,
+        0.6554994
+      ],
+      "exclude_polygons": [
+        [
+          [
+            0.7338371,
+            0.6289507
+          ],
+          [
+            0.7900924,
+            0.6289507
+          ],
+          [
+            0.7900924,
+            0.636536
+          ],
+          [
+            0.7338371,
+            0.636536
+          ]
+        ]
+      ],
+      "remove_colored_ink": true
+    }
+  ]
+}

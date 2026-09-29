@@ -30,6 +30,7 @@ from libs.llm import build_text_llm
 from libs.kg import write_paper_graph
 from libs.monitor import report_issue, run_context
 from libs.records import count_measurements
+from libs.structure import backfill_structure_smiles
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
 from libs.text.statements import harvest, mine_statements
@@ -610,6 +611,20 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         final_output["table_extraction"] = table_extraction
     if "text" in sources:
         final_output["text_measurements"] = text_measurements
+
+    # Names that neither the local table nor PubChem resolved are often
+    # acronyms whose structure is drawn in a figure; read them from there.
+    # Never fatal: the SMILES are an enrichment of data already extracted.
+    try:
+        structures = backfill_structure_smiles(final_output, paper_image_dir, vlm_model)
+    except Exception as e:
+        print(f"   Warning: structure-based SMILES step failed: {e}")
+        report_issue("structure_recognition_failed",
+                     f"Structure-based SMILES step failed for {doi}: {e}",
+                     details={"error": str(e)})
+        structures = None
+    if structures:
+        final_output["figure_structures"] = structures
 
     print("\n================= EXTRACTED A-LiME DATA =================\n")
     print(json.dumps(final_output, indent=4, ensure_ascii=False))

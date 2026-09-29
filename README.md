@@ -501,6 +501,34 @@ from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
 from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
+#### SMILES from structure drawings (`libs/structure/`, mol2sm)
+
+Names still without SMILES after that lookup are usually paper-specific
+acronyms (`F4MEP`, `TTE`, `Pip13FSI`) whose structure is drawn in one of the
+paper's figures. Once all extractors have run, the pipeline:
+
+1. pre-screens every `Figure<N>.png` for structure drawings: the caption says
+   so ("chemical structures of ...") or CLIP rates the image or one of its
+   quadrants as a structure drawing;
+2. detects and recognizes each drawing with [mol2sm](mol2sm/README.md)
+   (MolDetv2 + DECIMER), in its own Python 3.12 environment through a
+   worker process, since TensorFlow cannot share A-LiME's environment;
+3. asks the VLM which of the unresolved names each numbered drawing depicts,
+   using the labels printed in the figure and the caption's panel letters;
+4. keeps a pair only if recognition confidence >= 0.5, the SMILES has no
+   wildcard/radical atoms or stray neutral fragments, a charged drawing (e.g.
+   only the cation of an ionic liquid) is not assigned to a neutral compound,
+   metals in the structure are named, and formula-like names match the elements.
+
+Recovered entries carry `"smiles_source": "figure_structure"` and a
+`structure_evidence` block; `figure_structures` in `extracted_data.json`
+records every decision, and `<paper>/structures/Figure<N>/review.html` shows
+each crop beside its predicted structure. Treat these SMILES as needing review.
+Setup is in `libs/structure/worker.py`. Without `mol2sm/.venv` the step is
+skipped, and `A_LIME_STRUCTURE_SMILES=0` turns it off. For papers extracted
+before this step existed, run
+`python resolve_structure_smiles.py '<image_dir>/*' [--write]`.
+
 ### OCR digitization (`--digitization-method ocr`, MatGD)
 
 ```json

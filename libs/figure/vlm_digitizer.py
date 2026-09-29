@@ -81,6 +81,16 @@ text (including any "Electrolyte composition statements" block).
    one panel usually differ by exactly one of these things (a different \
    cathode, salt, solvent, concentration, temperature, rate or voltage \
    window) — that difference is what the per-series fields must capture.
+6. Dual y-axis panels: a panel with a second y-axis on the RIGHT side \
+   (e.g. capacity on the left, Coulombic efficiency in % on the right) \
+   plots TWO curves for every legend entry. Extract BOTH as separate \
+   series with the same "label": one with "y_axis": "left" whose y values \
+   are read against the left-axis ticks, and one with "y_axis": "right" \
+   whose y values are read against the right-axis ticks. The right-axis \
+   curve is usually drawn with hollow markers or a lighter shade of the \
+   same colour, often as a flat band near the top of the plot. Never skip \
+   the right-axis curves: a dual-axis panel with only left-axis series is \
+   an incomplete answer.
 
 **Shared vs per-series information**:
 - Anything identical for EVERY series in the figure goes in "shared" and \
@@ -136,6 +146,10 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
   such as capacity + Coulombic efficiency lists both; use "other" if \
   none fits, never invent a name):
   {fom_vocab}
+- Each series' own "property_fom" is the ONE entry its y-axis shows: on a \
+  capacity + Coulombic efficiency panel the left-axis series get \
+  ["discharge_capacity"] (or whichever capacity it is) and the right-axis \
+  series get ["coulombic_efficiency"].
 - "x_quantity": what the x-axis varies, chosen ONLY from the X-AXIS \
   vocabulary: {xq_vocab}
 
@@ -192,8 +206,10 @@ The layout below is indented only for readability:
       "x_quantity": "<X-AXIS vocabulary entry>",
       "x_label": "<x-axis label as shown>",
       "x_unit": "<x-axis unit or empty string>",
-      "y_label": "<y-axis label as shown>",
-      "y_unit": "<y-axis unit or empty string>"
+      "y_label": "<left y-axis label as shown>",
+      "y_unit": "<left y-axis unit or empty string>",
+      "y2_label": "<right y-axis label as shown, or null if there is none>",
+      "y2_unit": "<right y-axis unit, or null if there is none>"
     }},
     ...
   }},
@@ -201,6 +217,8 @@ The layout below is indented only for readability:
     {{
       "label": "<legend label, no panel reference>",
       "panel": "<panel key>",
+      "y_axis": "left" or "right",
+      "property_fom": ["<the PROPERTY vocabulary entry of this series' y-axis>"],
       "battery_chemistry": ["<vocabulary entry>", ...],
       "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
       "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
@@ -228,6 +246,7 @@ def digitize_figure_vlm(
     context_text: str = "",
     max_image_side: int = 1600,
     max_context_chars: int = 6000,
+    recover_right_axis: bool = True,
 ) -> dict[str, Any] | None:
     """Run a VLM on a single figure image and return extracted data.
 
@@ -255,6 +274,10 @@ def digitize_figure_vlm(
         (to stay within model token/pixel limits).
     max_context_chars : int
         Truncate ``context_text`` to this many characters before prompting.
+    recover_right_axis : bool
+        When a dual y-axis panel (capacity + Coulombic efficiency) comes back
+        with only its left-axis curves, ask the model once more for just the
+        right-axis ones. Costs one extra VLM call for such figures only.
 
     Returns
     -------
@@ -324,6 +347,15 @@ def digitize_figure_vlm(
 
     # ── Normalise into the per-series schema and resolve SMILES ────────
     result = normalize_vlm_result(parsed)
+    missing = panels_missing_right_axis(result) if recover_right_axis else []
+    if missing:
+        added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
+                                    mime_type, caption_block, str(image_path))
+        if added:
+            result = normalize_vlm_result(parsed)
+            result["warnings"].append(
+                f"{added} right-axis series of dual y-axis panel(s) {', '.join(missing)} "
+                "recovered by a follow-up VLM call")
     result["method"] = "vlm"
     result["model"] = vlm_model
     _annotate_smiles(result, image_path.name)
@@ -570,7 +602,28 @@ def _normalize_components(raw) -> dict[str, Any]:
     return components
 
 
-PANEL_AXIS_KEYS = ("description", "x_label", "x_unit", "y_label", "y_unit")
+PANEL_AXIS_KEYS = ("description", "x_label", "x_unit", "y_label", "y_unit",
+                   "y2_label", "y2_unit")
+Y_AXES = ("left", "right")
+
+
+def _normalize_y_axis(value) -> str:
+    """``"right"`` for any spelling of a secondary y-axis, else ``"left"``."""
+    if isinstance(value, str):
+        key = value.strip().lower()
+        if "right" in key or "second" in key or key in ("y2", "r"):
+            return "right"
+    return "left"
+
+
+def _axis_property(panel: dict, y_axis: str) -> str | None:
+    """The single concept a panel's left or right y-axis label names, if any."""
+    prefix = "y2" if y_axis == "right" else "y"
+    label, unit = panel.get(f"{prefix}_label"), panel.get(f"{prefix}_unit")
+    if not label and not unit:
+        return None
+    fom, _ = normalize_property_fom(None, label, unit)
+    return fom[0] if len(fom) == 1 and fom[0] != "other" else None
 
 
 def _normalize_panel(raw) -> dict[str, Any]:
@@ -580,6 +633,12 @@ def _normalize_panel(raw) -> dict[str, Any]:
     fom, fom_as_stated = normalize_property_fom(
         raw.get("property_fom"), panel["y_label"], panel["y_unit"]
     )
+    # A right axis the model described but left out of property_fom still
+    # names what its curves measure.
+    right = _axis_property(panel, "right")
+    if right and right not in fom:
+        fom = [c for c in fom if c != "other"] + [right]
+        fom_as_stated = fom_as_stated + [panel["y2_label"] or panel["y2_unit"]]
     panel["x_quantity"] = normalize_x_quantity(
         raw.get("x_quantity"), panel["x_label"], panel["x_unit"]
     )
@@ -698,9 +757,12 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         # What this curve measures comes from its panel; copied so every
         # series is a complete record on its own.
         panel_info = panels.get(panel) if panel is not None else None
-        series["property_fom"] = list(panel_info["property_fom"]) if panel_info else []
+        series["y_axis"] = _normalize_y_axis(raw.get("y_axis"))
+        series["property_fom"] = _own_property(raw.get("property_fom"), label,
+                                               series["y_axis"], panel_info)
         series["x_quantity"] = panel_info["x_quantity"] if panel_info else None
         series_out.append(series)
+    _narrow_dual_axis_properties(series_out, panels)
 
     warnings = parsed.get("warnings") or []
     if not isinstance(warnings, list):
@@ -726,6 +788,12 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             f"'other': {', '.join(unclassified)}"
         )
 
+    missing = panels_missing_right_axis({"panels": panels, "series": series_out})
+    if missing:
+        warnings.append(
+            "dual y-axis panel(s) with no right-axis series extracted: " + ", ".join(missing)
+        )
+
     return {
         "schema_version": SCHEMA_VERSION,
         "shared": shared,
@@ -733,6 +801,221 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         "series": series_out,
         "warnings": warnings,
     }
+
+
+def _own_property(raw_fom, label: str, y_axis: str, panel: dict | None) -> list[str] | None:
+    """The concept(s) this series measures, or ``None`` when it is unclear.
+
+    The model's per-series choice wins. Failing that, on a panel plotting
+    several properties, a legend label that names one of them ("... CE")
+    decides, then the right axis' label for a right-axis series. A left-axis
+    series is not narrowed by the left axis' label alone: a Coulombic
+    efficiency curve the model forgot to mark "right" would be stamped as
+    capacity. A single-property panel's concept is simply copied.
+    """
+    panel_fom = list(panel["property_fom"]) if panel else []
+    if raw_fom:
+        prefix = "y2" if y_axis == "right" else "y"
+        fom, _ = normalize_property_fom(raw_fom, None, (panel or {}).get(f"{prefix}_unit"))
+        fom = [c for c in fom if c != "other"]
+        if fom:
+            return fom
+    if len(panel_fom) <= 1:
+        return panel_fom
+    named = [c for c in normalize_property_fom([label])[0] if c in panel_fom] if label else []
+    if named:
+        return named
+    axis = _axis_property(panel, "right") if y_axis == "right" else None
+    return [axis] if axis in panel_fom else None
+
+
+def _narrow_dual_axis_properties(series_list: list[dict], panels: dict) -> None:
+    """Give each unresolved series its panel's properties minus the other axis'.
+
+    Once the right-axis curves of a capacity + Coulombic efficiency panel are
+    known to be ``coulombic_efficiency``, the left-axis curves are whatever
+    the panel plots besides that, and vice versa. A series with nothing to
+    go on keeps the panel's full list.
+    """
+    resolved = [s for s in series_list if s["property_fom"] is not None]
+    for series in series_list:
+        if series["property_fom"] is not None:
+            continue
+        panel_fom = panels[series["panel"]]["property_fom"]
+        taken = {c for other in resolved
+                 if other["panel"] == series["panel"] and other["y_axis"] != series["y_axis"]
+                 for c in other["property_fom"]}
+        rest = [c for c in panel_fom if c not in taken]
+        series["property_fom"] = rest or list(panel_fom)
+
+
+# ── Dual y-axis recovery ──────────────────────────────────────────────────
+
+_EFFICIENCIES = {"coulombic_efficiency", "energy_efficiency", "voltage_efficiency"}
+
+
+def _right_axis_properties(panel: dict) -> set[str]:
+    """What a panel's right y-axis plots, if the panel has one."""
+    right = _axis_property(panel, "right")
+    if right:
+        return {right}
+    fom = set(panel["property_fom"])
+    # capacity + Coulombic efficiency is the usual dual-axis pairing even when
+    # the model reported only the left axis' label.
+    return fom & _EFFICIENCIES if fom - _EFFICIENCIES - {"other"} else set()
+
+
+def panels_missing_right_axis(result: dict) -> list[str]:
+    """Keys of dual-axis panels whose right-axis curves were not extracted.
+
+    A panel counts as dual-axis when it has a right-axis label/unit, or when
+    it plots an efficiency next to something else. It is satisfied by any
+    series marked ``y_axis: "right"`` or measuring only right-axis
+    properties (a separately labelled "... CE" curve).
+    """
+    missing = []
+    for key, panel in result["panels"].items():
+        in_panel = [s for s in result["series"] if s["panel"] == key]
+        right = _right_axis_properties(panel)
+        if not in_panel or not right:
+            continue
+        if any(s["y_axis"] == "right" or (s["property_fom"] and set(s["property_fom"]) <= right)
+               for s in in_panel):
+            continue
+        missing.append(key)
+    return missing
+
+
+_RIGHT_AXIS_PROMPT = """You are reading quantitative data from a scientific figure.
+
+{caption_block}
+
+The panel(s) listed below have a second y-axis on the RIGHT side. Their \
+left-axis curves were already extracted; the curves read against the RIGHT \
+axis are still missing:
+{panel_block}
+
+For each listed panel, extract every curve that is read against the RIGHT \
+y-axis (typically Coulombic efficiency in %, drawn with hollow markers or a \
+lighter shade of the same colour, often as a flat band near the top of the \
+plot). Read the y values against the RIGHT-axis tick marks, NOT the left \
+ones. Give each curve the legend label of the left-axis curve it belongs to \
+(same colour / marker shape). Extract every data point you can resolve and \
+do not snap values to "nice numbers".
+
+"property_fom" is chosen ONLY from this vocabulary: {fom_vocab}
+
+Return valid JSON and nothing else, compact on a single line:
+{{"panels": {{"<panel key>": {{"y2_label": "<right y-axis label as shown>", \
+"y2_unit": "<right y-axis unit>", "property_fom": "<vocabulary entry>"}}}}, \
+"series": [{{"label": "<legend label>", "panel": "<panel key>", \
+"data_points": [{{"x": <number>, "y": <number>}}, ...]}}]}}
+
+A listed panel that turns out to have no right y-axis is left out and gets \
+no series.
+"""
+
+
+def _label_key(label) -> str:
+    text = label if isinstance(label, str) else ""
+    match = _PANEL_SUFFIX_RE.search(text)
+    return (text[: match.start()] if match else text).strip().lower()
+
+
+def _right_axis_panel_block(result: dict, keys: list[str]) -> str:
+    lines = []
+    for key in keys:
+        panel = result["panels"][key]
+        labels = list(dict.fromkeys(s["label"] for s in result["series"]
+                                    if s["panel"] == key and s["label"]))
+        parts = [f'- panel "{key}"']
+        if panel.get("description"):
+            parts.append(str(panel["description"]))
+        if panel.get("y_label"):
+            parts.append(f'left y-axis "{panel["y_label"]}"')
+        if panel.get("y2_label"):
+            parts.append(f'right y-axis "{panel["y2_label"]}"')
+        if panel.get("x_label"):
+            parts.append(f'x-axis "{panel["x_label"]}"')
+        if labels:
+            parts.append("legend labels: " + ", ".join(labels))
+        lines.append("; ".join(parts))
+    return "\n".join(lines)
+
+
+def _merge_right_axis(parsed: dict, extra: dict, result: dict, keys: list[str]) -> int:
+    """Add the recovered right-axis series to the raw response; return how many.
+
+    Each recovered curve is a copy of its left-axis twin (same panel, same
+    legend label) so it keeps that curve's cell, electrolyte and conditions;
+    only the axis, the property and the points differ. The twin's own
+    ``property_fom`` is dropped so normalisation assigns it the panel's
+    remaining (left-axis) property.
+    """
+    extra_panels = extra.get("panels") if isinstance(extra.get("panels"), dict) else {}
+    raw_panels = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
+    fom_by_panel = {}
+    for key, info in extra_panels.items():
+        key = str(key).strip()
+        if key not in keys or not isinstance(info, dict):
+            continue
+        if isinstance(raw_panels.get(key), dict):
+            for field in ("y2_label", "y2_unit"):
+                if not _clean_value(raw_panels[key].get(field)) and _clean_value(info.get(field)):
+                    raw_panels[key][field] = info[field]
+        if _clean_value(info.get("property_fom")):
+            fom_by_panel[key] = info["property_fom"]
+
+    # parsed["series"] dicts line up one-to-one with the normalised series.
+    raw_series = [s for s in parsed.get("series") or [] if isinstance(s, dict)]
+    twins = {(norm["panel"], _label_key(norm["label"])): raw
+             for raw, norm in zip(raw_series, result["series"])}
+    added = []
+    for rec in extra.get("series") or []:
+        if not isinstance(rec, dict):
+            continue
+        panel = str(rec.get("panel") or (keys[0] if len(keys) == 1 else "")).strip()
+        points = [pt for pt in rec.get("data_points") or []
+                  if isinstance(pt, dict) and "x" in pt and "y" in pt]
+        if panel not in keys or not points:
+            continue
+        twin = twins.get((panel, _label_key(rec.get("label"))))
+        new = json.loads(json.dumps(twin)) if twin else {"label": rec.get("label") or "", "panel": panel}
+        new.pop("property_fom", None)
+        if twin:
+            twin.pop("property_fom", None)
+            twin["y_axis"] = "left"
+        new.update(panel=panel, y_axis="right", data_points=points)
+        if panel in fom_by_panel:
+            new["property_fom"] = fom_by_panel[panel]
+        added.append(new)
+    if added:
+        parsed["series"] = raw_series + added
+    return len(added)
+
+
+def _recover_right_axis(vlm_model: str, parsed: dict, result: dict, keys: list[str],
+                        b64_image: str, mime_type: str, caption_block: str,
+                        label: str) -> int:
+    """One follow-up call asking only for the missing right-axis curves.
+
+    Some models (qwen3.8 in particular) return one series per legend entry
+    on a capacity + Coulombic efficiency panel however the main prompt is
+    worded. A narrow second question about just the right axis is answered
+    far more reliably than the full extraction.
+    """
+    prompt_text = _RIGHT_AXIS_PROMPT.format(
+        caption_block=caption_block,
+        panel_block=_right_axis_panel_block(result, keys),
+        fom_vocab=", ".join(PROPERTY_FOMS),
+    )
+    raw_text = call_vlm(vlm_model, prompt_text, b64_image, mime_type=mime_type,
+                        label=f"{label} (right y-axis)")
+    extra = _parse_vlm_json(raw_text) if raw_text else None
+    if not isinstance(extra, dict):
+        logger.warning("Right-axis follow-up for %s returned nothing usable.", label)
+        return 0
+    return _merge_right_axis(parsed, extra, result, keys)
 
 
 def _canon_per_stated(block: dict) -> list[str]:

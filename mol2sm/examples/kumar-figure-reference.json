@@ -1,0 +1,239 @@
+{
+  "note": "Manual approximate structure-only boxes drawn from the original screenshot before viewing MolDet predictions, for evaluation only; never input to detection. 22 fully visible instances plus one tooltip-occluded instance. Repeated depictions count separately. Single-figure diagnostic, not a benchmark. SMILES provisionally transcribed from source crops before examining this recognition run. Not author-verified; no stereo inferred where unspecified.",
+  "regions": [
+    {
+      "id": "b-r1c1",
+      "box": [
+        715,
+        303,
+        818,
+        356
+      ],
+      "smiles": "COC(=O)C(C)C#N"
+    },
+    {
+      "id": "b-r1c2",
+      "box": [
+        939,
+        309,
+        1019,
+        355
+      ],
+      "smiles": "CN(C)C=O"
+    },
+    {
+      "id": "b-r1c3",
+      "box": [
+        1119,
+        302,
+        1223,
+        356
+      ],
+      "smiles": "CS(=O)CC#N"
+    },
+    {
+      "id": "b-r1c4",
+      "box": [
+        1310,
+        309,
+        1411,
+        356
+      ],
+      "smiles": "CN(C)CC#N"
+    },
+    {
+      "id": "b-r2c1",
+      "box": [
+        708,
+        383,
+        839,
+        458
+      ],
+      "smiles": "O=C1OCC(C#N)O1"
+    },
+    {
+      "id": "b-r2c2",
+      "box": [
+        897,
+        380,
+        1031,
+        466
+      ],
+      "smiles": "N#CC(F)(F)C(F)(F)C(F)(F)F"
+    },
+    {
+      "id": "b-r2c3",
+      "box": [
+        1079,
+        380,
+        1252,
+        465
+      ],
+      "smiles": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F"
+    },
+    {
+      "id": "b-r2c4",
+      "box": [
+        1269,
+        383,
+        1461,
+        483
+      ],
+      "smiles": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F"
+    },
+    {
+      "id": "b-r3c1",
+      "box": [
+        720,
+        496,
+        810,
+        559
+      ],
+      "smiles": null,
+      "unscorable_reason": "Si has three drawn bonds and no explicit H/radical; hydrogen/electronic state needs author confirmation."
+    },
+    {
+      "id": "b-r3c2",
+      "box": [
+        923,
+        495,
+        1016,
+        557
+      ],
+      "smiles": "O=CC(F)(F)F"
+    },
+    {
+      "id": "b-r3c3",
+      "box": [
+        1112,
+        479,
+        1228,
+        566
+      ],
+      "smiles": "O=CC(=O)C(F)(F)F"
+    },
+    {
+      "id": "b-r3c4",
+      "box": [
+        1300,
+        481,
+        1410,
+        567
+      ],
+      "smiles": "COC(F)C(F)(F)F"
+    },
+    {
+      "id": "b-r4c1",
+      "box": [
+        719,
+        586,
+        811,
+        655
+      ],
+      "smiles": "N#CC(F)Cl"
+    },
+    {
+      "id": "b-r4c2",
+      "box": [
+        913,
+        588,
+        1025,
+        650
+      ],
+      "smiles": "CC(C#N)C#N"
+    },
+    {
+      "id": "b-r4c3",
+      "box": [
+        1110,
+        588,
+        1214,
+        655
+      ],
+      "smiles": "COC(=O)C#N"
+    },
+    {
+      "id": "b-r4c4",
+      "box": [
+        1313,
+        586,
+        1402,
+        655
+      ],
+      "smiles": "N#CC(F)F"
+    },
+    {
+      "id": "c-MCF",
+      "box": [
+        135,
+        715,
+        237,
+        784
+      ],
+      "smiles": "COC(=O)C#N"
+    },
+    {
+      "id": "c-ESF",
+      "box": [
+        149,
+        815,
+        226,
+        881
+      ],
+      "smiles": "CCS(=O)(=O)F"
+    },
+    {
+      "id": "c-EESF",
+      "box": [
+        126,
+        901,
+        258,
+        974
+      ],
+      "smiles": "CCOCCS(=O)(=O)F"
+    },
+    {
+      "id": "c-EM",
+      "box": [
+        143,
+        1005,
+        231,
+        1064
+      ],
+      "smiles": "CCN1CCOCC1"
+    },
+    {
+      "id": "c-E3F1",
+      "box": [
+        1119,
+        747,
+        1360,
+        803
+      ],
+      "smiles": "FC(F)(F)COCCOCCOCC(F)(F)F"
+    },
+    {
+      "id": "c-FDMB-visible-part",
+      "box": [
+        1163,
+        877,
+        1283,
+        949
+      ],
+      "occluded": true,
+      "smiles": null,
+      "unscorable_reason": "Tooltip physically obscures the right-hand part of the molecule."
+    },
+    {
+      "id": "c-DME",
+      "box": [
+        1178,
+        1015,
+        1290,
+        1049
+      ],
+      "smiles": "COCCOC"
+    }
+  ],
+  "source_sha256": "cfcd3c47c17e57e3836d8752c75f8017244af8356802be96eed95abce7c44e14"
+}

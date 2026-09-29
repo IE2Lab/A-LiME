@@ -1,0 +1,16 @@
+{
+  "description": "Provisional manual transcription of Figure 2f molecular drawings, made separately from model output. These are not author-supplied ground truth and should be confirmed by a chemist. Crop boundaries were tuned on this paper, so this is a smoke test, not an independent benchmark.",
+  "source_doi": "10.1038/s41467-025-63303-7",
+  "smiles_by_label": {
+    "4-6": "COCCCC",
+    "2-3": "COC(OC)CC(F)(F)F",
+    "3-6": "COCCOCCOCC(F)(F)C(F)F",
+    "5-7": "COCCCOC",
+    "6-3": "COC1CCCC1",
+    "7-16": "COCCCOCC(F)(F)C(F)F",
+    "7-12": "COCCCCOCC(F)(F)F",
+    "7-15": "CCOCCCCOC",
+    "7-14": "CCCCOCCCOC",
+    "7-1": "COCCOCC(F)F"
+  }
+}

@@ -61,6 +61,26 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         hint="The whole SMILES step failed (import error, PubChem unreachable). "
              "Every chemical in this paper is missing its structure.",
     ),
+    "smiles_from_figure_structure": IssueKind(
+        key="smiles_from_figure_structure",
+        label="SMILES read from a structure drawing",
+        default_severity="info",
+        important=False,
+        hint="A name that failed lookup was matched to a structure drawn in one of "
+             "the paper's figures (mol2sm/DECIMER). Such SMILES are marked "
+             "smiles_source=figure_structure; spot-check them against "
+             "<paper>/structures/<Figure>/review.html. They supersede the earlier "
+             "smiles_lookup_failed issue for the same name.",
+    ),
+    "structure_recognition_failed": IssueKind(
+        key="structure_recognition_failed",
+        label="Structure recognition failed",
+        default_severity="warning",
+        important=False,
+        hint="The mol2sm worker could not process a figure. See "
+             "mol2sm/.cache/worker.log; a missing or broken mol2sm/.venv stops "
+             "the step for the whole paper.",
+    ),
     "download_failed": IssueKind(
         key="download_failed",
         label="Paper download failed",

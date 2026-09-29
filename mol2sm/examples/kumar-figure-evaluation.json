@@ -1,0 +1,219 @@
+{
+  "reference_note": "Manual approximate structure-only boxes drawn from the original screenshot before viewing MolDet predictions, for evaluation only; never input to detection. 22 fully visible instances plus one tooltip-occluded instance. Repeated depictions count separately. Single-figure diagnostic, not a benchmark. SMILES provisionally transcribed from source crops before examining this recognition run. Not author-verified; no stereo inferred where unspecified.",
+  "predictions": 23,
+  "rdkit_valid": 23,
+  "matched_regions": 23,
+  "reference_regions": 23,
+  "unmatched_predictions": [],
+  "scorable_references": 21,
+  "exact_matches": 17,
+  "comparisons": [
+    {
+      "reference_id": "b-r1c1",
+      "prediction_id": "molecule-001",
+      "iou": 0.8353214007951609,
+      "expected": "COC(=O)C(C)C#N",
+      "observed": "COC(=O)C(C)C#N",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r1c2",
+      "prediction_id": "molecule-003",
+      "iou": 0.8866930539112376,
+      "expected": "CN(C)C=O",
+      "observed": "CN(C)C=O",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r1c3",
+      "prediction_id": "molecule-002",
+      "iou": 0.8887738853170963,
+      "expected": "CS(=O)CC#N",
+      "observed": "CS(=O)CC#N",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r1c4",
+      "prediction_id": "molecule-004",
+      "iou": 0.8779764748647492,
+      "expected": "CN(C)CC#N",
+      "observed": "CN(C)CC#N",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r2c1",
+      "prediction_id": "molecule-008",
+      "iou": 0.897196213719044,
+      "expected": "N#CC1COC(=O)O1",
+      "observed": "N#CC1COC(=O)O1",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r2c2",
+      "prediction_id": "molecule-005",
+      "iou": 0.8975932556788498,
+      "expected": "N#CC(F)(F)C(F)(F)C(F)(F)F",
+      "observed": "N#CC(F)(F)C(F)(F)C(F)(F)F.[O]=[Zn+2]",
+      "exact_match": false,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r2c3",
+      "prediction_id": "molecule-006",
+      "iou": 0.900533510430943,
+      "expected": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "observed": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r2c4",
+      "prediction_id": "molecule-007",
+      "iou": 0.7752713226983906,
+      "expected": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "observed": "FC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "exact_match": false,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r3c1",
+      "prediction_id": "molecule-012",
+      "iou": 0.8303721782935346,
+      "expected": null,
+      "observed": "CC[Si](Cl)Cl",
+      "exact_match": null,
+      "unscorable_reason": "Si has three drawn bonds and no explicit H/radical; hydrogen/electronic state needs author confirmation."
+    },
+    {
+      "reference_id": "b-r3c2",
+      "prediction_id": "molecule-011",
+      "iou": 0.8196682739120004,
+      "expected": "O=CC(F)(F)F",
+      "observed": "O=CC(F)(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r3c3",
+      "prediction_id": "molecule-009",
+      "iou": 0.9397020013063476,
+      "expected": "O=CC(=O)C(F)(F)F",
+      "observed": "O=CC(=O)C(F)(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r3c4",
+      "prediction_id": "molecule-010",
+      "iou": 0.9507010919794464,
+      "expected": "COC(F)C(F)(F)F",
+      "observed": "COC(F)C(F)(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r4c1",
+      "prediction_id": "molecule-015",
+      "iou": 0.8648455678966547,
+      "expected": "N#CC(F)Cl",
+      "observed": "N#CC(F)Cl",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r4c2",
+      "prediction_id": "molecule-013",
+      "iou": 0.671372733472517,
+      "expected": "CC(C#N)C#N",
+      "observed": "N#C[CH](C#N)[Sb]=[O]",
+      "exact_match": false,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r4c3",
+      "prediction_id": "molecule-016",
+      "iou": 0.921907888488025,
+      "expected": "COC(=O)C#N",
+      "observed": "CC.COC(=O)C#N",
+      "exact_match": false,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "b-r4c4",
+      "prediction_id": "molecule-014",
+      "iou": 0.8670549893087788,
+      "expected": "N#CC(F)F",
+      "observed": "N#CC(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-MCF",
+      "prediction_id": "molecule-017",
+      "iou": 0.9296780771016254,
+      "expected": "COC(=O)C#N",
+      "observed": "COC(=O)C#N",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-ESF",
+      "prediction_id": "molecule-019",
+      "iou": 0.8868081276655592,
+      "expected": "CCS(=O)(=O)F",
+      "observed": "CCS(=O)(=O)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-EESF",
+      "prediction_id": "molecule-021",
+      "iou": 0.733471493792648,
+      "expected": "CCOCCS(=O)(=O)F",
+      "observed": "CCOCCS(=O)(=O)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-EM",
+      "prediction_id": "molecule-022",
+      "iou": 0.7908844575328962,
+      "expected": "CCN1CCOCC1",
+      "observed": "CCN1CCOCC1",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-E3F1",
+      "prediction_id": "molecule-018",
+      "iou": 0.8912167404809463,
+      "expected": "FC(F)(F)COCCOCCOCC(F)(F)F",
+      "observed": "FC(F)(F)COCCOCCOCC(F)(F)F",
+      "exact_match": true,
+      "unscorable_reason": null
+    },
+    {
+      "reference_id": "c-FDMB-visible-part",
+      "prediction_id": "molecule-020",
+      "iou": 0.9489032269707585,
+      "expected": null,
+      "observed": "COCC(F)(F)C(F)(F)CC(C)(C)C",
+      "exact_match": null,
+      "unscorable_reason": "Tooltip physically obscures the right-hand part of the molecule."
+    },
+    {
+      "reference_id": "c-DME",
+      "prediction_id": "molecule-023",
+      "iou": 0.8009202112610053,
+      "expected": "COCCOC",
+      "observed": "COCCOC",
+      "exact_match": true,
+      "unscorable_reason": null
+    }
+  ]
+}
