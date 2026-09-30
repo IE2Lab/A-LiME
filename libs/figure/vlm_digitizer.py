@@ -35,8 +35,8 @@ from pathlib import Path
 from typing import Any
 
 from libs.figure.component_names import (
-    BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry,
-    normalize_component, parse_quantity, split_leading_concentration,
+    BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry, normalize_component,
+    parse_quantity, reconcile_chemistry_with_anode, split_leading_concentration,
 )
 from libs.figure.property_names import (
     PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
@@ -718,6 +718,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         ),
     }
     _apply_single_solvent_rule(shared["electrolyte"])
+    corrections = reconcile_chemistry_with_anode(shared)
 
     panels_raw = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
     if not panels_raw and isinstance(parsed.get("axes"), dict) and parsed["axes"]:
@@ -753,6 +754,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             "data_points": raw.get("data_points") or [],
         }
         series["inherited"] = _resolve_against_shared(series, shared)
+        corrections += reconcile_chemistry_with_anode(series)
         _apply_single_solvent_rule(series["electrolyte"])
         # What this curve measures comes from its panel; copied so every
         # series is a complete record on its own.
@@ -767,6 +769,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
     warnings = parsed.get("warnings") or []
     if not isinstance(warnings, list):
         warnings = [str(warnings)]
+    warnings.extend(dict.fromkeys(corrections))
     unmapped = sorted({
         stated for block in [shared, *series_out]
         for stated, canon in zip(block["battery_chemistry_as_stated"],

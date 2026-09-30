@@ -90,9 +90,18 @@ alime:cRate a owl:ObjectProperty ;
     rdfs:domain alime:TestProtocol ;
     rdfs:range alime:Quantity .
 
+alime:canonicalUnit a owl:DatatypeProperty ;
+    rdfs:label "canonicalUnit" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:canonicalValue a owl:DatatypeProperty ;
+    rdfs:label "canonicalValue" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:decimal .
+
 alime:caption a owl:DatatypeProperty ;
     rdfs:label "caption" ;
-    rdfs:domain alime:Figure ;
     rdfs:range xsd:string .
 
 alime:cellHash a owl:DatatypeProperty ;
@@ -108,6 +117,11 @@ alime:chemical a owl:ObjectProperty ;
 alime:chemistryAsStated a owl:DatatypeProperty ;
     rdfs:label "chemistryAsStated" ;
     rdfs:domain alime:Cell ;
+    rdfs:range xsd:string .
+
+alime:citedReference a owl:DatatypeProperty ;
+    rdfs:label "citedReference" ;
+    rdfs:domain alime:Measurement ;
     rdfs:range xsd:string .
 
 alime:currentDensity a owl:ObjectProperty ;
@@ -135,9 +149,18 @@ alime:description a owl:DatatypeProperty ;
     rdfs:domain alime:Panel ;
     rdfs:range xsd:string .
 
+alime:electrolyteDensity a owl:DatatypeProperty ;
+    rdfs:label "electrolyteDensity" ;
+    rdfs:domain alime:Electrolyte ;
+    rdfs:range xsd:decimal .
+
+alime:electrolyteDensitySource a owl:DatatypeProperty ;
+    rdfs:label "electrolyteDensitySource" ;
+    rdfs:domain alime:Electrolyte ;
+    rdfs:range xsd:string .
+
 alime:extractionSource a owl:DatatypeProperty ;
     rdfs:label "extractionSource" ;
-    rdfs:domain alime:Cell ;
     rdfs:range xsd:string .
 
 alime:figureNumber a owl:DatatypeProperty ;
@@ -154,6 +177,11 @@ alime:form a owl:ObjectProperty ;
     rdfs:label "form" ;
     rdfs:domain alime:CellComponent ;
     rdfs:range skos:Concept .
+
+alime:fromTable a owl:ObjectProperty ;
+    rdfs:label "fromTable" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range alime:Table .
 
 alime:hasAdditive a owl:ObjectProperty ;
     rdfs:label "hasAdditive" ;
@@ -180,6 +208,16 @@ alime:hasFigure a owl:ObjectProperty ;
     rdfs:domain alime:Paper ;
     rdfs:range alime:Figure .
 
+alime:hasFiller a owl:ObjectProperty ;
+    rdfs:label "hasFiller" ;
+    rdfs:domain alime:Electrolyte ;
+    rdfs:range alime:Filler .
+
+alime:hasMeasurement a owl:ObjectProperty ;
+    rdfs:label "hasMeasurement" ;
+    rdfs:domain alime:Cell ;
+    rdfs:range alime:Measurement .
+
 alime:hasPanel a owl:ObjectProperty ;
     rdfs:label "hasPanel" ;
     rdfs:domain alime:Figure ;
@@ -205,6 +243,11 @@ alime:hasSolvent a owl:ObjectProperty ;
     rdfs:domain alime:Electrolyte ;
     rdfs:range alime:Solvent .
 
+alime:hasTable a owl:ObjectProperty ;
+    rdfs:label "hasTable" ;
+    rdfs:domain alime:Paper ;
+    rdfs:range alime:Table .
+
 alime:imageFile a owl:DatatypeProperty ;
     rdfs:label "imageFile" ;
     rdfs:domain alime:Figure ;
@@ -229,6 +272,11 @@ alime:initialValue a owl:DatatypeProperty ;
     rdfs:label "initialValue" ;
     rdfs:domain alime:DataSeries ;
     rdfs:range xsd:decimal .
+
+alime:isThisWork a owl:DatatypeProperty ;
+    rdfs:label "isThisWork" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:boolean .
 
 alime:material a owl:ObjectProperty ;
     rdfs:label "material" ;
@@ -264,6 +312,16 @@ alime:model a owl:DatatypeProperty ;
     rdfs:domain alime:ExtractionRun ;
     rdfs:range xsd:string .
 
+alime:molFraction a owl:ObjectProperty ;
+    rdfs:label "molFraction" ;
+    rdfs:domain alime:ElectrolyteComponent ;
+    rdfs:range alime:Quantity .
+
+alime:molarCompositionStatus a owl:DatatypeProperty ;
+    rdfs:label "molarCompositionStatus" ;
+    rdfs:domain alime:Electrolyte ;
+    rdfs:range xsd:string .
+
 alime:panelLabel a owl:DatatypeProperty ;
     rdfs:label "panelLabel" ;
     rdfs:domain alime:Panel ;
@@ -289,6 +347,11 @@ alime:provider a owl:DatatypeProperty ;
     rdfs:domain alime:Paper ;
     rdfs:range xsd:string .
 
+alime:qualifier a owl:DatatypeProperty ;
+    rdfs:label "qualifier" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
 alime:reportedProtocol a owl:ObjectProperty ;
     rdfs:label "reportedProtocol" ;
     rdfs:domain alime:Cell ;
@@ -302,6 +365,16 @@ alime:retention a owl:DatatypeProperty ;
 alime:role a owl:DatatypeProperty ;
     rdfs:label "role" ;
     rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
+
+alime:rowIndex a owl:DatatypeProperty ;
+    rdfs:label "rowIndex" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:integer .
+
+alime:rowLabel a owl:DatatypeProperty ;
+    rdfs:label "rowLabel" ;
+    rdfs:domain alime:Measurement ;
     rdfs:range xsd:string .
 
 alime:schemaVersion a owl:DatatypeProperty ;
@@ -324,6 +397,16 @@ alime:sourceFile a owl:DatatypeProperty ;
     rdfs:domain alime:Paper ;
     rdfs:range xsd:string .
 
+alime:statement a owl:DatatypeProperty ;
+    rdfs:label "statement" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:tableNumber a owl:DatatypeProperty ;
+    rdfs:label "tableNumber" ;
+    rdfs:domain alime:Table ;
+    rdfs:range xsd:string .
+
 alime:targetPanel a owl:DatatypeProperty ;
     rdfs:label "targetPanel" ;
     rdfs:domain alime:Figure ;
@@ -341,23 +424,24 @@ alime:testedCell a owl:ObjectProperty ;
 
 alime:underProtocol a owl:ObjectProperty ;
     rdfs:label "underProtocol" ;
-    rdfs:domain alime:DataSeries ;
     rdfs:range alime:TestProtocol .
 
 alime:unit a owl:ObjectProperty ;
     rdfs:label "unit" ;
-    rdfs:domain alime:Quantity ;
     rdfs:range qudt:Unit .
 
 alime:unitLabel a owl:DatatypeProperty ;
     rdfs:label "unitLabel" ;
-    rdfs:domain alime:Quantity ;
     rdfs:range xsd:string .
 
 alime:value a owl:DatatypeProperty ;
     rdfs:label "value" ;
-    rdfs:domain alime:Quantity ;
     rdfs:range xsd:decimal .
+
+alime:valueAsStated a owl:DatatypeProperty ;
+    rdfs:label "valueAsStated" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
 
 alime:voltageRange a owl:ObjectProperty ;
     rdfs:label "voltageRange" ;
@@ -663,6 +747,11 @@ prop:absorbance a skos:Concept ;
     skos:notation "absorbance" ;
     skos:prefLabel "absorbance"@en .
 
+prop:activation_energy a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "activation_energy" ;
+    skos:prefLabel "activation energy"@en .
+
 prop:areal_capacitance a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "areal_capacitance" ;
@@ -672,6 +761,11 @@ prop:areal_capacity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "areal_capacity" ;
     skos:prefLabel "areal capacity"@en .
+
+prop:boiling_point a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "boiling_point" ;
+    skos:prefLabel "boiling point"@en .
 
 prop:capacitance_retention a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -698,6 +792,11 @@ prop:coulombic_efficiency a skos:Concept ;
     skos:notation "coulombic_efficiency" ;
     skos:prefLabel "coulombic efficiency"@en .
 
+prop:crystallinity a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "crystallinity" ;
+    skos:prefLabel "crystallinity"@en .
+
 prop:current a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "current" ;
@@ -713,6 +812,21 @@ prop:cycle_life a skos:Concept ;
     skos:notation "cycle_life" ;
     skos:prefLabel "cycle life"@en .
 
+prop:decomposition_temperature a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "decomposition_temperature" ;
+    skos:prefLabel "decomposition temperature"@en .
+
+prop:density a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "density" ;
+    skos:prefLabel "density"@en .
+
+prop:dielectric_constant a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "dielectric_constant" ;
+    skos:prefLabel "dielectric constant"@en .
+
 prop:diffusion_coefficient a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "diffusion_coefficient" ;
@@ -723,15 +837,30 @@ prop:discharge_capacity a skos:Concept ;
     skos:notation "discharge_capacity" ;
     skos:prefLabel "discharge capacity"@en .
 
+prop:donor_number a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "donor_number" ;
+    skos:prefLabel "donor number"@en .
+
 prop:electrochemical_stability_window a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "electrochemical_stability_window" ;
     skos:prefLabel "electrochemical stability window"@en .
 
+prop:electrolyte_uptake a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "electrolyte_uptake" ;
+    skos:prefLabel "electrolyte uptake"@en .
+
 prop:electronic_conductivity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "electronic_conductivity" ;
     skos:prefLabel "electronic conductivity"@en .
+
+prop:elongation_at_break a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "elongation_at_break" ;
+    skos:prefLabel "elongation at break"@en .
 
 prop:energy_density a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -742,6 +871,16 @@ prop:energy_efficiency a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "energy_efficiency" ;
     skos:prefLabel "energy efficiency"@en .
+
+prop:flash_point a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "flash_point" ;
+    skos:prefLabel "flash point"@en .
+
+prop:glass_transition_temperature a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "glass_transition_temperature" ;
+    skos:prefLabel "glass transition temperature"@en .
 
 prop:heat_flow a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -767,6 +906,16 @@ prop:leakage_current a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "leakage_current" ;
     skos:prefLabel "leakage current"@en .
+
+prop:melting_point a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "melting_point" ;
+    skos:prefLabel "melting point"@en .
+
+prop:molecular_weight a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "molecular_weight" ;
+    skos:prefLabel "molecular weight"@en .
 
 prop:open_circuit_voltage a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -797,6 +946,11 @@ prop:pore_size_distribution a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "pore_size_distribution" ;
     skos:prefLabel "pore size distribution"@en .
+
+prop:porosity a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "porosity" ;
+    skos:prefLabel "porosity"@en .
 
 prop:power_density a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -843,6 +997,11 @@ prop:surface_area a skos:Concept ;
     skos:notation "surface_area" ;
     skos:prefLabel "surface area"@en .
 
+prop:tensile_strength a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "tensile_strength" ;
+    skos:prefLabel "tensile strength"@en .
+
 prop:thermal_conductivity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "thermal_conductivity" ;
@@ -857,6 +1016,11 @@ prop:transmittance a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "transmittance" ;
     skos:prefLabel "transmittance"@en .
+
+prop:vapor_pressure a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "vapor_pressure" ;
+    skos:prefLabel "vapor pressure"@en .
 
 prop:viscosity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
@@ -887,6 +1051,11 @@ prop:weight_loss a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "weight_loss" ;
     skos:prefLabel "weight loss"@en .
+
+prop:youngs_modulus a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "youngs_modulus" ;
+    skos:prefLabel "youngs modulus"@en .
 
 xq:areal_loading a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
@@ -943,10 +1112,20 @@ xq:depth_of_discharge a skos:Concept ;
     skos:notation "depth_of_discharge" ;
     skos:prefLabel "depth of discharge"@en .
 
+xq:filler_content a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
+    skos:notation "filler_content" ;
+    skos:prefLabel "filler content"@en .
+
 xq:frequency a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
     skos:notation "frequency" ;
     skos:prefLabel "frequency"@en .
+
+xq:molecular_weight a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
+    skos:notation "molecular_weight" ;
+    skos:prefLabel "molecular weight"@en .
 
 xq:other a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
@@ -957,6 +1136,11 @@ xq:pore_width a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
     skos:notation "pore_width" ;
     skos:prefLabel "pore width"@en .
+
+xq:porosity a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
+    skos:notation "porosity" ;
+    skos:prefLabel "porosity"@en .
 
 xq:power_density a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/quantity> ;
@@ -1019,6 +1203,11 @@ alime:Additive a owl:Class ;
     rdfs:subClassOf alime:ElectrolyteComponent,
         echem:electrochemistry_554286d4_1f46_44c0_bebc_4ddae00dbce1 .
 
+alime:Filler a owl:Class ;
+    rdfs:label "Filler" ;
+    rdfs:comment "The inorganic phase of a composite polymer electrolyte, with its content."@en ;
+    rdfs:subClassOf alime:ElectrolyteComponent .
+
 alime:Material a owl:Class ;
     rdfs:label "Material" ;
     rdfs:comment "A material identity shared across papers (Ni, NCM811, PVDF, Celgard)."@en .
@@ -1042,19 +1231,13 @@ alime:ExtractionRun a owl:Class ;
     rdfs:comment "The extraction method and model that produced a figure's data."@en ;
     rdfs:subClassOf prov:Activity .
 
+alime:Table a owl:Class ;
+    rdfs:label "Table" ;
+    rdfs:comment "A table of a paper that measurement records were read from."@en .
+
 alime:DataPoint a owl:Class ;
     rdfs:label "DataPoint" ;
     rdfs:comment "One (x, y) point of a series (only when built with points)."@en .
-
-alime:Electrolyte a owl:Class ;
-    rdfs:label "Electrolyte" ;
-    rdfs:comment "The electrolyte of a cell: solvents, salts and additives with amounts."@en ;
-    rdfs:seeAlso "EMMO: Electrolyte" ;
-    rdfs:subClassOf echem:electrochemistry_fb0d9eef_92af_4628_8814_e065ca255d59 .
-
-alime:ElectrolyteComponent a owl:Class ;
-    rdfs:label "ElectrolyteComponent" ;
-    rdfs:comment "One solvent/salt/additive entry of an electrolyte with its amount."@en .
 
 alime:Paper a owl:Class ;
     rdfs:label "Paper" ;
@@ -1064,9 +1247,23 @@ alime:TestProtocol a owl:Class ;
     rdfs:label "TestProtocol" ;
     rdfs:comment "Measurement conditions a series was recorded under."@en .
 
+alime:ElectrolyteComponent a owl:Class ;
+    rdfs:label "ElectrolyteComponent" ;
+    rdfs:comment "One solvent/salt/additive entry of an electrolyte with its amount."@en .
+
 alime:Figure a owl:Class ;
     rdfs:label "Figure" ;
     rdfs:comment "A figure of a paper that was identified as a cycling/performance plot."@en .
+
+alime:Electrolyte a owl:Class ;
+    rdfs:label "Electrolyte" ;
+    rdfs:comment "The electrolyte of a cell: solvents, salts and additives with amounts."@en ;
+    rdfs:seeAlso "EMMO: Electrolyte" ;
+    rdfs:subClassOf echem:electrochemistry_fb0d9eef_92af_4628_8814_e065ca255d59 .
+
+alime:Quantity a owl:Class ;
+    rdfs:label "Quantity" ;
+    rdfs:comment "A numerical value with a unit."@en .
 
 alime:Panel a owl:Class ;
     rdfs:label "Panel" ;
@@ -1078,9 +1275,9 @@ alime:Cell a owl:Class ;
     rdfs:seeAlso "EMMO: BatteryCell" ;
     rdfs:subClassOf battery:battery_68ed592a_7924_45d0_a108_94d6275d57f0 .
 
-alime:Quantity a owl:Class ;
-    rdfs:label "Quantity" ;
-    rdfs:comment "A numerical value with a unit."@en .
+alime:Measurement a owl:Class ;
+    rdfs:label "Measurement" ;
+    rdfs:comment "One value reported for a property of a cell: a table cell or a sentence, not a point on a curve."@en .
 
 alime:CellComponent a owl:Class ;
     rdfs:label "CellComponent" ;
@@ -1093,11 +1290,11 @@ alime:DataSeries a owl:Class ;
 <https://ie2lab.github.io/A-LiME/ns/vocab/form> a skos:ConceptScheme ;
     skos:prefLabel "Component form / morphology"@en .
 
-<https://ie2lab.github.io/A-LiME/ns/vocab/quantity> a skos:ConceptScheme ;
-    skos:prefLabel "Plotted-against quantity"@en .
-
 <https://ie2lab.github.io/A-LiME/ns/vocab/chemistry> a skos:ConceptScheme ;
     skos:prefLabel "Battery chemistry"@en .
+
+<https://ie2lab.github.io/A-LiME/ns/vocab/quantity> a skos:ConceptScheme ;
+    skos:prefLabel "Plotted-against quantity"@en .
 
 <https://ie2lab.github.io/A-LiME/ns/vocab/property> a skos:ConceptScheme ;
     skos:prefLabel "Measured property / figure of merit"@en .

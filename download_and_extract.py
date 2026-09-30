@@ -25,6 +25,7 @@ from libs.experimental.Experimental_miner import All_ExperimentalMiner
 from libs.merge.Cell_merge import Merge
 from libs.figure.graph_digitizer import digitize_figure
 from libs.figure.vlm_digitizer import digitize_figure_vlm
+from libs.figure.component_names import reconcile_paper_chemistry
 from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
 from libs.kg import write_paper_graph
@@ -33,6 +34,7 @@ from libs.records import count_measurements
 from libs.structure import backfill_structure_smiles
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
+from libs.unit import annotate_molar_composition
 from libs.text.statements import harvest, mine_statements
 
 
@@ -501,7 +503,7 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
 
 def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              openai_api_key=None, use_vlm_filter=True,
-                             digitization_method="ocr", vlm_model="openai/gpt-4o",
+                             digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
                              sources=DEFAULT_SOURCES, table_method="auto"):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
@@ -612,6 +614,12 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     if "text" in sources:
         final_output["text_measurements"] = text_measurements
 
+    # A cell-less measurement (conductivity of the bare electrolyte) takes
+    # the paper's -ion/-metal chemistry from the cells that name an anode.
+    for note in reconcile_paper_chemistry(
+            [graph_digitization, table_extraction, text_measurements]):
+        print(f"   {note}")
+
     # Names that neither the local table nor PubChem resolved are often
     # acronyms whose structure is drawn in a figure; read them from there.
     # Never fatal: the SMILES are an enrichment of data already extracted.
@@ -625,6 +633,20 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         structures = None
     if structures:
         final_output["figure_structures"] = structures
+
+    # Every electrolyte entry also in mole fractions, beside the reported
+    # amount and unit. Needs the final SMILES, hence after the backfill; an
+    # enrichment like the SMILES, so never fatal either.
+    try:
+        composition = annotate_molar_composition(final_output)
+        if composition:
+            print("-> Mole fractions: " + ", ".join(
+                f"{count} {status}" for status, count in composition.most_common()))
+    except Exception as e:
+        print(f"   Warning: mole-fraction conversion failed: {e}")
+        report_issue("mol_fraction_failed",
+                     f"Mole-fraction conversion failed for {doi}: {e}",
+                     details={"error": str(e)})
 
     print("\n================= EXTRACTED A-LiME DATA =================\n")
     print(json.dumps(final_output, indent=4, ensure_ascii=False))

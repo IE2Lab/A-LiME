@@ -81,7 +81,10 @@ UNIT_IRIS = {
     "%": UNIT["PERCENT"], "wt%": UNIT["PERCENT"], "vol%": UNIT["PERCENT"], "mol%": UNIT["PERCENT"],
     "g/L": UNIT["GM-PER-L"], "mg/mL": UNIT["MilliGM-PER-MilliL"],
     "mL": UNIT["MilliL"], "µL": UNIT["MicroL"], "g": UNIT["GM"], "mg": UNIT["MilliGM"],
+    "mol/mol": UNIT["MOL-PER-MOL"],
 }
+# Unit label of the mole fractions libs.unit adds beside each reported amount.
+MOL_FRACTION_UNIT = "mol/mol"
 
 
 def unit_iri(unit) -> URIRef | None:
@@ -284,6 +287,7 @@ _OBJECT_PROPERTIES = [
     ("hasSalt", "Electrolyte", "Salt"), ("hasAdditive", "Electrolyte", "Additive"),
     ("hasFiller", "Electrolyte", "Filler"),
     ("chemical", "ElectrolyteComponent", "Chemical"), ("amount", "ElectrolyteComponent", "Quantity"),
+    ("molFraction", "ElectrolyteComponent", "Quantity"),
     ("cRate", "TestProtocol", "Quantity"), ("currentDensity", "TestProtocol", "Quantity"),
     ("voltageRange", "TestProtocol", "Quantity"), ("temperature", "TestProtocol", "Quantity"),
     ("unit", None, "qudt:Unit"),
@@ -316,6 +320,9 @@ _DATATYPE_PROPERTIES = [
     ("chemistryAsStated", "Cell", XSD.string), ("extractionSource", None, XSD.string),
     ("cellHash", "Cell", XSD.string), ("role", "CellComponent", XSD.string), ("asStated", None, XSD.string),
     ("smiles", "Chemical", XSD.string), ("inchiKey", "Chemical", XSD.string),
+    ("molarCompositionStatus", "Electrolyte", XSD.string),
+    ("electrolyteDensity", "Electrolyte", XSD.decimal),
+    ("electrolyteDensitySource", "Electrolyte", XSD.string),
     ("value", None, XSD.decimal), ("minValue", "Quantity", XSD.decimal), ("maxValue", "Quantity", XSD.decimal),
     ("unitLabel", None, XSD.string),
     ("method", "ExtractionRun", XSD.string), ("model", "ExtractionRun", XSD.string),

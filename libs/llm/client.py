@@ -141,7 +141,11 @@ class OllamaLLM:
             )
         response.raise_for_status()
 
-        content = (response.json().get("message") or {}).get("content")
+        body = response.json()
+        # "length" means the answer was cut off at num_predict; a caller that
+        # cannot parse it can tell truncation apart from a malformed answer.
+        self._truncated = body.get("done_reason") == "length"
+        content = (body.get("message") or {}).get("content")
         if not isinstance(content, str) or not content:
             raise RuntimeError(
                 f"Ollama returned no message content for model '{self.model}'"

@@ -35,6 +35,7 @@ from typing import Any
 
 from libs.figure.component_names import (
     normalize_chemistry, normalize_component, parse_quantity, parse_scientific,
+    reconcile_chemistry_with_anode,
 )
 from libs.figure.property_names import normalize_property_fom
 from libs.figure.property_units import canonical_measurement, normalize_property_unit
@@ -103,19 +104,19 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         return None
     value = _as_number(_clean_value(raw.get("value")))
     as_stated = _clean_value(raw.get("value_as_stated"))
+    unit = normalize_property_unit(_clean_value(raw.get("unit")))
     value_warnings: list[str] = []
     if value is None:
         # Some models leave the number only in the as-stated text.
         value = _as_number(as_stated)
     else:
-        value, arithmetic_warning = _verify_against_stated(value, as_stated)
+        value, arithmetic_warning = _verify_against_stated(value, as_stated, unit)
         if arithmetic_warning:
             value_warnings.append(arithmetic_warning)
     if value is None:
         return None
 
     stated_property = _clean_value(raw.get("property_as_stated"))
-    unit = normalize_property_unit(_clean_value(raw.get("unit")))
     fom, fom_as_stated = normalize_property_fom(
         raw.get("property_fom"), stated_property, unit
     )
@@ -145,21 +146,32 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
     return measurement
 
 
-def _verify_against_stated(value: float, as_stated) -> tuple[float, str | None]:
+_PLAIN_VALUE_WITH_UNIT_RE = re.compile(
+    r"^\s*[<>≈~∼≥≤]?\s*(\d+(?:\.\d+)?)\s*((?:[A-Za-zµμΩ%°][^\s,;)]*\s*){1,3})$")
+
+
+def _verify_against_stated(value: float, as_stated, unit: str | None = None
+                           ) -> tuple[float, str | None]:
     """Trust the printed cell over the model's arithmetic when they disagree.
 
-    ``value_as_stated`` is copied from the table verbatim; ``value`` is the
-    model's own conversion of it, and models do slip an exponent ("7.2 ×
-    10⁻⁵" reported as 7.2e-06). When the stated text carries its own
-    exponent it is complete, ``parse_scientific`` reads it exactly, and it
-    wins. A stated cell with no exponent ("2.1" under a "×10⁻⁴" header) is
-    left to the model, because the header multiplier is not in the cell.
+    ``value_as_stated`` is copied from the table or sentence verbatim;
+    ``value`` is the model's own conversion of it, and models do slip an
+    exponent ("7.2 × 10⁻⁵" reported as 7.2e-06) or convert a prefix without
+    changing the unit ("0.053 mS cm−1" reported as 5.3e-05 mS/cm). When the
+    stated text carries its own exponent it is complete, ``parse_scientific``
+    reads it exactly, and it wins. So does a plain number printed with its
+    unit, when that unit is the one reported. A bare number ("2.1" under a
+    "×10⁻⁴" header) is left to the model, because the header multiplier is
+    not in the cell.
     """
     if not isinstance(as_stated, str):
         return value, None
     scientific = parse_scientific(as_stated)
     if scientific is None:
-        return value, None
+        plain = _PLAIN_VALUE_WITH_UNIT_RE.match(as_stated)
+        if not (plain and unit and normalize_property_unit(plain.group(2).strip()) == unit):
+            return value, None
+        scientific = (float(plain.group(1)), unit)
     stated_value = scientific[0]
     if stated_value == 0 or value == 0:
         return value, None
@@ -259,6 +271,7 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
     """
     parsed = parsed if isinstance(parsed, dict) else {}
     shared = normalize_block(parsed.get("shared"))
+    corrections = reconcile_chemistry_with_anode(shared)
 
     rows_out = []
     for index, raw in enumerate(parsed.get("rows") or []):
@@ -269,6 +282,7 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
         row["label"] = label.strip() if isinstance(label, str) else ""
         row["row_index"] = index
         row["inherited"] = _resolve_against_shared(row, shared)
+        corrections += reconcile_chemistry_with_anode(row)
         row["cell_from_label"] = _ensure_cell_identity(row)
         cited, is_this_work = _citation(raw)
         row["cited_reference"] = cited
@@ -301,6 +315,7 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
         warnings = [str(warnings)]
     warnings = [str(w) for w in warnings]
     warnings.extend(str(w) for w in (provenance.get("warnings") or []))
+    warnings.extend(dict.fromkeys(corrections))
 
     quoted = sum(1 for row in rows_out if row["is_this_work"] is False)
     if quoted:

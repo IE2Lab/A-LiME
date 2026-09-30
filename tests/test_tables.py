@@ -10,12 +10,14 @@ from libs.figure.property_units import canonical_measurement, normalize_property
 from libs.kg.builder import build_paper_graph
 from libs.kg.ontology import ALIME
 from libs.records import normalize_records, validate_measurement
+from libs.records.schema import normalize_measurement
 from libs.table.extract import (
     TableSource, extract_tables, tables_from_elsevier_xml, tables_from_jats_xml,
     tables_from_pdf,
 )
 from libs.table.miner import _choose_method
-from libs.text.statements import harvest, statement_score
+from libs.reader.pdf_glyphs import clean_pdf_text
+from libs.text.statements import harvest, mine_statements, split_sentences, statement_score
 
 
 # ── Scientific notation ────────────────────────────────────────────────────
@@ -600,6 +602,90 @@ class TestStatementHarvest:
 
     def test_no_candidates_gives_an_empty_list(self):
         assert harvest(["This paragraph states no measured value at all."]) == []
+
+    # From 10.1039/d6cc01108j, as the PDF reader returns it once
+    # ``clean_pdf_text`` has undone the ligature and the line-break hyphen.
+    CE_PARAGRAPH = clean_pdf_text(
+        "Herein, we found\nthat electrolytes functionalized at the 3′ position with a "
+        "fluoroalkyl\nside chain exhibit high lithium compatibility, with Li||Cu Cou-\n"
+        "lombic eﬃciencies (CE) exceeding 97% (Fig. 4a) and granular\nlithium deposition "
+        "observed under scanning electron microscopy\n(SEM) (Fig. S14). Among these "
+        "electrolytes, PFPTHF (99.53%) and\nSFBTHF (98.44%) achieve higher CE than "
+        "DFETHF (97.61%) and\nTFETHF (97.00%). Their slightly higher cycling overpotentials."
+    )
+
+    def test_plural_coulombic_efficiencies_is_a_cue(self):
+        harvested = harvest([self.CE_PARAGRAPH])
+        assert any("Coulombic efficiencies (CE) exceeding 97%" in s for s in harvested)
+
+    def test_the_ce_abbreviation_is_a_cue(self):
+        harvested = harvest([self.CE_PARAGRAPH])
+        assert any(s.startswith("Among these electrolytes, PFPTHF (99.53%)") for s in harvested)
+
+    def test_ce_cue_is_case_sensitive(self):
+        assert statement_score("The ice bath held 95% of the samples at 0 °C.") == 0
+
+    def test_a_figure_reference_does_not_end_the_sentence(self):
+        sentences = split_sentences("Cells retain 80% capacity (Note S3 and Fig. S17). Next one.")
+        assert sentences == ["Cells retain 80% capacity (Note S3 and Fig. S17).", "Next one."]
+
+    def test_a_citation_after_the_full_stop_ends_the_sentence(self):
+        sentences = split_sentences("lower than DFETHF.13 The perfluoro groups differ.")
+        assert sentences == ["lower than DFETHF.13", "The perfluoro groups differ."]
+
+    def test_an_overlong_answer_is_retried_in_smaller_batches(self):
+        """A batch whose answer is cut off is split until each part fits."""
+        class CappedLLM:
+            def __init__(self):
+                self.batch_sizes = []
+
+            def predict(self, prompt):
+                listed = [line for line in prompt.splitlines()
+                          if line[:2].rstrip(".").isdigit() and line[0] != "0"]
+                self.batch_sizes.append(len(listed))
+                self._truncated = len(listed) > 2
+                if self._truncated:
+                    return '{"rows": [{"label": "X", "measurements": [{"value'
+                rows = [{"label": f"S{line.split('.')[0]}", "statement": line,
+                         "measurements": [{"property_fom": "coulombic_efficiency",
+                                           "value": 99.0, "unit": "%"}]}
+                        for line in listed]
+                return json.dumps({"rows": rows, "warnings": []})
+
+        llm = CappedLLM()
+        sentences = [f"Cell {i} reached a coulombic efficiency of 99%." for i in range(5)]
+        result = mine_statements(sentences, llm=llm, batch_size=5)
+        assert llm.batch_sizes[0] == 5
+        assert len(result["rows"]) == 5
+        assert all(size <= 5 for size in llm.batch_sizes)
+
+    def test_the_context_sentence_is_not_mined_twice(self):
+        class EagerLLM:
+            def predict(self, prompt):
+                listed = [line.split(") ", 1)[-1] if line.startswith("0.") else line[3:]
+                          for line in prompt.splitlines()
+                          if line[:2].rstrip(".").isdigit()]
+                rows = [{"label": "X", "statement": text,
+                         "measurements": [{"property_fom": "capacity_retention",
+                                           "value": 80, "unit": "%"}]} for text in listed]
+                return json.dumps({"rows": rows})
+
+        sentences = [f"Cell {i} kept 80% capacity retention after 100 cycles." for i in range(4)]
+        result = mine_statements(sentences, llm=EagerLLM(), batch_size=2)
+        assert [row["statement"] for row in result["rows"]] == sentences
+
+    def test_a_prefix_converted_without_its_unit_is_undone(self):
+        m = normalize_measurement({"property_fom": "ionic_conductivity", "value": 5.3e-05,
+                                   "unit": "mS/cm", "value_as_stated": "0.053 mS cm−1"})
+        assert m["value"] == 0.053 and m["canonical_value"] == pytest.approx(5.3e-05)
+        converted = normalize_measurement({"property_fom": "ionic_conductivity",
+                                           "value": 5.3e-05, "unit": "S/cm",
+                                           "value_as_stated": "0.053 mS cm−1"})
+        assert converted["value"] == 5.3e-05
+
+    def test_decimals_and_formulas_are_not_split(self):
+        text = "It dissolves 1.2 M LiFSA. LiNi0.8Mn0.1Co0.1O2 cathodes."
+        assert split_sentences(text) == ["It dissolves 1.2 M LiFSA.", "LiNi0.8Mn0.1Co0.1O2 cathodes."]
 
 
 # ── Knowledge graph ────────────────────────────────────────────────────────

@@ -172,6 +172,35 @@ class TestSeriesAndCells:
         assert str(_one(graph, solvent_amount, ALIME.unitLabel)) == "v:v"
         assert list(graph.objects(solvent_amount, ALIME.unit)) == []   # no QUDT unit for a ratio
 
+    def test_mol_fractions_sit_beside_reported_amounts(self):
+        from libs.unit import DensityLookup, annotate_molar_composition
+
+        doc = _extracted()
+        annotate_molar_composition(doc, densities=DensityLookup(
+            {"PC": 1.2047}, table_path=None, cache_path=None, online=False))
+        g = build_paper_graph(doc)
+        cell = _one(g, RES["paper/10.1000_kg.test/openalex/figure/7/series/0"], ALIME.testedCell)
+        electrolyte = _one(g, cell, ALIME.hasElectrolyte)
+        assert str(_one(g, electrolyte, ALIME.molarCompositionStatus)) == "ok"
+        assert float(_one(g, electrolyte, ALIME.electrolyteDensity)) == pytest.approx(1.2047)
+        assert str(_one(g, electrolyte, ALIME.electrolyteDensitySource)) == "major_solvent:PC"
+        salt = _one(g, electrolyte, ALIME.hasSalt)
+        solvent = _one(g, electrolyte, ALIME.hasSolvent)
+        fractions = [float(_one(g, _one(g, c, ALIME.molFraction), ALIME.value)) for c in (salt, solvent)]
+        assert sum(fractions) == pytest.approx(1.0, abs=1e-5)
+        fraction = _one(g, salt, ALIME.molFraction)
+        assert str(_one(g, fraction, ALIME.unitLabel)) == "mol/mol"
+        assert str(_one(g, fraction, ALIME.unit)).endswith("/MOL-PER-MOL")
+        # The reported amount is untouched, and the cell identity too.
+        assert str(_one(g, _one(g, salt, ALIME.amount), ALIME.unitLabel)) == "M"
+        unannotated = build_paper_graph(_extracted())
+        assert cell == _one(unannotated, RES["paper/10.1000_kg.test/openalex/figure/7/series/0"],
+                            ALIME.testedCell)
+
+    def test_no_mol_fraction_triples_without_annotation(self, graph):
+        assert list(graph.subject_objects(ALIME.molFraction)) == []
+        assert list(graph.subject_objects(ALIME.molarCompositionStatus)) == []
+
     def test_chemical_iri_is_shared_across_papers(self):
         assert chemical_iri("KOH", "[K+].[OH-]") == chemical_iri("potassium hydroxide", "[K+].[OH-]")
         assert chemical_iri("KOH", None) != chemical_iri("KOH", "[K+].[OH-]")

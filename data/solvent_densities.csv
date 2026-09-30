@@ -1,0 +1,6 @@
+name,abbr,smiles,density_g_ml,temperature_c,source
+ethyl methyl carbonate,EMC,CCOC(=O)OC,1.006,25,Sigma-Aldrich 752002
+fluoroethylene carbonate,FEC,O=C1OCC(F)O1,1.485,25,Sigma-Aldrich 901686 (suppliers range 1.45-1.50; verify)
+vinylene carbonate,VC,O=C1OC=CO1,1.355,25,Sigma-Aldrich V2607
+"bis(2,2,2-trifluoroethyl) ether",BTFE,FC(F)(F)COCC(F)(F)F,1.404,25,Sigma-Aldrich 287571
+"1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",TTE,FC(F)C(F)(F)COC(F)(F)C(F)F,1.5323,25,Sigma-Aldrich 933961

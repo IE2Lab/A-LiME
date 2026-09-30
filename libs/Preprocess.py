@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 from libs.reader import CDEPdfReader, ElsevierXmlReader, GeneralXmlReader
+from libs.reader.pdf_glyphs import clean_pdf_text
 from chemdataextractor.doc import Paragraph, Heading, Title
 
 class Preprocessing:
@@ -81,7 +82,12 @@ class Preprocessing:
         return self.metadata['title']
         
     def get_texts(self):
-        return [paragraph.text for paragraph in self.paras]
+        texts = [paragraph.text for paragraph in self.paras]
+        if self.check_file_type() == 'pdf':
+            # "Cou-\nlombic eﬃciencies" must read "Coulombic efficiencies"
+            # for any phrase matching downstream to find it.
+            texts = [clean_pdf_text(text) for text in texts]
+        return texts
     
     def get_headings(self):
         return [element.text for element in self.paras if isinstance(element, Heading)]

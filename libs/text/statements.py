@@ -52,7 +52,7 @@ TRIGGER_UNITS = frozenset({
 _CUE_RE = re.compile(
     r"transference\s+number|transport\s+number|\bt\s*\+|\bt_?Li\b|"
     r"capacity\s+retention|capacitance\s+retention|retention\s+of|"
-    r"coulombic\s+efficiency|columbic\s+efficiency|energy\s+efficiency|"
+    r"(?:coulombic|columbic)\s+efficienc(?:y|ies)|energy\s+efficienc(?:y|ies)|(?-i:\b(?:I|IC)?CEs?\b)|"
     r"initial\s+(?:discharge\s+)?capacity|specific\s+capacity|areal\s+capacity|"
     r"ionic\s+conduct|electronic\s+conduct|activation\s+energy|"
     r"diffusion\s+coefficient|diffusivity|viscosity|dielectric\s+constant|"
@@ -73,6 +73,32 @@ _NUM_UNIT_RE = re.compile(
 )
 _PERCENT_RE = re.compile(r"\d+(?:[.,]\d+)?\s*%")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[«\"'])")
+# A full stop after these does not end a sentence: "... in Note S3 and
+# Fig. S17)" must not be cut at "Fig." and lose the value that follows.
+_ABBREVIATION_END_RE = re.compile(
+    r"(?:\b(?:Figs?|Eqs?|Refs?|Nos?|Tab|Suppl|Ref|vs|ca|approx|al|resp|i\.e|e\.g|cf))\.$",
+    re.IGNORECASE,
+)
+
+
+# A sentence ending in a superscript citation, "... than DFETHF.13 The next",
+# which PDF text flattens so no whitespace follows the full stop. The letter
+# before the stop keeps decimals ("1.2 M") and formulas ("Ni0.8Mn") intact.
+_CITATION_END_RE = re.compile(r"(?<=[A-Za-z)][.!?])(\d{1,3}(?:[,–−-]\d{1,3})*)\s+(?=[A-Z])")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split ``text`` into sentences, keeping abbreviations like "Fig." inside."""
+    sentences: list[str] = []
+    pieces = [piece
+              for chunk in _CITATION_END_RE.sub("\\1\x00", text).split("\x00")
+              for piece in _SENTENCE_SPLIT_RE.split(chunk)]
+    for piece in pieces:
+        if sentences and _ABBREVIATION_END_RE.search(sentences[-1]):
+            sentences[-1] = f"{sentences[-1]} {piece}"
+        else:
+            sentences.append(piece)
+    return sentences
 
 
 def _unit_candidates(text: str):
@@ -115,7 +141,7 @@ def harvest(texts, max_statements: int = 40, max_chars: int = 500) -> list[str]:
     for position, text in enumerate(texts or []):
         if not isinstance(text, str):
             continue
-        for sentence in _SENTENCE_SPLIT_RE.split(text):
+        for sentence in split_sentences(text):
             sentence = re.sub(r"\s+", " ", sentence).strip()
             if not (20 <= len(sentence) <= max_chars):
                 continue
@@ -134,13 +160,17 @@ def harvest(texts, max_statements: int = 40, max_chars: int = 500) -> list[str]:
 
 
 def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
-                    context_text: str = "", batch_size: int = 20,
+                    context_text: str = "", batch_size: int = 5,
                     doi: str | None = None) -> dict[str, Any] | None:
     """Turn harvested sentences into measurement records.
 
-    Sentences are sent in batches so a long paper stays within one prompt's
-    comfortable size; the batches are merged into a single record set.
-    Returns ``None`` when nothing could be mined at all.
+    Sentences go to the model a few at a time: every record is a sizeable
+    JSON object, and a sentence naming four electrolytes returns four of
+    them, so a large batch overruns the model's output cap and comes back
+    cut off mid-object. A batch whose answer cannot be parsed is split in
+    half and retried, down to single sentences. Each batch after the first
+    also sees the sentence before it, so "Among these electrolytes, ..."
+    keeps its antecedent. Returns ``None`` when nothing could be mined.
     """
     sentences = [s for s in (sentences or []) if isinstance(s, str) and s.strip()]
     if not sentences:
@@ -156,9 +186,15 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
         )
 
     merged: dict[str, Any] | None = None
-    for start in range(0, len(sentences), batch_size):
-        batch = sentences[start:start + batch_size]
+    pending = [(start, min(start + batch_size, len(sentences)))
+               for start in range(0, len(sentences), batch_size)]
+    while pending:
+        start, end = pending.pop(0)
+        batch = sentences[start:end]
         numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(batch))
+        if start > 0:
+            numbered = (f"0. (context only -- the sentence before; emit no record "
+                        f"for it) {sentences[start - 1]}\n{numbered}")
         prompt = PROMPT_TEXT_STATEMENTS.format(
             statements=numbered, context_block=context_block,
             fom_vocab=", ".join(PROPERTY_FOMS),
@@ -175,9 +211,28 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
 
         parsed = parse_llm_json(raw_text)
         if not isinstance(parsed, dict):
-            logger.error("Text-statement response was not JSON. First 300 chars: %s",
-                         str(raw_text)[:300])
+            truncated = getattr(llm, "_truncated", False)
+            reason = "cut off at the output-token limit" if truncated else "not JSON"
+            if end - start > 1:
+                middle = (start + end) // 2
+                logger.warning("Text-statement answer for sentences %d-%d was %s; "
+                               "retrying in two halves.", start + 1, end, reason)
+                pending[:0] = [(start, middle), (middle, end)]
+                continue
+            logger.error("Text-statement answer for sentence %d was %s. First 300 chars: %s",
+                         start + 1, reason, str(raw_text)[:300])
+            report_issue("text_statement_mining_failed",
+                         f"In-text statement answer was {reason}",
+                         doi=doi, details={"sentence": batch[0], "raw_head": str(raw_text)[:300]})
             continue
+
+        if start > 0 and isinstance(parsed.get("rows"), list):
+            # Sentence 0 was context and was already mined with the batch
+            # before; a model that extracts it anyway would duplicate it.
+            context = sentences[start - 1]
+            parsed["rows"] = [row for row in parsed["rows"]
+                              if not (isinstance(row, dict)
+                                      and _same_sentence(row.get("statement"), context))]
 
         provenance = {"kind": "text", "label": "In-text statements",
                       "number": None, "caption": None, "footnotes": None,
@@ -192,6 +247,14 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
     logger.info("In-text statements: %d record(s), %d measurement(s) from %d sentence(s)",
                 len(merged["rows"]), count_measurements(merged), len(sentences))
     return merged
+
+
+def _same_sentence(quoted, sentence: str) -> bool:
+    """True if ``quoted`` (a model's verbatim copy) is ``sentence`` or part of it."""
+    if not isinstance(quoted, str):
+        return False
+    key = re.sub(r"[^a-z0-9]", "", quoted.lower())
+    return len(key) >= 20 and key in re.sub(r"[^a-z0-9]", "", sentence.lower())
 
 
 def _merge(left: dict, right: dict) -> dict:

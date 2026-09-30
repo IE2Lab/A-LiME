@@ -191,7 +191,7 @@ def backfill_structure_smiles(final_output: dict, paper_image_dir, vlm_model: st
                                                  out_dir / "numbered.png")
         answers = matching.label_structures(annotated, caption, names, vlm_model,
                                             label=figure_path.name)
-        assignments, rejections = matching.assign(usable, answers, names)
+        assignments, rejections = matching.assign(usable, answers, names, caption)
         entry["labels"] = {str(k): v for k, v in answers.items()}
         entry["assigned"] = {str(a["number"]): a["name"] for a in assignments}
         entry["unassigned"] = rejections
@@ -199,19 +199,22 @@ def backfill_structure_smiles(final_output: dict, paper_image_dir, vlm_model: st
             a["figure"] = figure_path.name
             candidates.setdefault(a["name"], []).append(a)
 
-    for name, found in candidates.items():
-        best = max(found, key=lambda a: a["recognition_confidence"] or 0)
+    chosen, conflicts = matching.resolve(candidates)
+    if conflicts:
+        summary["conflicts"] = conflicts
+    for name, best in chosen.items():
         evidence = {
             "SMILES": best["smiles"],
             "figure": best["figure"],
             "structure": best["number"],
             "box_pixels": best["box"],
             "label": best["label"],
+            "evidence": "printed label" if best["evidence_rank"] == 2 else "caption",
             "recognition_confidence": best["recognition_confidence"],
             "detector_confidence": best["detector_confidence"],
             "crop": f"structures/{Path(best['figure']).stem}/{best['crop']}",
         }
-        others = sorted({a["smiles"] for a in found} - {best["smiles"]})
+        others = sorted({a["smiles"] for a in candidates[name]} - {best["smiles"]})
         if others:
             evidence["conflicting_smiles"] = others
         summary["resolved"][name] = evidence

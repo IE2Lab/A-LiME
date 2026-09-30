@@ -11,6 +11,9 @@ Usage::
         --vlm-model openai/gpt-5-mini
     python resolve_structure_smiles.py 'wiley_LMB_image/*' --write
 
+Each argument is a paper directory holding extracted_data.json (a file inside
+one, such as a figure, stands for its directory).
+
 Requires the mol2sm environment (see ``libs/structure/worker.py``).
 """
 
@@ -45,16 +48,35 @@ def main(argv=None):
         parser.exit(2, "mol2sm environment not found; see libs/structure/worker.py\n")
     vlm_model = args.vlm_model or os.getenv("A_LIME_VLM_MODEL") or "openai/gpt-4o"
 
-    dirs = sorted({Path(p) for pattern in args.paper_dirs for p in glob.glob(pattern)})
-    for paper_dir in dirs:
+    from libs.structure import unresolved_names
+
+    dirs = set()
+    for pattern in args.paper_dirs:
+        matches = glob.glob(pattern)
+        if not matches:
+            print(f"No such path: {pattern}")
+        for match in map(Path, matches):
+            # A figure (or any file) of a paper stands for its paper directory;
+            # every figure of that paper is screened.
+            dirs.add(match.parent if match.is_file() else match)
+    for paper_dir in sorted(dirs):
         data_path = paper_dir / "extracted_data.json"
+        print(f"\n=== {paper_dir}")
         if not data_path.is_file():
+            print("-> skipped: no extracted_data.json (extract the paper first)")
             continue
         final_output = json.loads(data_path.read_text(encoding="utf-8"))
-        print(f"\n=== {paper_dir}")
+        if not unresolved_names(final_output):
+            print("-> nothing to resolve: every solvent/salt/additive/filler entry in "
+                  "graph_digitization, table_extraction and text_measurements already "
+                  "has SMILES, or there are no such entries")
+            continue
         summary = backfill_structure_smiles(final_output, paper_dir, vlm_model)
         if not summary:
-            print("-> nothing to resolve")
+            print("-> skipped (structure step unavailable)")
+            continue
+        if summary.get("skipped"):
+            print(f"-> skipped: {summary['skipped']}")
             continue
         for name, evidence in summary["resolved"].items():
             print(f"   {name}: {evidence['SMILES']}  ({evidence['figure']}, box "
@@ -62,8 +84,11 @@ def main(argv=None):
                   f"{evidence['recognition_confidence']:.2f})")
         if args.write and summary["resolved"]:
             from download_and_extract import _write_knowledge_graph
+            from libs.unit import annotate_molar_composition
 
             final_output["figure_structures"] = summary
+            # New SMILES mean new molecular weights: refresh the mole fractions.
+            annotate_molar_composition(final_output)
             data_path.write_text(json.dumps(final_output, indent=4, ensure_ascii=False),
                                  encoding="utf-8")
             print(f"-> updated {data_path}")

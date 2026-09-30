@@ -28,6 +28,11 @@ range for a class of materials, a value from a figure axis description, or a \
 threshold with no material attached.
 - "label" is the material or system the value belongs to, as named in the \
 sentence (e.g. "PEO/LiTFSI with nanoporous polyimide").
+- Sentences are numbered in document order. A sentence that leans on the \
+one before it ("Among these electrolytes, A (99.5%) and B (98.4%) achieve \
+higher CE") takes its cell, property and conditions from that sentence; \
+emit one record per material it names. A sentence numbered 0 is only that \
+context: never emit a record for it.
 - If the sentence attributes the result to another group or a citation \
 ("Lin et al. developed ...", "... [20]"), set "is_this_work": false and put \
 the attribution text in "cited_reference". A sentence reporting the authors' \

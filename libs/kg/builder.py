@@ -45,7 +45,7 @@ from libs.figure.property_names import normalize_property_fom, normalize_x_quant
 from libs.kg.metrics import numeric_points, series_metrics
 from libs.kg.ontology import (
     ALIME, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES, ELECTROLYTE_PROPERTIES,
-    FORM, PROP, PUBCHEM, XQ, bind_prefixes, cell_hash, cell_iri, chemical_iri,
+    FORM, MOL_FRACTION_UNIT, PROP, PUBCHEM, XQ, bind_prefixes, cell_hash, cell_iri, chemical_iri,
     concept_iri, doi_safe, extraction_iri, figure_iri, inchikey, material_iri,
     measurement_iri, panel_iri, paper_base, paper_iri, series_iri, table_iri,
     unit_iri,
@@ -388,7 +388,7 @@ class PaperGraphBuilder:
                     self._component(cell, role, comp, i)
             elif isinstance(value, dict):
                 self._component(cell, role, value)
-        self._electrolyte(cell, block.get("electrolyte"))
+        self._electrolyte(cell, block.get("electrolyte"), block.get("molar_composition"))
         parts = [c for c in chemistry if isinstance(c, str)]
         for role in ("cathode", "anode"):
             comp = components.get(role) if isinstance(components, dict) else None
@@ -414,7 +414,7 @@ class PaperGraphBuilder:
         if comp.get("as_stated"):
             g.add((node, ALIME.asStated, Literal(str(comp["as_stated"]))))
 
-    def _electrolyte(self, cell, electrolyte) -> None:
+    def _electrolyte(self, cell, electrolyte, composition=None) -> None:
         if not isinstance(electrolyte, dict):
             return
         if not any(electrolyte.get(cat) for cat in ELECTROLYTE_CATEGORIES):
@@ -423,6 +423,17 @@ class PaperGraphBuilder:
         node = URIRef(f"{cell}/electrolyte")
         g.add((cell, ALIME.hasElectrolyte, node))
         g.add((node, RDF.type, ALIME.Electrolyte))
+        # How far the mole fractions below can be trusted (libs.unit).
+        if isinstance(composition, dict) and composition.get("status"):
+            g.add((node, ALIME.molarCompositionStatus, Literal(str(composition["status"]))))
+            density = _number(composition.get("electrolyte_density"))
+            if density is not None:
+                g.add((node, ALIME.electrolyteDensity, Literal(density, datatype=XSD.decimal)))
+            if composition.get("electrolyte_density_source"):
+                g.add((node, ALIME.electrolyteDensitySource,
+                       Literal(str(composition["electrolyte_density_source"]))))
+            for warning in composition.get("warnings") or []:
+                g.add((node, ALIME.warning, Literal(str(warning))))
         for cat in ELECTROLYTE_CATEGORIES:
             items = electrolyte.get(cat) or []
             for i, item in enumerate(items if isinstance(items, list) else []):
@@ -441,6 +452,11 @@ class PaperGraphBuilder:
                     amount = URIRef(f"{comp}/amount")
                     self._quantity(amount, value, item.get("unit"))
                     g.add((comp, ALIME.amount, amount))
+                # The same amount in the one unit every electrolyte shares.
+                if _number(item.get("mol_fraction")) is not None:
+                    fraction = URIRef(f"{comp}/molFraction")
+                    self._quantity(fraction, item["mol_fraction"], MOL_FRACTION_UNIT)
+                    g.add((comp, ALIME.molFraction, fraction))
 
     def _chemical(self, item: dict) -> URIRef:
         name = str(item["name"])

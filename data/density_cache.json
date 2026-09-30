@@ -1,0 +1,215 @@
+{
+ "DNBSDUDYNPJVCN-ZXTXFPBHSA-N": {
+  "cid": 135398576,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "HMIFGIMRGVWRIF-UHFFFAOYSA-N": {
+  "cid": 166089321,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "IAZDPXIOMUYVGZ-UHFFFAOYSA-N": {
+  "cid": 679,
+  "density": 1.101,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.101 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.100 at 20 °C/4 °C",
+   "Relative density (water = 1): 1.1",
+   "1.087-1.092",
+   "1.101 @25 °C"
+  ]
+ },
+ "JBTWLSYIZRCDFO-UHFFFAOYSA-N": {
+  "cid": 522046,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "KGPPDNUWZNWPSI-UHFFFAOYSA-N": {
+  "cid": 9528,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "KMTRUDSVKNLOMY-UHFFFAOYSA-N": {
+  "cid": 7303,
+  "density": 1.3216999999999999,
+  "temperature_c": 39.0,
+  "texts": [
+   "1.3214 at 39 °C",
+   "1.322 @ 40°C"
+  ]
+ },
+ "LSPKYLAFTPBWIL-UHFFFAOYSA-N": {
+  "cid": 302428,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "MHAJPDPJQMAIIY-UHFFFAOYSA-N": {
+  "cid": 784,
+  "density": 1.44,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.11 at 68 °F (NTP, 1992) - Denser than water; will sink",
+   "1.463 at 32 °F 1.29/1.3 at 68F for concentrations greater than 52% (EPA, 1998) - Denser than water; will sink",
+   "1.44 g/cu cm 25 °C",
+   "Density, solid: 1.71 g/cc",
+   "Contains 2.5-3.5% by wt of H2O2 = 8-12 vols oxygen. Colorless, slightly acid liquid. Density approximately 1.00 /3% solution Hydrogen Peroxide/",
+   "Contains 30% by wt of H2O2 = 100 vols oxygen. Colorless, colorless liquid. Density approximately 1.11. Miscible with water /30% solution Hydrogen Peroxide/",
+   "Relative density (water = 1): 1.4 (90%)",
+   "1.39",
+   "1.44 @25 °C",
+   "1.39"
+  ]
+ },
+ "MMVBTSXRKGMHAH-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "OIFBSDVPJOWBCH-UHFFFAOYSA-N": {
+  "cid": 7766,
+  "density": 0.9752,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.975 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.9752 @ 20 °C/4 °C",
+   "Relative density (water = 1): 0.98",
+   "0.9752 @ 20°C"
+  ]
+ },
+ "OKKJLVBELUTLKV-UHFFFAOYSA-N": {
+  "cid": 887,
+  "density": 0.7917000000000001,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.792 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.8100 at 0 °C/4 °C; 0.7866 at 25 °C/4 °C",
+   "Relative density (water = 1): 0.79",
+   "0.79",
+   "0.7914 @ 20°C",
+   "0.79"
+  ]
+ },
+ "OPKBVGRGQOWBKG-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "RRQYJINTUHWNHW-UHFFFAOYSA-N": {
+  "cid": 8179,
+  "density": 0.907,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.9063 at 68 °F (NTP, 1992) - Less dense than water; will float",
+   "0.907 at 20 °C/4 °C",
+   "Relative density (water = 1): 0.91",
+   "0.9082 @ 20°C"
+  ]
+ },
+ "RTZKZFJDLAIYFH-UHFFFAOYSA-N": {
+  "cid": 3283,
+  "density": 0.7136,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.714 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.7134 at 20 °C/4 °C",
+   "Density  (at 20 °C): 0.7 g/cm³",
+   "Relative density of the vapour/air-mixture at 20 °C (air = 1): 1.9",
+   "0.71",
+   "0.7138 @ 20°C",
+   "0.71"
+  ]
+ },
+ "RUOJZAUFBMNUDX-UHFFFAOYSA-N": {
+  "cid": 7924,
+  "density": 1.2047,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.2047 g/cu cm at 20 °C",
+   "1.2047 @ 20°C"
+  ]
+ },
+ "SBLRHMKNNHXPHG-UHFFFAOYSA-N": {
+  "cid": 2769656,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "SBZXBUIDTXKZTM-UHFFFAOYSA-N": {
+  "cid": 8150,
+  "density": 0.9451,
+  "temperature_c": 25.0,
+  "texts": [
+   "0.945 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "Sp gr: 0.9451 at 20 °C/20 °C",
+   "Relative density (water = 1): 0.95",
+   "0.9451 @25 °C"
+  ]
+ },
+ "VAYTZRYEBVHVLE-UHFFFAOYSA-N": {
+  "cid": 13385,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "WNXJIVFYUVYPPR-UHFFFAOYSA-N": {
+  "cid": 12586,
+  "density": 1.0630000000000002,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.0600 at 20 °C/4 °C",
+   "A cyclic acetal; bulk density (wt/gal): 8.2 lb at 20 °C",
+   "1.066 @ 20°C"
+  ]
+ },
+ "WUSJSHYTSDMTBT-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "XLYOFNOQVPJJNP-UHFFFAOYSA-N": {
+  "cid": 962,
+  "density": 0.995,
+  "temperature_c": 25.0,
+  "texts": [
+   "1",
+   "0.9950 g/cu cm at 25 °C",
+   "Chemical and physical properties[Table#8152]",
+   "Expands on freezing. Temp of max density 3.98 °C. density: 1.000000g/mL at 3.98 °C; 0.917 g/cc at 0 °C (ice); 0.999868 at 0 °C/4 °C (liquid)",
+   "Weight of sea water: approximately 63.93 lb/cu ft at 15 °C; density of sea water: approximately 1.025 g/cu cm at 25 °C",
+   "Ice Properties[Table#8154]"
+  ]
+ },
+ "XTHFKEDIFFGKHM-UHFFFAOYSA-N": {
+  "cid": 8071,
+  "density": 0.86877,
+  "temperature_c": 25.0,
+  "texts": [
+   "0.868 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.86285 @ 20 °C/4 °C",
+   "Relative density (water = 1): 0.86",
+   "0.86877 @25 °C"
+  ]
+ },
+ "XXJWXESWEXIICW-UHFFFAOYSA-N": {
+  "cid": 8146,
+  "density": 0.9885,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.99 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.9885 g/cu cm at 20 °C",
+   "Relative density (water = 1): 0.99",
+   "0.99",
+   "0.986 @ 20°C"
+  ]
+ }
+}

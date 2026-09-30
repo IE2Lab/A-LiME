@@ -1,0 +1,159 @@
+"""Figure/caption pairing in PDFs and recovery of symbol glyphs from PDF text."""
+
+import io
+import random
+from pathlib import Path
+
+import pymupdf
+import pytest
+from PIL import Image
+
+from crawling.wiley_download import (
+    _CAPTION_START_RE, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
+)
+from libs.reader.pdf_glyphs import clean_pdf_text, glyph_overrides
+
+RSC_PAPER = Path("openalex_LMB_pdf/10.1039_d6cc01108j/10.1039_d6cc01108j.pdf")
+
+
+def _png(width=200, height=120, seed=0):
+    """A colourful noise image, so nothing mistakes it for a flat logo."""
+    rng = random.Random(seed)
+    img = Image.new("RGB", (width, height))
+    img.putdata([(rng.randrange(256), rng.randrange(256), rng.randrange(256))
+                 for _ in range(width * height)])
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def _image(page, rect, seed, size=(200, 120)):
+    page.insert_image(pymupdf.Rect(rect), stream=_png(*size, seed=seed), keep_proportion=False)
+
+
+def _text(page, rect, text, size=8):
+    assert page.insert_textbox(pymupdf.Rect(rect), text, fontsize=size) >= 0
+
+
+BODY = ("This is body text that runs across the column and discusses results at "
+        "length, as a paragraph of prose does, well past one hundred and fifty "
+        "characters so that it reads as a paragraph.")
+
+
+@pytest.fixture
+def journal_pdf(tmp_path):
+    """RSC-like layout: Fig. 1 on the title page, Fig. 2 mentioned before it appears."""
+    doc = pymupdf.open()
+    title = doc.new_page(width=595, height=780)
+    _image(title, (40, 40, 140, 58), seed=9, size=(100, 18))   # logo
+    _text(title, (40, 100, 290, 200), "As Fig. 2a shows, conductivity drops. " + BODY)
+    _image(title, (300, 500, 540, 580), seed=1)
+    _text(title, (300, 590, 540, 630), "Fig. 1 Molecular structures of the solvents.")
+
+    page = doc.new_page(width=595, height=780)
+    _image(page, (60, 50, 280, 300), seed=2)
+    _text(page, (60, 310, 280, 350), "Fig. 2 Physicochemical properties. (a) Ionic conductivity.")
+    _text(page, (60, 380, 280, 480), BODY)
+
+    page = doc.new_page(width=595, height=780)
+    _text(page, (60, 60, 280, 160), "Fig. 3a shows the leakage current. " + BODY)
+
+    page = doc.new_page(width=595, height=780)
+    _image(page, (60, 50, 280, 200), seed=3)
+    _text(page, (60, 210, 280, 240), "Fig. 3 Oxidative stability.")
+    _image(page, (60, 300, 280, 450), seed=4)
+    _text(page, (60, 460, 280, 490), "Fig. 4 Battery cycling performance.")
+
+    path = tmp_path / "paper.pdf"
+    doc.save(path)
+    return path
+
+
+class TestFigureCaptionPairing:
+    def test_each_figure_sits_on_its_own_captions_page(self, journal_pdf):
+        figures = locate_figures(journal_pdf)
+        assert [(f["num"], f["page"]) for f in figures] == [(1, 0), (2, 1), (3, 3), (4, 3)]
+        assert all(f["region"] is not None for f in figures)
+
+    def test_title_page_figure_is_kept_and_logo_is_not(self, journal_pdf):
+        first = locate_figures(journal_pdf)[0]
+        assert first["region"].contains(pymupdf.Rect(300, 500, 540, 580))
+        assert not first["region"].intersects(pymupdf.Rect(40, 40, 140, 58))
+
+    def test_two_figures_on_one_page_stay_apart(self, journal_pdf):
+        third, fourth = locate_figures(journal_pdf)[2:]
+        assert third["region"].y1 <= 210
+        assert fourth["region"].y0 >= 240
+
+    def test_images_are_named_by_caption_number(self, journal_pdf, tmp_path):
+        out = tmp_path / "figs"
+        paths = extract_figures_from_pdf(journal_pdf, out)
+        assert [p.name for p in paths] == ["Figure1.png", "Figure2.png", "Figure3.png", "Figure4.png"]
+        with Image.open(out / "Figure2.png") as img:     # the 220 x 250 pt figure, not a neighbour
+            assert img.height > img.width
+
+    def test_captions_match_figures(self, journal_pdf):
+        captions = extract_captions_from_pdf(journal_pdf)
+        assert [c["label"] for c in captions] == ["Figure 1", "Figure 2", "Figure 3", "Figure 4"]
+        assert captions[1]["caption"].startswith("Physicochemical properties. (a) Ionic")
+
+    def test_margin_caption_finds_the_figure_beside_it(self, tmp_path):
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=780)
+        _text(page, (51, 56, 150, 100), "Fig. 5 Ionic conductivity of various ions")
+        _image(page, (312, 58, 544, 225), seed=5)
+        path = tmp_path / "springer.pdf"
+        doc.save(path)
+        (figure,) = locate_figures(path)
+        assert figure["region"].contains(pymupdf.Rect(312, 58, 544, 225))
+        assert figure["region"].x0 >= 150
+
+
+class TestCaptionStart:
+    @pytest.mark.parametrize("text", [
+        "Fig. 1 Molecular structure design",
+        "Figure 2. Physicochemical properties",
+        "FIGURE 3 | Oxidative stability",
+        "Fig. 3   a Working mechanisms schematic",   # Springer
+        "Fig. 2 a, b are the XRD patterns",
+        "Fig. 4 (a) Coulombic efficiency",
+        "Figure 5",
+    ])
+    def test_captions(self, text):
+        assert _CAPTION_START_RE.match(text)
+
+    @pytest.mark.parametrize("text", [
+        "Fig. 2a shows that increased fluorine content",
+        "Fig. 2 shows the conductivity",
+        "Fig. S14 SEM images",
+        "Figures 2 and 3 compare",
+    ])
+    def test_in_text_references(self, text):
+        assert not _CAPTION_START_RE.match(text)
+
+
+class TestPdfGlyphs:
+    def test_symbol_font_differences_are_decoded(self):
+        # 10.1039/d6cc01108j: /Differences [2 /C2 /C0 48 /zero]
+        overrides = glyph_overrides("GKOMEB+AdvP4C4E74", None, [2, "C2", "C0", 48, "zero"])
+        assert overrides == {2: "×", 3: "−", 48: "′"}
+
+    def test_entity_fonts_use_their_base_encoding(self):
+        assert glyph_overrides("GKOOBJ+AdvEls-ent4", "WinAnsiEncoding") == {111: "<"}
+        assert glyph_overrides("GKOOBK+AdvEls-ent5", "WinAnsiEncoding")[49] == "°"
+
+    def test_ordinary_fonts_are_left_alone(self):
+        assert glyph_overrides("ABCDEF+Times-Roman", "WinAnsiEncoding") == {}
+
+    def test_ligatures_and_line_break_hyphens(self):
+        assert clean_pdf_text("Cou-\nlombic eﬃciencies") == "Coulombic efficiencies"
+        assert clean_pdf_text("Li-\nNMC and 0.5-\n1.0 V") == "Li-\nNMC and 0.5-\n1.0 V"
+
+    @pytest.mark.skipif(not RSC_PAPER.is_file(), reason="corpus PDF not available")
+    def test_rsc_paper_text_keeps_its_units(self):
+        from libs.reader.pdf import CDEPdfReader
+
+        text = " ".join(p.text for p in CDEPdfReader.parsing(str(RSC_PAPER)))
+        assert "0.053 mS cm−1" in text
+        assert "(<0 °C)" in text
+        assert "(cid:" not in text

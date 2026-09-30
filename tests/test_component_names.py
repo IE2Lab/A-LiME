@@ -4,7 +4,8 @@ import pytest
 
 from libs.figure.component_names import (
     BATTERY_CHEMISTRIES, normalize_chemistry, normalize_component,
-    normalize_unit, parse_quantity, split_leading_concentration,
+    normalize_unit, parse_quantity, reconcile_chemistry_with_anode,
+    reconcile_paper_chemistry, split_leading_concentration,
 )
 from libs.Preprocess import Preprocessing
 
@@ -71,6 +72,15 @@ class TestQuantity:
     def test_molar_vs_molal_case_is_preserved(self):
         assert normalize_unit("M") == "M" and normalize_unit("m") == "m"
         assert normalize_unit("mol/kg") == "m" and normalize_unit("mol L-1") == "M"
+
+    @pytest.mark.parametrize("unit,expected", [
+        ("mmol", "mmol"), ("mmol/L", "mM"), ("mmol L-1", "mM"), ("mM", "mM"), ("mol", "mol"),
+        ("µmol", "µmol"), ("L", "L"), ("µL", "µL"), ("uL", "µL"), ("μL", "µL"), ("µg", "µg"),
+        ("mL", "mL"),
+    ])
+    def test_amounts_are_not_concentrations_and_micro_is_kept(self, unit, expected):
+        # "mmol" used to become mM, and dropping "µ" made "L" read as µL.
+        assert normalize_unit(unit) == expected
 
     def test_split_leading_concentration(self):
         assert split_leading_concentration("1 M LiPF6") == ("LiPF6", 1.0, "M")
@@ -166,3 +176,61 @@ class TestConditionParsers:
     def test_c_rate(self, raw, expected):
         from libs.figure.component_names import parse_c_rate
         assert parse_c_rate(raw) == expected
+
+
+def _cell(chemistry, anode=None):
+    return {"battery_chemistry": list(chemistry),
+            "cell_components": {"anode": normalize_component(anode) if anode else None}}
+
+
+class TestChemistryFromAnode:
+    @pytest.mark.parametrize("anode,stated,expected", [
+        ("Li", "lithium-ion", "lithium-metal"),          # Li||NMC811 half cell
+        ("lithium foil", "lithium-ion", "lithium-metal"),
+        ("Na", "sodium-ion", "sodium-metal"),
+        ("sodium metal", "sodium-ion", "sodium-metal"),
+        ("K", "potassium-ion", "potassium-metal"),
+        ("Zn foil", "zinc-ion", "zinc-metal"),
+        ("Mg", "magnesium-ion", "magnesium-metal"),
+        ("graphite", "lithium-metal", "lithium-ion"),
+        ("hard carbon", "sodium-metal", "sodium-ion"),
+    ])
+    def test_the_anode_decides_ion_or_metal(self, anode, stated, expected):
+        cell = _cell([stated], anode)
+        assert reconcile_chemistry_with_anode(cell)
+        assert cell["battery_chemistry"] == [expected]
+
+    @pytest.mark.parametrize("anode,stated", [
+        ("Li", "lithium-sulfur"), ("Li", "lithium-air"), ("Li", "lithium-metal"),
+        ("graphite", "lithium-ion"), ("Cu", "lithium-ion"), (None, "lithium-ion"),
+        ("Li", "sodium-ion"),
+    ])
+    def test_other_chemistries_are_left_alone(self, anode, stated):
+        cell = _cell([stated], anode)
+        assert reconcile_chemistry_with_anode(cell) == []
+        assert cell["battery_chemistry"] == [stated]
+
+    def test_duplicates_collapse(self):
+        cell = _cell(["lithium-metal", "lithium-ion"], "Li")
+        reconcile_chemistry_with_anode(cell)
+        assert cell["battery_chemistry"] == ["lithium-metal"]
+
+    def test_a_cell_less_block_follows_the_papers_cells(self):
+        conductivity = _cell(["lithium-ion"])
+        records = {"figure": {"shared": _cell(["lithium-metal"], "Li"),
+                              "series": [conductivity]}}
+        assert reconcile_paper_chemistry(records)
+        assert conductivity["battery_chemistry"] == ["lithium-metal"]
+
+    def test_a_paper_with_both_kinds_is_not_guessed(self):
+        conductivity = _cell(["lithium-ion"])
+        records = [_cell(["lithium-metal"], "Li"), _cell(["lithium-ion"], "graphite"),
+                   conductivity]
+        assert reconcile_paper_chemistry(records) == []
+        assert conductivity["battery_chemistry"] == ["lithium-ion"]
+
+
+def test_bare_na_is_sodium_not_not_available():
+    assert normalize_component("Na")["name"] == "Na"
+    assert normalize_component("NA") is None
+    assert normalize_component("n/a") is None

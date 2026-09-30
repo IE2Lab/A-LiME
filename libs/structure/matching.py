@@ -265,11 +265,36 @@ def match_answer(answer: dict, names: list[str]) -> str | None:
     return None
 
 
-def assign(structures: list[dict], answers: dict[int, dict], names: list[str]):
+def evidence_rank(answer: dict, structure: dict, name: str, caption: str = "") -> int:
+    """How firmly the figure ties a drawing to ``name``.
+
+    2 -- the text printed at the drawing is the name ("TFETHF" under it);
+    1 -- the drawing carries a panel letter or compound number and the
+         caption names the compound;
+    0 -- nothing does: the label is empty or is only the red box tag we drew,
+         so the vision model named the drawing from chemistry knowledge,
+         which the prompt forbids and which is often wrong (four unlabelled
+         fluoroethers are easy to shuffle).
+    """
+    label = answer.get("label")
+    label_key = normalize_name(label) if isinstance(label, str) else ""
+    if label_key in ("null", "none", str(structure.get("number"))):
+        label_key = ""
+    name_key = normalize_name(name)
+    if not label_key or not name_key:
+        return 0
+    if label_key == name_key:
+        return 2
+    return 1 if name_key in normalize_name(caption) else 0
+
+
+def assign(structures: list[dict], answers: dict[int, dict], names: list[str],
+           caption: str = ""):
     """Pair structures with names. Returns ``(assignments, rejections)``.
 
-    ``assignments`` is a list of ``{"name", **structure, "label", "compound"}``;
-    ``rejections`` explains every labelled structure that was not used.
+    ``assignments`` is a list of ``{"name", **structure, "label", "compound",
+    "evidence_rank"}``; ``rejections`` explains every labelled structure that
+    was not used, including pairs nothing in the figure or caption supports.
     """
     assignments, rejections = [], []
     for structure in structures:
@@ -283,11 +308,62 @@ def assign(structures: list[dict], answers: dict[int, dict], names: list[str]):
             rejections.append({"number": structure["number"], **answer,
                                "reason": "not identified as any unresolved name"})
             continue
+        rank = evidence_rank(answer, structure, name, caption)
+        if rank == 0:
+            rejections.append({"number": structure["number"], "name": name, **answer,
+                               "reason": "no label at the drawing or caption identifies it; "
+                                         "the name was a guess"})
+            continue
         problem = check_pair(name, structure)
         if problem:
             rejections.append({"number": structure["number"], "name": name, **answer,
                                "reason": problem})
             continue
-        assignments.append({"name": name, **structure,
-                            "label": answer.get("label"), "compound": answer.get("compound")})
+        assignments.append({"name": name, **structure, "label": answer.get("label"),
+                            "compound": answer.get("compound"), "evidence_rank": rank})
     return assignments, rejections
+
+
+def canonical_smiles(smiles: str | None) -> str | None:
+    """RDKit canonical form, so two spellings of one molecule compare equal."""
+    if not smiles:
+        return None
+    try:
+        from rdkit import Chem, RDLogger
+
+        RDLogger.DisableLog("rdApp.*")
+        mol = Chem.MolFromSmiles(smiles)
+        return Chem.MolToSmiles(mol) if mol is not None else smiles
+    except ImportError:
+        return smiles
+
+
+def resolve(candidates: dict[str, list[dict]]):
+    """One structure per name, and no molecule claimed by two names.
+
+    Each name's candidates are ranked by evidence, then recognition
+    confidence. Names are settled strongest claim first; a candidate whose
+    molecule another name already holds is skipped for the name's next one.
+    Returns ``(chosen, conflicts)``: ``{name: candidate}`` and
+    ``{name: reason}`` for names left without a structure.
+    """
+    def strength(a):
+        return (a.get("evidence_rank", 0), a.get("recognition_confidence") or 0)
+
+    ranked = {name: sorted(found, key=strength, reverse=True)
+              for name, found in candidates.items()}
+    order = sorted(ranked, key=lambda n: strength(ranked[n][0]), reverse=True)
+    chosen, conflicts, owner = {}, {}, {}
+    for name in order:
+        for candidate in ranked[name]:
+            key = canonical_smiles(candidate["smiles"])
+            if key in owner:
+                continue
+            chosen[name] = candidate
+            owner[key] = name
+            break
+        else:
+            holders = sorted({owner[canonical_smiles(c["smiles"])] for c in ranked[name]})
+            conflicts[name] = ("every structure read for it is already assigned to "
+                               + ", ".join(holders))
+    return chosen, conflicts

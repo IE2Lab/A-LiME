@@ -115,6 +115,104 @@ def normalize_chemistry(values) -> tuple[list[str], list[str]]:
     return canonical, as_stated
 
 
+# The anode decides between an "-ion" and a "-metal" cell, whatever a model
+# calls it: NMC811 against lithium foil is a lithium-metal cell, lithium
+# metal against graphite is not.
+_METAL_ANODE_ELEMENT = {"Li": "lithium", "Na": "sodium", "K": "potassium",
+                        "Mg": "magnesium", "Zn": "zinc"}
+_HOST_ANODES = {"graphite", "hard-carbon", "Si", "Si/C", "LTO"}
+
+
+def reconcile_chemistry_with_anode(block: dict) -> list[str]:
+    """Correct ``block["battery_chemistry"]`` in place against its anode.
+
+    A metal anode turns ``<element>-ion`` into ``<element>-metal``; an
+    intercalation host (graphite, hard carbon, Si, LTO) turns ``*-metal``
+    into ``*-ion``. Other chemistries (``lithium-sulfur``, capacitors, ...)
+    are left alone, as is a block without an anode. ``battery_chemistry_as_stated``
+    keeps the model's wording. Returns a note per correction made.
+    """
+    chemistry = block.get("battery_chemistry") or []
+    anode = (block.get("cell_components") or {}).get("anode")
+    name = anode.get("name") if isinstance(anode, dict) else None
+    if not chemistry or not name:
+        return []
+    element = _METAL_ANODE_ELEMENT.get(name)
+    if element:
+        swap = {f"{element}-ion": f"{element}-metal"}
+    elif name in _HOST_ANODES:
+        swap = {c: c.replace("-metal", "-ion") for c in chemistry if c.endswith("-metal")}
+    else:
+        return []
+    swap = {old: new for old, new in swap.items() if new in BATTERY_CHEMISTRIES}
+    corrected, notes = [], []
+    for c in chemistry:
+        new = swap.get(c, c)
+        if new != c:
+            notes.append(f"battery_chemistry {c} -> {new} (anode is {name})")
+        if new not in corrected:
+            corrected.append(new)
+    block["battery_chemistry"] = corrected
+    return notes
+
+
+def _chemistry_blocks(obj):
+    """Every cell description (a dict with ``battery_chemistry``) inside ``obj``."""
+    if isinstance(obj, dict):
+        if isinstance(obj.get("battery_chemistry"), list):
+            yield obj
+        for value in obj.values():
+            yield from _chemistry_blocks(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from _chemistry_blocks(value)
+
+
+def reconcile_paper_chemistry(records) -> list[str]:
+    """Align cell-less blocks with the paper's cells, in place.
+
+    A conductivity or viscosity measured on the bare electrolyte has no
+    anode, so a model guesses its chemistry, usually ``lithium-ion``. When
+    every block of the same paper that *does* name an anode agrees on
+    ``<element>-metal`` (or on ``<element>-ion``), an anode-less block
+    saying the opposite for that element is brought into line. Run after
+    :func:`reconcile_chemistry_with_anode`. Returns a note per change.
+    """
+    blocks = list(_chemistry_blocks(records))
+
+    def anode_of(block):
+        anode = (block.get("cell_components") or {}).get("anode")
+        return anode.get("name") if isinstance(anode, dict) else None
+
+    seen: dict[str, set[str]] = {}
+    for block in blocks:
+        if anode_of(block):
+            for c in block["battery_chemistry"]:
+                element, _, kind = c.rpartition("-")
+                if kind in ("ion", "metal"):
+                    seen.setdefault(element, set()).add(kind)
+    swap = {}
+    for element, kinds in seen.items():
+        if len(kinds) == 1:
+            (kind,) = kinds
+            other = "ion" if kind == "metal" else "metal"
+            if f"{element}-{other}" in BATTERY_CHEMISTRIES:
+                swap[f"{element}-{other}"] = f"{element}-{kind}"
+    notes = []
+    for block in blocks:
+        if anode_of(block) or not swap:
+            continue
+        corrected = []
+        for c in block["battery_chemistry"]:
+            new = swap.get(c, c)
+            if new != c:
+                notes.append(f"battery_chemistry {c} -> {new} (no anode; the paper's cells are {new})")
+            if new not in corrected:
+                corrected.append(new)
+        block["battery_chemistry"] = corrected
+    return list(dict.fromkeys(notes))
+
+
 # ── Cell components ────────────────────────────────────────────────────────
 
 _FORMS = ("foam", "foil", "mesh", "powder", "film", "sheet", "disk", "disc",
@@ -204,7 +302,8 @@ def normalize_component(value, form=None) -> dict | None:
     if not isinstance(value, str) or not value.strip():
         return None
     raw = value.strip()
-    if raw.lower() in {"null", "none", "n/a", "na", "not specified", "unknown", "-"}:
+    # "Na" is sodium; only other spellings of "na" mean "not available".
+    if raw != "Na" and raw.lower() in {"null", "none", "n/a", "na", "not specified", "unknown", "-"}:
         return None
 
     form_match = _FORM_RE.search(raw)
@@ -245,20 +344,33 @@ _UNIT_ALIASES = {
     "wt%": ["wt%", "wt", "wt.%", "weight%", "wtpercent", "wtpct", "mass%"],
     "vol%": ["vol%", "vol.%", "volume%", "v%", "volpercent"],
     "mol%": ["mol%", "mole%", "molpercent"],
-    "mM": ["mm", "mmol", "mmoll", "millimolar"],
+    # "mmol" alone is an amount of substance, not millimolar: it has its own
+    # entry below, so "0.5 mmol LiNO3" is not read as a 0.5 mM solution.
+    "mM": ["mm", "mmoll", "mmoll1", "mmoldm3", "millimolar"],
+    "mol": ["mol", "mole", "moles"],
+    "mmol": ["mmol", "mmole", "millimol", "millimole"],
+    "µmol": ["umol", "µmol", "μmol", "micromole"],
     "g/L": ["gl", "gl1", "gperl"],
     "mg/mL": ["mgml", "mgml1"],
     "µL": ["ul", "µl", "μl", "microliter", "microlitre"],
     "mL": ["ml", "milliliter", "millilitre"],
+    "L": ["l", "liter", "litre"],
     "g": ["g", "gram", "grams"],
     "mg": ["mg"],
+    "µg": ["ug", "microgram"],
     "%": ["%", "percent"],
 }
+def _unit_key(unit: str) -> str:
+    # The micro prefix is spelled out before punctuation is dropped: stripping
+    # it would make "µL" collide with "L" and "µmol" with "mol".
+    return re.sub(r"[^a-z0-9%]", "", unit.lower().replace("µ", "u").replace("μ", "u"))
+
+
 _UNIT_LOOKUP = {}
 for canonical, aliases in _UNIT_ALIASES.items():
     for alias in aliases:
-        _UNIT_LOOKUP.setdefault(re.sub(r"[^a-z0-9%]", "", alias.lower()), canonical)
-    _UNIT_LOOKUP.setdefault(re.sub(r"[^a-z0-9%]", "", canonical.lower()), canonical)
+        _UNIT_LOOKUP.setdefault(_unit_key(alias), canonical)
+    _UNIT_LOOKUP.setdefault(_unit_key(canonical), canonical)
 # "M" vs "m" is a real distinction (molar vs molal); keep case for a bare letter.
 _UNIT_LOOKUP["M"] = "M"
 
@@ -336,7 +448,7 @@ def normalize_unit(unit) -> str | None:
         return "M"
     if unit == "m":
         return "m"
-    return _UNIT_LOOKUP.get(re.sub(r"[^a-z0-9%]", "", unit.lower()), unit)
+    return _UNIT_LOOKUP.get(_unit_key(unit), unit)
 
 
 def parse_quantity(value, unit=None) -> tuple[float | str | None, str | None]:

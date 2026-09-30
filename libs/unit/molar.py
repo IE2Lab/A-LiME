@@ -1,0 +1,643 @@
+"""Convert an electrolyte's reported amounts into mole fractions.
+
+Papers state each component in whatever unit suits it: solvents as volume
+or mass ratios, salts as molarity or molality, additives as wt% or mM,
+polymer electrolytes as EO:Li. To compare electrolytes, every component is
+brought to one basis here: its mole fraction of the whole electrolyte.
+Salts count per formula unit (1 mol LiPF6, not 2 mol of ions) and polymers
+per repeat unit (the SMILES they carry, or C2H4O for an EO ratio).
+
+Method
+------
+Component i gets one unknown, n_i: its moles in some arbitrary quantity of
+electrolyte. With molecular weights M (from SMILES) and densities ρ fixed,
+every stated amount is a *linear* equation in those unknowns::
+
+    DMC:BTFE = 1:2 v:v   n_DMC·M_DMC/ρ_DMC · 2 − n_BTFE·M_BTFE/ρ_BTFE · 1 = 0
+    1 M LiPF6            n_LiPF6 − (1/1000) · V            V = Σ_j n_j·M_j / ρ_e  (mL)
+    1 m LiTFSI           n_LiTFSI − (1/1000) · Σ_solvents n_j·M_j
+    2 wt% LiNO3          n_LiNO3·M_LiNO3 − 0.02 · Σ_j n_j·M_j
+    5 vol% FEC           n_FEC·M_FEC/ρ_FEC − 0.05 · (liquid volume)
+    EO:Li = 20           n_EO − 20 · n_Li
+    267 mg LiFSI         n_LiFSI·M_LiFSI − 0.267 · s       (s: scale, only with absolute amounts)
+
+A composition is only defined up to scale, so the system is homogeneous and
+its SVD null space holds every composition consistent with the paper:
+
+* one dimension: the composition is fixed; mole fractions follow;
+* several: information is missing. Components whose null-space rows are
+  parallel still have fixed ratios to each other, so the largest such group
+  is reported and the rest are marked unresolved;
+* none: the stated numbers contradict each other (e.g. a 6 M salt in a
+  solvent whose density leaves no room for it).
+
+Solving the equations together, rather than converting in a fixed order,
+lets any mix of units work, including ones that depend on each other (a
+molar salt and a wt% additive both depend on the total mass).
+
+Electrolyte density
+-------------------
+Only molarity and g/L rows need the solution density ρ_e. A reported value
+is used as is; otherwise ``density_model`` decides:
+
+``"major_solvent"`` (default)
+    ρ_e = density of the solvent present in the largest volume (ties: their
+    volume-weighted mean).
+``"solvent_mixture"``
+    ρ_e = ideal-mixing density of the whole solvent blend.
+``"solvent_volume"``
+    No ρ_e: the solution volume is taken to equal the solvent volume
+    ("1 M" read as 1 mol per litre of solvent).
+
+Assuming ρ_e is a solvent's density ignores the mass the salt adds, so it
+*overestimates* the salt share, badly at high concentration (4 M LiFSI in
+DME leaves room for barely a third of the true DME). Results that rest on an
+approximated ρ_e with more than 20 wt% dissolved salt carry a warning.
+
+Conventions
+-----------
+* Percent and fraction units on solvents describe the solvent blend
+  ("EC 30 vol%, DMC 70 vol%"); on salts/additives/fillers they describe the
+  whole electrolyte (wt%: of total mass; vol%: of the liquid volume; mol%:
+  of total moles). If every stated share of one kind adds up to 100 %
+  across all categories ("PEO 70 wt%, LiTFSI 30 wt%"), they are read as one
+  ratio instead.
+* Ratio units (v:v, w:w, mol:mol) of the same kind form one group across
+  categories, so "LiFSI:DME = 1:1.2 (mol)" and "EC:DMC:FEC = 45:45:10 (v)"
+  work whichever category each entry landed in.
+* A bare "%" is vol% for a solvent and wt% otherwise; a salt with a number
+  but no unit is read as M. Both are recorded in ``assumptions``.
+* A solvent with no stated amount is still an unknown: it is "the rest",
+  pinned by the salts' molarity/molality. Two such solvents are not
+  resolvable unless ``assume_equal_solvent_volumes`` is set.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any, Callable
+
+import numpy as np
+
+from libs.figure.component_names import parse_quantity
+from libs.unit.density import DensityLookup, parse_reported_density
+from libs.unit.units import RATIO_KINDS, RATIO_OF_FRACTION, UnitSpec, classify_unit
+
+CATEGORIES = ("solvents", "salts", "additives", "fillers")
+_QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount",
+                   "fillers": "amount"}
+DENSITY_MODELS = ("major_solvent", "solvent_mixture", "solvent_volume")
+EO_UNIT_MW = 44.053  # -CH2CH2O-
+_EO_POLYMER = re.compile(r"\bP?EO\b|\bPEG|poly\s*\(?\s*ethylene\s*(?:oxide|glycol)", re.I)
+_CLOSES_TO_ONE = 0.015
+_RANK_TOL = 1e-9
+_PARALLEL_TOL = 1e-7
+_CONCENTRATED = 0.20  # dissolved-salt mass fraction that triggers the ρ_e warning
+_SOLUTION_KINDS = ("molarity", "mass_concentration")
+
+
+@dataclass(eq=False)  # identity: the solver keys amounts by component
+class Component:
+    category: str
+    name: str
+    value: Any
+    unit: str | None
+    smiles: str | None = None
+    index: int | None = None         # position in its category's list in the source
+    mw: float | None = None
+    density: float | None = None
+    density_source: str | None = None
+    spec: UnitSpec | None = None
+    x: float | None = None           # value in the spec's base (parts, fraction, mol/L, ...)
+    role: str | None = None          # "parts" (ratio group) | "own" (own equation) | "free"
+    mol_fraction: float | None = None
+    issue: str | None = None         # why it is unresolved
+
+    def to_dict(self) -> dict:
+        return {"category": self.category, "name": self.name, "value": self.value,
+                "unit": self.unit, "SMILES": self.smiles,
+                "mw": round(self.mw, 4) if self.mw else None,
+                "density": self.density, "density_source": self.density_source,
+                "read_as": self.spec.kind if self.spec else None,
+                "mol_fraction": self.mol_fraction, "issue": self.issue}
+
+
+@dataclass
+class MolarComposition:
+    """``status``: ok | partial | unresolved | inconsistent | empty.
+
+    ``partial``: mole fractions are normalised over the resolved components
+    only; the others carry an ``issue``.
+    """
+    status: str
+    components: list[Component]
+    electrolyte_density: float | None = None
+    electrolyte_density_source: str | None = None
+    assumptions: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    def mol_fractions(self) -> dict[str, float]:
+        return {c.name: c.mol_fraction for c in self.components if c.mol_fraction is not None}
+
+    def to_dict(self) -> dict:
+        return {"status": self.status,
+                "electrolyte_density": self.electrolyte_density,
+                "electrolyte_density_source": self.electrolyte_density_source,
+                "assumptions": self.assumptions, "warnings": self.warnings,
+                "components": [c.to_dict() for c in self.components]}
+
+
+# ── Molecular weight ───────────────────────────────────────────────────────
+
+@lru_cache(maxsize=4096)
+def molecular_weight(smiles: str) -> float | None:
+    """Average molecular weight of a SMILES (a salt's SMILES is one formula unit)."""
+    try:
+        from rdkit import Chem, RDLogger
+        from rdkit.Chem import Descriptors
+        RDLogger.DisableLog("rdApp.*")
+        mol = Chem.MolFromSmiles(smiles)
+        return Descriptors.MolWt(mol) if mol is not None else None
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=1024)
+def _atom_count(smiles: str, symbol: str) -> int:
+    try:
+        from rdkit import Chem
+        mol = Chem.MolFromSmiles(smiles)
+        return sum(a.GetSymbol() == symbol for a in mol.GetAtoms()) if mol else 0
+    except Exception:
+        return 0
+
+
+def _local_smiles(name: str) -> str | None:
+    try:
+        from SMILES.local_lookup import lookup_local_smiles
+    except Exception:
+        return None
+    return lookup_local_smiles(name)
+
+
+# ── Input ──────────────────────────────────────────────────────────────────
+
+def _as_number(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    return None
+
+
+def collect_components(electrolyte: dict) -> list[Component]:
+    """Category-list electrolyte -> components, amounts parsed from strings."""
+    components = []
+    for category in CATEGORIES:
+        for index, item in enumerate((electrolyte or {}).get(category) or []):
+            if isinstance(item, str):
+                item = {"name": item}
+            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                continue
+            raw = item.get(_QUANTITY_FIELD[category])
+            if raw is None:
+                raw = item.get("concentration" if category != "salts" else "amount")
+            value, unit = parse_quantity(raw, item.get("unit"))
+            components.append(Component(category=category, name=item["name"].strip(),
+                                        value=value, unit=unit, index=index,
+                                        smiles=item.get("SMILES") or item.get("smiles")))
+    return components
+
+
+def from_experimental(entry: dict) -> tuple[dict, float | None]:
+    """The experimental miner's electrolyte -> (category-list electrolyte, reported ρ_e).
+
+    ``{"Li_salt": {"material": [...], "concentration": [...], "unit": [...]},
+    "solvent": {"material": [...], "solvent_volume_ratio": [...], "unit": [...]},
+    "density": {"value", "unit"}}``. Solvent units "v"/"v%"/"wt%" keep their
+    meaning; additive salts sit in ``Li_salt`` with their own unit.
+    """
+    def rows(block, value_key):
+        if not isinstance(block, dict):
+            return []
+        names = block.get("material") or []
+        names = [names] if isinstance(names, str) else names
+        values = block.get(value_key) or []
+        units = block.get("unit") or []
+        values = values if isinstance(values, list) else [values] * len(names)
+        units = units if isinstance(units, list) else [units] * len(names)
+        return [(n, values[i] if i < len(values) else None, units[i] if i < len(units) else None)
+                for i, n in enumerate(names)]
+
+    electrolyte = {
+        "salts": [{"name": n, "concentration": v, "unit": u}
+                  for n, v, u in rows(entry.get("Li_salt"), "concentration")],
+        "solvents": [{"name": n, "amount": v, "unit": u}
+                     for n, v, u in rows(entry.get("solvent"), "solvent_volume_ratio")],
+        "additives": [], "fillers": [],
+    }
+    return electrolyte, parse_reported_density(entry.get("density"))
+
+
+# ── Conversion ─────────────────────────────────────────────────────────────
+
+class _Missing(Exception):
+    """A row needs something (a density) that component ``comp`` lacks."""
+
+    def __init__(self, comp: Component, reason: str):
+        super().__init__(reason)
+        self.comp, self.reason = comp, reason
+
+
+def convert_electrolyte(electrolyte: dict, *, densities: DensityLookup | None = None,
+                        electrolyte_density: float | None = None,
+                        density_model: str = "major_solvent",
+                        assume_equal_solvent_volumes: bool = False,
+                        smiles_resolver: Callable[[str], str | None] | None = _local_smiles,
+                        ) -> MolarComposition:
+    """Mole fractions for one category-list electrolyte (see module docstring)."""
+    if density_model not in DENSITY_MODELS:
+        raise ValueError(f"density_model must be one of {DENSITY_MODELS}")
+    components = collect_components(electrolyte)
+    result = MolarComposition("empty", components)
+    if not components:
+        return result
+    densities = densities if densities is not None else DensityLookup()
+
+    _read_units(components, result, assume_equal_solvent_volumes)
+    _resolve_weights(components, result, smiles_resolver)
+    active = [c for c in components if c.issue is None]
+    for kind in RATIO_OF_FRACTION:
+        shares = [c for c in active if c.role == "own" and c.spec.kind == kind]
+        if shares and len(shares) < len(active) and sum(c.x for c in shares) >= 1 - 1e-9:
+            # Shares of the whole that already fill it leave nothing for the
+            # rest; the null space alone cannot see this (it allows negatives).
+            result.status = "inconsistent"
+            result.warnings.append(f"{kind.replace('_', ' ')}s of {', '.join(c.name for c in shares)} "
+                                   "add up to 100 % or more with other components present")
+            return result
+
+    active, rho_e, source, rows, uses_scale = _equations(active, densities, electrolyte_density,
+                                                         density_model)
+    amounts, inconsistent = _solve(active, rows, uses_scale)
+    if inconsistent and source not in (None, "reported", "solvent_volume"):
+        # A salt heavier per litre than the approximated solution (8 M LiFSI
+        # in DME at 0.87 g/mL) has no solution under that density; the
+        # solvent-volume reading always has one.
+        retry = _equations(active, densities, None, "solvent_volume")
+        retry_amounts, retry_inconsistent = _solve(retry[0], retry[3], retry[4])
+        if not retry_inconsistent:
+            result.warnings.append(
+                f"no composition fits electrolyte density {rho_e:.3f} g/mL ({source}): the "
+                "dissolved salt outweighs it; fell back to solution volume = solvent volume")
+            active, rho_e, source, rows, uses_scale = retry
+            amounts, inconsistent = retry_amounts, retry_inconsistent
+    result.electrolyte_density, result.electrolyte_density_source = rho_e, source
+    _finish(result, active, amounts, inconsistent, rho_e, source)
+    return result
+
+
+def _equations(active, densities, reported, model):
+    """``(active, ρ_e, source, rows, uses_scale)``, dropping components whose
+    rows need something they lack (their ``issue`` says what) and retrying."""
+    while True:
+        try:
+            rho_e, source = _electrolyte_density(active, densities, reported, model)
+            rows, uses_scale = _build_rows(active, densities, rho_e, model)
+            return active, rho_e, source, rows, uses_scale
+        except _Missing as missing:
+            missing.comp.issue = missing.reason
+            active = [c for c in active if c is not missing.comp]
+
+
+def convert_experimental(entry: dict, **kwargs) -> MolarComposition:
+    """:func:`convert_electrolyte` for the experimental miner's schema."""
+    electrolyte, reported = from_experimental(entry)
+    if reported is not None and kwargs.get("electrolyte_density") is None:
+        kwargs["electrolyte_density"] = reported
+    return convert_electrolyte(electrolyte, **kwargs)
+
+
+def _read_units(components, result, assume_equal_solvent_volumes):
+    """Give every component a UnitSpec, a base value ``x`` and a ``role``."""
+    for c in components:
+        number = _as_number(c.value)
+        if c.value is not None and number is None:
+            c.issue = f"amount {c.value!r} could not be read as a number"
+            continue
+        spec = classify_unit(c.unit)
+        if number is None:
+            if c.category == "solvents":
+                c.role = "free"  # "the rest": pinned by other rows
+            else:
+                c.issue = "no amount reported"
+            continue
+        if spec is None and c.unit is None and c.category == "salts":
+            spec = UnitSpec("molarity")
+            result.assumptions.append(f"{c.name}: no unit, read as M")
+        if spec is None and c.unit is None and c.category == "solvents":
+            sibling = {s for s in (classify_unit(o.unit) for o in components
+                                   if o.category == "solvents" and o is not c) if s}
+            spec = sibling.pop() if len(sibling) == 1 else UnitSpec("volume_ratio")
+            result.assumptions.append(f"{c.name}: no unit, read as {spec.kind.replace('_', ' ')}")
+        if spec is None:
+            c.issue = f"unit {c.unit!r} not understood" if c.unit else "no unit reported"
+            continue
+        if spec.kind == "percent":
+            kind = "volume_fraction" if c.category == "solvents" else "mass_fraction"
+            spec = UnitSpec(kind, spec.scale)
+            result.assumptions.append(f"{c.name}: bare % read as {'vol%' if kind[0] == 'v' else 'wt%'}")
+        c.spec, c.x = spec, number * spec.scale
+
+    # Shares: a solvent's share is of the blend -> parts. Everything else is
+    # a share of the whole, unless the stated shares close to 1 across all
+    # categories, in which case they are one ratio.
+    for kind, ratio_kind in RATIO_OF_FRACTION.items():
+        members = [c for c in components if c.issue is None and c.spec and c.spec.kind == kind]
+        solvents = [c for c in members if c.category == "solvents"]
+        others = [c for c in members if c.category != "solvents"]
+        closes = lambda group: len(group) >= 2 and abs(sum(c.x for c in group) - 1) <= _CLOSES_TO_ONE
+        if others and not closes(solvents) and closes(members):
+            solvents, others = members, []
+        for c in solvents:
+            c.spec, c.role = UnitSpec(ratio_kind), "parts"
+        for c in others:
+            c.role = "own"
+    for c in components:
+        if c.issue is None and c.spec and c.spec.kind in RATIO_KINDS:
+            c.role = "parts"
+        elif c.issue is None and c.spec and c.role is None:
+            c.role = "own"
+
+    free = [c for c in components if c.issue is None and c.role == "free"]
+    if assume_equal_solvent_volumes and len(free) >= 2:
+        for c in free:
+            c.spec, c.x, c.role = UnitSpec("volume_ratio"), 1.0, "parts"
+        result.assumptions.append(
+            "solvents without a ratio assumed equal by volume: " + ", ".join(c.name for c in free))
+
+
+def _resolve_weights(components, result, smiles_resolver):
+    eo_rows = [c for c in components if c.issue is None and c.spec and c.spec.kind == "eo_ratio"]
+    polymers = [c for c in components if c.category in ("solvents", "fillers", "additives")
+                and _EO_POLYMER.search(c.name)]
+    for c in eo_rows:
+        if len(polymers) != 1:
+            c.issue = f"{c.spec.cation} ratio given but {len(polymers)} EO polymers found"
+    if any(c.issue is None for c in eo_rows):
+        polymer = polymers[0]
+        polymer.mw = EO_UNIT_MW
+        if polymer.issue == "no amount reported":
+            polymer.issue, polymer.role = None, "free"
+        result.assumptions.append(f"{polymer.name}: counted per EO repeat unit (44.05 g/mol)")
+
+    for c in components:
+        if c.mw is not None:
+            continue
+        if not c.smiles and smiles_resolver is not None and c.issue is None:
+            c.smiles = smiles_resolver(c.name)
+        c.mw = molecular_weight(c.smiles) if c.smiles else None
+        if c.mw is None and c.issue is None:
+            c.issue = "no molecular weight (SMILES missing or invalid)"
+
+
+def _own_density(comp: Component, densities: DensityLookup, why: str) -> float:
+    if comp.density is None:
+        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles)
+    if comp.density is None:
+        raise _Missing(comp, f"density of {comp.name} unknown (needed for {why})")
+    return comp.density
+
+
+def _electrolyte_density(active, densities, reported, model):
+    """ρ_e (g/mL) and its source, or ``(None, None)`` when no row needs it."""
+    needs = [c for c in active if c.spec and c.spec.kind in _SOLUTION_KINDS]
+    if not needs:
+        return None, None
+    if reported is not None:
+        return reported, "reported"
+    if model == "solvent_volume":
+        return None, "solvent_volume"
+    # Solvent proportions without the rows that need ρ_e.
+    first_pass = [c for c in active if c not in needs]
+    solvents = [c for c in first_pass if c.category == "solvents"]
+    if not solvents:
+        raise _Missing(needs[0], "electrolyte density unknown and no solvent to approximate it")
+    for s in solvents:
+        try:
+            _own_density(s, densities, "the electrolyte density")
+        except _Missing as missing:
+            raise _Missing(needs[0], missing.reason)
+    rows, uses_scale = _build_rows(first_pass, densities, None, model)
+    amounts, inconsistent = _solve(first_pass, rows, uses_scale)
+    if inconsistent or any(s not in amounts for s in solvents):
+        raise _Missing(needs[0], "electrolyte density unknown: solvent proportions not resolved")
+    volume = {s: amounts[s] * s.mw / s.density for s in solvents}
+    if model == "major_solvent":
+        top = max(volume.values())
+        chosen = [s for s in solvents if volume[s] >= top * (1 - 1e-6)]
+        label = "major_solvent:" + "+".join(s.name for s in chosen)
+    else:
+        chosen, label = solvents, "solvent_mixture"
+    rho = sum(amounts[s] * s.mw for s in chosen) / sum(volume[s] for s in chosen)
+    return rho, label
+
+
+def _build_rows(active, densities, rho_e, model):
+    """Equations as coefficient vectors over ``active`` (+ a trailing scale column)."""
+    index = {id(c): k for k, c in enumerate(active)}
+    solvents = [c for c in active if c.category == "solvents"]
+    rows, absolute = [], []
+
+    def moles(c):
+        return {index[id(c)]: 1.0}
+
+    def mass(c):
+        return {index[id(c)]: c.mw}
+
+    def volume(c, why):
+        return {index[id(c)]: c.mw / _own_density(c, densities, why)}
+
+    def total(term, members):
+        out = {}
+        for m in members:
+            for k, v in term(m).items():
+                out[k] = out.get(k, 0.0) + v
+        return out
+
+    def equation(left, factor, right, scale=0.0):
+        coeffs = dict(left)
+        for k, v in right.items():
+            coeffs[k] = coeffs.get(k, 0.0) - factor * v
+        rows.append((coeffs, scale))
+
+    def on_behalf_of(c, build):
+        """Build a term for ``c``; a density it borrows from others is ``c``'s gap."""
+        try:
+            return build()
+        except _Missing as missing:
+            raise _Missing(c, missing.reason) from None
+
+    liquids = solvents + [c for c in active if c.role == "own" and c.spec.kind == "volume_fraction"]
+
+    def liquid_volume(c):
+        return on_behalf_of(c, lambda: total(
+            lambda m: volume(m, f"the liquid volume behind {c.name}'s vol%"), liquids))
+
+    def solution_volume(c):
+        if model == "solvent_volume" and rho_e is None:
+            return on_behalf_of(c, lambda: total(
+                lambda s: volume(s, f"the solution volume of {c.name}"), solvents))
+        if rho_e is None:
+            raise _Missing(c, "electrolyte density unknown")
+        return {k: v / rho_e for k, v in total(mass, active).items()}
+
+    # Ratio groups: one per kind, across categories.
+    for kind in RATIO_KINDS:
+        members = [c for c in active if c.role == "parts" and c.spec.kind == kind]
+        ref = next((c for c in members if c.x > 0), None)
+        if ref is None:
+            continue
+        per_part = {"volume_ratio": lambda c: volume(c, "a volume ratio"),
+                    "mass_ratio": mass, "mole_ratio": moles}[kind]
+        ref_term = per_part(ref)
+        for c in members:
+            if c is not ref:
+                equation({k: v * ref.x for k, v in per_part(c).items()}, c.x, ref_term)
+
+    for c in active:
+        if c.role != "own":
+            continue
+        kind, x = c.spec.kind, c.x
+        if kind == "mass_fraction":
+            equation(mass(c), x, total(mass, active))
+        elif kind == "mole_fraction":
+            equation(moles(c), x, total(moles, active))
+        elif kind == "volume_fraction":
+            equation(volume(c, "a vol%"), x, liquid_volume(c))
+        elif kind == "molarity":
+            equation(moles(c), x / 1000.0, solution_volume(c))
+        elif kind == "mass_concentration":
+            equation(mass(c), x / 1000.0, solution_volume(c))
+        elif kind == "molality":
+            if not solvents:
+                raise _Missing(c, "molality given but no solvent")
+            equation(moles(c), x / 1000.0, total(mass, solvents))
+        elif kind == "amount":
+            absolute.append((moles(c), x))
+        elif kind == "mass":
+            absolute.append((mass(c), x))
+        elif kind == "volume":
+            absolute.append((volume(c, "an absolute volume"), x))
+        elif kind == "eo_ratio":
+            polymer = next((p for p in active if p.mw == EO_UNIT_MW and _EO_POLYMER.search(p.name)),
+                           None)
+            if polymer is None:
+                raise _Missing(c, "EO polymer for the EO ratio is unresolved")
+            # Cations per formula unit: EO:Li counts Li, so Li2S carries 2.
+            per_formula = (_atom_count(c.smiles, c.spec.cation) if c.smiles else 0) or 1
+            equation(moles(polymer), x * per_formula, moles(c))
+    for coeffs, x in absolute:
+        rows.append((coeffs, -x))
+    return rows, bool(absolute)
+
+
+def _solve(active, rows, uses_scale):
+    """``({component: moles}, inconsistent)`` for the best-determined group."""
+    n = len(active)
+    if n == 0:
+        return {}, False
+    width = n + (1 if uses_scale else 0)
+    A = np.zeros((max(len(rows), 1), width))
+    for r, (coeffs, scale) in enumerate(rows):
+        for k, v in coeffs.items():
+            A[r, k] += v
+        if uses_scale:
+            A[r, n] = scale
+    norms = np.linalg.norm(A, axis=1)
+    A[norms > 0] /= norms[norms > 0, None]
+
+    _, sigma, vh = np.linalg.svd(A, full_matrices=True)
+    top = sigma.max() if sigma.size and sigma.max() > 0 else 1.0
+    rank = int((sigma > _RANK_TOL * top).sum())
+    if rank == width:  # only the zero composition fits: contradictory inputs
+        best = vh[-1][:n]
+        best = best if best.sum() >= 0 else -best
+        return {c: float(v) for c, v in zip(active, best)}, True
+
+    null = vh[rank:].T[:n]  # component rows of the null-space basis
+    lengths = np.linalg.norm(null, axis=1)
+    scale = lengths.max()
+    groups: list[tuple[np.ndarray, list[int]]] = []
+    zeros = []
+    for i in range(n):
+        if lengths[i] <= 1e-12 * scale:
+            zeros.append(i)
+            continue
+        u = null[i] / lengths[i]
+        for direction, members in groups:
+            if abs(float(direction @ u)) > 1 - _PARALLEL_TOL:
+                members.append(i)
+                break
+        else:
+            groups.append((u, [i]))
+    if not groups:
+        return {}, True
+    solvent_count = lambda members: sum(active[i].category == "solvents" for i in members)
+    direction, members = max(groups, key=lambda g: (len(g[1]), solvent_count(g[1])))
+    values = np.array([float(null[i] @ direction) for i in members])
+    if values.sum() < 0:
+        values = -values
+    if (values < -1e-9 * np.abs(values).max()).any():
+        return {active[i]: float(v) for i, v in zip(members, values)}, True
+    amounts = {active[i]: max(float(v), 0.0) for i, v in zip(members, values)}
+    amounts.update({active[i]: 0.0 for i in zeros})
+    return amounts, False
+
+
+def _finish(result, active, amounts, inconsistent, rho_e, source):
+    components = result.components
+    for c in active:
+        if c not in amounts and c.issue is None:
+            c.issue = "amount not fixed relative to the other components"
+    if inconsistent and len(active) == 1 and active[0].role == "own":
+        # A lone "2.5 % ASA": its share is of components nobody extracted.
+        active[0].issue = "only component with an amount; its share refers to unlisted components"
+        result.status = "unresolved"
+        return
+    if inconsistent:
+        result.status = "inconsistent"
+        negative = [c.name for c, v in amounts.items() if v < 0]
+        result.warnings.append(
+            "stated amounts contradict each other" +
+            (f" (negative amount implied for {', '.join(negative)}"
+             f"{'; electrolyte density too low for the dissolved salt?' if rho_e else ''})"
+             if negative else ""))
+        for c in components:
+            c.mol_fraction = None
+        return
+    resolved = [c for c in components if c in amounts]
+    total = sum(amounts[c] for c in resolved)
+    if len(resolved) < min(2, len(components)) or total <= 0:
+        result.status = "unresolved"
+        return
+    for c in resolved:
+        c.mol_fraction = amounts[c] / total
+    result.status = "ok" if len(resolved) == len(components) else "partial"
+
+    if rho_e is not None and source != "reported":
+        salt_mass = sum(amounts[c] * c.mw for c in resolved
+                        if c.spec and c.spec.kind in _SOLUTION_KINDS)
+        all_mass = sum(amounts[c] * c.mw for c in resolved)
+        if all_mass and salt_mass / all_mass > _CONCENTRATED:
+            result.warnings.append(
+                f"electrolyte density approximated ({source}, {rho_e:.3f} g/mL) with "
+                f"{100 * salt_mass / all_mass:.0f} wt% dissolved solute: the salt share is "
+                "likely overestimated; a reported density or density_model='solvent_volume' "
+                "is more reliable here")
+    if rho_e is not None and source != "reported":
+        result.assumptions.append(f"electrolyte density taken as {rho_e:.4g} g/mL ({source})")
+    elif source == "solvent_volume":
+        result.assumptions.append("solution volume taken as the solvent volume")

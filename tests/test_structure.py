@@ -103,11 +103,48 @@ def test_assign_combines_answers_and_checks():
                   {**structure(), "number": 3}]
     answers = {1: {"label": "a", "compound": "FDMB", "name": "FDMB"},
                2: {"label": "b", "compound": "P4444IM14", "name": "P4444IM14"}}
-    assignments, rejections = matching.assign(structures, answers, ["FDMB", "P4444IM14"])
+    assignments, rejections = matching.assign(
+        structures, answers, ["FDMB", "P4444IM14"],
+        caption="Chemical structures of (a) FDMB and (b) P4444IM14.")
     assert [(a["name"], a["number"]) for a in assignments] == [("FDMB", 1)]
     reasons = {r["number"]: r["reason"] for r in rejections}
     assert "net charge" in reasons[2]
     assert "no answer" in reasons[3]
+
+
+def test_a_name_nothing_in_the_figure_supports_is_rejected():
+    # 10.1039/d6cc01108j Fig. 2b: four unlabelled fluoroethers; the model's
+    # "label" was just the red box tag and its names were shuffled.
+    structures = [structure("FC(F)(F)C(F)(F)COC1CCOC1", "C7H9F5O2")]
+    answers = {1: {"label": "1", "compound": "TFETHF", "name": "TFETHF"}}
+    assignments, rejections = matching.assign(structures, answers, ["TFETHF"],
+                                              caption="Trend of solvation properties.")
+    assert assignments == []
+    assert "guess" in rejections[0]["reason"]
+
+
+def test_a_printed_label_outranks_a_caption_and_is_ranked():
+    s = structure("FC(F)(F)COC1CCOC1", "C6H9F3O2")
+    assert matching.evidence_rank({"label": "TFETHF"}, s, "TFETHF") == 2
+    assert matching.evidence_rank({"label": "c"}, s, "TFETHF", "(c) TFETHF") == 1
+    assert matching.evidence_rank({"label": "c"}, s, "TFETHF", "(c) a solvent") == 0
+    assert matching.evidence_rank({"label": None}, s, "TFETHF", "TFETHF") == 0
+
+
+def test_two_names_never_share_one_molecule():
+    pfp = "FC(F)(F)C(F)(F)COC1CCOC1"
+    candidates = {
+        "PFPTHF": [{"smiles": pfp, "evidence_rank": 2, "recognition_confidence": 0.97}],
+        "TFETHF": [{"smiles": "C1COCC1OCC(F)(F)C(F)(F)F", "evidence_rank": 1,   # PFP again, other spelling
+                    "recognition_confidence": 0.99},
+                   {"smiles": "FC(F)(F)COC1CCOC1", "evidence_rank": 1,
+                    "recognition_confidence": 0.90}],
+        "OTHER": [{"smiles": pfp, "evidence_rank": 1, "recognition_confidence": 0.95}],
+    }
+    chosen, conflicts = matching.resolve(candidates)
+    assert chosen["PFPTHF"]["smiles"] == pfp
+    assert chosen["TFETHF"]["smiles"] == "FC(F)(F)COC1CCOC1"
+    assert "OTHER" not in chosen and "PFPTHF" in conflicts["OTHER"]
 
 
 # ── backfill orchestration ───────────────────────────────────────────────

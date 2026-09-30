@@ -529,6 +529,46 @@ skipped, and `A_LIME_STRUCTURE_SMILES=0` turns it off. For papers extracted
 before this step existed, run
 `python resolve_structure_smiles.py '<image_dir>/*' [--write]`.
 
+#### Mole fractions (`libs/unit/`)
+
+Papers state solvents as v:v, w:w or vol%, salts as M, mM or m, additives as
+wt% or mM, polymer electrolytes as EO:Li. Once SMILES are final (after the
+structure step), every electrolyte entry gets a `mol_fraction` beside its
+reported `amount`/`concentration` and `unit`, which stay as they were. The
+block holding the electrolyte gets a `molar_composition` summary:
+
+```json
+"electrolyte": {
+  "solvents": [{"name": "DME", "amount": 1.0, "unit": "v:v", "SMILES": "COCCOC", "mol_fraction": 0.8832}],
+  "salts": [{"name": "LiFSI", "concentration": 1.0, "unit": "M", "SMILES": "...", "mol_fraction": 0.1168}]
+},
+"molar_composition": {
+  "status": "ok",
+  "electrolyte_density": 0.8688, "electrolyte_density_source": "major_solvent:DME",
+  "assumptions": ["electrolyte density taken as 0.8688 g/mL (major_solvent:DME)"],
+  "warnings": [], "unresolved": []
+}
+```
+
+The experimental miner's parallel lists get a parallel `mol_fraction` list in
+`Li_salt` and `solvent`. `status` is `ok` (every entry resolved), `partial`
+(fractions cover only the resolved entries; `unresolved` says why the rest are
+missing: no amount, no SMILES, unknown density), `unresolved` or
+`inconsistent`. Filter on it before comparing papers.
+
+Molecular weights come from SMILES (salts per formula unit). Pure-solvent
+densities come from `data/solvent_densities.csv`, then PubChem (cached in
+`data/density_cache.json`). A molarity also needs the electrolyte density: the
+paper's value when reported, otherwise the density of the solvent present in
+the largest volume. That approximation overstates the salt share of
+concentrated electrolytes; such results carry a warning, and when the salt
+alone would outweigh the solution the conversion falls back to "solution
+volume = solvent volume". The knowledge graph carries each fraction as
+`alime:molFraction` (unit `mol/mol`) and the status on the electrolyte.
+`python -m libs.unit` reports coverage over every `extracted_data.json`
+without modifying them; `libs/unit/molar.py` documents the method and every
+convention.
+
 ### OCR digitization (`--digitization-method ocr`, MatGD)
 
 ```json

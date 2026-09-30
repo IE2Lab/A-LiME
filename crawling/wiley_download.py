@@ -19,6 +19,10 @@ from wiley_tdm.download_result import DownloadStatus
 
 from pdfminer.high_level import extract_text
 
+from libs.reader.pdf_glyphs import (
+    clean_pdf_text, install_pdfminer_hook, pymupdf_char_maps, span_text,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -66,25 +70,296 @@ def wiley_pdf_download(api_key: str, doi: str, output_dir: str | Path) -> Path:
         )
 
 
+# ---------------------------------------------------------------------------
+# Figure and caption location
+#
+# A figure is found through its caption: the caption block ("Fig. 2 ...",
+# "Figure 2. ...") fixes the figure number, the page, and the column, and the
+# figure is the graphics (embedded images and vector drawings) stacked
+# directly above it -- or below it, for journals that caption on top. Pairing
+# by caption position rather than by page order is what keeps Figure N.png
+# and caption N together: a paper mentions "Fig. 2a" in the text long before
+# Fig. 2 appears, and a title-page figure is still a figure.
+# ---------------------------------------------------------------------------
+
+# Label, number, then: punctuation; the en/em space Springer sets after a
+# caption label; a capitalised caption or "(a)"; a lone panel letter ("Fig. 3
+# a Working ...", "Fig. 2 a, b are ..."); or nothing (the label stands in a
+# block of its own). "Fig. 2a shows" and "Fig. 2 shows" are in-text
+# references and do not match.
+_CAPTION_START_RE = re.compile(
+    r"^\s*(?i:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*(\d+)"
+    r"(?:\s*[.:|]|[\u2002\u2003]|\s+(?=[A-Z(])|\s+[a-z](?=[,)]|\s+[A-Z])|\s*$)"
+)
+_MIN_GRAPHIC_PT = 3.0        # a drawing smaller than this in both directions is noise
+_MIN_IMAGE_PT = (40.0, 25.0)  # badges, icons and logo strips are smaller
+_STACK_GAP_PT = 40.0         # figure parts / caption separated by at most this
+_BODY_TEXT_CHARS = 150       # a text block this long is prose, not a figure label
+_MIN_FIGURE_PT = 40.0        # a figure is at least this big in both directions
+# Where a caption's run-on blocks stop: the next labelled float.
+_FLOAT_LABEL_RE = re.compile(r"^\s*(?i:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?|Table|Scheme)\s*\d")
+
+
+def _block_text(block, char_maps):
+    lines = []
+    for line in block.get("lines", []):
+        lines.append("".join(span_text(span, char_maps) for span in line["spans"]))
+    return clean_pdf_text("\n".join(lines))
+
+
+def _block_font_size(block):
+    sizes = sorted(span["size"] for line in block.get("lines", []) for span in line["spans"]
+                   if span.get("text", "").strip())
+    return sizes[len(sizes) // 2] if sizes else 0.0
+
+
+def _page_text_blocks(page, char_maps):
+    blocks = []
+    for block in page.get_text("dict")["blocks"]:
+        if block.get("type") != 0:
+            continue
+        text = _block_text(block, char_maps)
+        if text.strip():
+            blocks.append({"rect": fitz.Rect(block["bbox"]), "text": text,
+                           "size": _block_font_size(block)})
+    return blocks
+
+
+def _h_overlap(a, b, fraction=0.3):
+    overlap = min(a.x1, b.x1) - max(a.x0, b.x0)
+    return overlap > 0 and overlap >= fraction * min(a.width, b.width)
+
+
+def _find_captions(page_num, blocks):
+    """The caption blocks among a page's text blocks, ``[{num, page, rect, text}]``.
+
+    A caption that runs on into further blocks (same column, same font size,
+    no gap) is joined back together.
+    """
+    captions = []
+    for i, block in enumerate(blocks):
+        match = _CAPTION_START_RE.match(block["text"])
+        if not match:
+            continue
+        rect, text = fitz.Rect(block["rect"]), block["text"]
+        for follower in blocks[i + 1:]:
+            gap = follower["rect"].y0 - rect.y1
+            # Body text set in the caption's font: a finished sentence
+            # followed by a new paragraph.
+            starts_paragraph = (re.search(r"[.!?]\s*$", text)
+                                and follower["text"][:1].isupper()
+                                and len(follower["text"]) >= _BODY_TEXT_CHARS)
+            if (starts_paragraph or _FLOAT_LABEL_RE.match(follower["text"])
+                    or not (-1.0 <= gap <= max(3.0, 0.8 * block["size"]))
+                    or not _h_overlap(rect, follower["rect"], 0.5)
+                    or abs(follower["size"] - block["size"]) > 0.6):
+                break
+            rect |= follower["rect"]
+            text += "\n" + follower["text"]
+        caption_text = re.sub(r"\s+", " ", text[match.end():]).strip(" .:|")
+        captions.append({"num": int(match.group(1)), "page": page_num,
+                         "rect": rect, "text": caption_text})
+    return captions
+
+
+def _page_graphics(page):
+    """Rectangles of the images and vector drawings on ``page``."""
+    graphics = []
+    for info in page.get_image_info(xrefs=True):
+        rect = fitz.Rect(info["bbox"]) & page.rect
+        if rect.width >= _MIN_IMAGE_PT[0] and rect.height >= _MIN_IMAGE_PT[1]:
+            graphics.append({"rect": rect, "px_per_pt": info["width"] / rect.width})
+    try:
+        # Plots can hold tens of thousands of paths; their clusters are what
+        # matter, and there are only a handful per page.
+        clusters = page.cluster_drawings()
+    except Exception:          # malformed content streams
+        clusters = []
+    for rect in clusters:
+        rect = fitz.Rect(rect) & page.rect
+        if rect.width < _MIN_GRAPHIC_PT and rect.height < _MIN_GRAPHIC_PT:
+            continue
+        if rect.height < _MIN_GRAPHIC_PT and rect.width > 0.6 * page.rect.width:
+            continue           # header/footer rule across the page
+        graphics.append({"rect": rect, "px_per_pt": 0.0})
+    return graphics
+
+
+def _gap(a, b):
+    """Empty space between two rectangles along the wider axis (0 if they touch)."""
+    return max(0.0, b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 - b.y1)
+
+
+def _figure_region(caption, graphics, text_blocks, other_captions, page_rect):
+    """The page region of the figure ``caption`` describes, and a render dpi.
+
+    The figure is the graphics clustered against the caption: above it,
+    else below it, else beside it (Springer sets captions in the margin
+    next to the figure). A graphic's bounding box may overlap the caption
+    block a little. Clustering stops at prose or at another caption, so two
+    figures sharing a page stay apart. Returns ``(None, None)`` when nothing
+    figure-sized touches the caption.
+    """
+    cap = caption["rect"]
+    barriers = [b["rect"] for b in text_blocks
+                if len(b["text"]) >= _BODY_TEXT_CHARS and not b["rect"].intersects(cap)]
+    barriers += [c["rect"] for c in other_captions]
+    # A side caption's figure ends where the next caption in its column starts.
+    next_below = min((c["rect"].y0 for c in other_captions
+                      if c["rect"].y0 > cap.y0 and _h_overlap(c["rect"], cap)), default=float("inf"))
+
+    def separated(r, region):
+        """True when prose or another caption lies in the gap between the two."""
+        if r.y1 <= region.y0 or r.y0 >= region.y1:
+            x0, x1 = max(r.x0, region.x0), min(r.x1, region.x1)
+            if x0 >= x1:
+                x0, x1 = min(r.x0, region.x0), max(r.x1, region.x1)
+            y0, y1 = (r.y1, region.y0) if r.y1 <= region.y0 else (region.y1, r.y0)
+        elif r.x1 <= region.x0 or r.x0 >= region.x1:
+            y0, y1 = max(r.y0, region.y0), min(r.y1, region.y1)
+            x0, x1 = (r.x1, region.x0) if r.x1 <= region.x0 else (region.x1, r.x0)
+        else:
+            return False
+        band = fitz.Rect(x0, y0, x1, y1)
+        return any(b.intersects(band) for b in barriers)
+
+    def mid_y(r):
+        return (r.y0 + r.y1) / 2
+
+    sides = {
+        "above": lambda r: _h_overlap(r, cap) and r.y0 < cap.y0 and mid_y(r) < cap.y0,
+        "below": lambda r: _h_overlap(r, cap) and r.y1 > cap.y1 and mid_y(r) > cap.y1,
+        "left": lambda r: r.x1 <= cap.x0 + 2 and r.y1 > cap.y0 - _STACK_GAP_PT and r.y0 < next_below,
+        "right": lambda r: r.x0 >= cap.x1 - 2 and r.y1 > cap.y0 - _STACK_GAP_PT and r.y0 < next_below,
+    }
+    centre = fitz.Point((cap.x0 + cap.x1) / 2, (cap.y0 + cap.y1) / 2)
+    framed = []
+    page_area = page_rect.get_area()
+    for g in graphics:
+        r = g["rect"]
+        if not r.contains(centre):
+            framed.append(g)
+        elif r.get_area() < 0.6 * page_area:
+            # A panel drawn behind both figure and caption (Frontiers), or a
+            # caption printed over the image's edge: keep the figure-sized
+            # part on either side of the caption.
+            for part in (fitz.Rect(r.x0, r.y0, r.x1, cap.y0), fitz.Rect(r.x0, cap.y1, r.x1, r.y1)):
+                if part.height >= _MIN_FIGURE_PT:
+                    framed.append({**g, "rect": part})
+        # else: a page frame, not part of any one figure
+
+    def clear_between(r):
+        """True when no real text (a watermark is fine) lies between ``r`` and the caption."""
+        y0, y1 = (r.y1, cap.y0) if r.y1 <= cap.y0 else (cap.y1, r.y0)
+        band = fitz.Rect(max(r.x0, cap.x0), y0, min(r.x1, cap.x1), y1)
+        return not any(len(b["text"].strip()) >= 40 and b["rect"].intersects(band)
+                       for b in text_blocks)
+
+    for side, on_side in sides.items():
+        pool = [g for g in framed if on_side(g["rect"])]
+        members, region = [], None
+        grew = True
+        while grew:
+            grew = False
+            for g in pool:
+                if g in members:
+                    continue
+                anchor = region if region is not None else cap
+                # A caption in the page margin can sit well away from its
+                # figure; a narrow caption is what marks that layout.
+                limit = _STACK_GAP_PT
+                if region is None and side in ("left", "right") and cap.width < 0.3 * page_rect.width:
+                    limit = page_rect.width
+                elif region is None and side in ("above", "below") and clear_between(g["rect"]):
+                    limit = page_rect.height / 3
+                if _gap(g["rect"], anchor) <= limit and not separated(g["rect"], anchor):
+                    members.append(g)
+                    region = fitz.Rect(g["rect"]) if region is None else region | g["rect"]
+                    grew = True
+        # A section rule stacked against the figure is not part of it.
+        solid = [g for g in members if g["rect"].height >= _MIN_GRAPHIC_PT]
+        if solid:
+            top = min(g["rect"].y0 for g in solid)
+            bottom = max(g["rect"].y1 for g in solid)
+            members = [g for g in members if g in solid or top <= g["rect"].y0 <= bottom]
+        if not members:
+            continue
+        region = fitz.Rect(members[0]["rect"])
+        for g in members[1:]:
+            region |= g["rect"]
+        if region.width < _MIN_FIGURE_PT or region.height < _MIN_FIGURE_PT:
+            continue           # a rule, a logo strip or a footer, not a figure
+        # Axis labels and legends set as text sit on or just outside the
+        # graphics' bounding box.
+        for block in text_blocks:
+            r = block["rect"]
+            if (len(block["text"]) < _BODY_TEXT_CHARS and not r.intersects(cap)
+                    and r.intersects(region + (-8, -8, 8, 8))):
+                region |= r
+        if side == "above":
+            region.y1 = min(region.y1, cap.y0)
+        elif side == "below":
+            region.y0 = max(region.y0, cap.y1)
+        elif side == "right":
+            region.x0 = max(region.x0, cap.x1)
+        else:
+            region.x1 = min(region.x1, cap.x0)
+        dpi = max((g["px_per_pt"] * 72 for g in members), default=0.0)
+        return region, int(min(600, max(200, dpi or 300)))
+    return None, None
+
+
+def locate_figures(pdf_path: str | Path) -> list[dict]:
+    """Captions of ``pdf_path`` with the page region of each figure.
+
+    Returns ``[{num, page, rect, text, region, dpi}]`` sorted by figure
+    number, one entry per number; ``region`` is ``None`` when no graphics
+    were found next to the caption.
+    """
+    doc = fitz.open(str(pdf_path))
+    try:
+        char_maps = pymupdf_char_maps(doc)
+        located = {}
+        for page_num, page in enumerate(doc):
+            text_blocks = _page_text_blocks(page, char_maps)
+            page_captions = _find_captions(page_num, text_blocks)
+            if not page_captions:
+                continue
+            graphics = _page_graphics(page)
+            for caption in page_captions:
+                others = [c for c in page_captions if c is not caption]
+                region, dpi = _figure_region(caption, graphics, text_blocks, others, page.rect)
+                entry = {**caption, "region": region, "dpi": dpi}
+                previous = located.get(caption["num"])
+                # The same number can head more than one block (a caption
+                # and an in-text reference that happens to look like one);
+                # keep the one with a figure next to it, else the first.
+                if previous is None or (previous["region"] is None and region is not None):
+                    located[caption["num"]] = entry
+        return [located[num] for num in sorted(located)]
+    finally:
+        doc.close()
+
+
 def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> list[Path]:
     """
-    Extract embedded images from a PDF file using PyMuPDF (fitz).
+    Save each captioned figure of a PDF as ``Figure<N>.png``.
 
-    Uses PyMuPDF's ``page.get_images()`` to retrieve actual figure images
-    rather than pdfminer's raw bitmap streams (which incorrectly extracts
-    icons, logos, and decorative elements).
+    ``N`` is the number in the figure's own caption, and the image is the
+    page region holding the graphics next to that caption, rendered at the
+    resolution of the embedded images (so multi-part figures, vector plots
+    and text overlays come out whole). Images with no caption -- journal
+    logos, badges, graphical abstracts -- are never saved, on any page.
 
-    Images are filtered by:
-    - Minimum dimensions (width ≥ 200px AND height ≥ 200px)
-    - Aspect ratio between 0.2 and 5.0 (rejects extreme aspect ratios)
-    - Minimum byte size (≥ 5000 bytes raw data) to reject tiny icons
+    When the PDF yields no captions at all, embedded images are saved in
+    page order instead (:func:`_extract_uncaptioned_images`).
 
     Parameters
     ----------
     pdf_path : str or Path
         Path to the source PDF.
     output_dir : str or Path
-        Directory where extracted images are saved (as ``Figure1.png``, etc.).
+        Directory where extracted images are saved.
 
     Returns
     -------
@@ -95,139 +370,26 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    candidate_images = []
-    seen_xrefs = set()
+    figures = locate_figures(pdf_path)
+    if not figures:
+        return _extract_uncaptioned_images(pdf_path, output_dir)
 
+    extracted = []
     doc = fitz.open(str(pdf_path))
     try:
-        for page_num in range(len(doc)):
-            # Skip images on the title/cover page (page 0).
-            if page_num == 0:
-                logger.info("Skipping page 1 (title page) for image extraction.")
+        for figure in figures:
+            if figure["region"] is None:
+                logger.warning("Figure %d: caption found on page %d but no graphics next to it.",
+                               figure["num"], figure["page"] + 1)
                 continue
-
-            page = doc[page_num]
-            image_list = page.get_images(full=True)
-
-            for img_info in image_list:
-                xref = img_info[0]
-
-                # Skip duplicate appearances of the same embedded image
-                if xref in seen_xrefs:
-                    continue
-                seen_xrefs.add(xref)
-
-                try:
-                    base_image = doc.extract_image(xref)
-                    if base_image is None:
-                        continue
-
-                    image_bytes = base_image["image"]
-                    if len(image_bytes) < 5000:
-                        # Skip very small images (icons, decoration)
-                        continue
-
-                    img = Image.open(io.BytesIO(image_bytes))
-                    width, height = img.size
-
-                    # --- Size filter ---
-                    if width < 200 or height < 200:
-                        continue
-
-                    # --- Aspect ratio filter ---
-                    aspect = width / height
-                    if aspect < 0.2 or aspect > 5.0:
-                        # Extreme aspect ratios are typically banners, bars, rules
-                        continue
-
-                    # --- Colour-uniformity check ---
-                    try:
-                        small = img.convert("RGB").resize((64, 64))
-                        colors = small.getcolors(maxcolors=256)
-                        if colors is not None and len(colors) <= 16:
-                            # Very few distinct colours → likely an icon / logo
-                            continue
-                    except Exception:
-                        pass  # If colour check fails, keep the image
-
-                    candidate_images.append({
-                        'page': page_num,
-                        'xref': xref,
-                        'width': width,
-                        'height': height,
-                        'img': img
-                    })
-                except Exception as e:
-                    logger.warning(
-                        "Failed to extract image xref=%d from page %d: %s",
-                        xref, page_num + 1, e,
-                    )
-                    continue
-
-        # Extract captions page-by-page to match page numbers
-        caption_pattern = re.compile(r'\b(?:Figure|Fig\.?)\s*(\d+)[.:\s\u200b-\u200d\ufeff]', re.IGNORECASE)
-        captions = []
-        seen_figs = set()
-        for page_num in range(len(doc)):
-            text = doc[page_num].get_text()
-            text_clean = re.sub(r'\s+', ' ', text)
-            matches = caption_pattern.findall(text_clean)
-            for m in matches:
-                try:
-                    fig_num = int(m)
-                    if fig_num not in seen_figs:
-                        seen_figs.add(fig_num)
-                        captions.append((page_num, fig_num))
-                except ValueError:
-                    pass
-
-        extracted = []
-        # If we successfully parsed figure captions and candidate images, use the closest page matching logic
-        if captions and candidate_images:
-            images_by_page = {}
-            for img in candidate_images:
-                images_by_page.setdefault(img['page'], []).append(img)
-
-            fig_to_image = {}
-            for cap_page, fig_num in sorted(captions):
-                available_pages = [p for p, imgs in images_by_page.items() if imgs]
-                if not available_pages:
-                    break
-                # Find closest image page
-                closest_page = min(
-                    available_pages,
-                    key=lambda p: (abs(p - cap_page), 0 if p == cap_page else (1 if p < cap_page else 2))
-                )
-                
-                # Heuristic: if the closest available image is more than 2 pages away, 
-                # it's probably not the right image (e.g. the actual image wasn't extracted).
-                if abs(closest_page - cap_page) > 2:
-                    continue
-                
-                # If there are multiple images on the closest page, map them in order of appearance
-                # and remove them from availability to prevent duplication.
-                matched_img = images_by_page[closest_page].pop(0)
-                fig_to_image[fig_num] = matched_img
-
-            for fig_num, matched_img in sorted(fig_to_image.items()):
-                out_path = output_dir / f"Figure{fig_num}.png"
-                matched_img['img'].convert("RGBA").save(out_path, "PNG")
-                extracted.append(out_path)
-                logger.info(
-                    "Extracted figure → %s (%dx%d, from page %d, matched via caption page %d)",
-                    out_path.name, matched_img['width'], matched_img['height'], matched_img['page'] + 1,
-                    [c[0] for c in captions if c[1] == fig_num][0] + 1
-                )
-        else:
-            # Fallback to sequential naming
-            for idx, c_img in enumerate(candidate_images):
-                out_path = output_dir / f"Figure{idx + 1}.png"
-                c_img['img'].convert("RGBA").save(out_path, "PNG")
-                extracted.append(out_path)
-                logger.info(
-                    "Extracted fallback figure → %s (%dx%d, page %d)",
-                    out_path.name, c_img['width'], c_img['height'], c_img['page'] + 1,
-                )
+            out_path = output_dir / f"Figure{figure['num']}.png"
+            pixmap = doc[figure["page"]].get_pixmap(clip=figure["region"], dpi=figure["dpi"],
+                                                    alpha=False)
+            pixmap.save(str(out_path))
+            extracted.append(out_path)
+            logger.info("Extracted figure -> %s (%dx%d px, page %d, %d dpi)",
+                        out_path.name, pixmap.width, pixmap.height,
+                        figure["page"] + 1, figure["dpi"])
     finally:
         doc.close()
 
@@ -235,24 +397,80 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
     return extracted
 
 
+def _extract_uncaptioned_images(pdf_path: Path, output_dir: Path) -> list[Path]:
+    """Fallback for PDFs without detectable captions: embedded images in order.
+
+    With no caption to anchor on, the title page is skipped and small,
+    extreme-aspect or few-colour images (logos, rules, icons) are rejected.
+    """
+    extracted = []
+    seen_xrefs = set()
+    doc = fitz.open(str(pdf_path))
+    try:
+        for page_num in range(1, len(doc)):
+            for img_info in doc[page_num].get_images(full=True):
+                xref = img_info[0]
+                if xref in seen_xrefs:
+                    continue
+                seen_xrefs.add(xref)
+                try:
+                    base_image = doc.extract_image(xref)
+                    if not base_image or len(base_image["image"]) < 5000:
+                        continue
+                    img = Image.open(io.BytesIO(base_image["image"]))
+                    width, height = img.size
+                    if width < 200 or height < 200 or not 0.2 <= width / height <= 5.0:
+                        continue
+                    try:
+                        colors = img.convert("RGB").resize((64, 64)).getcolors(maxcolors=256)
+                        if colors is not None and len(colors) <= 16:
+                            continue
+                    except Exception:
+                        pass
+                except Exception as e:
+                    logger.warning("Failed to extract image xref=%d from page %d: %s",
+                                   xref, page_num + 1, e)
+                    continue
+                out_path = output_dir / f"Figure{len(extracted) + 1}.png"
+                img.convert("RGBA").save(out_path, "PNG")
+                extracted.append(out_path)
+                logger.info("Extracted fallback figure -> %s (%dx%d, page %d)",
+                            out_path.name, width, height, page_num + 1)
+    finally:
+        doc.close()
+    return extracted
+
+
 def extract_captions_from_pdf(pdf_path: str | Path) -> list[dict]:
     """
-    Extract figure captions from PDF text using heuristic regex matching.
+    Extract figure captions from a PDF.
 
-    Looks for patterns like ``Figure 1.``, ``Fig. 2:``, ``FIGURE 3`` followed
-    by caption text.
-
-    Parameters
-    ----------
-    pdf_path : str or Path
-        Path to the PDF file.
+    Captions are read from their own text blocks (see :func:`locate_figures`),
+    which keeps panel labels such as "(a)" that plain text extraction can
+    drop when a caption shares lines with a figure. Falls back to regex
+    matching over the plain text when no caption block is found.
 
     Returns
     -------
     list[dict]
         List of ``{'label': 'Figure 1', 'caption': '...'}`` dicts.
     """
-    text = extract_text(str(pdf_path))
+    try:
+        figures = locate_figures(pdf_path)
+    except Exception as e:
+        logger.warning("Caption block detection failed for %s: %s", pdf_path, e)
+        figures = []
+    if figures:
+        captions = [{"label": f"Figure {f['num']}", "caption": f["text"][:2000]} for f in figures]
+        logger.info("Extracted %d caption(s) from %s", len(captions), pdf_path)
+        return captions
+    return _captions_from_plain_text(pdf_path)
+
+
+def _captions_from_plain_text(pdf_path: str | Path) -> list[dict]:
+    """Regex caption extraction over the whole text (pdfminer)."""
+    install_pdfminer_hook()
+    text = clean_pdf_text(extract_text(str(pdf_path)))
 
     # Pattern: "Figure N" or "Fig. N" followed by caption text until the next
     # figure label, a double newline, or end of text.

@@ -1,4 +1,4 @@
-abbr,name,category,smiles
+abbr,name,category,smiles,density,ref_density
 FCE1,yettobenamed,solvent,CC1(C)OCC(CC(F)(F)F)CO1
 CE1,2-Methoxytetrahydrofuran,solvent,COC1CCCO1
 LE1,2-Methoxypropane,solvent,COC(C)C
@@ -680,7 +680,9 @@ PF6,hexafluorophosphate,anion,F[P-](F)(F)(F)(F)F
 AsF6,hexafluoroarsenate,anion,F[As-](F)(F)(F)(F)F
 ClO4,perchlorate,anion,[O-][Cl+3]([O-])([O-])[O-]
 FSI,bis(fluorosulfonyl)imide,anion,O=S(=O)(F)[N-]S(=O)(=O)F
+FSA,bis(fluorosulfonyl)amide,anion,O=S(=O)(F)[N-]S(=O)(=O)F
 TFSI,bis(trifluoromethylsulfonyl)imide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
+TFSA,bis(trifluoromethylsulfonyl)amide,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F
 DFOB,"2,2-difluoro-1,3-dioxa-2-boranuidacyclopentane-4,5-dione",anion,O=C1O[B-](F)(F)OC1=O
 BOB,bis(oxalato)borate,anion,O=C1O[B-]2(OC1=O)OC(=O)C(=O)O2
 OTf,trifluoromethanesulfonate,anion,O=S(=O)([O-])C(F)(F)F

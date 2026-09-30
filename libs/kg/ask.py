@@ -59,6 +59,10 @@ def schema_summary() -> str:
                  "Performance numbers live on DataSeries linked by ?series alime:testedCell ?cell. "
                  "Chemicals and materials are matched by rdfs:label. Quantities are nodes: "
                  "?q alime:value ?v ; alime:unitLabel ?u (or alime:minValue/alime:maxValue for a range). "
+                 "An electrolyte component's alime:amount is as reported (M, v:v, wt%, ...); its "
+                 "alime:molFraction is the same amount as a mole fraction (unitLabel mol/mol), comparable "
+                 "across papers; the electrolyte's alime:molarCompositionStatus says whether it is complete (ok) "
+                 "or covers only some components (partial). "
                  "Series metrics (retention, initialValue, finalValue, cycleCount, meanValue) are on the DataSeries. "
                  "Do not use owl or shapes terms; the prefixes above are already declared.")
     return "\n".join(lines)

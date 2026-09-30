@@ -21,7 +21,7 @@ Three schema generations are on disk and all are read:
 * no ``schema_version`` (legacy) - only ``metadata.electrolyte_details`` and
   ``axes``; contributes solvents/salts/additives and an inferred FoM, but
   no chemistry or electrodes.
-"""
+""" 
 
 from __future__ import annotations
 

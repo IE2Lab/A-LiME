@@ -7,6 +7,10 @@ import regex
 
 from .reader_meta import Reader
 from .error import ReaderError
+from .pdf_glyphs import install_pdfminer_hook
+
+# RSC/Elsevier symbol fonts otherwise come out as "(cid:3)" and stray letters.
+install_pdfminer_hook()
 
 
 class CDEPdfReader(Reader):

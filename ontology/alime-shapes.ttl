@@ -55,7 +55,8 @@ shp:ElectrolyteComponentShape a sh:NodeShape ;
     sh:targetClass alime:ElectrolyteComponent ;
     sh:property [ sh:path alime:chemical ; sh:minCount 1 ; sh:maxCount 1 ; sh:class alime:Chemical ;
                   sh:message "A solvent/salt/additive entry must point at a chemical." ] ;
-    sh:property [ sh:path alime:amount ; sh:maxCount 1 ; sh:class alime:Quantity ] .
+    sh:property [ sh:path alime:amount ; sh:maxCount 1 ; sh:class alime:Quantity ] ;
+    sh:property [ sh:path alime:molFraction ; sh:maxCount 1 ; sh:class alime:Quantity ] .
 
 shp:SaltShape a sh:NodeShape ;
     sh:targetClass alime:Salt ;
