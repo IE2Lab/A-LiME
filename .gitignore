@@ -67,3 +67,7 @@ ontology/external/
 
 # Source-Data benchmark downloads (figures + publisher workbooks)
 benchmarks/source_data/data/*
+
+# Supplementary attachment payloads, manifests and acquisition locks.
+data/supplementary/
+tests/fixtures/*

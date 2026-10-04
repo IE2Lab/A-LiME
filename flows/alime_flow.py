@@ -255,7 +255,9 @@ def extract_paper_task(paper: dict, run_id: int | None,
                        build_kg: bool = True,
                        kg_points: bool = False,
                        sources: tuple[str, ...] = ("figures",),
-                       table_method: str = "auto") -> dict:
+                       table_method: str = "auto",
+                       supplementary: str = "off",
+                       supplementary_options: dict | None = None) -> dict:
     """Download and extract a single paper, recording the outcome.
 
     Retries cover transient publisher/LLM API failures. Routing decisions that
@@ -272,10 +274,12 @@ def extract_paper_task(paper: dict, run_id: int | None,
 
     if decision["action"] == "skip":
         logger.info("Skipping %s: %s", doi, decision["reason"])
+        outcome = extract_one(paper, api_keys, decision=decision, supplementary=supplementary,
+                              supplementary_options=supplementary_options)
         if decision["record"]:
             store.record_attempt(doi, decision["status"], provider=provider,
                                  title=title, run_id=run_id)
-        return {"doi": doi, "provider": provider, "status": decision["status"]}
+        return outcome
 
     logger.info("Extracting %s (%s)", doi, provider)
 
@@ -299,6 +303,7 @@ def extract_paper_task(paper: dict, run_id: int | None,
             decision=decision,
             build_kg=build_kg,
             kg_points=kg_points,
+            supplementary=supplementary, supplementary_options=supplementary_options,
         )
 
     store.record_attempt(
@@ -380,7 +385,9 @@ def alime_flow(only_oa: bool = True,
                max_attempts: int = 3,
                report_with_llm: bool = True,
                build_kg: bool = True,
-               kg_points: bool = False) -> dict:
+               kg_points: bool = False,
+               supplementary: str = "off",
+               supplementary_options: dict | None = None) -> dict:
     """
     One periodic pass: search → skip known DOIs → extract new ones → report.
 
@@ -469,16 +476,23 @@ def alime_flow(only_oa: bool = True,
             kg_points=kg_points,
             sources=sources,
             table_method=table_method,
+            supplementary=supplementary, supplementary_options=supplementary_options,
         ))
         for paper in new_papers
     ]
 
     outcomes = []
+    supplementary_results = {}
     for paper, future in futures:
         doi = paper["doi"].strip()
         try:
-            outcomes.append(future.result())
+            outcome = future.result()
+            outcomes.append(outcome)
+            if "supplementary" in outcome:
+                supplementary_results[doi] = outcome["supplementary"]
         except Exception as e:
+            if hasattr(e, "supplementary"):
+                supplementary_results[doi] = e.supplementary
             # Retries are exhausted, so this counts as one failed attempt for
             # this paper in this run — recorded here rather than in the task so
             # a within-run retry does not consume the cross-run budget.
@@ -489,7 +503,7 @@ def alime_flow(only_oa: bool = True,
                 report_issue(
                     "extraction_failed",
                     f"Extraction failed for {doi} after all retries: {e}",
-                    details={"error": str(e)},
+                    details={"error": str(e), **({"supplementary": e.supplementary} if hasattr(e, "supplementary") else {})},
                 )
 
     by_status = Counter(o.get("status") or "unknown" for o in outcomes)
@@ -533,6 +547,7 @@ def alime_flow(only_oa: bool = True,
         "failed": failed,
         "by_status": dict(by_status),
         "knowledge_graph": kg_summary,
+        **({"supplementary": supplementary_results} if supplementary != "off" else {}),
     }
     logger.info("Run %s summary: %s", run_id, summary)
     return summary
@@ -548,6 +563,8 @@ def _parse_args(argv=None):
         description=__doc__.split("\n")[0],
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    from libs.supplementary.__main__ import add_arguments
+    add_arguments(parser)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true",
                       help="Run the flow immediately and exit (default).")
@@ -654,6 +671,7 @@ def _parse_args(argv=None):
 
 def _flow_options(args) -> dict:
     """Flow parameters from parsed command-line arguments."""
+    from libs.supplementary.__main__ import options_from
     return dict(
         only_oa=not args.include_closed,
         use_vlm_filter=args.use_vlm_filter,
@@ -669,6 +687,8 @@ def _flow_options(args) -> dict:
         report_with_llm=not args.no_report_llm,
         build_kg=not args.no_knowledge_graph,
         kg_points=args.kg_points,
+        **({"supplementary": args.supplementary, "supplementary_options": options_from(args)}
+           if args.supplementary != "off" else {}),
     )
 
 

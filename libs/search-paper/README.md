@@ -1,5 +1,12 @@
 # Academic Paper Fetcher
 
+Optional supplementary-material collection is available through the end-to-end
+pipeline and the standalone `python -m libs.supplementary` command. It supports
+Nature attachment discovery, validated downloads, manifests and independent
+backfill. See [Supplementary-material collection](../../docs/supplementary_materials.md)
+for commands, policies and current coverage. It is off by default and does not
+yet extract scientific measurements from the supplementary files.
+
 A Python script to extract academic papers from specific journals for given research topics using either the Crossref or OpenAlex API.
 
 ## 📋 Overview

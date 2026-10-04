@@ -46,6 +46,13 @@ LIQUID_ELECTROLYTE_QUERY = (
 )
 
 CONFIG = {
+    # Opt-in attachment collection. Raw files are not automatically mined.
+    # Standalone backfill: python -m libs.supplementary --csv <search CSV>
+    "supplementary": {
+        "mode": "off",  # off / discover / download
+        "root": "data/supplementary",  # relative to the pipeline working directory
+        "policy": {},  # overrides for libs.supplementary.Policy
+    },
     # =====================
     # SEARCH SETTINGS
     # =====================

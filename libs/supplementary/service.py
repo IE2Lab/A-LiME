@@ -1,0 +1,233 @@
+"""Independent acquisition with resumable, per-paper state."""
+
+from datetime import datetime, timezone, timedelta
+import hashlib
+import json
+import logging
+from pathlib import Path
+import re
+import uuid
+from urllib.parse import urlsplit
+
+from .adapters import parse_html, VERSION
+from .download import Transport
+from .manifest import locked, paper_directory, reusable, save
+from .models import AcquisitionError, Policy, SCHEMA_VERSION, MODES, normalize_doi, now
+from .resolve import article_pages, locations_from
+
+logger = logging.getLogger(__name__)
+
+
+def _due(timestamp):
+    return not timestamp or datetime.fromisoformat(timestamp) <= datetime.now(timezone.utc)
+
+
+def _merge_candidate(manifest, candidate, location):
+    # MOESM filenames are publisher asset identifiers; preserve identity if
+    # the CDN host/query changes. Generic URLs require an exact alias match.
+    path = urlsplit(candidate["url"]).path
+    publisher_id = path.rsplit("/", 1)[-1] if "moesm" in path.lower() and candidate["evidence"]["adapter"] == "nature" else None
+    asset = next((a for a in manifest["assets"] if candidate["url"] in a["urls"] or
+                  (publisher_id and a.get("publisher_id") == publisher_id and a.get("version") == location.get("version"))), None)
+    if asset is None:
+        asset = {"id": uuid.uuid4().hex[:16], "publisher_id": publisher_id, "urls": [],
+                 "labels": [], "evidence": [], "attempts": [], "status": "discovered",
+                 "parent_doi": manifest["doi"], "version": location.get("version"),
+                 "license": candidate.get("license"), "license_source": candidate.get("license_source"),
+                 "role": candidate["role"], "format_hint": candidate["format_hint"]}
+        manifest["assets"].append(asset)
+    for field, value in (("urls", candidate["url"]), ("labels", candidate["label"]), ("evidence", candidate["evidence"])):
+        if value not in asset[field]:
+            asset[field].append(value)
+    asset["current_url"] = candidate["url"]
+    if asset["role"] == "other_attachment" or candidate["role"] == "editorial_material":
+        asset["role"] = candidate["role"]
+    asset["last_seen"] = now()
+    return asset
+
+
+def _discover(manifest, transport, doi, paper, policy):
+    queue = [(loc["landing_page_url"], loc, 0, False) for loc in article_pages(doi, paper)]
+    seen, observations = set(), []
+    found, inspected, truncated = 0, False, False
+    while queue and len(observations) < policy.max_pages:
+        url, location, depth, inherited = queue.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        entry = {"url": url, "at": now(), "depth": depth, "version": location.get("version")}
+        try:
+            body, meta = transport.read(url)
+            entry.update(meta)
+            final = meta["final_url"]
+            # Avoid parsing a duplicate publisher page reached via the DOI.
+            if final in seen and final != url:
+                entry["status"] = "duplicate_page"
+                observations.append(entry)
+                continue
+            seen.add(final)
+            text = body.decode("utf-8", errors="replace")
+            entry["sha256"] = hashlib.sha256(body).hexdigest()
+            if re.search(r"<title[^>]*>[^<]*(?:access denied|just a moment|captcha|robot check)", text, re.I):
+                raise AcquisitionError("blocked", "Publisher challenge page")
+            parsed = parse_html(doi, final, text, inherited_identity=inherited)
+            entry.update(status=parsed["status"], adapter=parsed["adapter"], adapter_version=VERSION)
+            if parsed["status"] == "complete":
+                inspected = True
+                if parsed["assets"] and depth == 0:
+                    # Repositories are fallbacks, not a mandatory second copy.
+                    queue = [item for item in queue if item[2] > 0]
+            for candidate in parsed["assets"]:
+                if len(manifest["assets"]) >= policy.max_assets and not any(candidate["url"] in a["urls"] for a in manifest["assets"]):
+                    truncated = True
+                    continue
+                _merge_candidate(manifest, candidate, location)
+                found += 1
+            for page in parsed["pages"]:
+                # Trust inherited identity only for same-host explicit indexes.
+                # External repositories must identify the parent DOI themselves.
+                if depth < policy.max_depth:
+                    same_host = urlsplit(page["url"]).hostname == urlsplit(final).hostname
+                    queue.append((page["url"], location, depth + 1, same_host))
+                else:
+                    truncated = True
+        except AcquisitionError as exc:
+            entry.update(status=exc.status, error=str(exc), retryable=exc.retryable, retry_after=exc.retry_after)
+        observations.append(entry)
+    truncated = truncated or any(url not in seen for url, *_ in queue)
+    incomplete = any(e["status"] not in {"complete", "duplicate_page"} for e in observations)
+    if found or inspected:
+        status = "partial" if truncated or incomplete else "complete" if found else "none_found"
+    elif any(e["status"] == "blocked" for e in observations):
+        status = "blocked"
+    else:
+        status = "unsupported_layout" if observations and all(e["status"] in {"unsupported_layout", "identity_unverified", "duplicate_page"} for e in observations) else "failed"
+    previous = manifest.get("discovery")
+    if previous:
+        manifest.setdefault("discovery_history", []).append(previous)
+    interval = policy.refresh_days * 86400 if status in {"complete", "none_found", "unsupported_layout"} else 3600
+    interval = max(interval, max((e.get("retry_after", 0) for e in observations), default=0))
+    manifest["discovery"] = {"status": status, "at": now(), "pages": observations,
+                             "truncated": truncated, "next_attempt_at": (datetime.now(timezone.utc) + timedelta(seconds=interval)).isoformat()}
+
+
+def summarize(manifest, path):
+    assets = manifest["assets"]
+    counts = {name: sum(a["status"] == name for a in assets) for name in
+              ("downloaded", "discovered", "skipped_policy", "too_large", "blocked", "failed", "invalid_content", "not_found")}
+    return {"doi": manifest["doi"], "manifest_path": str(path),
+            "discovery_status": manifest.get("discovery", {}).get("status", "not_attempted"),
+            "total": len(assets), "eligible": sum(a.get("eligible", False) for a in assets),
+            "refresh_failed": sum(bool(a.get("refresh_failed")) for a in assets),
+            "counts": counts, "bytes": sum(a.get("bytes", 0) for a in assets if a["status"] == "downloaded")}
+
+
+def collect(paper, *, mode="download", root="data/supplementary", policy=None,
+            refresh_discovery=False, retry_failed=False, refresh_downloads=False, transport=None):
+    """Collect one paper, independently of main-paper or database status.
+
+    A supplied transport implements read/download/close and is useful for offline
+    tests. Existing valid assets are reused unless refresh_downloads is requested.
+    """
+    if mode not in MODES:
+        raise ValueError(f"Unknown supplementary mode: {mode}")
+    if mode == "off":
+        return None
+    paper = {"doi": paper} if isinstance(paper, str) else dict(paper)
+    doi = normalize_doi(paper["doi"])
+    policy = policy if isinstance(policy, Policy) else Policy(**(policy or {}))
+    directory = paper_directory(root, doi)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "manifest.json"
+    own_transport = transport is None
+    transport = transport or Transport(policy, root)
+    try:
+        with locked(directory / ".lock"):
+            if path.exists():
+                manifest = json.loads(path.read_text())
+                if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("doi") != doi:
+                    raise ValueError("Incompatible supplementary manifest")
+            else:
+                manifest = {"schema_version": SCHEMA_VERSION, "doi": doi, "assets": [], "created_at": now()}
+            manifest.update(title=paper.get("title") or manifest.get("title"), policy=policy.to_dict(), mode=mode)
+            if paper.get("article_locations"):
+                manifest["article_locations"] = locations_from(paper)
+            paper.setdefault("article_locations", manifest.get("article_locations", []))
+            if refresh_discovery or "discovery" not in manifest or _due(manifest["discovery"].get("next_attempt_at")):
+                _discover(manifest, transport, doi, paper, policy)
+            save(path, manifest)
+            # Include retained revisions and orphaned complete files after a
+            # crash; a per-paper budget must not reset on every invocation.
+            used = sum(p.stat().st_size for p in (directory / "assets").glob("*")
+                       if p.is_file() and not p.name.endswith(".part"))
+            for asset in manifest["assets"]:
+                asset["eligible"] = asset["role"] in policy.roles and (not asset.get("format_hint") or asset["format_hint"] in policy.formats)
+                if not asset["eligible"]:
+                    if asset["status"] != "downloaded":
+                        asset.update(status="skipped_policy", reason="Role or format excluded")
+                    continue
+                if mode != "download":
+                    continue
+                valid = reusable(directory, asset)
+                if valid and not refresh_downloads:
+                    asset["status"] = "downloaded"
+                    continue
+                if not retry_failed and not refresh_downloads:
+                    if asset["status"] in {"blocked", "not_found", "invalid_content", "too_large"}:
+                        continue
+                    if asset["status"] == "failed" and not _due(asset.get("next_attempt_at")):
+                        continue
+                limit = min(policy.max_asset_bytes, policy.max_paper_bytes - used)
+                attempt = {"at": now(), "url": asset["current_url"], "transfers": []}
+                old = {k: asset[k] for k in ("path", "sha256", "bytes", "format") if k in asset}
+                try:
+                    if limit <= 0:
+                        raise AcquisitionError("too_large", "Paper byte budget exhausted")
+                    result = transport.download(asset["current_url"], directory / "assets", asset["id"], limit, attempt["transfers"])
+                    if old and old.get("sha256") != result["sha256"]:
+                        asset.setdefault("revisions", []).append({**old, "superseded_at": now()})
+                    asset.update(result, status="downloaded", downloaded_at=now(), retryable=False,
+                                 next_attempt_at=None, refresh_failed=False)
+                    attempt["status"] = "downloaded"
+                    used += result["bytes"]
+                    duplicate = next(a for a in manifest["assets"] if a.get("sha256") == result["sha256"])
+                    if duplicate["id"] != asset["id"]:
+                        asset["duplicate_of"] = duplicate["id"]
+                    else:
+                        asset.pop("duplicate_of", None)
+                except AcquisitionError as exc:
+                    attempt.update(status=exc.status, error=str(exc), http_status=exc.http_status)
+                    asset.update(status="downloaded" if valid else exc.status, retryable=exc.retryable,
+                                 next_attempt_at=(datetime.now(timezone.utc) + timedelta(seconds=max(3600, exc.retry_after))).isoformat() if exc.retryable else None)
+                    asset["last_error"] = str(exc)
+                    asset["refresh_failed"] = valid
+                asset["attempts"].append(attempt)
+                manifest["updated_at"] = now()
+                save(path, manifest)
+            save(path, manifest)
+            return summarize(manifest, path)
+    finally:
+        if own_transport:
+            transport.close()
+
+
+def collect_optional(paper, mode="off", options=None):
+    """Pipeline boundary: acquisition errors never become extraction failures."""
+    if mode == "off":
+        return None
+    try:
+        result = collect(paper, mode=mode, **(options or {}))
+    except Exception as exc:
+        # Exception messages from arbitrary transports may contain URL secrets.
+        result = {"discovery_status": "failed", "error": type(exc).__name__}
+    logger.info("Supplementary acquisition: %s", result)
+    if result.get("discovery_status") not in {"complete", "none_found"} or result.get("refresh_failed") or any(
+        result.get("counts", {}).get(s, 0) for s in ("failed", "blocked", "invalid_content", "not_found", "too_large")
+    ):
+        try:
+            from libs.monitor import report_issue
+            report_issue("supplementary_acquisition", "Supplementary acquisition incomplete",
+                         doi=paper if isinstance(paper, str) else paper.get("doi"), details=result)
+        except Exception:
+            logger.warning("Could not record supplementary issue")
+    return result

@@ -211,7 +211,8 @@ def plan_route(paper, api_keys):
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
                 digitization_method="vlm", vlm_model="openai/gpt-5-mini",
                 decision=None, build_kg=True, kg_points=False,
-                sources=("figures",), table_method="auto"):
+                sources=("figures",), table_method="auto",
+                supplementary="off", supplementary_options=None):
     """
     Route and extract a single paper; return its outcome as a status dict.
 
@@ -224,9 +225,12 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
     provider = decision["provider"]
 
     if decision["action"] == "skip":
+        from libs.supplementary import collect_optional
+        supplements = collect_optional(paper, supplementary, supplementary_options)
         return {"doi": doi, "provider": provider, "status": decision["status"],
                 "title": title, "output_path": None, "kg_path": None,
-                "kg_triples": None, "record": decision["record"]}
+                "kg_triples": None, "record": decision["record"],
+                **({"supplementary": supplements} if supplements is not None else {})}
 
     outcome = run_download_and_extraction(
         doi, api_keys, openai_api_key,
@@ -239,6 +243,8 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         kg_points=kg_points,
         sources=sources,
         table_method=table_method,
+        **({"supplementary": supplementary, "supplementary_options": supplementary_options,
+            "paper_context": paper} if supplementary != "off" else {}),
     ) or {}
 
     return {
@@ -250,6 +256,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         "kg_path": outcome.get("kg_path"),
         "kg_triples": outcome.get("kg_triples"),
         "record": True,
+        **({"supplementary": outcome["supplementary"]} if "supplementary" in outcome else {}),
     }
 
 
@@ -258,7 +265,8 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                       vlm_model="openai/gpt-5-mini", routing_report=None,
                       sources=("figures",), table_method="auto",
                       build_kg=True, kg_points=False,
-                      store=None, max_attempts=3, run_id=None):
+                      store=None, max_attempts=3, run_id=None,
+                      supplementary="off", supplementary_options=None):
     """
     Route every paper in ``papers`` to the correct extraction pipeline.
 
@@ -286,6 +294,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
     print(f"Routing {len(papers)} paper(s) to extraction pipelines\n")
 
     results = []  # (doi, provider, status)
+    supplementary_results = {}
     counts = {"elsevier": 0, "wiley": 0, "springer": 0, "openalex": 0,
               "skipped": 0, "failed": 0, "already_done": 0}
 
@@ -320,6 +329,10 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
         print(f"   -> {decision['reason'].capitalize()}.\n")
 
         if decision["action"] == "skip":
+            skipped = extract_one(paper, api_keys, decision=decision, supplementary=supplementary,
+                                  supplementary_options=supplementary_options)
+            if "supplementary" in skipped:
+                supplementary_results[doi] = skipped["supplementary"]
             counts["skipped"] += 1
             results.append((doi, provider, decision["status"]))
             if decision["record"]:
@@ -337,13 +350,18 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                 decision=decision,
                 build_kg=build_kg,
                 kg_points=kg_points,
+                supplementary=supplementary, supplementary_options=supplementary_options,
             )
             counts[provider] = counts.get(provider, 0) + 1
+            if "supplementary" in outcome:
+                supplementary_results[doi] = outcome["supplementary"]
             results.append((doi, provider, outcome["status"]))
             _record(doi, provider, outcome["status"],
                     title=outcome["title"], output_path=outcome["output_path"],
                     kg_path=outcome.get("kg_path"), kg_triples=outcome.get("kg_triples"))
         except Exception as e:
+            if hasattr(e, "supplementary"):
+                supplementary_results[doi] = e.supplementary
             print(f"   -> Extraction failed for {doi}: {e}\n")
             counts["failed"] += 1
             results.append((doi, provider, f"failed: {e}"))
@@ -375,6 +393,10 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
             writer.writerow(["doi", "provider", "status"])
             writer.writerows(results)
         print(f"-> Routing report written to: {routing_report}\n")
+        if supplementary != "off":
+            import json
+            routing_report.with_suffix(".supplementary.json").write_text(
+                json.dumps(supplementary_results, indent=2), encoding="utf-8")
 
     if store is not None and run_id is not None:
         store.finish_run(
@@ -390,6 +412,22 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
 
 if __name__ == "__main__":
     load_dotenv()
+    import argparse
+    from libs.supplementary.__main__ import add_arguments, options_from
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_arguments(parser)
+    # CLI flags override the search configuration without changing defaults
+    # for programmatic callers.
+    if str(SEARCH_DIR) not in sys.path:
+        sys.path.insert(0, str(SEARCH_DIR))
+    from config import CONFIG
+    supplement_config = CONFIG.get("supplementary", {})
+    parser.set_defaults(supplementary=supplement_config.get("mode", "off"),
+                        supplementary_root=supplement_config.get("root", "data/supplementary"))
+    args = parser.parse_args()
+    supplement_options = options_from(args)
+    if not args.supplementary_policy:
+        supplement_options["policy"] = supplement_config.get("policy", {})
 
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -454,6 +492,7 @@ if __name__ == "__main__":
             routing_report=str(SEARCH_DIR / "processed" / "routing_report.csv"),
             store=store,
             run_id=run_id,
+            supplementary=args.supplementary, supplementary_options=supplement_options,
         )
 
     # 3. Summarise what went wrong, if anything.

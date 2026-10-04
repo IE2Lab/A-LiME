@@ -381,6 +381,39 @@ def _openalex_search_params(topic, filter_string, sort_string):
     return params
 
 
+def _article_locations(data, provider):
+    """Retain landing pages separately from main-PDF candidates, CSV-safe JSON."""
+    if provider == "openalex":
+        raw = [data.get("primary_location"), data.get("best_oa_location")]
+        raw.extend(data.get("locations") or [])
+    else:
+        raw = [data.get("best_oa_location")]
+        raw.extend(data.get("oa_locations") or [])
+    locations = []
+    for loc in raw:
+        if not loc:
+            continue
+        item = {
+            "landing_page_url": loc.get("landing_page_url") if provider == "openalex" else loc.get("url_for_landing_page"),
+            "pdf_url": loc.get("pdf_url") if provider == "openalex" else loc.get("url_for_pdf"),
+            "source": loc.get("source") if provider == "openalex" else loc.get("host_type"),
+            "is_oa": loc.get("is_oa") if provider == "openalex" else data.get("is_oa"),
+            "version": loc.get("version"), "license": loc.get("license"), "provider": provider,
+        }
+        if item not in locations:
+            locations.append(item)
+    return locations
+
+
+class OAResult(tuple):
+    """Backward-compatible four-tuple plus already-fetched location metadata."""
+
+    def __new__(cls, is_oa, status, url, urls, locations):
+        result = super().__new__(cls, (is_oa, status, url, urls))
+        result.locations = locations
+        return result
+
+
 def _openalex_pdf_urls(work):
     """Direct PDF links OpenAlex itself lists for a work, best first."""
     urls = []
@@ -508,6 +541,9 @@ def search_openalex(topic):
             "type": paper.get("type") or "",
             "abstract": _abstract_from_inverted_index(paper.get("abstract_inverted_index")),
             "openalex_pdf_urls": " | ".join(_openalex_pdf_urls(paper)),
+            "openalex_id": paper.get("id"),
+            "publisher_landing_page": (paper.get("primary_location") or {}).get("landing_page_url"),
+            "article_locations": json.dumps(_article_locations(paper, "openalex")),
             "is_oa": None,
             "oa_status": None,
             "oa_url": None,
@@ -710,7 +746,7 @@ def check_unpaywall(doi):
     oa_urls = _oa_pdf_locations(data) if is_oa else []
     oa_url = oa_urls[0] if oa_urls else None
     
-    return is_oa, oa_status, oa_url, oa_urls
+    return OAResult(is_oa, oa_status, oa_url, oa_urls, _article_locations(data, "unpaywall"))
 
 # ==========================
 # PART 3: PROCESS ALL PAPERS
@@ -729,7 +765,13 @@ def process_all_papers(all_papers):
         doi = paper["doi"]
         
         # Check with Unpaywall
-        is_oa, oa_status, oa_url, oa_urls = check_unpaywall(doi)
+        oa_result = check_unpaywall(doi)
+        is_oa, oa_status, oa_url, oa_urls = oa_result
+        locations = json.loads(paper.get("article_locations") or "[]")
+        for location in getattr(oa_result, "locations", []):
+            if location not in locations:
+                locations.append(location)
+        paper["article_locations"] = json.dumps(locations)
         
         # Update paper. OpenAlex's own PDF links go after Unpaywall's as
         # further candidates — the two services do not always list the same

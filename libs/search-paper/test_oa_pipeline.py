@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import sys
 import tempfile
@@ -41,6 +42,28 @@ SPEC.loader.exec_module(oa_pipeline)
 
 
 class SearchProviderTests(unittest.TestCase):
+    def test_location_metadata_preserves_publisher_and_repository(self):
+        work = {"primary_location": {"landing_page_url": "https://publisher.example/a", "version": "publishedVersion"},
+                "best_oa_location": {"landing_page_url": "https://repo.example/a", "pdf_url": "https://repo.example/a.pdf",
+                                     "version": "acceptedVersion", "is_oa": True}}
+        locations = oa_pipeline._article_locations(work, "openalex")
+        self.assertEqual(locations[0]["landing_page_url"], "https://publisher.example/a")
+        self.assertEqual(locations[1]["version"], "acceptedVersion")
+        self.assertEqual(json.loads(json.dumps(locations)), locations)
+
+    @patch.object(oa_pipeline.requests, "get")
+    def test_unpaywall_locations_keep_four_tuple_contract(self, get):
+        get.return_value.status_code = 200
+        get.return_value.json.return_value = {"is_oa": True, "oa_status": "gold", "best_oa_location": {
+            "url_for_pdf": "https://pub.example/a.pdf", "url_for_landing_page": "https://pub.example/a",
+            "license": "cc-by", "version": "publishedVersion"}}
+        result = oa_pipeline.check_unpaywall("10.1234/example")
+        self.assertEqual(len(result), 4)
+        self.assertEqual(result.locations[0]["landing_page_url"], "https://pub.example/a")
+        with patch.object(oa_pipeline, "check_unpaywall", return_value=result), patch.object(oa_pipeline.time, "sleep"):
+            papers = oa_pipeline.process_all_papers([{"doi": "10.1234/example"}])
+        self.assertEqual(json.loads(papers[0]["article_locations"])[0]["license"], "cc-by")
+
     def setUp(self):
         self.openalex_work = {
             "display_name": "A useful paper",

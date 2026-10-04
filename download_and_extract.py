@@ -352,19 +352,30 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 use_vlm_filter=True, digitization_method="ocr",
                                 vlm_model="openai/gpt-4o",
                                 build_kg=True, kg_points=False,
-                                sources=DEFAULT_SOURCES, table_method="auto"):
+                                sources=DEFAULT_SOURCES, table_method="auto",
+                                supplementary="off", supplementary_options=None, paper_context=None):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
     Returns the status dict described in ``_extract_one``.
     """
     with run_context(doi=doi):
-        return _extract_one(
-            doi, api_keys, openai_api_key=openai_api_key, provider=provider,
-            oa_url=oa_url, use_vlm_filter=use_vlm_filter,
-            digitization_method=digitization_method, vlm_model=vlm_model,
-            build_kg=build_kg, kg_points=kg_points,
-            sources=sources, table_method=table_method,
-        )
+        from libs.supplementary import collect_optional
+        supplements = collect_optional({**(paper_context or {}), "doi": doi}, supplementary, supplementary_options)
+        try:
+            outcome = _extract_one(
+                doi, api_keys, openai_api_key=openai_api_key, provider=provider,
+                oa_url=oa_url, use_vlm_filter=use_vlm_filter,
+                digitization_method=digitization_method, vlm_model=vlm_model,
+                build_kg=build_kg, kg_points=kg_points,
+                sources=sources, table_method=table_method,
+            )
+        except Exception as exc:
+            if supplements is not None:
+                exc.supplementary = supplements
+            raise
+        if supplements is not None:
+            outcome = {**(outcome or {}), "supplementary": supplements}
+        return outcome
 
 
 def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
@@ -1091,6 +1102,9 @@ def parse_args():
         help="Direct Open Access PDF URL. Required when --provider openalex is used.",
     )
 
+    from libs.supplementary.__main__ import add_arguments
+    add_arguments(parser)
+
     llm_group = parser.add_argument_group("LLM backend (text mining)")
     llm_group.add_argument(
         "--llm-backend", choices=["openai-compatible", "ollama", "command"], default=None,
@@ -1170,6 +1184,8 @@ def parse_args():
 
     args.doi = args.doi_opt or args.doi
     if args.pdf:
+        if args.supplementary != "off":
+            parser.error("Use python -m libs.supplementary for collection alongside local PDFs.")
         if args.doi and len(args.pdf) != 1:
             parser.error("A DOI can only be combined with exactly one --pdf file.")
         if args.provider or args.oa_url:
@@ -1222,6 +1238,7 @@ if __name__ == "__main__":
             sources=args.sources, table_method=args.table_method,
         )
     else:
+        from libs.supplementary.__main__ import options_from
         run_download_and_extraction(
             args.doi, API_KEYS, OPENAI_API_KEY,
             provider=args.provider,
@@ -1231,4 +1248,5 @@ if __name__ == "__main__":
             vlm_model=args.vlm_model,
             build_kg=args.build_kg, kg_points=args.kg_points,
             sources=args.sources, table_method=args.table_method,
+            supplementary=args.supplementary, supplementary_options=options_from(args),
         )

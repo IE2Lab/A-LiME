@@ -1,6 +1,10 @@
 # Supplementary-material discovery and download: implementation plan
 
-Date: 2026-10-04. Status: proposal only; no implementation changes made.
+Date: 2026-10-04. Original plan retained below. The first implementation covers
+the A–C functionality, including a ten-paper live discovery pilot.
+See [the collection guide](supplementary_materials.md) for actual behavior and
+remaining phases. Dedicated additional-publisher adapters and supplementary
+mining (D–E) are not part of this release.
 
 **Yes, this is feasible.** Use `requests.Session` to fetch article pages and attachments, Beautiful Soup with `lxml` to discover and classify links, and publisher-specific adapters where HTML conventions differ. These dependencies already exist in this repository. Beautiful Soup parses HTML; it does not download files or execute JavaScript. Its parser and selector capabilities fit the discovery step ([Beautiful Soup documentation](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)).
 
@@ -313,4 +317,6 @@ Begin with roughly 10–20 manually labeled Nature pages spanning publication da
 
 No new runtime dependency is expected for static discovery and downloads. Browser support, extra scientific-file parsers and supplementary mining dependencies should be introduced only in their respective later milestones.
 
-The design is ready for implementation review. This document is the only new artifact from the planning task; application code, downloaded datasets and existing uncommitted work have not been changed.
+At the conclusion of the original planning task, only this document had been
+added. The subsequent implementation is documented in the collection guide;
+the proposal above remains the reference for later milestones.
