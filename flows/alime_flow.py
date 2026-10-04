@@ -236,6 +236,7 @@ def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
             paper["doi"].strip(),
             title=paper.get("title"),
             search_provider=paper.get("search_provider"),
+            publication_date=paper.get("publication_date"),
         )
 
     logger.info(
@@ -317,10 +318,13 @@ def merge_kg_task() -> dict:
     pass that extracted something rather than tracking which papers changed.
     """
     logger = get_run_logger()
-    summary = build_corpus(PROJECT_ROOT, store_dir=resolve_store_dir())
-    logger.info("Knowledge graph: %d paper(s), %d triples -> %s%s",
+    # Every scheduled merge is frozen as a snapshot, so an answer drawn from
+    # the corpus can always be traced to the papers it was built from.
+    summary = build_corpus(PROJECT_ROOT, store_dir=resolve_store_dir(), snapshot=True)
+    logger.info("Knowledge graph: %d paper(s), %d triples -> %s%s (snapshot %s)",
                 summary["papers"], summary["triples"], summary["path"],
-                f" (+ store {summary['store']})" if "store" in summary else "")
+                f" (+ store {summary['store']})" if "store" in summary else "",
+                summary.get("snapshot"))
     # SHACL is optional (pyshacl): a validation result is a to-do for the
     # extraction side, recorded as an informational issue, never a failure.
     try:

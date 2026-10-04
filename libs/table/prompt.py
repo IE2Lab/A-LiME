@@ -9,6 +9,8 @@ row belongs to a *different* paper, and values written in scientific
 notation.
 """
 
+from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+
 _SHARED_RULES = """\
 A table row is one material or system with one or more measured values on
 it. Return every row, and every measured value in every row.
@@ -139,8 +141,10 @@ Put the column header's own wording in "property_as_stated".
 - "current_density": {{"value": 1, "unit": "mA/cm2"}}
 - "voltage_range": {{"value": [2.0, 4.3], "unit": "V"}}
 Conditions written in a column header or a footnote belong to the
-measurements in that column.
+measurements in that column. A temperature the paper does not state is left
+null (the pipeline records it as room temperature itself).
 
+""" + CELL_DESIGN_RULES + """
 **Output format** — return valid JSON and nothing else:
 {{
   "shared": {{
@@ -158,7 +162,8 @@ measurements in that column.
       "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
     }},
     "conditions": {{"C_rate": null, "current_density": null,
-                    "voltage_range": null, "temperature": null}}
+                    "voltage_range": null, "temperature": null}},
+    """ + CELL_DESIGN_JSON + """
   }},
   "rows": [
     {{
@@ -167,6 +172,7 @@ measurements in that column.
       "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
       "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
       "conditions": {{ <same keys as shared.conditions; null when inherited> }},
+      "cell_design": {{ <same keys as shared.cell_design; null when inherited> }},
       "cited_reference": "<citation text or null>",
       "is_this_work": <true or false>,
       "measurements": [

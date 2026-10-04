@@ -16,7 +16,13 @@ shp:PaperShape a sh:NodeShape ;
     sh:targetClass alime:Paper ;
     sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
                   sh:message "A paper must carry exactly one identifier (DOI or local name)." ] ;
-    sh:property [ sh:path alime:hasFigure ; sh:class alime:Figure ] .
+    sh:property [ sh:path alime:hasFigure ; sh:class alime:Figure ] ;
+    sh:property [ sh:path alime:publicationYear ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path dcterms:issued ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dcterms:issued ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Without a publication date the paper cannot be placed in time ('current' state of the art)." ] ;
+    sh:property [ sh:path alime:reviewStatus ; sh:maxCount 1 ;
+                  sh:in ( "accepted" "rejected" "flagged" "unreviewed" ) ] .
 
 shp:FigureShape a sh:NodeShape ;
     sh:targetClass alime:Figure ;
@@ -34,7 +40,19 @@ shp:SeriesShape a sh:NodeShape ;
     sh:property [ sh:path alime:measuresProperty ; sh:class skos:Concept ] ;
     sh:property [ sh:path alime:pointCount ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
     sh:property [ sh:path alime:retention ; sh:maxCount 1 ; sh:minInclusive 0 ;
-                  sh:message "Retention is final/initial and cannot be negative." ] .
+                  sh:message "Retention is final/initial and cannot be negative." ] ;
+    sh:property [ sh:path alime:hasCellDesign ; sh:maxCount 1 ; sh:class alime:CellDesign ] ;
+    sh:property [ sh:path alime:reviewStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "accepted" "rejected" "flagged" "unreviewed" ) ] .
+
+shp:CellDesignShape a sh:NodeShape ;
+    sh:targetClass alime:CellDesign ;
+    sh:property [ sh:path alime:cellFormat ; sh:maxCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path alime:cellConfiguration ; sh:maxCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path alime:anodeThickness ; sh:maxCount 1 ; sh:class alime:Quantity ] ;
+    sh:property [ sh:path alime:cathodeLoading ; sh:maxCount 1 ; sh:class alime:Quantity ] ;
+    sh:property [ sh:path alime:npRatio ; sh:maxCount 1 ; sh:class alime:Quantity ] ;
+    sh:property [ sh:path alime:electrolyteAmount ; sh:maxCount 1 ; sh:class alime:Quantity ] .
 
 shp:CellShape a sh:NodeShape ;
     sh:targetClass alime:Cell ;
@@ -75,7 +93,9 @@ shp:QuantityShape a sh:NodeShape ;
     sh:or ( [ sh:property [ sh:path alime:value ; sh:minCount 1 ] ]
             [ sh:property [ sh:path alime:minValue ; sh:minCount 1 ] ]
             [ sh:property [ sh:path alime:asStated ; sh:minCount 1 ] ] ) ;
-    sh:message "A quantity needs a value, a min/max range, or at least the text as stated." .
+    sh:message "A quantity needs a value, a min/max range, or at least the text as stated." ;
+    sh:property [ sh:path alime:valueSource ; sh:maxCount 1 ;
+                  sh:in ( "paper_text" "inferred" "default" ) ] .
 
 shp:TableShape a sh:NodeShape ;
     sh:targetClass alime:Table ;
@@ -93,6 +113,9 @@ shp:MeasurementShape a sh:NodeShape ;
     sh:property [ sh:path alime:underProtocol ; sh:maxCount 1 ; sh:class alime:TestProtocol ] ;
     sh:property [ sh:path alime:canonicalValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
     sh:property [ sh:path alime:isThisWork ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path alime:hasCellDesign ; sh:maxCount 1 ; sh:class alime:CellDesign ] ;
+    sh:property [ sh:path alime:reviewStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "accepted" "rejected" "flagged" "unreviewed" ) ] ;
     sh:property [ sh:path alime:isThisWork ; sh:minCount 1 ; sh:severity sh:Warning ;
                   sh:message "A measurement that does not say whose result it is cannot be safely attributed to this paper." ] .
 

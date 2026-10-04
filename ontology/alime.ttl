@@ -1,5 +1,7 @@
 @prefix alime: <https://ie2lab.github.io/A-LiME/ns/alime#> .
 @prefix battery: <https://w3id.org/emmo/domain/battery#> .
+@prefix cellconfig: <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration/> .
+@prefix cellformat: <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat/> .
 @prefix chem: <https://ie2lab.github.io/A-LiME/ns/vocab/chemistry/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix echem: <https://w3id.org/emmo/domain/electrochemistry#> .
@@ -71,6 +73,11 @@ alime:amount a owl:ObjectProperty ;
     rdfs:domain alime:ElectrolyteComponent ;
     rdfs:range alime:Quantity .
 
+alime:anodeThickness a owl:ObjectProperty ;
+    rdfs:label "anodeThickness" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range alime:Quantity .
+
 alime:asStated a owl:DatatypeProperty ;
     rdfs:label "asStated" ;
     rdfs:range xsd:string .
@@ -104,6 +111,36 @@ alime:caption a owl:DatatypeProperty ;
     rdfs:label "caption" ;
     rdfs:range xsd:string .
 
+alime:cathodeLoading a owl:ObjectProperty ;
+    rdfs:label "cathodeLoading" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range alime:Quantity .
+
+alime:cellConfiguration a owl:ObjectProperty ;
+    rdfs:label "cellConfiguration" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range skos:Concept .
+
+alime:cellConfigurationSource a owl:DatatypeProperty ;
+    rdfs:label "cellConfigurationSource" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range xsd:string .
+
+alime:cellFormat a owl:ObjectProperty ;
+    rdfs:label "cellFormat" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range skos:Concept .
+
+alime:cellFormatAsStated a owl:DatatypeProperty ;
+    rdfs:label "cellFormatAsStated" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range xsd:string .
+
+alime:cellFormatSource a owl:DatatypeProperty ;
+    rdfs:label "cellFormatSource" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range xsd:string .
+
 alime:cellHash a owl:DatatypeProperty ;
     rdfs:label "cellHash" ;
     rdfs:domain alime:Cell ;
@@ -122,6 +159,11 @@ alime:chemistryAsStated a owl:DatatypeProperty ;
 alime:citedReference a owl:DatatypeProperty ;
     rdfs:label "citedReference" ;
     rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:codeVersion a owl:DatatypeProperty ;
+    rdfs:label "codeVersion" ;
+    rdfs:domain alime:CorpusSnapshot ;
     rdfs:range xsd:string .
 
 alime:currentDensity a owl:ObjectProperty ;
@@ -149,6 +191,11 @@ alime:description a owl:DatatypeProperty ;
     rdfs:domain alime:Panel ;
     rdfs:range xsd:string .
 
+alime:electrolyteAmount a owl:ObjectProperty ;
+    rdfs:label "electrolyteAmount" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range alime:Quantity .
+
 alime:electrolyteDensity a owl:DatatypeProperty ;
     rdfs:label "electrolyteDensity" ;
     rdfs:domain alime:Electrolyte ;
@@ -158,6 +205,11 @@ alime:electrolyteDensitySource a owl:DatatypeProperty ;
     rdfs:label "electrolyteDensitySource" ;
     rdfs:domain alime:Electrolyte ;
     rdfs:range xsd:string .
+
+alime:extractedAt a owl:DatatypeProperty ;
+    rdfs:label "extractedAt" ;
+    rdfs:domain alime:Paper ;
+    rdfs:range xsd:dateTime .
 
 alime:extractionSource a owl:DatatypeProperty ;
     rdfs:label "extractionSource" ;
@@ -192,6 +244,10 @@ alime:hasCell a owl:ObjectProperty ;
     rdfs:label "hasCell" ;
     rdfs:domain alime:Paper ;
     rdfs:range alime:Cell .
+
+alime:hasCellDesign a owl:ObjectProperty ;
+    rdfs:label "hasCellDesign" ;
+    rdfs:range alime:CellDesign .
 
 alime:hasComponent a owl:ObjectProperty ;
     rdfs:label "hasComponent" ;
@@ -322,10 +378,20 @@ alime:molarCompositionStatus a owl:DatatypeProperty ;
     rdfs:domain alime:Electrolyte ;
     rdfs:range xsd:string .
 
+alime:npRatio a owl:ObjectProperty ;
+    rdfs:label "npRatio" ;
+    rdfs:domain alime:CellDesign ;
+    rdfs:range alime:Quantity .
+
 alime:panelLabel a owl:DatatypeProperty ;
     rdfs:label "panelLabel" ;
     rdfs:domain alime:Panel ;
     rdfs:range xsd:string .
+
+alime:paperCount a owl:DatatypeProperty ;
+    rdfs:label "paperCount" ;
+    rdfs:domain alime:CorpusSnapshot ;
+    rdfs:range xsd:integer .
 
 alime:pointCount a owl:DatatypeProperty ;
     rdfs:label "pointCount" ;
@@ -347,6 +413,11 @@ alime:provider a owl:DatatypeProperty ;
     rdfs:domain alime:Paper ;
     rdfs:range xsd:string .
 
+alime:publicationYear a owl:DatatypeProperty ;
+    rdfs:label "publicationYear" ;
+    rdfs:domain alime:Paper ;
+    rdfs:range xsd:integer .
+
 alime:qualifier a owl:DatatypeProperty ;
     rdfs:label "qualifier" ;
     rdfs:domain alime:Measurement ;
@@ -361,6 +432,14 @@ alime:retention a owl:DatatypeProperty ;
     rdfs:label "retention" ;
     rdfs:domain alime:DataSeries ;
     rdfs:range xsd:decimal .
+
+alime:reviewNote a owl:DatatypeProperty ;
+    rdfs:label "reviewNote" ;
+    rdfs:range xsd:string .
+
+alime:reviewStatus a owl:DatatypeProperty ;
+    rdfs:label "reviewStatus" ;
+    rdfs:range xsd:string .
 
 alime:role a owl:DatatypeProperty ;
     rdfs:label "role" ;
@@ -390,6 +469,11 @@ alime:seriesIndex a owl:DatatypeProperty ;
 alime:smiles a owl:DatatypeProperty ;
     rdfs:label "smiles" ;
     rdfs:domain alime:Chemical ;
+    rdfs:range xsd:string .
+
+alime:snapshotId a owl:DatatypeProperty ;
+    rdfs:label "snapshotId" ;
+    rdfs:domain alime:CorpusSnapshot ;
     rdfs:range xsd:string .
 
 alime:sourceFile a owl:DatatypeProperty ;
@@ -441,6 +525,11 @@ alime:value a owl:DatatypeProperty ;
 alime:valueAsStated a owl:DatatypeProperty ;
     rdfs:label "valueAsStated" ;
     rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:valueSource a owl:DatatypeProperty ;
+    rdfs:label "valueSource" ;
+    rdfs:domain alime:Quantity ;
     rdfs:range xsd:string .
 
 alime:voltageRange a owl:ObjectProperty ;
@@ -501,6 +590,76 @@ alime:yUnit a owl:DatatypeProperty ;
     rdfs:label "yUnit" ;
     rdfs:domain alime:Panel ;
     rdfs:range xsd:string .
+
+cellconfig:anode_free a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "anode_free" ;
+    skos:prefLabel "anode free"@en .
+
+cellconfig:asymmetric a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "asymmetric" ;
+    skos:prefLabel "asymmetric"@en .
+
+cellconfig:full a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "full" ;
+    skos:prefLabel "full"@en .
+
+cellconfig:half a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "half" ;
+    skos:prefLabel "half"@en .
+
+cellconfig:other a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "other" ;
+    skos:prefLabel "other"@en .
+
+cellconfig:symmetric a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> ;
+    skos:notation "symmetric" ;
+    skos:prefLabel "symmetric"@en .
+
+cellformat:beaker a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "beaker" ;
+    skos:prefLabel "beaker"@en .
+
+cellformat:coin a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "coin" ;
+    skos:prefLabel "coin"@en .
+
+cellformat:cylindrical a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "cylindrical" ;
+    skos:prefLabel "cylindrical"@en .
+
+cellformat:other a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "other" ;
+    skos:prefLabel "other"@en .
+
+cellformat:pouch a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "pouch" ;
+    skos:prefLabel "pouch"@en .
+
+cellformat:prismatic a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "prismatic" ;
+    skos:prefLabel "prismatic"@en .
+
+cellformat:split a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "split" ;
+    skos:prefLabel "split"@en .
+
+cellformat:swagelok a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> ;
+    skos:notation "swagelok" ;
+    skos:prefLabel "swagelok"@en .
 
 chem:aluminium-ion a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/chemistry> ;
@@ -1226,6 +1385,10 @@ alime:Chemical a owl:Class ;
     rdfs:label "Chemical" ;
     rdfs:comment "A chemical substance shared across papers, identified by InChIKey/SMILES."@en .
 
+alime:CorpusSnapshot a owl:Class ;
+    rdfs:label "CorpusSnapshot" ;
+    rdfs:comment "One frozen build of the corpus graph: when it was made, from which code, with which papers."@en .
+
 alime:ExtractionRun a owl:Class ;
     rdfs:label "ExtractionRun" ;
     rdfs:comment "The extraction method and model that produced a figure's data."@en ;
@@ -1239,13 +1402,12 @@ alime:DataPoint a owl:Class ;
     rdfs:label "DataPoint" ;
     rdfs:comment "One (x, y) point of a series (only when built with points)."@en .
 
-alime:Paper a owl:Class ;
-    rdfs:label "Paper" ;
-    rdfs:comment "A scientific article the pipeline extracted data from."@en .
-
 alime:TestProtocol a owl:Class ;
     rdfs:label "TestProtocol" ;
     rdfs:comment "Measurement conditions a series was recorded under."@en .
+
+<https://ie2lab.github.io/A-LiME/ns/vocab/cellconfiguration> a skos:ConceptScheme ;
+    skos:prefLabel "Cell configuration (which electrodes face each other)"@en .
 
 alime:ElectrolyteComponent a owl:Class ;
     rdfs:label "ElectrolyteComponent" ;
@@ -1261,9 +1423,12 @@ alime:Electrolyte a owl:Class ;
     rdfs:seeAlso "EMMO: Electrolyte" ;
     rdfs:subClassOf echem:electrochemistry_fb0d9eef_92af_4628_8814_e065ca255d59 .
 
-alime:Quantity a owl:Class ;
-    rdfs:label "Quantity" ;
-    rdfs:comment "A numerical value with a unit."@en .
+alime:Paper a owl:Class ;
+    rdfs:label "Paper" ;
+    rdfs:comment "A scientific article the pipeline extracted data from."@en .
+
+<https://ie2lab.github.io/A-LiME/ns/vocab/cellformat> a skos:ConceptScheme ;
+    skos:prefLabel "Cell format / housing"@en .
 
 alime:Panel a owl:Class ;
     rdfs:label "Panel" ;
@@ -1275,6 +1440,10 @@ alime:Cell a owl:Class ;
     rdfs:seeAlso "EMMO: BatteryCell" ;
     rdfs:subClassOf battery:battery_68ed592a_7924_45d0_a108_94d6275d57f0 .
 
+alime:CellDesign a owl:Class ;
+    rdfs:label "CellDesign" ;
+    rdfs:comment "How the tested cell was built: format, configuration, anode thickness, cathode loading, N/P ratio and electrolyte amount. Hangs off a result, not the Cell, so two builds of the same electrolyte stay one Cell."@en .
+
 alime:Measurement a owl:Class ;
     rdfs:label "Measurement" ;
     rdfs:comment "One value reported for a property of a cell: a table cell or a sentence, not a point on a curve."@en .
@@ -1282,6 +1451,10 @@ alime:Measurement a owl:Class ;
 alime:CellComponent a owl:Class ;
     rdfs:label "CellComponent" ;
     rdfs:comment "A role a material plays in a cell (cathode, binder, ...)."@en .
+
+alime:Quantity a owl:Class ;
+    rdfs:label "Quantity" ;
+    rdfs:comment "A numerical value with a unit."@en .
 
 alime:DataSeries a owl:Class ;
     rdfs:label "DataSeries" ;

@@ -6,6 +6,10 @@ it; ``--merge`` combines them (plus the ontology) into ``data/alime_kg.ttl``.
 
     python build_knowledge_graph.py                    # backfill every paper on disk
     python build_knowledge_graph.py --merge            # ... and write data/alime_kg.ttl
+    python build_knowledge_graph.py --merge --snapshot # ... and freeze it under data/kg_snapshots/<id>/
+    python build_knowledge_graph.py --list-snapshots
+    python build_knowledge_graph.py --diff-snapshots OLD NEW   # papers added / removed / re-extracted
+    python build_knowledge_graph.py --query comparable_cycling --corpus data/kg_snapshots/<id>/alime_kg.ttl.gz
     python build_knowledge_graph.py --points           # inline the raw (x, y) points too
     python build_knowledge_graph.py --jsonld           # also write knowledge_graph.jsonld
     python build_knowledge_graph.py path/to/extracted_data.json   # just these files
@@ -45,6 +49,7 @@ from libs.kg import (  # noqa: E402
     find_extracted_json, format_table, local_emmo_files, open_corpus, query,
     resolve_emmo_mapping, resolve_store_dir, validate_graph, write_graphml, write_neo4j_csv,
 )
+from libs.kg.corpus import diff_snapshots, list_snapshots  # noqa: E402
 
 ONTOLOGY_PATH = PROJECT_ROOT / "ontology" / "alime.ttl"
 
@@ -131,6 +136,17 @@ def run_ask(question: str, corpus_path=None, store_dir=None) -> str:
     return "\n".join(lines)
 
 
+def format_diff(diff: dict) -> str:
+    lines = []
+    for key, title in (("added", "Added"), ("removed", "Removed"), ("re_extracted", "Re-extracted")):
+        papers = diff[key]
+        lines.append(f"{title}: {len(papers)}")
+        for paper in papers:
+            lines.append(f"  {paper.get('doi')}  published {paper.get('publication_date') or '?'}"
+                         f"  extracted {paper.get('extracted_at') or '?'}")
+    return "\n".join(lines)
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
@@ -141,7 +157,15 @@ def parse_args(argv=None):
     parser.add_argument("--merge", action="store_true",
                         help="After building, merge every per-paper graph into the corpus file.")
     parser.add_argument("--corpus", default=None,
-                        help="Corpus file path (default data/alime_kg.ttl or $A_LIME_KG).")
+                        help="Corpus file path (default data/alime_kg.ttl or $A_LIME_KG); "
+                             "a snapshot's alime_kg.ttl.gz can be queried directly.")
+    parser.add_argument("--snapshot", action="store_true",
+                        help="With --merge, also freeze the corpus under data/kg_snapshots/<id>/ "
+                             "with a manifest of its papers, dates and code version.")
+    parser.add_argument("--list-snapshots", action="store_true", help="List the corpus snapshots.")
+    parser.add_argument("--diff-snapshots", nargs=2, metavar=("OLD", "NEW"), default=None,
+                        help="Papers added, removed and re-extracted between two snapshots "
+                             "(ids or directories), with publication dates.")
     parser.add_argument("--store", metavar="DIR", default=None,
                         help="Persistent Oxigraph store directory (default $A_LIME_KG_STORE, none). "
                              "With --merge it is (re)loaded; queries, --ask, --validate and "
@@ -187,6 +211,13 @@ def main(argv=None) -> int:
     if args.list_queries:
         for name, sparql in CANNED_QUERIES.items():
             print(f"── {name}\n{sparql.strip()}\n")
+        return 0
+    if args.list_snapshots:
+        snapshots = list_snapshots()
+        print(format_table(snapshots) if snapshots else "No snapshots yet (--merge --snapshot).")
+        return 0
+    if args.diff_snapshots:
+        print(format_diff(diff_snapshots(*args.diff_snapshots)))
         return 0
     # CLI flags beat .env, exactly as in download_and_extract.py.
     if args.llm_backend:
@@ -239,9 +270,14 @@ def main(argv=None) -> int:
 
     conforms = True
     if args.merge:
-        summary = build_corpus(PROJECT_ROOT, args.corpus, store_dir=store_dir)
+        summary = build_corpus(PROJECT_ROOT, args.corpus, store_dir=store_dir,
+                               snapshot=args.snapshot)
         print(f"Corpus: {summary['papers']} paper(s), {summary['triples']} triples -> {summary['path']}"
               + (f" (+ store {summary['store']})" if "store" in summary else ""))
+        if summary.get("reviews_applied"):
+            print(f"Review decisions applied: {summary['reviews_applied']}")
+        if summary.get("snapshot"):
+            print(f"Snapshot {summary['snapshot']} -> {summary['snapshot_path']}")
     if args.validate:
         text, conforms = run_validation(args.corpus, store_dir)
         print(text)

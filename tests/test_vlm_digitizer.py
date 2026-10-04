@@ -119,10 +119,11 @@ class TestNormalizeVlmResult:
 
     def test_schema_version_and_top_level_keys(self):
         r = V.normalize_vlm_result(_raw())
-        assert r["schema_version"] == 5
+        assert r["schema_version"] == 6
         assert set(r) == {"schema_version", "shared", "panels", "series", "warnings"}
         assert set(r["shared"]) == {"battery_chemistry", "battery_chemistry_as_stated",
-                                    "cell_components", "electrolyte", "conditions"}
+                                    "cell_components", "electrolyte", "conditions",
+                                    "cell_design"}
 
     def test_legacy_figure_level_layouts_are_mapped(self):
         legacy = {

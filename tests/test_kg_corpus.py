@@ -12,6 +12,7 @@ from libs.monitor.store import Store
 def _doc(doi, salt, smiles):
     return {
         "doi": doi, "provider": "test", "title": f"Paper {doi}",
+        "publication_date": "2024-05-17", "extracted_at": "2026-10-01T09:00:00+00:00",
         "text_extraction": [],
         "graph_digitization": {"Figure1": {
             "schema_version": 5, "method": "vlm", "model": "m", "source": "Figure1.png",

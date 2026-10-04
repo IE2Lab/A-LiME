@@ -8,6 +8,8 @@ result it is: a review sentence such as "Lin et al. developed ... achieving
 3.6 x 10-4 S cm-1" is not the reviewing authors' own result.
 """
 
+from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+
 PROMPT_TEXT_STATEMENTS = """\
 You are a scientific data extraction assistant reading a battery/electrolyte \
 research paper.
@@ -58,6 +60,7 @@ from this list: {chemistry_vocab}
 amount + unit.
 - Amounts are a number plus a separate unit string.
 
+""" + CELL_DESIGN_RULES + """
 **Output format** — return valid JSON and nothing else:
 {{
   "rows": [
@@ -75,6 +78,7 @@ amount + unit.
                       "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]}},
       "conditions": {{"C_rate": null, "current_density": null,
                      "voltage_range": null, "temperature": null}},
+      """ + CELL_DESIGN_JSON + """,
       "cited_reference": "<citation text or null>",
       "is_this_work": <true, false or null>,
       "measurements": [
