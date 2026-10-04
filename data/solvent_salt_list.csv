@@ -1,4 +1,4 @@
-abbr,name,category,smiles,density,ref_density
+abbr,name,category,smiles,density_g_mL,temperature_C,ref_density
 FCE1,yettobenamed,solvent,CC1(C)OCC(CC(F)(F)F)CO1
 CE1,2-Methoxytetrahydrofuran,solvent,COC1CCCO1
 LE1,2-Methoxypropane,solvent,COC(C)C
