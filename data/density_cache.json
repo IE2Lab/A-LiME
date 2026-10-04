@@ -5,6 +5,14 @@
   "temperature_c": null,
   "texts": []
  },
+ "HHVIBTZHLRERCL-UHFFFAOYSA-N": {
+  "cid": 6213,
+  "density": 1.17,
+  "temperature_c": 10.0,
+  "texts": [
+   "1.1700 @ 10°C"
+  ]
+ },
  "HMIFGIMRGVWRIF-UHFFFAOYSA-N": {
   "cid": 166089321,
   "density": null,
@@ -21,6 +29,16 @@
    "Relative density (water = 1): 1.1",
    "1.087-1.092",
    "1.101 @25 °C"
+  ]
+ },
+ "IEJIGPNLZYLLBP-UHFFFAOYSA-N": {
+  "cid": 12021,
+  "density": 1.0636,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.0636 g/cu cm at 25 °C",
+   "Relative density (water = 1): 1.07",
+   "1.065 @ 17°C"
   ]
  },
  "JBTWLSYIZRCDFO-UHFFFAOYSA-N": {

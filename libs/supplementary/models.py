@@ -30,6 +30,8 @@ class Policy:
     max_assets: int = 50
     max_pages: int = 5
     max_depth: int = 2
+    max_api_pages: int = 3
+    max_api_records: int = 25
     delay: float = 2.0
     attempts: int = 3
     connect_timeout: float = 15.0
@@ -39,7 +41,7 @@ class Policy:
 
     def __post_init__(self):
         for name in ("max_asset_bytes", "max_paper_bytes", "max_assets", "max_pages",
-                     "attempts", "connect_timeout", "read_timeout", "transfer_timeout"):
+                     "max_api_pages", "max_api_records", "attempts", "connect_timeout", "read_timeout", "transfer_timeout"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
         if self.delay < 0 or self.max_depth < 0 or self.refresh_days < 0:

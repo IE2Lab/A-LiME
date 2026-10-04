@@ -9,6 +9,8 @@ Return a JSON array of arrays, where each inner array contains the figure number
 For example, if Figure 2b, 2c show cycling performance, and Figure 4a shows ionic conductivity, return:
 [["2", "b"], ["2", "c"], ["4", "a"]]
 
+Preserve supplementary prefixes: Figure S1 must return "S1", never "1".
+
 Only return the JSON list, nothing else. If none of the figures represent cycling performance or electrolyte properties (ionic conductivity, viscosity, density), return an empty list: [].
 """
 

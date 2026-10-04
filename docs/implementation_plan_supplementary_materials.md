@@ -2,9 +2,13 @@
 
 Date: 2026-10-04. Original plan retained below. The first implementation covers
 the A–C functionality, including a ten-paper live discovery pilot.
-See [the collection guide](supplementary_materials.md) for actual behavior and
-remaining phases. Dedicated additional-publisher adapters and supplementary
-mining (D–E) are not part of this release.
+See [the collection guide](supplementary_materials.md) and
+[validation report](supplementary_validation.md) for current behavior. Since the
+initial A–C release, additional publisher routes and PDF mining from phase E
+have been implemented. At the user's request, the three DOI/search command-line
+entry points now default to SI download and extraction. The remaining plan is
+historical design context; non-PDF mining, browser rendering and cross-document
+scientific reconciliation remain future work.
 
 **Yes, this is feasible.** Use `requests.Session` to fetch article pages and attachments, Beautiful Soup with `lxml` to discover and classify links, and publisher-specific adapters where HTML conventions differ. These dependencies already exist in this repository. Beautiful Soup parses HTML; it does not download files or execute JavaScript. Its parser and selector capabilities fit the discovery step ([Beautiful Soup documentation](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)).
 

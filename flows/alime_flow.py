@@ -275,7 +275,11 @@ def extract_paper_task(paper: dict, run_id: int | None,
     if decision["action"] == "skip":
         logger.info("Skipping %s: %s", doi, decision["reason"])
         outcome = extract_one(paper, api_keys, decision=decision, supplementary=supplementary,
-                              supplementary_options=supplementary_options)
+                              supplementary_options=supplementary_options,
+                              openai_api_key=os.getenv("OPENAI_API_KEY"), sources=sources,
+                              use_vlm_filter=use_vlm_filter, digitization_method=digitization_method,
+                              vlm_model=vlm_model, table_method=table_method,
+                              build_kg=build_kg, kg_points=kg_points)
         if decision["record"]:
             store.record_attempt(doi, decision["status"], provider=provider,
                                  title=title, run_id=run_id)

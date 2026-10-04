@@ -225,8 +225,12 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
     provider = decision["provider"]
 
     if decision["action"] == "skip":
-        from libs.supplementary import collect_optional
-        supplements = collect_optional(paper, supplementary, supplementary_options)
+        from download_and_extract import run_supplementary_extraction
+        supplements, _ = run_supplementary_extraction(
+            paper, api_keys, supplementary, supplementary_options,
+            dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
+                 digitization_method=digitization_method, vlm_model=vlm_model,
+                 sources=parse_sources(sources), table_method=table_method))
         return {"doi": doi, "provider": provider, "status": decision["status"],
                 "title": title, "output_path": None, "kg_path": None,
                 "kg_triples": None, "record": decision["record"],
@@ -330,7 +334,10 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
 
         if decision["action"] == "skip":
             skipped = extract_one(paper, api_keys, decision=decision, supplementary=supplementary,
-                                  supplementary_options=supplementary_options)
+                                  supplementary_options=supplementary_options, openai_api_key=openai_api_key,
+                                  sources=sources, table_method=table_method, use_vlm_filter=use_vlm_filter,
+                                  digitization_method=digitization_method, vlm_model=vlm_model,
+                                  build_kg=build_kg, kg_points=kg_points)
             if "supplementary" in skipped:
                 supplementary_results[doi] = skipped["supplementary"]
             counts["skipped"] += 1
@@ -422,7 +429,7 @@ if __name__ == "__main__":
         sys.path.insert(0, str(SEARCH_DIR))
     from config import CONFIG
     supplement_config = CONFIG.get("supplementary", {})
-    parser.set_defaults(supplementary=supplement_config.get("mode", "off"),
+    parser.set_defaults(supplementary=supplement_config.get("mode", "extract"),
                         supplementary_root=supplement_config.get("root", "data/supplementary"))
     args = parser.parse_args()
     supplement_options = options_from(args)

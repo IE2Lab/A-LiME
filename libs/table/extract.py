@@ -38,8 +38,8 @@ logger = logging.getLogger(__name__)
 # "TABLE 3", "Table 3.", "Table 3 |", "TABLE  3" — the start of a label block.
 # Group 3 is the separator after the number, group 4 the caption text.
 TABLE_LABEL_RE = re.compile(
-    r"^\s*(TABLE|Table|table)\s*(\d+[A-Za-z]?)\b\s*([.:|]?)\s*(.*)", re.DOTALL)
-_OTHER_LABEL_RE = re.compile(r"^\s*(FIGURE|Figure|fig\.|Fig\.|SCHEME|Scheme)\s*\d", re.IGNORECASE)
+    r"^\s*(?i:Supplementary\s+)?(TABLE|Table|table)\s*([Ss]?\d+[A-Za-z]?)\b\s*([.:|]?)\s*(.*)", re.DOTALL)
+_OTHER_LABEL_RE = re.compile(r"^\s*(?:Supplementary\s+)?(FIGURE|Figure|fig\.|Fig\.|SCHEME|Scheme)\s*[Ss]?\d", re.IGNORECASE)
 # A numbered section heading: "3.3. Modification of Local Structures ...".
 _HEADING_RE = re.compile(r"^\s*\d+(?:\.\d+)*\.?\s+[A-Z][A-Za-z]")
 # A footnote under a table: "Note: ...", "aAt 1028 hPa.", "*Measured at ...".
@@ -240,7 +240,7 @@ def tables_from_jats_xml(path) -> list[TableSource]:
 
 
 def _number_from_label(label: str) -> str:
-    match = re.search(r"(\d+[A-Za-z]?)", label or "")
+    match = re.search(r"([Ss]?\d+[A-Za-z]?)", label or "")
     return match.group(1) if match else (label or "?").strip()
 
 

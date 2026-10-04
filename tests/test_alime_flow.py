@@ -155,6 +155,7 @@ class TestCommandLine:
             digitization_method="vlm", llm_backend=None, llm_model=None,
             llm_base_url=None, vlm_model=None, max_papers=None, max_attempts=3,
             report_with_llm=True, build_kg=True, kg_points=False,
+            supplementary="extract", supplementary_options={"root": "data/supplementary", "policy": {}},
         )
 
     def test_every_pipeline_option_reaches_the_flow(self):
@@ -175,6 +176,7 @@ class TestCommandLine:
             llm_base_url="http://proxy/v1", vlm_model="openai/gpt-5-mini",
             max_papers=5, max_attempts=2, report_with_llm=False, build_kg=False,
             kg_points=True,
+            supplementary="extract", supplementary_options={"root": "data/supplementary", "policy": {}},
         )
 
     def test_sources_all_and_legacy_digitization_flag(self):

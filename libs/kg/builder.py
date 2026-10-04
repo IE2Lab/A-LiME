@@ -43,6 +43,7 @@ JSON still yields the parts that could be read.
 from __future__ import annotations
 
 import copy
+from urllib.parse import quote
 import json
 import re
 from datetime import datetime, timezone
@@ -193,6 +194,32 @@ class PaperGraphBuilder:
         except Exception as e:
             self.warnings.append(f"text_measurements: could not be interpreted ({e})")
 
+        # Separate document scopes prevent Figure 1 / Table 1 / text row 0
+        # in different SI files from colliding, while the paper IRI stays DOI-based.
+        for document in self.extracted.get("supplementary_extraction") or []:
+            try:
+                context = document["source_document"]
+                if context.get("parent_doi") != self.identifier or document.get("doi") != self.identifier:
+                    raise ValueError("SI parent DOI mismatch")
+                child_data = {**document, "title": self.extracted.get("title"),
+                              "provider": self.extracted.get("provider")}
+                child_data.pop("supplementary_extraction", None)
+                child = PaperGraphBuilder(child_data, context.get("extraction_directory"), self.include_points)
+                token = quote(str(context["asset_id"]), safe="")
+                child.scope = Namespace(self.scope[f"supplement/{token}/"])
+                child_graph = child.build()
+                source = URIRef(child.scope["document"])
+                child_graph.add((source, RDF.type, PROV.Entity))
+                child_graph.add((source, DCTERMS.isPartOf, self.paper))
+                child_graph.add((source, ALIME.sourceFile, Literal(context.get("path", ""))))
+                child_graph.add((source, DCTERMS.identifier, Literal(context.get("sha256", ""))))
+                child_graph.add((source, DCTERMS.type, Literal(context.get("role", "supplementary"))))
+                for run in child._runs:
+                    child_graph.add((run, PROV.used, source))
+                g += child_graph
+            except Exception as exc:
+                self.warnings.append(f"supplementary document: could not be interpreted ({exc})")
+
         for warning in self.warnings:
             g.add((self.paper, ALIME.warning, Literal(warning)))
         return g
@@ -321,7 +348,7 @@ class PaperGraphBuilder:
         for entry in entries if isinstance(entries, list) else []:
             if not isinstance(entry, dict):
                 continue
-            numbers = re.findall(r"\d+", str(entry.get("label", "")))
+            numbers = re.findall(r"[Ss]?\d+", str(entry.get("label", "")))
             if numbers and entry.get("caption"):
                 captions.setdefault(numbers[0], str(entry["caption"]))
         return captions
@@ -667,7 +694,7 @@ class PaperGraphBuilder:
 
         # The row's own conditions become a protocol on the cell, so a
         # measurement that states none still says how the cell was tested.
-        protocol = URIRef(f"{cell}/protocol/{extraction_source}/{row_index}")
+        protocol = URIRef(f"{row_iri(self.scope, table_number, row_index)}/protocol")
         has_row_protocol = self._protocol(protocol, row.get("conditions"))
         if has_row_protocol:
             g.add((cell, ALIME.reportedProtocol, protocol))
@@ -794,7 +821,7 @@ class PaperGraphBuilder:
                 if isinstance(conditions, dict):
                     parsed = {key: CONDITION_PARSERS[key](_unwrap_condition(conditions.get(key)))
                               for key in _PROTOCOL_PROPERTIES if key in CONDITION_PARSERS}
-                    protocol = URIRef(f"{cell}/protocol")
+                    protocol = URIRef(f"{self.scope}protocol/{quote(str(cell), safe='')}")
                     if self._protocol(protocol, parsed):
                         g.add((cell, ALIME.reportedProtocol, protocol))
 

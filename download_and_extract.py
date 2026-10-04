@@ -359,8 +359,13 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
     Returns the status dict described in ``_extract_one``.
     """
     with run_context(doi=doi):
-        from libs.supplementary import collect_optional
-        supplements = collect_optional({**(paper_context or {}), "doi": doi}, supplementary, supplementary_options)
+        extraction_options = dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
+                                  digitization_method=digitization_method, vlm_model=vlm_model,
+                                  sources=parse_sources(sources), table_method=table_method)
+        def supplements():
+            return run_supplementary_extraction(
+                {**(paper_context or {}), "doi": doi}, api_keys, supplementary,
+                supplementary_options, extraction_options)
         try:
             outcome = _extract_one(
                 doi, api_keys, openai_api_key=openai_api_key, provider=provider,
@@ -370,12 +375,60 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                 sources=sources, table_method=table_method,
             )
         except Exception as exc:
-            if supplements is not None:
-                exc.supplementary = supplements
+            summary, _ = supplements()
+            if summary is not None:
+                exc.supplementary = summary
             raise
-        if supplements is not None:
-            outcome = {**(outcome or {}), "supplementary": supplements}
+        # Collect after the main download so newly cached Elsevier XML can be
+        # reused. SI failure never turns main extraction into a retry.
+        summary, documents = supplements()
+        if supplementary == "extract" and summary is not None:
+            try:
+                from libs.supplementary.extraction import attach_documents
+                # A figure-only main extraction can return early without JSON.
+                # Publish a parent container when its SI has completed instead.
+                if documents and outcome.get("status") == "no_target_figures" and not outcome.get("output_path"):
+                    from libs.supplementary.manifest import save
+                    chosen = outcome.get("provider")
+                    if chosen not in {"elsevier", "wiley", "springer", "openalex"}:
+                        raise ValueError("Unknown main output provider")
+                    directory = Path(f"{chosen}_LMB_image") / doi.replace("/", "_")
+                    directory.mkdir(parents=True, exist_ok=True)
+                    path = directory / "extracted_data.json"
+                    save(path, {"doi": doi, "provider": chosen, "title": outcome.get("title"),
+                                "graph_digitization": {}, "text_extraction": [], "sources": list(parse_sources(sources))})
+                    outcome = {**outcome, "output_path": str(path)}
+                outcome = attach_documents(doi, outcome, summary, documents,
+                                           write_kg=_write_knowledge_graph, build_kg=build_kg, kg_points=kg_points)
+            except Exception as exc:
+                summary["merge_error"] = type(exc).__name__
+                report_issue("supplementary_merge_failed", "Could not attach SI results to the parent paper",
+                             doi=doi, details={"error": type(exc).__name__})
+        if summary is not None:
+            outcome = {**(outcome or {}), "supplementary": summary}
         return outcome
+
+
+def run_supplementary_extraction(paper, api_keys, mode, options=None, extraction_options=None):
+    """Collect/mine SI independently, including when the main route fails/skips."""
+    from libs.supplementary import collect_optional
+    acquisition_options = dict(options or {})
+    acquisition_options.setdefault("api_keys", api_keys)
+    summary = collect_optional(paper, "download" if mode == "extract" else mode, acquisition_options)
+    documents = []
+    if mode == "extract" and summary is not None:
+        from libs.supplementary.extraction import extract_documents
+        summary = dict(summary)
+        try:
+            summary["extraction"], documents = extract_documents(
+                paper["doi"], summary, prepare_pdf=_prepare_pdf_for_extraction,
+                extract_pdf=_run_extraction_pipeline, options=extraction_options or {"sources": DEFAULT_SOURCES})
+        except Exception as exc:
+            summary["extraction"] = {"status": "failed", "error": type(exc).__name__}
+        if summary["extraction"]["status"] != "complete":
+            report_issue("supplementary_extraction_incomplete", "SI extraction is incomplete",
+                         doi=paper["doi"], details=summary["extraction"])
+    return summary, documents
 
 
 def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
@@ -759,7 +812,7 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
                     captions_list = json.load(f)
                 for cap in captions_list:
                     # Map "Figure 3" -> caption text
-                    nums = re.findall(r'\d+', cap.get('label', ''))
+                    nums = re.findall(r'[Ss]?\d+', cap.get('label', ''))
                     if nums:
                         captions_for_vlm[nums[0]] = cap.get('caption', '')
             except Exception as e:
@@ -1103,7 +1156,7 @@ def parse_args():
     )
 
     from libs.supplementary.__main__ import add_arguments
-    add_arguments(parser)
+    add_arguments(parser, default=None)
 
     llm_group = parser.add_argument_group("LLM backend (text mining)")
     llm_group.add_argument(
@@ -1183,6 +1236,8 @@ def parse_args():
         parser.error(str(e))
 
     args.doi = args.doi_opt or args.doi
+    if args.supplementary is None:
+        args.supplementary = "off" if args.pdf else "extract"
     if args.pdf:
         if args.supplementary != "off":
             parser.error("Use python -m libs.supplementary for collection alongside local PDFs.")

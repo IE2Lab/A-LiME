@@ -88,7 +88,7 @@ def wiley_pdf_download(api_key: str, doi: str, output_dir: str | Path) -> Path:
 # block of its own). "Fig. 2a shows" and "Fig. 2 shows" are in-text
 # references and do not match.
 _CAPTION_START_RE = re.compile(
-    r"^\s*(?i:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*(\d+)"
+    r"^\s*(?i:(?:Supplementary\s+)?(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?))\s*([Ss]?\s*\d+)"
     r"(?:\s*[.:|]|[\u2002\u2003]|\s+(?=[A-Z(])|\s+[a-z](?=[,)]|\s+[A-Z])|\s*$)"
 )
 _MIN_GRAPHIC_PT = 3.0        # a drawing smaller than this in both directions is noise
@@ -97,7 +97,7 @@ _STACK_GAP_PT = 40.0         # figure parts / caption separated by at most this
 _BODY_TEXT_CHARS = 150       # a text block this long is prose, not a figure label
 _MIN_FIGURE_PT = 40.0        # a figure is at least this big in both directions
 # Where a caption's run-on blocks stop: the next labelled float.
-_FLOAT_LABEL_RE = re.compile(r"^\s*(?i:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?|Table|Scheme)\s*\d")
+_FLOAT_LABEL_RE = re.compile(r"^\s*(?i:(?:Supplementary\s+)?(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?|Table|Scheme))\s*[Ss]?\s*\d")
 
 
 def _block_text(block, char_maps):
@@ -157,7 +157,9 @@ def _find_captions(page_num, blocks):
             rect |= follower["rect"]
             text += "\n" + follower["text"]
         caption_text = re.sub(r"\s+", " ", text[match.end():]).strip(" .:|")
-        captions.append({"num": int(match.group(1)), "page": page_num,
+        number = re.sub(r"\s+", "", match.group(1)).upper()
+        captions.append({"num": number if number.startswith("S") else int(number), "page": page_num,
+                         "original_label": block["text"][:match.end()].strip(" .:|"),
                          "rect": rect, "text": caption_text})
     return captions
 
@@ -309,6 +311,11 @@ def _figure_region(caption, graphics, text_blocks, other_captions, page_rect):
     return None, None
 
 
+def _figure_sort_key(number):
+    text = str(number)
+    return (text.startswith("S"), int(re.search(r"\d+", text).group()))
+
+
 def locate_figures(pdf_path: str | Path) -> list[dict]:
     """Captions of ``pdf_path`` with the page region of each figure.
 
@@ -336,7 +343,7 @@ def locate_figures(pdf_path: str | Path) -> list[dict]:
                 # keep the one with a figure next to it, else the first.
                 if previous is None or (previous["region"] is None and region is not None):
                     located[caption["num"]] = entry
-        return [located[num] for num in sorted(located)]
+        return [located[num] for num in sorted(located, key=_figure_sort_key)]
     finally:
         doc.close()
 
@@ -379,7 +386,7 @@ def extract_figures_from_pdf(pdf_path: str | Path, output_dir: str | Path) -> li
     try:
         for figure in figures:
             if figure["region"] is None:
-                logger.warning("Figure %d: caption found on page %d but no graphics next to it.",
+                logger.warning("Figure %s: caption found on page %d but no graphics next to it.",
                                figure["num"], figure["page"] + 1)
                 continue
             out_path = output_dir / f"Figure{figure['num']}.png"
@@ -461,7 +468,7 @@ def extract_captions_from_pdf(pdf_path: str | Path) -> list[dict]:
         logger.warning("Caption block detection failed for %s: %s", pdf_path, e)
         figures = []
     if figures:
-        captions = [{"label": f"Figure {f['num']}", "caption": f["text"][:2000]} for f in figures]
+        captions = [{"label": f"Figure {f['num']}", "caption": f["text"][:2000], "original_label": f.get("original_label"), "page": f["page"] + 1} for f in figures]
         logger.info("Extracted %d caption(s) from %s", len(captions), pdf_path)
         return captions
     return _captions_from_plain_text(pdf_path)
@@ -476,16 +483,16 @@ def _captions_from_plain_text(pdf_path: str | Path) -> list[dict]:
     # figure label, a double newline, or end of text.
     # We include F\s*I\s*G\s*U\s*R\s*E to catch spaced-out text in some Wiley PDFs.
     pattern = re.compile(
-        r'^\s*((?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*(\d+))[.:\s]+'      # label + number at start of line
+        r'^\s*((?:Supplementary\s+)?(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*([Ss]?\s*\d+))[.:\s]+'      # label + number at start of line
         r'(.*?)'                                       # caption text (lazy)
-        r'(?=\n\s*(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*\d+[.:\s]|\n\n|\Z)',  # lookahead: next figure or end
+        r'(?=\n\s*(?:Supplementary\s+)?(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?)\s*[Ss]?\s*\d+[.:\s]|\n\n|\Z)',  # lookahead: next figure or end
         re.IGNORECASE | re.DOTALL | re.MULTILINE,
     )
 
     captions_dict = {}
     for match in pattern.finditer(text):
         label = match.group(1).strip()
-        fig_num = match.group(2)
+        fig_num = re.sub(r"\s+", "", match.group(2)).upper()
         caption_text = match.group(3).strip()
 
         # Normalise label
@@ -505,15 +512,15 @@ def _captions_from_plain_text(pdf_path: str | Path) -> list[dict]:
         if fig_num in captions_dict:
             curr_is_lower = captions_dict[fig_num]['is_lower']
             if curr_is_lower and not is_lower:
-                captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+                captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower, 'original_label': label}
             elif curr_is_lower == is_lower:
                 if len(caption_text) > len(captions_dict[fig_num]['caption']):
-                    captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+                    captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower, 'original_label': label}
         else:
-            captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower}
+            captions_dict[fig_num] = {'label': f'Figure {fig_num}', 'caption': caption_text, 'is_lower': is_lower, 'original_label': label}
 
     # Sort numerically by figure number
-    captions = [{'label': v['label'], 'caption': v['caption']} for k, v in sorted(captions_dict.items(), key=lambda item: int(item[0]))]
+    captions = [{'label': v['label'], 'caption': v['caption'], 'original_label': v['original_label']} for k, v in sorted(captions_dict.items(), key=lambda item: _figure_sort_key(item[0]))]
 
     logger.info("Extracted %d caption(s) from %s", len(captions), pdf_path)
     return captions
@@ -533,7 +540,7 @@ def get_wiley_figure_info(pdf_path: str | Path) -> list[dict]:
 
     figures = []
     for cap in captions:
-        fig_num = re.search(r'\d+', cap['label'])
+        fig_num = re.search(r'[Ss]?\d+', cap['label'])
         locator = f"fig{fig_num.group()}" if fig_num else cap['label']
 
         figures.append({

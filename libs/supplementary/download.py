@@ -1,10 +1,12 @@
-"""Bounded, polite transfers. No credentials, archive expansion or script execution."""
+"""Bounded, polite transfers with host-scoped API keys and no script execution."""
 
 from contextlib import contextmanager
 from email.message import Message
 from email.utils import parsedate_to_datetime
 import hashlib
 import ipaddress
+import json
+import os
 from pathlib import Path
 import random
 import re
@@ -124,7 +126,7 @@ def validate_file(path, filename, content_type):
 
 
 class Transport:
-    def __init__(self, policy, root):
+    def __init__(self, policy, root, api_keys=None):
         self.policy = policy
         self.http = requests.Session()
         # Avoid ambient netrc credentials and authenticated proxies on redirects.
@@ -132,12 +134,13 @@ class Transport:
         self.http.headers["User-Agent"] = USER_AGENT
         self.locks = Path(root).resolve() / ".http"
         self.robots = {}
+        self.api_keys = api_keys if api_keys is not None else {"elsevier": os.getenv("ELSEVIER_API_KEY")}
 
     def close(self):
         self.http.close()
 
     @contextmanager
-    def _response(self, url, *, robots=False):
+    def _response(self, url, *, robots=False, json_body=None, accept=None):
         for _ in range(6):
             validate_url(url)
             if not robots:
@@ -154,13 +157,27 @@ class Transport:
                 time.sleep(max(0, interval - (time.time() - last)))
                 response = None
                 try:
-                    response = self.http.get(url, stream=True, allow_redirects=False,
-                                             timeout=(self.policy.connect_timeout, self.policy.read_timeout))
+                    headers = {"Accept": accept} if accept else {}
+                    # Scope credentials to the documented HTTPS API, recomputing
+                    # on EVERY redirect. Never persist a key in session headers.
+                    parts = urlsplit(url)
+                    if (parts.scheme == "https" and parts.netloc == "api.elsevier.com"
+                            and parts.path.startswith("/content/") and not robots
+                            and self.api_keys.get("elsevier")):
+                        headers["X-ELS-APIKey"] = self.api_keys["elsevier"]
+                    kwargs = dict(stream=True, allow_redirects=False, headers=headers,
+                                  timeout=(self.policy.connect_timeout, self.policy.read_timeout))
+                    if json_body is not None:
+                        response = self.http.post(url, json=json_body, **kwargs)
+                    else:
+                        response = self.http.get(url, **kwargs)
                     if response.status_code in {301, 302, 303, 307, 308}:
                         target = response.headers.get("Location")
                         if not target:
                             raise AcquisitionError("failed", "Redirect without Location")
                         url = urljoin(url, target)
+                        if response.status_code in {301, 302, 303}:
+                            json_body = None
                         continue
                     if response.status_code >= 400:
                         code = response.status_code
@@ -190,16 +207,21 @@ class Transport:
                 rules = RobotFileParser()
                 rules.parse(body.decode("utf-8", errors="replace").splitlines())
             except AcquisitionError as exc:
-                if exc.status != "not_found":
-                    raise AcquisitionError("blocked", "Could not establish robots policy") from None
+                # RFC 9309 §2.3.1.3: 4xx means robots.txt is unavailable,
+                # not that the requested public attachment is forbidden.
+                # In particular S3 roots return 403 while file URLs are public.
+                # Keep timeout/rate-limit/network/5xx outcomes fail-closed.
+                unavailable = exc.http_status is not None and 400 <= exc.http_status < 500 and exc.http_status not in {408, 429}
+                if not unavailable:
+                    raise AcquisitionError("blocked", f"Could not establish robots policy for {parts.hostname}: {exc}") from None
                 rules = RobotFileParser()
                 rules.parse([])
             self.robots[parts.netloc] = rules
         if not self.robots[parts.netloc].can_fetch(USER_AGENT, url):
             raise AcquisitionError("blocked", "Disallowed by robots policy")
 
-    def _transfer(self, url, sink, limit, *, robots=False):
-        with self._response(url, robots=robots) as (response, final_url):
+    def _transfer(self, url, sink, limit, *, robots=False, json_body=None, accept=None):
+        with self._response(url, robots=robots, json_body=json_body, accept=accept) as (response, final_url):
             length = response.headers.get("Content-Length", "")
             if length.isdigit() and int(length) > limit:
                 raise AcquisitionError("too_large", "Declared size exceeds transfer limit")
@@ -234,16 +256,24 @@ class Transport:
                     raise
                 time.sleep(wait)
 
-    def read(self, url, limit=5 * 1024**2, *, robots=False):
+    def read(self, url, limit=5 * 1024**2, *, robots=False, json_body=None, accept=None):
         import io
 
         def operation():
             body = io.BytesIO()
-            meta = self._transfer(url, body, limit, robots=robots)
+            meta = self._transfer(url, body, limit, robots=robots, json_body=json_body, accept=accept)
             return body.getvalue(), meta
         return self._retry(operation)
 
-    def download(self, url, directory, asset_id, limit, attempts_log):
+    def read_json(self, url, payload=None):
+        """Public API retrieval; POST is used only for read-only search endpoints."""
+        body, meta = self.read(url, json_body=payload, accept="application/json")
+        try:
+            return json.loads(body), meta
+        except (ValueError, UnicodeError):
+            raise AcquisitionError("invalid_content", "API did not return valid JSON") from None
+
+    def download(self, url, directory, asset_id, limit, attempts_log, *, filename_hint=None):
         directory.mkdir(parents=True, exist_ok=True)
 
         def operation():
@@ -253,6 +283,9 @@ class Transport:
             try:
                 with os.fdopen(fd, "wb") as handle:
                     meta = self._transfer(url, handle, limit)
+                if filename_hint and not Path(meta["original_filename"]).suffix:
+                    meta["response_filename"] = meta["original_filename"]
+                    meta["original_filename"] = filename_hint
                 detected = validate_file(path, meta["original_filename"], meta["content_type"])
                 if detected not in self.policy.formats:
                     raise AcquisitionError("skipped_policy", "Detected format excluded by policy")

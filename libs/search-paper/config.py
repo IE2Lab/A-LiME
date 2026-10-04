@@ -46,10 +46,10 @@ LIQUID_ELECTROLYTE_QUERY = (
 )
 
 CONFIG = {
-    # Opt-in attachment collection. Raw files are not automatically mined.
+    # Download and mine SI PDFs alongside new papers by default.
     # Standalone backfill: python -m libs.supplementary --csv <search CSV>
     "supplementary": {
-        "mode": "off",  # off / discover / download
+        "mode": "extract",  # off / discover / download / extract
         "root": "data/supplementary",  # relative to the pipeline working directory
         "policy": {},  # overrides for libs.supplementary.Policy
     },

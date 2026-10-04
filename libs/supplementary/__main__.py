@@ -9,9 +9,9 @@ from .models import Policy, normalize_doi
 from .service import collect
 
 
-def add_arguments(parser):
-    parser.add_argument("--supplementary", choices=("off", "discover", "download"), default="off",
-                        help="Collect attachments independently of main-paper extraction (default: off).")
+def add_arguments(parser, default="extract"):
+    parser.add_argument("--supplementary", choices=("off", "discover", "download", "extract"), default=default,
+                        help="Download and mine SI PDFs under the parent DOI (default: extract); download stores files only.")
     parser.add_argument("--supplementary-root", default="data/supplementary")
     parser.add_argument("--supplementary-policy", metavar="JSON_FILE",
                         help="JSON object of Policy fields: roles, formats, byte limits, etc.")
@@ -24,11 +24,17 @@ def options_from(args):
 
 
 def main(argv=None):
+    # Match the main pipeline's credential setup. The key is only sent by the
+    # transport to the official Elsevier HTTPS API; never saved to manifests.
+    from dotenv import load_dotenv
+    load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dois", "--doi", nargs="+", default=[])
     parser.add_argument("--csv", type=Path, help="Search CSV containing doi and optional article_locations JSON.")
     parser.add_argument("--mode", choices=("discover", "download"), default="download")
     parser.add_argument("--root", default="data/supplementary")
+    parser.add_argument("--cached-xml-dir", default="elsevier_LMB_xml",
+                        help="Existing Elsevier XML directory to inspect before calling its API.")
     parser.add_argument("--policy", type=Path, help="JSON object of Policy settings")
     parser.add_argument("--refresh-discovery", action="store_true")
     parser.add_argument("--retry-failed", action="store_true",
@@ -53,7 +59,7 @@ def main(argv=None):
             seen.add(doi)
             result = collect(paper, mode=args.mode, root=args.root, policy=policy,
                              refresh_discovery=args.refresh_discovery, retry_failed=args.retry_failed,
-                             refresh_downloads=args.refresh_downloads)
+                             refresh_downloads=args.refresh_downloads, cached_xml_dir=args.cached_xml_dir)
             failed = failed or result["discovery_status"] not in {"complete", "none_found"} or result.get("refresh_failed", 0) or any(
                 result["counts"].get(s, 0) for s in ("failed", "blocked", "not_found", "too_large", "invalid_content"))
         except Exception as exc:

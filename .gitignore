@@ -71,3 +71,7 @@ benchmarks/source_data/data/*
 # Supplementary attachment payloads, manifests and acquisition locks.
 data/supplementary/
 tests/fixtures/*
+# Keep the small reviewed Elsevier metadata fixture, not downloaded payloads.
+!tests/fixtures/supplementary/
+tests/fixtures/supplementary/*
+!tests/fixtures/supplementary/elsevier_live/

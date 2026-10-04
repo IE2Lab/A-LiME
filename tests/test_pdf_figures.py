@@ -118,6 +118,8 @@ class TestCaptionStart:
         "Fig. 2 a, b are the XRD patterns",
         "Fig. 4 (a) Coulombic efficiency",
         "Figure 5",
+        "Fig. S14 SEM images",
+        "Supplementary Fig. 1. Cycling performance",
     ])
     def test_captions(self, text):
         assert _CAPTION_START_RE.match(text)
@@ -125,7 +127,7 @@ class TestCaptionStart:
     @pytest.mark.parametrize("text", [
         "Fig. 2a shows that increased fluorine content",
         "Fig. 2 shows the conductivity",
-        "Fig. S14 SEM images",
+        "Fig. S14 shows the cycling results",
         "Figures 2 and 3 compare",
     ])
     def test_in_text_references(self, text):
@@ -157,3 +159,20 @@ class TestPdfGlyphs:
         assert "0.053 mS cm−1" in text
         assert "(<0 °C)" in text
         assert "(cid:" not in text
+
+
+def test_supplementary_figure_labels_do_not_collide(tmp_path):
+    doc = pymupdf.open()
+    for label in ['Figure 1', 'Figure S1', 'Supplementary Fig. 2']:
+        page = doc.new_page(width=595, height=780)
+        _image(page, (60, 50, 280, 200), seed=1)
+        _text(page, (60, 210, 280, 240), label + '. Cycling capacity and efficiency.')
+    pdf = tmp_path / 'si.pdf'
+    doc.save(pdf)
+    doc.close()
+    output = tmp_path / 'images'
+    figures = extract_figures_from_pdf(pdf, output)
+    assert {p.name for p in figures} == {'Figure1.png', 'FigureS1.png', 'Figure2.png'}
+    captions = extract_captions_from_pdf(pdf)
+    assert {c['label'] for c in captions} == {'Figure 1', 'Figure S1', 'Figure 2'}
+    assert any(c['original_label'] == 'Supplementary Fig. 2' for c in captions)
