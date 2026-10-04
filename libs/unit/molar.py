@@ -238,6 +238,13 @@ def from_experimental(entry: dict) -> tuple[dict, float | None]:
                      for n, v, u in rows(entry.get("solvent"), "solvent_volume_ratio")],
         "additives": [], "fillers": [],
     }
+    for category, key in (("salts", "Li_salt"), ("solvents", "solvent")):
+        block = entry.get(key) or {}
+        for index, item in enumerate(electrolyte[category]):
+            for field in ("SMILES", "density"):
+                values = block.get(field) or []
+                if isinstance(values, list) and index < len(values):
+                    item[field] = values[index]
     return electrolyte, parse_reported_density(entry.get("density"))
 
 

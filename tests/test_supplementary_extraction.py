@@ -83,7 +83,7 @@ def test_bad_input_and_unsupported_formats_are_explicit(collection):
     path = Path(collection['manifest_path'])
     manifest = json.loads(path.read_text())
     (path.parent / manifest['assets'][0]['path']).write_bytes(b'corrupt')
-    manifest['assets'][1]['format'] = 'docx'
+    manifest['assets'][1]['format'] = 'zip'
     save(path, manifest)
     run = Mock(side_effect=AssertionError('Do not invoke a model'))
     result, docs = mine(collection, run)

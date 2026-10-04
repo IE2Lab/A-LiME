@@ -46,6 +46,8 @@ class Preprocessing:
     def check_file_type(self): #pdf or xml
         if self.file_path.endswith('.pdf'):
             return 'pdf'
+        elif self.file_path.endswith('.docx'):
+            return 'docx'
         elif self.file_path.endswith('.xml'):
             return 'xml'
         else:
@@ -55,6 +57,9 @@ class Preprocessing:
         file_type = self.check_file_type()
         if file_type == 'pdf':
             return CDEPdfReader()
+        elif file_type == 'docx':
+            from libs.supplementary.documents import DocxReader
+            return DocxReader()
         elif file_type == 'xml':
             # Elsevier XML uses ce: namespaced tags; Springer/others use JATS
             if self.provider == 'elsevier':

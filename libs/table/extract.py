@@ -452,6 +452,19 @@ def extract_tables(content_path, provider: str, output_dir) -> list[TableSource]
     content_path = Path(content_path)
     suffix = content_path.suffix.lower()
     try:
+        if suffix == ".docx":
+            from libs.supplementary.documents import read_docx
+            blocks = read_docx(content_path)
+            tables = []
+            for index, block in enumerate(blocks):
+                if block['kind'] != 'table':
+                    continue
+                previous = next((b['text'] for b in reversed(blocks[:index]) if b['text']), '')
+                match = TABLE_LABEL_RE.match(previous)
+                number = match.group(2) if match else str(len(tables) + 1)
+                tables.append(TableSource(number=number, label=f'Table {number}',
+                                          caption=previous if match else '', rows=block['rows'], kind='docx'))
+            return tables
         if suffix == ".pdf":
             return tables_from_pdf(content_path, Path(output_dir) / "tables")
         if suffix == ".xml":

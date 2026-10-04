@@ -19,6 +19,17 @@
   "temperature_c": null,
   "texts": []
  },
+ "IAHFWCOBPZCAEA-UHFFFAOYSA-N": {
+  "cid": 8062,
+  "density": 1.005,
+  "temperature_c": null,
+  "texts": [
+   "1.023 at 113 °F (NTP, 1992) - Denser than water; will sink",
+   "0.9867 g/cu cm @ 60 °C",
+   "1.02 g/cm³",
+   "0.99"
+  ]
+ },
  "IAZDPXIOMUYVGZ-UHFFFAOYSA-N": {
   "cid": 679,
   "density": 1.101,
@@ -30,6 +41,12 @@
    "1.087-1.092",
    "1.101 @25 °C"
   ]
+ },
+ "ICFQMYOLILBYFP-YJBOKZPZSA-N": {
+  "cid": 131953474,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "IEJIGPNLZYLLBP-UHFFFAOYSA-N": {
   "cid": 12021,
@@ -161,6 +178,12 @@
    "1.2047 @ 20°C"
   ]
  },
+ "RWCIVBBAADOXMK-UHFFFAOYSA-N": {
+  "cid": 124219943,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "SBLRHMKNNHXPHG-UHFFFAOYSA-N": {
   "cid": 2769656,
   "density": null,
@@ -183,6 +206,21 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "WEVYAHXRMPXWCK-UHFFFAOYSA-N": {
+  "cid": 6342,
+  "density": 0.7865,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.787 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "Specific gravity: 0.78745 at 15 °C/4 °C",
+   "Percent in saturated air: 9.6; Density of saturated air: 1.04 (Air = 1)",
+   "Saturated liquid density: 48.730 lb/cu ft; liquid heat capacity: 0.540 Btu/lb-F; saturated vapor pressure: 1.383 lb/sq in; saturated vapor density: 0.00998 lb/cu ft (all at 70 °F)",
+   "Relative density (water = 1): 0.8",
+   "0.787",
+   "0.786 @ 20°C",
+   "0.78"
+  ]
  },
  "WNXJIVFYUVYPPR-UHFFFAOYSA-N": {
   "cid": 12586,

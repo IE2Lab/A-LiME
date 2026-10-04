@@ -1,0 +1,276 @@
+"""Cross-document SI context, with deterministic model replies and no network."""
+import io
+import json
+from pathlib import Path
+from unittest.mock import Mock
+from zipfile import ZipFile
+
+import pytest
+from PIL import Image
+
+from libs.supplementary.context import grounded_facts, apply_context, build_context, enrich_structures
+from libs.supplementary.documents import read_docx, prepare_docx
+from libs.supplementary.manifest import checksum, save
+
+DOI = '10.1038/example'
+
+
+def docx(path):
+    image = io.BytesIO()
+    Image.new('RGB', (100, 100), 'blue').save(image, format='PNG')
+    with ZipFile(path, 'w') as z:
+        z.writestr('word/document.xml', '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><w:body>
+<w:p><w:r><w:t>AB means eth</w:t></w:r><w:r><w:t>anol.</w:t></w:r></w:p>
+<w:p><w:r><w:t>Table S1. Experimental conditions</w:t></w:r></w:p>
+<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Sample</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Temperature (°C)</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>E1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>40</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+<w:p><w:r><w:drawing><a:blip r:embed="rId1"/></w:drawing></w:r></w:p>
+<w:p><w:r><w:t>Figure S1. Molecular structures of AB.</w:t></w:r></w:p>
+</w:body></w:document>''')
+        z.writestr('word/_rels/document.xml.rels', '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>')
+        z.writestr('word/media/image1.png', image.getvalue())
+    return path
+
+
+def collection(tmp_path):
+    path = docx(tmp_path / 'si.docx')
+    asset = {'id': 'si1', 'parent_doi': DOI, 'eligible': True, 'status': 'downloaded', 'format': 'docx',
+             'role': 'supplementary_information', 'path': path.name, 'sha256': checksum(path), 'bytes': path.stat().st_size}
+    manifest = tmp_path / 'manifest.json'
+    save(manifest, {'doi': DOI, 'assets': [asset]})
+    return {'manifest_path': str(manifest)}
+
+
+def facts(raw, quote):
+    return grounded_facts([{**f, 'passage_id': 'p1', 'quote': quote} for f in raw],
+                         [{'id': 'p1', 'text': quote, 'asset_id': 'si1', 'sha256': 'digest', 'location': 'page1'}])
+
+
+def test_docx_preserves_runs_tables_and_embedded_si_figure(tmp_path):
+    path = docx(tmp_path / 'si.docx')
+    blocks = read_docx(path)
+    assert blocks[0]['text'] == 'AB means ethanol.'
+    assert blocks[2]['rows'] == [['Sample', 'Temperature (°C)'], ['E1', '40']]
+    out = tmp_path / 'figures'
+    assert prepare_docx(path, out) == []
+    assert (out / 'FigureS1.png').is_file()
+    assert json.loads((out / 'captions.json').read_text())[0]['label'] == 'Figure S1'
+    from libs.table.extract import extract_tables
+    tables = extract_tables(path, 'supplementary', out)
+    assert len(tables) == 1 and tables[0].number == 'S1' and tables[0].rows[1] == ['E1', '40']
+
+
+def test_context_is_grounded_cached_and_reverified(tmp_path):
+    summary = collection(tmp_path)
+    answer = {'facts': [{'kind': 'alias', 'target': 'AB', 'field': 'full_name', 'value': 'ethanol',
+                         'passage_id': 'si1:block1:0', 'quote': 'AB means ethanol.'}]}
+    llm = Mock(predict=Mock(return_value=json.dumps(answer)))
+    prepare = Mock()
+    one = build_context(DOI, summary, prepare_pdf=prepare, llm_factory=lambda: llm)
+    assert len(one['facts']) == 1 and one['status'] == 'complete'
+    assert one['documents'][0]['format'] == 'docx'
+    build_context(DOI, summary, prepare_pdf=prepare, llm_factory=lambda: llm)
+    assert llm.predict.call_count == 1
+    # Input tampering invalidates reuse even if the context cache exists.
+    (tmp_path / 'si.docx').write_bytes(b'changed')
+    invalid = build_context(DOI, summary, prepare_pdf=prepare, llm_factory=lambda: llm)
+    assert invalid['status'] == 'partial' and not invalid['facts']
+
+
+def test_fabricated_or_unscoped_facts_cannot_become_defaults():
+    quote = 'E1 was tested at 40 °C.'
+    accepted = facts([{'kind': 'condition', 'target': 'all', 'field': 'temperature', 'value': 40, 'unit': '°C'}], quote)
+    assert accepted[0]['target'] == ''
+    assert not facts([{'kind': 'condition', 'target': 'E2', 'field': 'temperature', 'value': 40, 'unit': '°C'}], quote)
+    assert not facts([{'kind': 'condition', 'target': 'E1', 'field': 'temperature', 'value': 50, 'unit': '°C'}], quote)
+    assert not facts([{'kind': 'component_density', 'target': 'E1', 'value': 40, 'unit': 'mystery'}], quote)
+
+
+def test_alias_resolution_and_specific_metadata_do_not_leak():
+    context = {'facts': facts([{'kind': 'alias', 'target': 'AB', 'field': 'full_name', 'value': 'ethanol'}], 'AB means ethanol.') +
+        facts([{'kind': 'condition', 'target': 'E1', 'field': 'temperature', 'value': 40, 'unit': '°C'},
+               {'kind': 'cell_design', 'target': 'E1', 'field': 'n_p_ratio', 'value': 2, 'unit': None}], 'E1 was tested at 40 °C with N/P ratio 2.')}
+    rows = [{'label': label, 'electrolyte': {'solvents': [{'name': 'AB'}]},
+             'measurements': [{'conditions': {'temperature': {'value': 25, 'unit': '°C', 'source': 'default'}}}]} for label in ['E1', 'E2']]
+    output = {'table_extraction': [{'rows': rows}]}
+    resolver = Mock(return_value='CCO')
+    apply_context(output, context, resolve_name=resolver)
+    assert resolver.call_count == 1
+    assert rows[0]['electrolyte']['solvents'][0]['SMILES'] == 'CCO'
+    assert rows[0]['cell_design']['n_p_ratio']['value'] == 2
+    assert rows[0]['measurements'][0]['conditions']['temperature']['source'] == 'supplementary'
+    assert rows[1]['measurements'][0]['conditions']['temperature']['value'] == 25
+    assert 'n_p_ratio' not in rows[1]['cell_design']
+
+
+def test_conflicts_and_explicit_main_values_are_retained():
+    context = {'facts': sum([facts([{'kind': 'condition', 'target': 'E1', 'field': 'temperature', 'value': n, 'unit': '°C'}],
+                                  f'E1 was tested at {n} °C.') for n in [30, 40]], [])}
+    series = {'label': 'E1', 'conditions': {'temperature': {'value': 20, 'unit': '°C'}}}
+    output = {'graph_digitization': {'Figure1': {'series': [series]}}}
+    apply_context(output, context)
+    assert series['conditions']['temperature']['value'] == 20
+    assert len(series['supplementary_conflicts']['temperature']) == 2
+
+
+def test_reported_density_changes_moles_without_mutating_shared_lookup():
+    from libs.unit.annotate import annotate_molar_composition
+    from libs.unit import DensityLookup
+    context = {'facts': facts([{'kind': 'component_density', 'target': 'AB', 'value': 0.789, 'unit': 'g/mL'}],
+                              'The density of AB is 0.789 g/mL.')}
+    series = {'label': 'E1', 'electrolyte': {'solvents': [
+        {'name': 'AB', 'SMILES': 'CCO', 'amount': 1, 'unit': 'v:v'},
+        {'name': 'water', 'SMILES': 'O', 'amount': 1, 'unit': 'v:v'}]}, 'conditions': {}}
+    output = {'graph_digitization': {'Figure1': {'series': [series]}}}
+    lookup = DensityLookup({'water': 1.0}, table_path=None, cache_path=None, online=False)
+    apply_context(output, context)
+    annotate_molar_composition(output, densities=lookup)
+    assert series['molar_composition']['status'] == 'ok'
+    assert series['electrolyte']['solvents'][0]['mol_fraction'] == pytest.approx(0.236, abs=.002)
+    assert series['molar_composition']['density_evidence'][0]['source'] == 'supplementary'
+    assert lookup.lookup('AB', 'CCO') == (None, None)
+
+
+def test_solution_density_is_scoped_and_in_conversion_cache_key():
+    from libs.unit.annotate import annotate_molar_composition
+    from libs.unit import DensityLookup
+    from copy import deepcopy
+    base = {'salts': [{'name': 'LiCl', 'SMILES': '[Li+].[Cl-]', 'concentration': 1, 'unit': 'M'}],
+            'solvents': [{'name': 'ethanol', 'SMILES': 'CCO', 'amount': 1, 'unit': 'v:v'}]}
+    rows = [{'label': label, 'electrolyte': deepcopy(base), 'measurements': []} for label in ['E1', 'E2']]
+    context = {'facts': sum([facts([{'kind': 'electrolyte_density', 'target': label, 'value': value, 'unit': 'g/mL'}],
+                                  f'{label} has a density of {value} g/mL.') for label, value in [('E1', 1.1), ('E2', 1.3)]], [])}
+    output = {'table_extraction': [{'rows': rows}]}
+    apply_context(output, context)
+    annotate_molar_composition(output, densities=DensityLookup({'ethanol': .789}, table_path=None, cache_path=None, online=False))
+    assert [r['molar_composition']['electrolyte_density'] for r in rows] == [1.1, 1.3]
+    assert rows[0]['electrolyte']['salts'][0]['mol_fraction'] != rows[1]['electrolyte']['salts'][0]['mol_fraction']
+
+
+def test_cross_document_structure_resolution_records_asset():
+    output = {'table_extraction': [{'rows': [{'electrolyte': {'solvents': [{'name': 'AB'}]}}]}]}
+    context = {'documents': [{'asset_id': 'si1', 'sha256': 'hash', 'directory': '/tmp/si'}]}
+    def backfill(data, directory, model):
+        item = data['table_extraction'][0]['rows'][0]['electrolyte']['solvents'][0]
+        item.update(SMILES='CCO', structure_evidence={'figure': 'FigureS1.png'})
+        return {'resolved': {'AB': {'SMILES': 'CCO'}}}
+    enrich_structures(output, context, 'test-model', backfill=backfill)
+    item = output['table_extraction'][0]['rows'][0]['electrolyte']['solvents'][0]
+    assert item['smiles_source'] == 'supplementary_structure'
+    assert item['structure_evidence']['asset_id'] == 'si1'
+
+
+def test_acquisition_and_context_precede_main_then_si(tmp_path, monkeypatch):
+    import download_and_extract as pipeline
+    import libs.supplementary.context as context_module
+    import libs.supplementary.extraction as extraction_module
+    from libs.supplementary import service
+    events = []
+    path = tmp_path / 'main.xml'; path.write_text('<article/>')
+    monkeypatch.setattr(pipeline, '_download_elsevier', lambda *args: (events.append('main_download') or (str(path), tmp_path)))
+    monkeypatch.setattr(service, 'collect', lambda *args, **kwargs: (events.append('si_download') or {'manifest_path': 'unused'}))
+    context = {'facts': [], 'documents': [], 'fingerprint': 'test', 'status': 'complete'}
+    monkeypatch.setattr(context_module, 'build_context', lambda *args, **kwargs: events.append('si_context') or context)
+    def main(*args, **kwargs):
+        events.append('main_extract')
+        assert kwargs['supplementary_context'] == context and kwargs['build_kg'] is False
+        return {'status': 'extracted', 'output_path': None}
+    monkeypatch.setattr(pipeline, '_run_extraction_pipeline', main)
+    monkeypatch.setattr(extraction_module, 'extract_documents', lambda *args, **kwargs: (events.append('si_extract') or ({'status': 'complete'}, [])))
+    pipeline.run_download_and_extraction(DOI, {'elsevier': 'key'}, provider='elsevier', supplementary='extract')
+    assert events == ['main_download', 'si_download', 'si_context', 'main_extract', 'si_extract']
+
+
+def test_legacy_experimental_alias_and_density_are_used_for_conversion():
+    from libs.unit.annotate import annotate_molar_composition
+    from libs.unit import DensityLookup
+    context = {'facts': facts([{'kind': 'alias', 'target': 'AB', 'field': 'full_name', 'value': 'ethanol'},
+                              {'kind': 'component_density', 'target': 'AB', 'value': .789, 'unit': 'g/mL'}],
+                             'AB means ethanol. The density of AB is 0.789 g/mL.')}
+    entry = {'Li_salt': {}, 'solvent': {'material': ['AB', 'water'], 'solvent_volume_ratio': [1, 1],
+                                      'unit': ['v', 'v'], 'SMILES': [None, 'O']}}
+    output = {'text_extraction': [entry]}
+    apply_context(output, context, resolve_name=lambda name: 'CCO')
+    annotate_molar_composition(output, densities=DensityLookup({'water': 1}, table_path=None, cache_path=None, online=False))
+    assert entry['solvent']['SMILES'] == ['CCO', 'O']
+    assert entry['solvent']['mol_fraction'][0] == pytest.approx(.236, abs=.002)
+    assert entry['molar_composition']['density_evidence'][0]['source'] == 'supplementary'
+
+
+def test_name_lookup_failure_is_nonfatal_and_explicit_temperature_matches():
+    context = {'facts': facts([{'kind': 'alias', 'target': 'AB', 'field': 'full_name', 'value': 'ethanol'},
+        {'kind': 'component_density', 'target': 'AB', 'value': .789, 'unit': 'g/mL', 'temperature_c': 25}],
+        'AB means ethanol. The density of AB is 0.789 g/mL at 25 °C.')}
+    rows = [{'electrolyte': {'solvents': [{'name': 'AB'}]}, 'measurements': measurements} for measurements in [
+        [], [{'conditions': {'temperature': {'value': 298.15, 'unit': 'K'}}}],
+        [{'conditions': {'temperature': {'value': 25, 'unit': '°C'}}}, {'conditions': {'temperature': {'value': 40, 'unit': '°C'}}}]]]
+    output = {'table_extraction': [{'rows': rows}]}
+    apply_context(output, context, resolve_name=Mock(side_effect=RuntimeError('offline')))
+    assert output['supplementary_enrichment_diagnostics'][0]['stage'] == 'name_lookup'
+    assert 'density' not in rows[0]['electrolyte']['solvents'][0]
+    assert rows[1]['electrolyte']['solvents'][0]['density']['value'] == .789
+    assert 'density' not in rows[2]['electrolyte']['solvents'][0]
+
+
+def test_pdf_scheme_rendering_keeps_structure_and_figure_ids_distinct(tmp_path):
+    import pymupdf
+    from libs.supplementary.documents import prepare_structure_pages
+    from libs.structure.backfill import _figures, _load_captions
+    path = tmp_path / 'si.pdf'
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        page.insert_text((72, 72), 'Scheme S1. Molecular structure of AB')
+        doc.save(path)
+    (tmp_path / 'captions.json').write_text(json.dumps([{'label': 'Figure 1', 'caption': 'cycling'}]))
+    Image.new('RGB', (10, 10)).save(tmp_path / 'Figure1.png')
+    assert prepare_structure_pages(path, tmp_path) == []
+    assert {number for number, _ in _figures(tmp_path)} == {'1', 'Structure1'}
+    assert 'Molecular structure' in _load_captions(tmp_path)['Structure1']
+    assert _load_captions(tmp_path)['1'] == 'cycling'
+
+
+def test_docx_extraction_retains_parent_identity(tmp_path):
+    from libs.supplementary.extraction import extract_documents
+    summary = collection(tmp_path)
+    def extract(doi, provider, path, work, **options):
+        assert (work / 'FigureS1.png').is_file()
+        assert Path(path).suffix == '.docx'
+        output = work / 'extracted_data.json'
+        save(output, {'doi': doi, 'graph_digitization': {'FigureS1': {'series': []}}})
+        return {'status': 'extracted', 'output_path': str(output)}
+    status, docs = extract_documents(DOI, summary, prepare_pdf=Mock(side_effect=AssertionError('not a PDF')),
+                                    extract_pdf=extract, options={'sources': ['figures']})
+    assert status['status'] == 'complete'
+    assert docs[0]['source_document']['format'] == 'docx'
+    assert docs[0]['source_document']['parent_doi'] == DOI
+    assert docs[0]['graph_digitization']['FigureS1']['original_label'] == 'Figure S1'
+
+
+def test_context_facts_remain_in_graph_under_parent_doi():
+    from libs.kg.builder import build_paper_graph
+    from libs.kg.ontology import ALIME
+    from rdflib.namespace import DCTERMS, PROV
+    from rdflib import Literal
+    context = {'facts': facts([{'kind': 'condition', 'target': '', 'field': 'temperature', 'value': 40, 'unit': '°C'}],
+                             'Some tests were performed at 40 °C.')}
+    graph = build_paper_graph({'doi': DOI, 'supplementary_context': context})
+    fact_nodes = list(graph.subjects(ALIME.valueSource, Literal('supplementary')))
+    assert len(fact_nodes) == 1
+    source = graph.value(fact_nodes[0], PROV.wasDerivedFrom)
+    assert graph.value(source, DCTERMS.isPartOf) == graph.value(fact_nodes[0], DCTERMS.isPartOf)
+
+
+def test_partial_context_retry_invalidates_downstream_fingerprint(tmp_path):
+    summary = collection(tmp_path)
+    llm = Mock(predict=Mock(side_effect=ValueError('model unavailable')))
+    partial = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert partial['status'] == 'partial'
+    llm.predict.side_effect = None
+    llm.predict.return_value = json.dumps({'facts': [{'kind': 'alias', 'target': 'AB', 'field': 'full_name',
+        'value': 'ethanol', 'passage_id': 'si1:block1:0', 'quote': 'AB means ethanol.'}]})
+    complete = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert complete['status'] == 'complete'
+    assert partial['fingerprint'] != complete['fingerprint']
+    cache = next(tmp_path.glob('context/*/context.json'))
+    cache.write_text('broken JSON')
+    rebuilt = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert rebuilt['fingerprint'] == complete['fingerprint']

@@ -362,25 +362,54 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         extraction_options = dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                                   digitization_method=digitization_method, vlm_model=vlm_model,
                                   sources=parse_sources(sources), table_method=table_method)
+        acquired = False
+        summary, context = None, None
+        def prepare_supplements(*_):
+            nonlocal acquired, summary, context
+            if acquired:
+                return context
+            acquired = True
+            from libs.supplementary import collect_optional
+            options = dict(supplementary_options or {})
+            options.setdefault("api_keys", api_keys)
+            summary = collect_optional({**(paper_context or {}), "doi": doi},
+                                       "download" if supplementary == "extract" else supplementary, options)
+            if supplementary == "extract":
+                from libs.supplementary.context import build_context
+                try:
+                    print("[SI context] Preparing supporting documents before main extraction ...")
+                    context = build_context(doi, summary, prepare_pdf=_prepare_pdf_for_extraction,
+                                            llm_factory=lambda: build_text_llm(openai_api_key=openai_api_key))
+                    if summary is not None:
+                        summary["context"] = {k: context.get(k) for k in ("status", "fingerprint", "diagnostics")}
+                except Exception as exc:
+                    context = {"facts": [], "documents": [], "status": "failed", "diagnostics": [{"error": type(exc).__name__}]}
+                    if summary is not None:
+                        summary["context"] = context
+            return context
+
         def supplements():
+            prepare_supplements()
             return run_supplementary_extraction(
                 {**(paper_context or {}), "doi": doi}, api_keys, supplementary,
-                supplementary_options, extraction_options)
+                supplementary_options, {**extraction_options, **({"supplementary_context": context} if context else {})},
+                acquired_summary=summary, already_acquired=True)
         try:
             outcome = _extract_one(
                 doi, api_keys, openai_api_key=openai_api_key, provider=provider,
                 oa_url=oa_url, use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method, vlm_model=vlm_model,
-                build_kg=build_kg, kg_points=kg_points,
+                build_kg=build_kg if supplementary != "extract" else False, kg_points=kg_points,
                 sources=sources, table_method=table_method,
+                **({"before_extraction": prepare_supplements} if supplementary != "off" else {}),
             )
         except Exception as exc:
             summary, _ = supplements()
             if summary is not None:
                 exc.supplementary = summary
             raise
-        # Collect after the main download so newly cached Elsevier XML can be
-        # reused. SI failure never turns main extraction into a retry.
+        # Downloads and SI context are ready before main mining; full SI
+        # extraction follows the main manuscript, then the graph is built once.
         summary, documents = supplements()
         if supplementary == "extract" and summary is not None:
             try:
@@ -409,12 +438,13 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         return outcome
 
 
-def run_supplementary_extraction(paper, api_keys, mode, options=None, extraction_options=None):
+def run_supplementary_extraction(paper, api_keys, mode, options=None, extraction_options=None,
+                                *, acquired_summary=None, already_acquired=False):
     """Collect/mine SI independently, including when the main route fails/skips."""
     from libs.supplementary import collect_optional
     acquisition_options = dict(options or {})
     acquisition_options.setdefault("api_keys", api_keys)
-    summary = collect_optional(paper, "download" if mode == "extract" else mode, acquisition_options)
+    summary = acquired_summary if already_acquired else collect_optional(paper, "download" if mode == "extract" else mode, acquisition_options)
     documents = []
     if mode == "extract" and summary is not None:
         from libs.supplementary.extraction import extract_documents
@@ -436,7 +466,7 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
                  use_vlm_filter=True, digitization_method="ocr",
                  vlm_model="openai/gpt-4o",
                  build_kg=True, kg_points=False,
-                 sources=DEFAULT_SOURCES, table_method="auto"):
+                 sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -559,12 +589,14 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
             raise
         return _result("download_failed")
 
+    supplementary_context = before_extraction(doi, provider, content_path, paper_image_dir) if before_extraction else None
     return _run_extraction_pipeline(
         doi, provider, content_path, paper_image_dir,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
         build_kg=build_kg, kg_points=kg_points,
         sources=sources, table_method=table_method,
+        **({"supplementary_context": supplementary_context} if supplementary_context else {}),
     )
 
 
@@ -572,7 +604,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              openai_api_key=None, use_vlm_filter=True,
                              digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
-                             sources=DEFAULT_SOURCES, table_method="auto"):
+                             sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -612,6 +644,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     # Composition sentences and the experimental section ground every
     # extractor in the article body; both are deterministic and free.
     composition_context = _composition_context(pp)
+    from libs.supplementary.context import prompt_context, apply_context, enrich_structures
+    si_context_text = prompt_context(supplementary_context)
+    pp.supplementary_context_text = si_context_text
+    if si_context_text:
+        composition_context = si_context_text + "\n\n" + composition_context
 
     # 4-5. Figures: identify the relevant plots, mine their surrounding text,
     # then digitize them. Skipped entirely when "figures" is not requested.
@@ -628,7 +665,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 f"CaptionMiner found no cycling-performance figures in {doi}",
                 details={"provider": provider, "n_captions": len(pp.caption or [])},
             )
-            if len(sources) == 1:
+            if len(sources) == 1 and not supplementary_context:
                 return _result("no_target_figures", title=pp.metadata.get("title"))
             print("-> Continuing with the remaining sources: "
                   f"{', '.join(s for s in sources if s != 'figures')}.")
@@ -699,6 +736,16 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
             [graph_digitization, table_extraction, text_measurements]):
         print(f"   {note}")
 
+    if supplementary_context:
+        final_output["supplementary_context"] = supplementary_context
+        try:
+            apply_context(final_output, supplementary_context)
+        except Exception as exc:
+            final_output.setdefault('supplementary_enrichment_diagnostics', []).append(
+                {'stage': 'metadata', 'error': type(exc).__name__})
+            report_issue('supplementary_context_failed', 'SI metadata enrichment was incomplete',
+                         doi=doi, details={'error': type(exc).__name__})
+
     # Paper-level cell design, inferred configurations and the 25 °C default
     # for every result that does not state its own. Each filled value is
     # marked with its "source".
@@ -720,6 +767,13 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         structures = None
     if structures:
         final_output["figure_structures"] = structures
+
+    if supplementary_context:
+        try:
+            enrich_structures(final_output, supplementary_context, vlm_model, backfill=backfill_structure_smiles)
+        except Exception as exc:
+            report_issue("supplementary_structure_failed", "SI structure lookup failed",
+                         doi=doi, details={"error": type(exc).__name__})
 
     # Every electrolyte entry also in mole fractions, beside the reported
     # amount and unit. Needs the final SMILES, hence after the backfill; an
@@ -849,6 +903,8 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
             # figure plus the experimental section (electrolyte composition,
             # cell assembly) when one was detected.
             context_parts = []
+            if getattr(pp, "supplementary_context_text", ""):
+                context_parts.append(pp.supplementary_context_text)
             # Composition sentences go first so they survive the digitizer's
             # context cap; they are where solvent ratios and salt
             # concentrations live, and are usually far from the figure text.
@@ -914,12 +970,12 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
 def _merge_experimental(pp, rm, openai_api_key, text_llm):
     """Step 6: mine the experimental section and merge it into the figure summaries."""
     print(f"[6/6] Extracting experimental details and merging ...")
-    if pp.experimental_texts is None:
+    if pp.experimental_texts is None and not getattr(pp, 'supplementary_context_text', ''):
         print("-> No experimental sections detected. Returning basic summaries.")
         return rm.caption_result_summary
 
     em = All_ExperimentalMiner(
-        pp.experimental_texts,
+        [*(pp.experimental_texts or []), *([pp.supplementary_context_text] if getattr(pp, "supplementary_context_text", "") else [])],
         rm.caption_result_summary,
         openai_api_key=openai_api_key,
         llm=text_llm,

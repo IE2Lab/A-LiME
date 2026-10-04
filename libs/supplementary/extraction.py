@@ -1,4 +1,4 @@
-"""Mine verified SI PDFs as separate documents belonging to the parent DOI.
+"""Mine verified SI PDFs/DOCX as separate documents belonging to the parent DOI.
 
 Callbacks keep acquisition-only imports independent of extraction models. Cached
 results are keyed by input bytes and extraction settings; secrets are not saved.
@@ -13,7 +13,7 @@ from pathlib import Path
 from .manifest import checksum, locked, reusable, save
 from .models import normalize_doi, now
 
-VERSION = 1
+VERSION = 2
 
 
 def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
@@ -41,7 +41,7 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
             if asset.get('status') != 'downloaded':
                 report['status'] = 'not_downloaded'
                 continue
-            if asset.get('format') != 'pdf':
+            if asset.get('format') not in {'pdf', 'docx'}:
                 report.update(status='unsupported_format', format=asset.get('format'))
                 asset['extraction'] = {**report, 'at': now()}
                 continue
@@ -50,7 +50,7 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 if asset.get('parent_doi') != manifest['doi'] or not reusable(directory, asset):
                     raise ValueError('Supplementary input failed identity or checksum validation')
                 key = hashlib.sha256(json.dumps({'version': VERSION, 'sha256': asset['sha256'],
-                                                'config': config}, sort_keys=True).encode()).hexdigest()
+                                                'config': config, 'context': (options.get('supplementary_context') or {}).get('fingerprint')}, sort_keys=True).encode()).hexdigest()
                 slot = hashlib.sha256(asset['id'].encode()).hexdigest()[:16] + '--' + key[:16]
                 work = directory / 'extraction' / slot
                 output = work / 'extracted_data.json'
@@ -62,7 +62,11 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 else:
                     work.mkdir(parents=True, exist_ok=True)
                     pdf = directory / asset['path']
-                    prepare_pdf(pdf, work)
+                    if asset['format'] == 'docx':
+                        from .documents import prepare_docx
+                        prepare_docx(pdf, work)
+                    else:
+                        prepare_pdf(pdf, work)
                     result = extract_pdf(doi, 'supplementary', str(pdf), work, build_kg=False, **options)
                     status = result['status']
                     if status not in {'extracted', 'no_data_extracted', 'no_target_figures'}:
@@ -73,13 +77,16 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 if normalize_doi(data['doi']) != normalize_doi(doi):
                     raise ValueError('Supplementary output has a different parent DOI')
                 context = {'kind': 'supplementary', 'parent_doi': doi, 'asset_id': asset['id'],
-                           'sha256': asset['sha256'], 'role': asset['role'], 'format': 'pdf',
+                           'sha256': asset['sha256'], 'role': asset['role'], 'format': asset['format'],
                            'filename': asset.get('original_filename') or Path(asset['path']).name,
                            'path': str((directory / asset['path']).resolve()),
                            'extraction_directory': str(work.resolve()),
                            'labels': asset.get('labels', []), 'version': asset.get('version')}
                 data['doi'] = doi
                 data['source_document'] = context
+                metadata_path = work / 'metadata.json'
+                if asset['format'] == 'docx' and metadata_path.exists():
+                    report['diagnostics'] = json.loads(metadata_path.read_text()).get('diagnostics', [])
                 captions_path = work / 'captions.json'
                 captions = json.loads(captions_path.read_text()) if captions_path.exists() else []
                 by_label = {c['label'].replace(' ', ''): c for c in captions}
@@ -105,7 +112,7 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 asset.setdefault('extraction_history', []).append(previous)
             save(path, manifest)
         save(path, manifest)
-    incomplete = any(r['status'] in {'failed', 'not_downloaded', 'unsupported_format'} for r in reports)
+    incomplete = any(r['status'] in {'failed', 'not_downloaded', 'unsupported_format'} or r.get('diagnostics') for r in reports)
     return {'status': 'partial' if incomplete else 'complete', 'assets': reports,
             'documents': len(documents)}, documents
 

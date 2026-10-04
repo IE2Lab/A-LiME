@@ -175,3 +175,72 @@ and identity behavior, not extraction accuracy on a literature corpus. Extractio
 currently supports PDFs only; other downloaded formats are explicitly reported
 as unsupported for mining. Cross-document scientific context reconciliation is
 not implemented. Existing benchmark Source Data handling remains separate.
+
+## Acquisition order, DOCX and SI context — 2026-10-04
+
+This update supersedes the PDF-only and no-cross-document-context limitations
+in the preceding historical entry. SI acquisition and a bounded context prepass
+now run after main acquisition/preparation and before main mining. Full extraction
+then runs main → SI, followed by one combined knowledge graph. Main and SI keep
+the parent DOI and separate document/measurement identities.
+
+The reported DOI `10.1038/s44456-026-00017-1` has a downloaded DOCX attachment
+(`44456_2026_17_MOESM1_ESM.docx`, 197,803 bytes), which the earlier PDF-only path
+correctly classified as unsupported. The new DOCX reader was checked offline on
+that actual attachment: it recovered two embedded figures, Figure S1 and Figure
+S2, with captions and no preparation diagnostics. There are no Word tables in
+that attachment. Figure S2's caption includes the reported 50 mA g−1 current
+condition and room temperature. This verifies parsing, not successful scientific
+model extraction or assignment of that condition to every main-paper cell.
+
+New deterministic tests cover:
+
+- Main download → SI download/context → main extraction → SI extraction ordering.
+- DOCX split text runs, table cells, embedded raster figures and parent identity.
+- Quoted facts, rejected fabricated subjects/values, and unscoped evidence.
+- Chemical alias lookup, nonfatal lookup failure and supplementary source evidence.
+- Sample-specific conditions/N/P ratio, preservation of explicit main values,
+  and conflicting SI values remaining unresolved.
+- Component and solution densities changing mole fractions without modifying a
+  shared lookup; sample-specific solution densities remain distinct in caching.
+- Temperature-specific density matching, including Kelvin conversion and rejection
+  of missing or varying temperatures.
+- Alias/density enrichment of the older experimental miner's parallel-list schema.
+- SI structure provenance and PDF scheme-page images with distinct figure IDs.
+- Context fact provenance in the parent DOI graph, byte revalidation, corrupted
+  cache recovery, and downstream invalidation when a partial scan gains facts.
+
+The broader affected regression run passed **608 tests**, with three previously
+known direct-extraction failures deselected. One additional test failed because
+its pre-existing XML fixture is absent:
+`tests/fixtures/supplementary/elsevier_live/esci_100644.xml`
+(`test_real_cached_elsevier_attachment_metadata`). It did not reach publisher
+parser code. No substitute fixture was fabricated.
+
+```bash
+.venv/bin/python -m pytest \
+  tests/test_supplementary.py tests/test_supplementary_publishers.py \
+  tests/test_supplementary_context.py tests/test_supplementary_extraction.py \
+  tests/test_supplementary_integration.py tests/test_unit_conversion.py \
+  tests/test_structure.py tests/test_cell_design.py tests/test_pdf_figures.py \
+  tests/test_tables.py tests/test_kg_builder.py tests/test_kg_corpus.py \
+  tests/test_alime_flow.py tests/test_source_data_benchmark.py \
+  tests/test_plan_route.py tests/test_download_and_extract.py \
+  -k 'not test_elsevier_handles_failed_image_download and not test_vlm_filter_skips_non_plot_images and not test_unsupported_provider_error' -q
+```
+
+After the final cache/provenance changes and an additional retry test, the focused
+context/extraction/graph run passed **57 tests** (overlapping the broader run):
+
+```bash
+.venv/bin/python -m pytest tests/test_supplementary_context.py \
+  tests/test_supplementary_extraction.py tests/test_kg_builder.py \
+  tests/test_kg_corpus.py -q
+```
+
+Scientific model calls in these tests were mocked; no live end-to-end model
+accuracy claim is made. The prepass relies on readable PDF text or DOCX text and
+uses conservative matching. Scanned text, unsupported embedded images, unknown
+sample scope and conflicting evidence can still leave metadata unresolved.
+Full table/prose measurement mining requires `--sources all`; the context prepass
+reads supporting table/prose passages even when only figures are selected.

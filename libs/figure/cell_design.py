@@ -42,7 +42,7 @@ CELL_CONFIGURATIONS = ("full", "half", "symmetric", "asymmetric", "anode_free", 
 DESIGN_KEYS = ("cell_format", "cell_configuration", "anode_thickness",
                "cathode_loading", "n_p_ratio", "electrolyte_amount")
 _VOCAB_KEYS = ("cell_format", "cell_configuration")
-VALUE_SOURCES = ("paper_text", "inferred", "default")
+VALUE_SOURCES = ("paper_text", "inferred", "default", "supplementary")
 
 _FORMAT_PATTERNS = (
     ("coin", re.compile(r"\b(?:CR|LIR|SR)\s?-?\d{4}\b|\b\d{4}[\s-]*type\b|\bcoin\b|\bbutton\b",
@@ -260,6 +260,8 @@ def normalize_cell_design(raw) -> dict[str, Any]:
         parsed = DESIGN_PARSERS[key](item)
         if parsed is not None and isinstance(item, dict) and item.get("source") in VALUE_SOURCES:
             parsed["source"] = item["source"]
+            if item.get("evidence"):
+                parsed["evidence"] = item["evidence"]
         design[key] = parsed
     return design
 

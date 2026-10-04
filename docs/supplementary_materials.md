@@ -2,9 +2,10 @@
 
 A-LiME can discover and download supplementary files independently of main-paper
 extraction. The DOI/search command-line entry points now **download and extract
-SI PDFs by default**, as requested. They store raw attachments and provenance,
-then mine PDFs using the same source/model settings as the main paper. They do
-not expand archives or mine DOCX, workbooks, CSV or other non-PDF attachments;
+SI PDFs and DOCX by default**. They download the main document and SI before
+mining, scan SI for supporting chemistry and experimental context, then extract
+the main manuscript followed by each SI document. Raw attachments and provenance
+are retained. Workbooks, CSV, legacy DOC and archive contents are not yet mined;
 those receive an explicit `unsupported_format` extraction outcome.
 
 The collector implements the acquisition portion of
@@ -84,7 +85,7 @@ consume substantial bandwidth, so routine retries should use `--retry-failed`.
 ## Pipeline integration
 
 ```bash
-# Direct DOI extraction plus SI PDF extraction (the default).
+# Direct DOI extraction plus SI PDF/DOCX extraction (the default).
 .venv/bin/python download_and_extract.py 10.1038/s41467-023-40394-8 \
   --provider openalex --oa-url 'MAIN_PDF_URL' --sources all
 
@@ -103,9 +104,11 @@ Prefect command lines default to `extract` independently of that search configur
 
 Use `--supplementary off` to disable SI entirely, `discover` for link discovery,
 or `download` to acquire raw files without model calls. `extract` downloads and
-mines supported PDFs. SI uses the main run's selected sources: figures by default;
+mines supported PDFs and DOCX. SI uses the main run's selected sources: figures by default;
 select `all` to also mine tables and text. Extra SI documents incur extra model
-work on the first run. The standalone `python -m libs.supplementary` remains an
+work on the first run. The SI context scan reads relevant text and table passages
+even in figure-only mode; `--sources all` enables full table and prose measurement
+extraction as well. The standalone `python -m libs.supplementary` remains an
 acquisition-only tool. Local `--pdf` runs retain their existing behavior.
 
 Programmatic helper functions retain their backward-compatible `off` default;
@@ -113,8 +116,9 @@ callers can pass `supplementary="extract"` and
 `supplementary_options={"root": "data/supplementary", "policy": {...}}`.
 `run_download_and_extraction()` additionally accepts `paper_context` with location
 metadata. Main-paper status is preserved; a separate `supplementary` summary is
-added to the result. Collection follows the main attempt so newly downloaded
-Elsevier XML is available to discovery. When main extraction raises, the exception carries the
+added to the result. Collection runs immediately after main-content acquisition
+and preparation, before main text mining/digitization. Newly downloaded Elsevier
+XML is therefore available for SI discovery. When main extraction raises, the exception carries the
 supplementary summary and the acquired files remain on disk. Supplementary
 failures are reported independently and do not trigger expensive main-paper
 extraction retries.
@@ -133,11 +137,14 @@ Source Data-only collector and is unchanged.
 
 ## SI data, identity and reuse
 
-Each SI PDF is prepared and mined in its own directory under the collection
+Each SI PDF or DOCX is prepared and mined in its own directory under the collection
 root. Its `doi` is the **parent paper DOI**, never a repository deposit DOI or
 filename. `Figure S1`, `Fig. S1`, `Supplementary Fig. 1` and `Table S1` labels are
 recognized; original figure labels and page numbers are retained when the PDF
-caption locator provides them.
+caption locator provides them. DOCX retains ordered paragraph/table block IDs,
+reads table cells (including merged cells), and extracts embedded raster figures.
+Unsupported embedded image formats produce diagnostics; no Office automation or
+external document relationships are executed.
 
 The main paper's `extracted_data.json` receives a `supplementary_extraction`
 list. Each item uses the normal document schema (`graph_digitization`,
@@ -149,8 +156,8 @@ one another. The combined knowledge graph uses the same paper DOI node with
 separate SI document scopes and `prov:used` links to source documents.
 
 Completed SI extraction is reused only when its input checksum, extractor
-version, selected sources and model settings match, and the saved JSON checksum
-still validates. Changed PDFs/settings get a new work directory. Per-file
+version, selected sources, model settings and SI-context fingerprint match, and the saved JSON checksum
+still validates. Changed attachments/settings get a new work directory. Per-file
 failures do not discard successful SI documents or change a successful main
 extraction into a failure. Summaries and manifest `extraction` entries report
 partial/unsupported/failed outcomes; completed prior revisions remain on disk.
@@ -159,11 +166,71 @@ the parent DOI, but does not mark that paper as successfully extracted or create
 a replacement main knowledge graph. When a main paper contains no target
 figures but its SI yields data, the combined outcome can be `extracted`.
 
-Cell/experimental context is mined within each document. Main-paper methods
-are not silently assigned to every SI cell; cross-document scientific
-reconciliation remains future work. Existing paper-completion gates still
-skip already-extracted DOIs in normal search/Prefect runs, so enabling the new
-default does not automatically remine the historical corpus.
+Existing paper-completion gates still skip already-extracted DOIs in normal
+search/Prefect runs, so this change does not automatically remine the historical
+corpus. Rerun a DOI directly to refresh its main extraction with SI context;
+unchanged raw attachments are reused.
+
+## SI context before main extraction
+
+The order for a successful DOI route is:
+
+1. Acquire/prepare the main document, then discover/download SI.
+2. Verify SI file checksums and scan supported SI documents for cited context.
+3. Extract the main manuscript with that context available.
+4. Extract each SI document with the same context and selected sources.
+5. Attach SI results under the parent DOI and write the combined knowledge graph.
+
+`libs/supplementary/context.py` asks the configured text model for chemical aliases,
+component/solution densities, test conditions and cell-design facts. Facts must
+quote an actual passage, contain their claimed subject/value/unit, and identify
+an asset and page or DOCX block. Quotes from tables are included. Each fact is
+retained in `supplementary_context.facts` with its input hash and citation, even
+when its applicability cannot be established. The context is also supplied to
+figure, table and text model prompts so named samples can be interpreted in
+context. Model interpretation still requires scientific review; textual grounding
+alone cannot prove that a fact belongs to a particular experiment.
+
+Deterministic enrichment is conservative:
+
+- Unambiguous full-name definitions can resolve missing SMILES through the
+  existing name lookup. Reported abbreviations remain unchanged. Unresolved
+  structures are searched across prepared SI figures, uncaptioned DOCX images,
+  and PDF pages mentioning schemes or molecular/chemical structures. The existing
+  optional structure-recognition worker and its confidence checks still apply;
+  conflicting structures remain unresolved.
+- Component densities match exact chemical names/validated aliases. Solution
+  densities match exact sample labels. Temperature-specific densities require
+  matching, unambiguous measurement temperatures; absent or varying temperatures
+  do not qualify. These values override the density lookup only for the relevant
+  record and never enter its shared/global cache. Mole fractions are computed
+  after SI name/structure enrichment, with density evidence retained beside them.
+- Temperature, current density, C-rate, voltage range, capacity, N/P ratio,
+  electrolyte amount, loading, thickness and cell format/configuration are
+  retained when reported. Exact sample labels or an explicit statement covering
+  all experiments allow missing/default values to be filled. Explicit main values
+  are preserved; disagreements are stored in `supplementary_conflicts`.
+  Unscoped facts remain evidence instead of becoming paper-wide defaults.
+
+Context facts are also represented as provenance entities in the knowledge graph
+under the parent DOI, including facts that cannot yet be assigned to a measurement.
+SI-derived values carry a `supplementary` source marker and citation; alias and
+structure SMILES record their own source evidence.
+
+The prepass scans up to 200 pages per PDF and 80,000 relevant characters per paper,
+in batches of at most 10,000 characters. Structure-page rendering is capped at 12
+pages per PDF. DOCX parsing bounds archive entries, uncompressed sizes and image
+pixels. Limits, unsupported images and model errors produce diagnostics and
+partial context. Scanned PDFs without a usable text layer cannot supply grounded
+text facts through this prepass. There is no additional OCR prepass.
+
+Context is cached under `context/<input-and-model-hash>/context.json`; complete
+cached scans require validated source bytes and preparation directories. Partial
+scans are retried. The downstream fingerprint includes accepted facts/status, so
+new facts from a successful retry invalidate previous SI extraction. Missing SI
+or context/model failures do not prevent main-paper extraction. Inspect the
+`supplementary.context` summary and `supplementary_enrichment_diagnostics` for
+incomplete enrichment.
 
 ## Policy and storage
 
@@ -280,7 +347,7 @@ the reference DOI were downloaded and validated. This is a small pilot, not a
 publisher-wide recall measurement. SI extraction is now enabled by default in the three DOI/search command lines.
 
 ```bash
-.venv/bin/python -m pytest tests/test_supplementary.py tests/test_supplementary_publishers.py tests/test_supplementary_extraction.py tests/test_supplementary_integration.py
+.venv/bin/python -m pytest tests/test_supplementary.py tests/test_supplementary_publishers.py tests/test_supplementary_extraction.py tests/test_supplementary_integration.py tests/test_supplementary_context.py
 ```
 
 The acquisition-only tests do not need the extraction models. Integration tests

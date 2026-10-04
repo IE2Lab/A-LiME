@@ -86,19 +86,21 @@ def _load_captions(paper_image_dir: Path) -> dict[str, str]:
         return {}
     captions = {}
     for entry in entries if isinstance(entries, list) else []:
-        numbers = re.findall(r"\d+", str(entry.get("label", "")))
+        numbers = re.findall(r"[Ss]?\d+", str(entry.get("label", "")))
         if numbers:
-            captions.setdefault(numbers[0], str(entry.get("caption", "")))
+            key = ('Structure' if str(entry.get('label', '')).startswith('Structure') else '') + numbers[0]
+            captions.setdefault(key, str(entry.get("caption", "")))
     return captions
 
 
 def _figures(paper_image_dir: Path) -> list[tuple[str, Path]]:
     found = []
-    for path in paper_image_dir.glob("Figure*.png"):
-        match = re.fullmatch(r"Figure(\d+)\.png", path.name)
+    for path in list(paper_image_dir.glob("Figure*.png")) + list(paper_image_dir.glob("Structure*.png")):
+        match = re.fullmatch(r"(?:Figure|Structure)([Ss]?\d+)\.png", path.name)
         if match:
-            found.append((match.group(1), path))
-    return sorted(found, key=lambda pair: int(pair[0]))
+            key = ('Structure' if path.name.startswith('Structure') else '') + match.group(1)
+            found.append((key, path))
+    return sorted(found, key=lambda pair: int(re.sub(r"\D", "", pair[0])))
 
 
 def _recognize(worker, figure_path: Path, out_dir: Path) -> dict:

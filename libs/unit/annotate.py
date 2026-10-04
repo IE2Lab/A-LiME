@@ -25,8 +25,8 @@ import collections
 import json
 import threading
 
-from libs.unit.density import DensityLookup
-from libs.unit.molar import CATEGORIES, MolarComposition, convert_electrolyte, convert_experimental
+from libs.unit.density import DensityLookup, parse_reported_density
+from libs.unit.molar import CATEGORIES, MolarComposition, convert_electrolyte, convert_experimental, from_experimental
 
 # Blocks of the experimental schema, keyed by the category they convert to.
 _EXPERIMENTAL_BLOCKS = {"salts": "Li_salt", "solvents": "solvent"}
@@ -84,10 +84,32 @@ def _fraction(value):
 def _signature(electrolyte: dict) -> str:
     """What conversion reads, so identical electrolytes are converted once
     (a figure's series usually all repeat the shared electrolyte)."""
-    fields = ("name", "amount", "concentration", "unit", "SMILES", "smiles")
+    fields = ("name", "amount", "concentration", "unit", "SMILES", "smiles", "density")
     return json.dumps({cat: [{k: i.get(k) for k in fields} if isinstance(i, dict) else repr(i)
                              for i in electrolyte.get(cat) or []] for cat in CATEGORIES},
                       sort_keys=True, default=str)
+
+
+class _ReportedDensities:
+    """Per-electrolyte density overrides; never mutate a shared lookup/cache."""
+    def __init__(self, electrolyte, fallback):
+        self.fallback = fallback
+        self.values = {}
+        for category in CATEGORIES:
+            for item in electrolyte.get(category) or []:
+                if not isinstance(item, dict):
+                    continue
+                density = item.get("density")
+                value = parse_reported_density(density)
+                if value is not None:
+                    source = density.get("source", "reported") if isinstance(density, dict) else "reported"
+                    self.values.setdefault(str(item.get("name", "")).casefold(), []).append((value, source))
+
+    def lookup(self, name, smiles=None):
+        values = self.values.get(str(name).casefold(), [])
+        if values and len({v[0] for v in values}) == 1:
+            return values[0]
+        return self.fallback.lookup(name, smiles)
 
 
 def annotate_molar_composition(final_output, *, densities: DensityLookup | None = None,
@@ -103,16 +125,27 @@ def annotate_molar_composition(final_output, *, densities: DensityLookup | None 
     for schema, holder in list(iter_electrolytes(final_output)):
         if schema == "categories":
             electrolyte = holder["electrolyte"]
-            key = _signature(electrolyte)
+            reported = holder.get("electrolyte_density") or electrolyte.get("density")
+            key = _signature(electrolyte) + json.dumps(reported, sort_keys=True)
             if key not in converted:
-                converted[key] = convert_electrolyte(electrolyte, densities=densities, **options)
+                local_options = dict(options)
+                reported_value = parse_reported_density(reported)
+                if reported_value is not None:
+                    local_options["electrolyte_density"] = reported_value
+                converted[key] = convert_electrolyte(electrolyte, densities=_ReportedDensities(electrolyte, densities), **local_options)
+                if reported_value is not None and isinstance(reported, dict) and converted[key].electrolyte_density_source == "reported":
+                    converted[key].electrolyte_density_source = reported.get("source", "reported")
             result = converted[key]
             for c in result.components:
                 electrolyte[c.category][c.index]["mol_fraction"] = _fraction(c.mol_fraction)
         else:
             if not (holder.get("Li_salt") or holder.get("solvent")):
                 continue
-            result = convert_experimental(holder, densities=densities, **options)
+            electrolyte, _ = from_experimental(holder)
+            reported = holder.get('density')
+            result = convert_experimental(holder, densities=_ReportedDensities(electrolyte, densities), **options)
+            if isinstance(reported, dict) and result.electrolyte_density_source == 'reported':
+                result.electrolyte_density_source = reported.get('source', 'reported')
             for category, block_key in _EXPERIMENTAL_BLOCKS.items():
                 block = holder.get(block_key)
                 if not isinstance(block, dict):
@@ -125,5 +158,11 @@ def annotate_molar_composition(final_output, *, densities: DensityLookup | None 
                         fractions[c.index] = _fraction(c.mol_fraction)
                 block["mol_fraction"] = fractions
         holder["molar_composition"] = summary(result)
+        evidence = [item["density"] for category in CATEGORIES for item in electrolyte.get(category) or []
+                    if isinstance(item, dict) and isinstance(item.get("density"), dict)]
+        if isinstance(reported, dict):
+            evidence.append(reported)
+        if evidence:
+            holder["molar_composition"]["density_evidence"] = evidence
         counts[result.status] += 1
     return counts

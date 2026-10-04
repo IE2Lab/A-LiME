@@ -194,6 +194,20 @@ class PaperGraphBuilder:
         except Exception as e:
             self.warnings.append(f"text_measurements: could not be interpreted ({e})")
 
+        for index, fact in enumerate((self.extracted.get("supplementary_context") or {}).get("facts", [])):
+            evidence = fact.get("evidence") or {}
+            source = URIRef(self.base[f"supplement/{quote(str(evidence.get('asset_id', 'unknown')), safe='')}/document"])
+            node = URIRef(self.scope[f"context/{index}"])
+            g.add((source, RDF.type, PROV.Entity))
+            g.add((source, DCTERMS.isPartOf, self.paper))
+            g.add((source, DCTERMS.identifier, Literal(evidence.get("sha256", ""))))
+            g.add((node, RDF.type, PROV.Entity))
+            g.add((node, PROV.wasDerivedFrom, source))
+            g.add((node, DCTERMS.isPartOf, self.paper))
+            g.add((node, DCTERMS.type, Literal(fact.get("kind", "context"))))
+            g.add((node, ALIME.valueSource, Literal("supplementary")))
+            g.add((node, DCTERMS.description, Literal(json.dumps(fact, ensure_ascii=False))))
+
         # Separate document scopes prevent Figure 1 / Table 1 / text row 0
         # in different SI files from colliding, while the paper IRI stays DOI-based.
         for document in self.extracted.get("supplementary_extraction") or []:
@@ -209,7 +223,12 @@ class PaperGraphBuilder:
                 child.scope = Namespace(self.scope[f"supplement/{token}/"])
                 child_graph = child.build()
                 source = URIRef(child.scope["document"])
+                asset_source = URIRef(self.base[f"supplement/{token}/document"])
                 child_graph.add((source, RDF.type, PROV.Entity))
+                child_graph.add((source, PROV.specializationOf, asset_source))
+                child_graph.add((asset_source, RDF.type, PROV.Entity))
+                child_graph.add((asset_source, DCTERMS.isPartOf, self.paper))
+                child_graph.add((asset_source, ALIME.sourceFile, Literal(context.get("path", ""))))
                 child_graph.add((source, DCTERMS.isPartOf, self.paper))
                 child_graph.add((source, ALIME.sourceFile, Literal(context.get("path", ""))))
                 child_graph.add((source, DCTERMS.identifier, Literal(context.get("sha256", ""))))
