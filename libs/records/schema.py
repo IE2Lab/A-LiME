@@ -33,6 +33,9 @@ import logging
 import re
 from typing import Any
 
+from libs.figure.cell_design import (
+    apply_condition_defaults, empty_cell_design, normalize_cell_design, resolve_cell_design,
+)
 from libs.figure.component_names import (
     normalize_chemistry, normalize_component, parse_quantity, parse_scientific,
     reconcile_chemistry_with_anode,
@@ -52,7 +55,7 @@ from libs.records.validate import validate_measurement
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 QUALIFIERS = ("initial", "maximum", "minimum", "after_cycling")
 _BOUND_RE = re.compile(r"^\s*([<>≤≥⩽⩾])")
 _CITATION_RE = re.compile(r"\[\s*\d+[a-z]?(?:\s*[,–-]\s*\d+[a-z]?)*\s*\]")
@@ -188,7 +191,7 @@ def empty_block() -> dict[str, Any]:
     return {
         "battery_chemistry": [], "battery_chemistry_as_stated": [],
         "cell_components": empty_components(), "electrolyte": empty_electrolyte(),
-        "conditions": empty_conditions(),
+        "conditions": empty_conditions(), "cell_design": empty_cell_design(),
     }
 
 
@@ -202,6 +205,7 @@ def normalize_block(raw) -> dict[str, Any]:
         "cell_components": _normalize_components(raw.get("cell_components")),
         "electrolyte": _normalize_electrolyte(raw.get("electrolyte")),
         "conditions": _normalize_conditions(raw.get("conditions")),
+        "cell_design": normalize_cell_design(raw.get("cell_design")),
     }
     _apply_single_solvent_rule(block["electrolyte"])
     return block
@@ -298,6 +302,12 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
         ]
         if not measurements:
             continue                   # a row with no readable number is not a record
+        # Unstated temperatures become 25 °C per value, after the row's own
+        # conditions were merged in; the row's design is completed from its
+        # electrodes (the paper-level fill happens once the paper is read).
+        for measurement in measurements:
+            apply_condition_defaults(measurement["conditions"], measurement["property_fom"])
+        resolve_cell_design(row["cell_design"], row["cell_components"])
         row["measurements"] = measurements
 
         # A row whose values each cite a reference is quoting other work even

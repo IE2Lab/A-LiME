@@ -1,0 +1,98 @@
+"""Paper-level completion of an ``extracted_data.json``.
+
+Each extractor fills in what its own figure, table or sentence states. Some
+facts are stated once for the whole paper instead — "CR2032 coin cells with
+50 µm Li foil" in the experimental section — and some are a convention when
+nothing is stated at all (room temperature). ``finalize_extracted`` applies
+both to every figure series, table row and text record of one paper:
+
+* cell-design fields from the paper's experimental section, through
+  ``libs.figure.cell_design.scan_cell_design`` (only where the paper states a
+  single value, and only where it fits the cell's electrodes);
+* the cell configuration inferred from the electrodes;
+* 25 °C for an unstated temperature.
+
+Every filled value carries ``"source"`` (``paper_text``, ``inferred`` or
+``default``). The function is idempotent, so the pipeline, the backfill
+script and the knowledge-graph builder can all run it.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+
+from libs.figure.cell_design import (
+    apply_condition_defaults, resolve_cell_design, scan_cell_design,
+)
+from libs.figure.vlm_digitizer import finalize_block
+
+
+def scan_paper(pp) -> dict:
+    """``scan_cell_design`` over a ``Preprocessing`` object's experimental section.
+
+    Falls back to the whole body when no experimental section was found.
+    """
+    texts = getattr(pp, "experimental_texts", None) or getattr(pp, "texts", None) or []
+    return scan_cell_design(texts)
+
+
+def _series_x_quantity(series: dict, panels: dict):
+    if isinstance(series.get("x_quantity"), str):
+        return series["x_quantity"]
+    panel = panels.get(series.get("panel")) if isinstance(panels, dict) else None
+    return panel.get("x_quantity") if isinstance(panel, dict) else None
+
+
+def _record_sets(extracted: dict):
+    for record_set in extracted.get("table_extraction") or []:
+        if isinstance(record_set, dict):
+            yield record_set
+    text = extracted.get("text_measurements")
+    if isinstance(text, dict):
+        yield text
+
+
+def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Counter:
+    """Complete every result of one paper in place; count the fields filled.
+
+    ``paper_scan`` defaults to the paper-level ``cell_design`` already stored
+    in ``extracted``. Figures in the legacy (pre-schema-4) layout are left to
+    the knowledge-graph builder, which upgrades them first.
+    """
+    filled: Counter = Counter()
+    if not isinstance(extracted, dict):
+        return filled
+    scan = paper_scan if paper_scan is not None else extracted.get("cell_design")
+
+    for entry in (extracted.get("graph_digitization") or {}).values():
+        if not isinstance(entry, dict):
+            continue
+        version = entry.get("schema_version")
+        if not (isinstance(version, int) and version >= 4):
+            continue
+        panels = entry.get("panels") or {}
+        for series in entry.get("series") or []:
+            if not isinstance(series, dict):
+                continue
+            filled.update(finalize_block(series, series.get("property_fom"),
+                                         _series_x_quantity(series, panels), scan))
+
+    for record_set in _record_sets(extracted):
+        for row in record_set.get("rows") or []:
+            if not isinstance(row, dict):
+                continue
+            design = row.get("cell_design")
+            if not isinstance(design, dict):
+                design = row["cell_design"] = {}
+            filled.update(resolve_cell_design(design, row.get("cell_components"), scan))
+            for measurement in row.get("measurements") or []:
+                if isinstance(measurement, dict):
+                    conditions = measurement.get("conditions")
+                    if not isinstance(conditions, dict):
+                        conditions = measurement["conditions"] = {}
+                    filled.update(apply_condition_defaults(
+                        conditions, measurement.get("property_fom")))
+    return filled
+
+
+__all__ = ["finalize_extracted", "scan_paper"]

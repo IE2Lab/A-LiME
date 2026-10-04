@@ -30,7 +30,10 @@ from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
 from libs.kg import write_paper_graph
 from libs.monitor import report_issue, run_context
+from libs.figure.cell_design import cell_design_statements
 from libs.records import count_measurements
+from libs.records.finalize import finalize_extracted, scan_paper
+from libs.records.paper_meta import now_iso, resolve_publication_date
 from libs.structure import backfill_structure_smiles
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
@@ -535,6 +538,13 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
 
     text_llm = build_text_llm(openai_api_key=openai_api_key)
 
+    # How the cells were built (format, Li thickness, N/P, electrolyte
+    # amount) is usually stated once, in the experimental section. A
+    # deterministic scan finds those sentences; they are handed to every
+    # extractor and later complete the results that do not restate them.
+    design_scan = scan_paper(pp)
+    pp.cell_design_statements = cell_design_statements(design_scan)
+
     # Composition sentences and the experimental section ground every
     # extractor in the article body; both are deterministic and free.
     composition_context = _composition_context(pp)
@@ -605,6 +615,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         "doi": doi,
         "provider": provider,
         "title": pp.metadata.get("title", "N/A"),
+        # When the result entered the literature, and when it entered this
+        # corpus: "state of the art" questions need both.
+        "publication_date": resolve_publication_date(doi),
+        "extracted_at": now_iso(),
+        "cell_design": design_scan,
         "sources": list(sources),
         "text_extraction": text_result,
         "graph_digitization": graph_digitization,
@@ -619,6 +634,14 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     for note in reconcile_paper_chemistry(
             [graph_digitization, table_extraction, text_measurements]):
         print(f"   {note}")
+
+    # Paper-level cell design, inferred configurations and the 25 °C default
+    # for every result that does not state its own. Each filled value is
+    # marked with its "source".
+    filled = finalize_extracted(final_output)
+    if filled:
+        print("-> Filled from the paper / defaults: " + ", ".join(
+            f"{field} x{count}" for field, count in filled.most_common()))
 
     # Names that neither the local table nor PubChem resolved are often
     # acronyms whose structure is drawn in a figure; read them from there.
@@ -691,9 +714,22 @@ def _composition_context(pp):
             "(use these for solvent ratios, salt concentrations and additive "
             "amounts):\n" + "\n".join(f"- {s}" for s in statements)
         )
+    build = _cell_build_block(pp)
+    if build:
+        parts.append(build)
     if pp.experimental_texts:
         parts.extend(pp.experimental_texts)
     return "\n\n".join(parts)
+
+
+def _cell_build_block(pp):
+    """The cell-build sentences of the paper as one prompt block, or ``""``."""
+    statements = getattr(pp, "cell_design_statements", None)
+    if not (isinstance(statements, list) and statements):
+        return ""
+    return ("Cell build statements found in the paper (use these for cell format, "
+            "anode thickness, cathode loading, N/P ratio and electrolyte amount):\n"
+            + "\n".join(f"- {s}" for s in statements))
 
 
 def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
@@ -760,6 +796,9 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
                     "additive amounts):\n"
                     + "\n".join(f"- {s}" for s in statements)
                 )
+            build = _cell_build_block(pp)
+            if build:
+                context_parts.append(build)
             context_parts.extend(rm.graph_text_dict.get(figure_num, []))
             if pp.experimental_texts:
                 context_parts.extend(pp.experimental_texts)

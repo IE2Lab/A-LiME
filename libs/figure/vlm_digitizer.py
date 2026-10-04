@@ -7,9 +7,9 @@ vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
 simply passing a different ``vlm_model`` string.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
-Its result follows the per-series schema (``schema_version`` 5): every
-series carries the battery chemistry, cell components, electrolyte and
-measurement conditions it was recorded under, resolved against a
+Its result follows the per-series schema (``schema_version`` 6): every
+series carries the battery chemistry, cell components, electrolyte, cell
+design and measurement conditions it was recorded under, resolved against a
 figure-level ``shared`` block, so curves in one panel that differ by
 electrode, electrolyte or condition stay distinguishable. Names are
 canonicalised via ``libs.figure.component_names``.
@@ -34,6 +34,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+from libs.figure.cell_design import (
+    CELL_DESIGN_JSON, CELL_DESIGN_RULES, DESIGN_KEYS, VALUE_SOURCES, apply_condition_defaults,
+    empty_cell_design, normalize_cell_design, resolve_cell_design,
+)
 from libs.figure.component_names import (
     BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry, normalize_component,
     parse_quantity, reconcile_chemistry_with_anode, split_leading_concentration,
@@ -168,8 +172,11 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
     one-element list, {{"value": [3.0], "unit": "V"}}.
   - "temperature": {{"value": 25, "unit": "°C"}} (unit "°C" or "K"); room \
     temperature is {{"value": 25, "unit": "°C"}}.
-- Use null for anything not clearly stated; never write "Not specified".
+- Use null for anything not clearly stated; never write "Not specified". \
+  A temperature that the paper does not state is left null (the pipeline \
+  records it as room temperature itself).
 
+""" + CELL_DESIGN_RULES + """
 **Output format** — return valid JSON and nothing else. Write it COMPACT, \
 on a single line with no indentation or line breaks: long series with many \
 data points must fit in the response, and pretty-printing wastes that room. \
@@ -197,7 +204,8 @@ The layout below is indented only for readability:
       "current_density": {{"value": <number>, "unit": "<string>"}} or null,
       "voltage_range": {{"value": [<number>, <number>], "unit": "V"}} or null,
       "temperature": {{"value": <number>, "unit": "°C"}} or null
-    }}
+    }},
+    """ + CELL_DESIGN_JSON + """
   }},
   "panels": {{
     "<panel key>": {{
@@ -223,6 +231,7 @@ The layout below is indented only for readability:
       "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
       "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
       "conditions": {{ <same keys as shared.conditions; null when inherited> }},
+      "cell_design": {{ <same keys as shared.cell_design; null when inherited> }},
       "data_points": [
         {{"x": <number>, "y": <number>}},
         ...
@@ -470,7 +479,7 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
 
 # ── Per-series result schema ──────────────────────────────────────────────
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 # "fillers" is the ceramic/inorganic phase of a composite polymer electrolyte
 # (LLZO in PEO, Al2O3 in PAN). Its content is the variable such studies
 # sweep, so it carries an amount like a salt carries a concentration; that
@@ -585,7 +594,13 @@ def _normalize_conditions(raw) -> dict[str, Any]:
     conditions = empty_conditions()
     if isinstance(raw, dict):
         for key in CONDITION_KEYS:
-            conditions[key] = CONDITION_PARSERS[key](_clean_value(raw.get(key)))
+            item = _clean_value(raw.get(key))
+            conditions[key] = CONDITION_PARSERS[key](item)
+            # A default filled in earlier stays marked as one when a result is
+            # normalised again.
+            if (conditions[key] is not None and isinstance(item, dict)
+                    and item.get("source") in VALUE_SOURCES):
+                conditions[key]["source"] = item["source"]
     return conditions
 
 
@@ -673,7 +688,34 @@ def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
         if series["conditions"][key] is None and shared["conditions"][key] is not None:
             series["conditions"][key] = shared["conditions"][key]
             inherited.append(key)
+    design = series.setdefault("cell_design", empty_cell_design())
+    shared_design = shared.get("cell_design") or {}
+    for key in DESIGN_KEYS:
+        if design.get(key) is None and shared_design.get(key) is not None:
+            design[key] = dict(shared_design[key])
+            inherited.append(key)
     return inherited
+
+
+def finalize_block(block: dict, property_fom=None, x_quantity=None,
+                   paper_scan=None) -> list[str]:
+    """Fill what a result's own source left unstated; return the fields filled.
+
+    The cell configuration is inferred from the electrodes, other cell-design
+    fields come from the paper's experimental section (``paper_scan``, see
+    ``libs.figure.cell_design.scan_cell_design``) when it states one value,
+    and an unstated temperature becomes 25 °C. Every value filled here is
+    marked with ``"source"``, so it is never mistaken for a stated one.
+    Idempotent: a field already filled is left alone.
+    """
+    design = block.get("cell_design")
+    if not isinstance(design, dict):
+        design = block["cell_design"] = empty_cell_design()
+    filled = resolve_cell_design(design, block.get("cell_components"), paper_scan)
+    conditions = block.get("conditions")
+    if isinstance(conditions, dict):
+        filled += apply_condition_defaults(conditions, property_fom, x_quantity)
+    return filled
 
 
 def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
@@ -716,6 +758,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         "conditions": _normalize_conditions(
             shared_raw.get("conditions") or legacy.get("cycling_conditions")
         ),
+        "cell_design": normalize_cell_design(shared_raw.get("cell_design")),
     }
     _apply_single_solvent_rule(shared["electrolyte"])
     corrections = reconcile_chemistry_with_anode(shared)
@@ -750,6 +793,7 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             "cell_components": _normalize_components(raw.get("cell_components")),
             "electrolyte": _normalize_electrolyte(raw.get("electrolyte")),
             "conditions": _normalize_conditions(raw.get("conditions")),
+            "cell_design": normalize_cell_design(raw.get("cell_design")),
             "inherited": [],
             "data_points": raw.get("data_points") or [],
         }
@@ -765,6 +809,8 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         series["x_quantity"] = panel_info["x_quantity"] if panel_info else None
         series_out.append(series)
     _narrow_dual_axis_properties(series_out, panels)
+    for series in series_out:
+        finalize_block(series, series["property_fom"], series["x_quantity"])
 
     warnings = parsed.get("warnings") or []
     if not isinstance(warnings, list):

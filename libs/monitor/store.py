@@ -35,6 +35,11 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "alime.db"
 # these terminal states. Everything else is worth another attempt.
 TERMINAL_STATUSES = {"extracted", "no_target_figures", "unsupported_provider"}
 
+# What a reviewer can decide about a paper or a single result. "flagged" is
+# also what the knowledge graph assigns automatically to a result with a
+# plausibility warning; "unreviewed" is the state of everything else.
+REVIEW_STATUSES = ("accepted", "rejected", "flagged", "unreviewed")
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,6 +79,27 @@ CREATE TABLE IF NOT EXISTS issues (
     created_at TEXT NOT NULL
 );
 
+-- Bibliographic facts about a paper, kept apart from ``papers`` so that
+-- recording a date never registers a DOI the search flow would then skip.
+CREATE TABLE IF NOT EXISTS paper_metadata (
+    doi              TEXT PRIMARY KEY,
+    publication_date TEXT,
+    updated_at       TEXT NOT NULL
+);
+
+-- Human review decisions. ``target`` is a DOI (the whole paper) or the IRI
+-- of one knowledge-graph node (a DataSeries or Measurement). Every decision
+-- is kept; the latest one per target is the one in force.
+CREATE TABLE IF NOT EXISTS reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    target      TEXT NOT NULL,
+    status      TEXT NOT NULL,
+    note        TEXT,
+    reviewer    TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_target ON reviews (target);
 CREATE INDEX IF NOT EXISTS idx_issues_run ON issues (run_id);
 CREATE INDEX IF NOT EXISTS idx_issues_kind ON issues (kind);
 CREATE INDEX IF NOT EXISTS idx_papers_status ON papers (status);
@@ -208,8 +234,10 @@ class Store:
         return to_process, already_done
 
     def register_paper(self, doi: str, title=None, provider=None,
-                       search_provider=None, run_id=None) -> None:
+                       search_provider=None, run_id=None, publication_date=None) -> None:
         """Insert a newly discovered paper, keeping any existing history."""
+        if publication_date:
+            self.set_publication_date(doi, publication_date)
         with self._connect() as conn:
             conn.execute(
                 "INSERT INTO papers (doi, title, provider, search_provider, status, "
@@ -249,6 +277,59 @@ class Store:
                 (doi, title, provider, status, output_path, _now(), _now(),
                  error, run_id, kg_path, kg_triples),
             )
+
+    # ── Paper metadata ───────────────────────────────────────────────────
+
+    def get_publication_date(self, doi: str) -> str | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT publication_date FROM paper_metadata WHERE doi = ?", (doi,)
+            ).fetchone()
+        return row["publication_date"] if row else None
+
+    def set_publication_date(self, doi: str, publication_date: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO paper_metadata (doi, publication_date, updated_at) VALUES (?, ?, ?) "
+                "ON CONFLICT(doi) DO UPDATE SET publication_date = excluded.publication_date, "
+                "  updated_at = excluded.updated_at",
+                (doi, publication_date, _now()),
+            )
+
+    # ── Reviews ──────────────────────────────────────────────────────────
+
+    def add_review(self, target: str, status: str, note=None, reviewer=None) -> None:
+        """Record a review decision for a DOI or a knowledge-graph node IRI."""
+        if status not in REVIEW_STATUSES:
+            raise ValueError(f"Unknown review status {status!r}; choose from "
+                             f"{', '.join(REVIEW_STATUSES)}")
+        target = (target or "").strip()
+        if not target:
+            raise ValueError("A review needs a target (a DOI or a node IRI)")
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO reviews (target, status, note, reviewer, created_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (target, status, note, reviewer, _now()),
+            )
+
+    def current_reviews(self) -> dict[str, dict]:
+        """The decision in force for every reviewed target: ``{target: {status, note, ...}}``."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT target, status, note, reviewer, created_at FROM reviews ORDER BY id"
+            ).fetchall()
+        return {row["target"]: {"status": row["status"], "note": row["note"],
+                                "reviewer": row["reviewer"], "created_at": row["created_at"]}
+                for row in rows}
+
+    def review_history(self, target: str) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT status, note, reviewer, created_at FROM reviews WHERE target = ? "
+                "ORDER BY id", (target,),
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def counts_by_status(self) -> dict[str, int]:
         with self._connect() as conn:

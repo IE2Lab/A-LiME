@@ -264,6 +264,7 @@ def search_crossref(topic):
             "title": title,
             "journal": journal,
             "year": year,
+            "publication_date": _crossref_date(paper),
             "doi": doi,
             "publisher": publisher,
             "authors": authors_str,
@@ -276,6 +277,18 @@ def search_crossref(topic):
     
     log_message(f"Found {len(results)} papers for '{_short(topic)}'")
     return results
+
+
+def _crossref_date(paper):
+    """The earliest publication date of a Crossref work as ISO text ("2024-03-05", "2024-03", "2024")."""
+    for key in ("published", "published-online", "published-print", "issued", "created"):
+        try:
+            parts = [int(p) for p in paper[key]["date-parts"][0] if p is not None]
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+        if parts:
+            return "-".join([f"{parts[0]:04d}", *(f"{p:02d}" for p in parts[1:3])])
+    return None
 
 
 def _normalize_doi(doi):
@@ -488,6 +501,7 @@ def search_openalex(topic):
             "title": paper.get("display_name") or paper.get("title") or "",
             "journal": journal,
             "year": year,
+            "publication_date": paper.get("publication_date") or str(year),
             "doi": doi,
             "publisher": source.get("host_organization_name") or "",
             "authors": "; ".join(author_names) if author_names else "Unknown",

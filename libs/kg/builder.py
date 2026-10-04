@@ -25,6 +25,16 @@ same normalisers as a figure's, ``cell_hash`` gives a table row and a
 digitized curve describing the same electrolyte one node, and the two
 sources merge.
 
+Every result is first completed the way the pipeline completes it
+(``libs.records.finalize``): cell-design fields the paper states once in its
+experimental section, a configuration inferred from the electrodes, and 25 °C
+for an unstated temperature, each marked ``alime:valueSource`` (or
+``alime:cellFormatSource`` / ``alime:cellConfigurationSource``). So a JSON
+extracted before those steps existed still yields a complete graph. Each
+series and measurement also gets ``alime:reviewStatus``: "flagged" when a
+plausibility check fired, else "unreviewed" (human decisions are applied over
+these when the corpus is built, see ``libs.kg.corpus``).
+
 Nothing here calls a model or the network. A failure to interpret one
 block is recorded as a warning on the graph, never raised, so a strange
 JSON still yields the parts that could be read.
@@ -32,6 +42,7 @@ JSON still yields the parts that could be read.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from datetime import datetime, timezone
@@ -40,16 +51,22 @@ from pathlib import Path
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, PROV, RDF, RDFS, SKOS, XSD
 
+from libs.figure.cell_design import (
+    CELL_CONFIGURATIONS, CELL_FORMATS, normalize_cell_design,
+)
 from libs.figure.component_names import CONDITION_PARSERS, normalize_component
 from libs.figure.property_names import normalize_property_fom, normalize_x_quantity
+from libs.figure.property_units import canonical_measurement, normalize_property_unit
 from libs.kg.metrics import numeric_points, series_metrics
 from libs.kg.ontology import (
-    ALIME, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES, ELECTROLYTE_PROPERTIES,
-    FORM, MOL_FRACTION_UNIT, PROP, PUBCHEM, XQ, bind_prefixes, cell_hash, cell_iri, chemical_iri,
-    concept_iri, doi_safe, extraction_iri, figure_iri, inchikey, material_iri,
-    measurement_iri, panel_iri, paper_base, paper_iri, series_iri, table_iri,
-    unit_iri,
+    ALIME, CELLCONFIG, CELLFORMAT, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES,
+    ELECTROLYTE_PROPERTIES, FORM, MOL_FRACTION_UNIT, PROP, PUBCHEM, XQ, bind_prefixes,
+    cell_hash, cell_iri, chemical_iri, concept_iri, doi_safe, extraction_iri, figure_iri,
+    inchikey, material_iri, measurement_iri, panel_iri, paper_base, paper_iri, row_iri,
+    series_iri, table_iri, unit_iri,
 )
+from libs.records.paper_meta import normalize_date
+from libs.records.validate import PLAUSIBLE_RANGES
 
 KG_FILENAME = "knowledge_graph.ttl"
 ELECTROLYTE_CATEGORIES = ("solvents", "salts", "additives", "fillers")
@@ -63,6 +80,14 @@ _TEXT_COMPONENT_FIELDS = {
     "name_cathode": "cathode", "name_anode": "anode", "name_separator": "separator",
     "name_current_collector": "current_collector", "name_interlayer": "interlayer",
 }
+_DESIGN_QUANTITIES = {
+    "anode_thickness": "anodeThickness", "cathode_loading": "cathodeLoading",
+    "n_p_ratio": "npRatio", "electrolyte_amount": "electrolyteAmount",
+}
+_DATE_TYPES = {4: XSD.gYear, 7: XSD.gYearMonth, 10: XSD.date}
+# Capacity can grow while an electrode activates, but not to 1.5x its
+# starting value over a whole cycling run.
+MAX_RETENTION = 1.5
 _CELL_KEYS = ("battery_chemistry", "cell_components", "electrolyte")
 _FIGURE_KEY_RE = re.compile(r"^\s*(?:figure|fig\.?)\s*", re.IGNORECASE)
 
@@ -94,8 +119,13 @@ class PaperGraphBuilder:
     """Stateful helper: one instance builds the graph for one paper."""
 
     def __init__(self, extracted: dict, paper_dir=None, include_points: bool = False):
-        self.extracted = extracted if isinstance(extracted, dict) else {}
+        # Completed on a copy: building a graph never changes the caller's JSON.
+        self.extracted = copy.deepcopy(extracted) if isinstance(extracted, dict) else {}
         self.paper_dir = Path(paper_dir) if paper_dir is not None else None
+        scan = self.extracted.get("cell_design")
+        self.paper_scan = scan if isinstance(scan, dict) else None
+        from libs.records.finalize import finalize_extracted
+        finalize_extracted(self.extracted, self.paper_scan)
         self.include_points = include_points
         self.g = bind_prefixes(Graph())
         identifier = self.extracted.get("doi") or (self.paper_dir.name if self.paper_dir else "unknown")
@@ -137,6 +167,7 @@ class PaperGraphBuilder:
         g.add((self.paper, ALIME.sourceFile, Literal("extracted_data.json")))
         g.add((self.paper, ALIME.builtAt, Literal(
             datetime.now(timezone.utc).isoformat(timespec="seconds"), datatype=XSD.dateTime)))
+        self._add_dates()
 
         digitization = self.extracted.get("graph_digitization")
         if isinstance(digitization, dict):
@@ -165,6 +196,24 @@ class PaperGraphBuilder:
         for warning in self.warnings:
             g.add((self.paper, ALIME.warning, Literal(warning)))
         return g
+
+    def _add_dates(self) -> None:
+        """When the paper was published, and when it was extracted."""
+        published = normalize_date(self.extracted.get("publication_date"))
+        if published:
+            self.g.add((self.paper, DCTERMS.issued,
+                        Literal(published, datatype=_DATE_TYPES[len(published)])))
+            self.g.add((self.paper, ALIME.publicationYear, Literal(int(published[:4]))))
+        extracted_at = self.extracted.get("extracted_at")
+        if not extracted_at and self.paper_dir is not None:
+            # Papers extracted before the timestamp was recorded: the JSON's
+            # modification time is the closest thing on record.
+            source = self.paper_dir / "extracted_data.json"
+            if source.exists():
+                extracted_at = datetime.fromtimestamp(
+                    source.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
+        if isinstance(extracted_at, str) and extracted_at:
+            self.g.add((self.paper, ALIME.extractedAt, Literal(extracted_at, datatype=XSD.dateTime)))
 
     # ── Figures ─────────────────────────────────────────────────────────
 
@@ -340,15 +389,26 @@ class PaperGraphBuilder:
 
         if any(series.get(key) for key in _CELL_KEYS):
             g.add((node, ALIME.testedCell, self._cell(series)))
+        # Legacy layouts were only just upgraded: complete them like the rest.
+        from libs.figure.vlm_digitizer import finalize_block
+        finalize_block(series, fom, xq, self.paper_scan)
         protocol = URIRef(f"{node}/protocol")
         if self._protocol(protocol, series.get("conditions")):
             g.add((node, ALIME.underProtocol, protocol))
+        design = URIRef(f"{node}/design")
+        if self._design(design, series.get("cell_design")):
+            g.add((node, ALIME.hasCellDesign, design))
         for field in series.get("inherited") or []:
             g.add((node, ALIME.inheritedFromShared, Literal(str(field))))
 
         points = numeric_points(series.get("data_points"))
-        for name, value in series_metrics(points, xq, fom).items():
+        metrics = series_metrics(points, xq, fom)
+        for name, value in metrics.items():
             g.add((node, ALIME[name], _lit(value)))
+        warnings = _series_warnings(fom, metrics, panel, series.get("y_axis"))
+        for warning in warnings:
+            g.add((node, ALIME.warning, Literal(warning)))
+        g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
         if self.include_points:
             for i, (x, y) in enumerate(points):
                 point = URIRef(f"{node}/point/{i}")
@@ -478,9 +538,13 @@ class PaperGraphBuilder:
 
     # ── Quantities and protocols ────────────────────────────────────────
 
-    def _quantity(self, node, value, unit) -> None:
+    def _quantity(self, node, value, unit, source=None) -> None:
         g = self.g
         g.add((node, RDF.type, ALIME.Quantity))
+        if isinstance(source, str) and source:
+            # Not stated for this result: a paper-level value, an inference
+            # or a convention (libs.figure.cell_design).
+            g.add((node, ALIME.valueSource, Literal(source)))
         if isinstance(value, (list, tuple)):
             numbers = [n for n in (_number(v) for v in value) if n is not None]
             if len(numbers) == 2:
@@ -510,11 +574,42 @@ class PaperGraphBuilder:
             if not isinstance(cond, dict) or cond.get("value") is None:
                 continue
             quantity = URIRef(f"{node}/{prop}")
-            self._quantity(quantity, cond["value"], cond.get("unit"))
+            self._quantity(quantity, cond["value"], cond.get("unit"), cond.get("source"))
             self.g.add((node, ALIME[prop], quantity))
             added = True
         if added:
             self.g.add((node, RDF.type, ALIME.TestProtocol))
+        return added
+
+    def _design(self, node, design) -> bool:
+        """A ``cell_design`` block -> an ``alime:CellDesign`` node. False when empty."""
+        if not isinstance(design, dict):
+            return False
+        design = normalize_cell_design(design)
+        g = self.g
+        added = False
+        for key, prop, namespace, vocabulary in (
+                ("cell_format", "cellFormat", CELLFORMAT, CELL_FORMATS),
+                ("cell_configuration", "cellConfiguration", CELLCONFIG, CELL_CONFIGURATIONS)):
+            item = design.get(key)
+            if not (isinstance(item, dict) and item.get("value") in vocabulary):
+                continue
+            g.add((node, ALIME[prop], concept_iri(namespace, item["value"])))
+            if item.get("as_stated"):
+                g.add((node, ALIME[f"{prop}AsStated"], Literal(str(item["as_stated"]))))
+            if item.get("source"):
+                g.add((node, ALIME[f"{prop}Source"], Literal(str(item["source"]))))
+            added = True
+        for key, prop in _DESIGN_QUANTITIES.items():
+            item = design.get(key)
+            if not isinstance(item, dict) or item.get("value") is None:
+                continue
+            quantity = URIRef(f"{node}/{prop}")
+            self._quantity(quantity, item["value"], item.get("unit"), item.get("source"))
+            g.add((node, ALIME[prop], quantity))
+            added = True
+        if added:
+            g.add((node, RDF.type, ALIME.CellDesign))
         return added
 
     # ── Measurement records (tables and in-text statements) ─────────────
@@ -576,6 +671,9 @@ class PaperGraphBuilder:
         has_row_protocol = self._protocol(protocol, row.get("conditions"))
         if has_row_protocol:
             g.add((cell, ALIME.reportedProtocol, protocol))
+        # How the cell of this row was built, shared by all its measurements.
+        design = URIRef(f"{row_iri(self.scope, table_number, row_index)}/design")
+        has_design = self._design(design, row.get("cell_design"))
 
         for index, measurement in enumerate(row.get("measurements") or []):
             if not isinstance(measurement, dict):
@@ -638,8 +736,13 @@ class PaperGraphBuilder:
             elif has_row_protocol:
                 g.add((node, ALIME.underProtocol, protocol))
 
-            for warning in measurement.get("warnings") or []:
+            if has_design:
+                g.add((node, ALIME.hasCellDesign, design))
+
+            warnings = measurement.get("warnings") or []
+            for warning in warnings:
                 g.add((node, ALIME.warning, Literal(str(warning))))
+            g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
 
     # ── Legacy text extraction ──────────────────────────────────────────
 
@@ -694,6 +797,49 @@ class PaperGraphBuilder:
                     protocol = URIRef(f"{cell}/protocol")
                     if self._protocol(protocol, parsed):
                         g.add((cell, ALIME.reportedProtocol, protocol))
+
+
+def _series_warnings(fom, metrics, panel, y_axis) -> list[str]:
+    """Why a curve cannot be right as digitised; empty when nothing is suspect.
+
+    Two checks: a capacity that ends far above where it started, and values
+    outside the property's plausible range (``_range_warnings``).
+    """
+    if not isinstance(fom, list) or len(fom) != 1 or "yMin" not in metrics:
+        return []
+    warnings = []
+    retention = metrics.get("retention")
+    if isinstance(retention, (int, float)) and retention > MAX_RETENTION:
+        warnings.append(
+            f"final value is {retention:.3g}x the initial one; a missing first point, a "
+            "mixed-up axis or two curves merged into one series is the usual cause.")
+    return warnings + _range_warnings(fom[0], metrics, panel, y_axis)
+
+
+def _range_warnings(prop, metrics, panel, y_axis) -> list[str]:
+    """The bounds of a table value (``libs.records.validate``), on the curve's extremes.
+
+    Checked in the property's canonical unit; an axis unit that cannot be
+    converted leaves the curve unchecked. A 1 % margin of the range absorbs
+    digitisation noise at the axis ends.
+    """
+    bounds = PLAUSIBLE_RANGES.get(prop)
+    if bounds is None:
+        return []
+    panel = panel if isinstance(panel, dict) else {}
+    axis_unit = panel.get("y2_unit" if y_axis == "right" else "y_unit")
+    unit = normalize_property_unit(axis_unit) if axis_unit else None
+    low_value, _ = canonical_measurement(prop, metrics["yMin"], unit)
+    high_value, canonical_unit = canonical_measurement(prop, metrics["yMax"], unit)
+    if low_value is None or high_value is None:
+        return []
+    low, high = bounds
+    margin = 0.01 * (high - low)
+    if low - margin <= low_value and high_value <= high + margin:
+        return []
+    return [f"{prop} values span {low_value:g}–{high_value:g} {canonical_unit or ''}".rstrip()
+            + f", outside the plausible range {low:g}–{high:g}; check the axis reading "
+              "and the unit."]
 
 
 def _measurement_label(row_label, fom, measurement) -> Literal:

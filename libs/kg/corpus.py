@@ -6,22 +6,45 @@ into one graph: shared materials and chemicals have deterministic IRIs, so
 they simply coincide. The merged graph is written to ``data/alime_kg.ttl``
 next to the provenance database; it is a derived artifact and can always be
 rebuilt with ``python build_knowledge_graph.py --merge``.
+
+Two things are added at merge time rather than per paper:
+
+* **Reviews.** A reviewer's decision about a paper or a single result lives
+  in the ``reviews`` table of ``data/alime.db`` (``python -m
+  libs.monitor.review``); ``apply_reviews`` writes the decision in force over
+  the automatic ``alime:reviewStatus`` of that node.
+* **Snapshots.** With ``snapshot=True`` the merged graph is also frozen under
+  ``data/kg_snapshots/<id>/`` with a manifest (code version, every paper with
+  its publication date, extraction time and JSON checksum). An answer can
+  then name the snapshot it came from, and ``diff_snapshots`` says whether
+  two answers differ because new papers were published or because older
+  ones were ingested late.
 """
 
 from __future__ import annotations
 
+import gzip
+import hashlib
+import json
 import os
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
-from rdflib import Graph, URIRef
-from rdflib.namespace import RDF, SH
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import DCTERMS, PROV, RDF, SH, XSD
 
-from libs.kg.ontology import PREFIXES, RES, bind_prefixes, build_ontology_graph
+from libs.kg.ontology import (
+    ALIME, PREFIXES, RES, bind_prefixes, build_ontology_graph, paper_iri, snapshot_iri,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 KG_FILENAME = "knowledge_graph.ttl"
 IMAGE_DIR_GLOB = "*_LMB_image"
 DEFAULT_CORPUS_PATH = PROJECT_ROOT / "data" / "alime_kg.ttl"
+DEFAULT_SNAPSHOT_DIR = PROJECT_ROOT / "data" / "kg_snapshots"
+SNAPSHOT_GRAPH = "alime_kg.ttl.gz"
+SNAPSHOT_MANIFEST = "manifest.json"
 SHAPES_PATH = PROJECT_ROOT / "ontology" / "alime-shapes.ttl"
 # Oxigraph is quad-based: triples live in a named graph, so the corpus always
 # uses this one name and any process can find them again.
@@ -74,6 +97,17 @@ def find_paper_graphs(root=PROJECT_ROOT) -> list[Path]:
     return sorted(Path(root).glob(f"{IMAGE_DIR_GLOB}/*/{KG_FILENAME}"))
 
 
+def _parse(graph: Graph, path) -> Graph:
+    """Parse Turtle, gzip-compressed or not (snapshots are stored compressed)."""
+    path = Path(path)
+    if path.suffix == ".gz":
+        with gzip.open(path, "rb") as f:
+            graph.parse(data=f.read(), format="turtle")
+    else:
+        graph.parse(str(path), format="turtle")
+    return graph
+
+
 def load_corpus(paths=None, root=PROJECT_ROOT, include_ontology=True) -> Graph:
     """Parse the given per-paper graphs (default: all found under ``root``)."""
     graph = build_ontology_graph() if include_ontology else bind_prefixes(Graph())
@@ -89,18 +123,183 @@ def write_corpus(graph: Graph, path=None) -> Path:
     return path
 
 
+def _is_doi(target: str) -> bool:
+    return target.startswith("10.") or target.lower().startswith(("doi:", "https://doi.org/"))
+
+
+def apply_reviews(graph: Graph, reviews: dict) -> int:
+    """Write each decision in force over the node's automatic status; return how many.
+
+    ``reviews`` is ``Store.current_reviews()``: ``{target: {"status", "note"}}``,
+    where a target is a DOI (the paper) or a node IRI (one series or
+    measurement). A target that is not in the graph is skipped.
+    """
+    applied = 0
+    for target, decision in (reviews or {}).items():
+        if _is_doi(target):
+            doi = target.split("doi.org/", 1)[-1].removeprefix("doi:")
+            node = paper_iri(doi)
+        else:
+            node = URIRef(target)
+        if (node, None, None) not in graph:
+            continue
+        graph.remove((node, ALIME.reviewStatus, None))
+        graph.remove((node, ALIME.reviewNote, None))
+        graph.add((node, ALIME.reviewStatus, Literal(decision["status"])))
+        if decision.get("note"):
+            graph.add((node, ALIME.reviewNote, Literal(str(decision["note"]))))
+        applied += 1
+    return applied
+
+
+def _stored_reviews() -> dict:
+    try:
+        from libs.monitor.store import Store
+        return Store().current_reviews()
+    except Exception:
+        return {}
+
+
+def code_version(root=PROJECT_ROOT) -> str:
+    """``<short commit>`` of the checkout, ``+dirty`` with uncommitted source edits.
+
+    Compiled ``.pyc`` files are tracked in this repository and change on every
+    run, so they do not count as edits.
+    """
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+                                capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no", "--", ".",
+             ":(exclude)*.pyc"], cwd=root, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        return "unknown"
+    return (commit or "unknown") + ("+dirty" if dirty else "")
+
+
+def _paper_entry(graph_path: Path) -> dict:
+    """What the manifest records about one paper: identity, dates, checksum."""
+    entry = {"graph": str(graph_path)}
+    source = graph_path.parent / "extracted_data.json"
+    try:
+        raw = source.read_bytes()
+        data = json.loads(raw)
+    except (OSError, ValueError):
+        return entry
+    entry.update({
+        "doi": data.get("doi") or graph_path.parent.name,
+        "provider": data.get("provider"),
+        "publication_date": data.get("publication_date"),
+        "extracted_at": data.get("extracted_at"),
+        "json_sha1": hashlib.sha1(raw).hexdigest(),
+    })
+    return entry
+
+
+def write_snapshot(graph: Graph, paths, snapshot_dir=None, root=PROJECT_ROOT,
+                   snapshot_id: str | None = None) -> dict:
+    """Freeze ``graph`` under ``<snapshot_dir>/<id>/`` and describe it; return the manifest.
+
+    The graph gains an ``alime:CorpusSnapshot`` node naming the snapshot, so
+    the corpus file written next says which snapshot it is identical to.
+    """
+    created = datetime.now(timezone.utc)
+    snapshot_id = snapshot_id or created.strftime("%Y%m%dT%H%M%SZ")
+    target = Path(snapshot_dir or DEFAULT_SNAPSHOT_DIR) / snapshot_id
+    target.mkdir(parents=True, exist_ok=True)
+    version = code_version(root)
+    papers = [_paper_entry(Path(p)) for p in paths]
+
+    node = snapshot_iri(snapshot_id)
+    graph.add((node, RDF.type, ALIME.CorpusSnapshot))
+    graph.add((node, ALIME.snapshotId, Literal(snapshot_id)))
+    graph.add((node, DCTERMS.created, Literal(created.isoformat(timespec="seconds"),
+                                              datatype=XSD.dateTime)))
+    graph.add((node, ALIME.paperCount, Literal(len(papers))))
+    graph.add((node, ALIME.codeVersion, Literal(version)))
+    for paper in papers:
+        if paper.get("doi"):
+            graph.add((node, PROV.hadMember, paper_iri(paper["doi"])))
+
+    with gzip.open(target / SNAPSHOT_GRAPH, "wb") as f:
+        f.write(graph.serialize(format="turtle").encode("utf-8"))
+    manifest = {
+        "snapshot_id": snapshot_id,
+        "created_at": created.isoformat(timespec="seconds"),
+        "code_version": version,
+        "triples": len(graph),
+        "papers": papers,
+    }
+    with open(target / SNAPSHOT_MANIFEST, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+    manifest["path"] = str(target)
+    return manifest
+
+
+def list_snapshots(snapshot_dir=None) -> list[dict]:
+    """Every snapshot's manifest (without the paper list), oldest first."""
+    found = []
+    for manifest_path in sorted(Path(snapshot_dir or DEFAULT_SNAPSHOT_DIR).glob(f"*/{SNAPSHOT_MANIFEST}")):
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        found.append({"snapshot_id": manifest.get("snapshot_id"),
+                      "created_at": manifest.get("created_at"),
+                      "code_version": manifest.get("code_version"),
+                      "papers": len(manifest.get("papers") or []),
+                      "triples": manifest.get("triples"),
+                      "path": str(manifest_path.parent / SNAPSHOT_GRAPH)})
+    return found
+
+
+def _load_manifest(snapshot, snapshot_dir=None) -> dict:
+    path = Path(snapshot)
+    if not path.exists():
+        path = Path(snapshot_dir or DEFAULT_SNAPSHOT_DIR) / str(snapshot)
+    if path.is_dir():
+        path = path / SNAPSHOT_MANIFEST
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def diff_snapshots(old, new, snapshot_dir=None) -> dict:
+    """Papers added, removed and re-extracted between two snapshots.
+
+    Each added paper keeps its publication date, which is what separates
+    "the field produced a new result" (recent date) from "an older result was
+    ingested late" (old date, new to the corpus).
+    """
+    before = {p.get("doi"): p for p in _load_manifest(old, snapshot_dir)["papers"] if p.get("doi")}
+    after = {p.get("doi"): p for p in _load_manifest(new, snapshot_dir)["papers"] if p.get("doi")}
+    added = [after[d] for d in sorted(set(after) - set(before))]
+    removed = [before[d] for d in sorted(set(before) - set(after))]
+    changed = [after[d] for d in sorted(set(after) & set(before))
+               if after[d].get("json_sha1") != before[d].get("json_sha1")]
+    return {"added": added, "removed": removed, "re_extracted": changed}
+
+
 def build_corpus(root=PROJECT_ROOT, path=None, paths=None, store_dir=None,
-                 validate: bool = False) -> dict:
+                 validate: bool = False, reviews=None, snapshot: bool = False,
+                 snapshot_dir=None) -> dict:
     """Merge every per-paper graph into the corpus file; return a summary.
 
-    With ``store_dir`` the merged graph is also loaded (replacing whatever was
+    Review decisions (``reviews``, default: the ones in ``data/alime.db``)
+    are applied over the automatic statuses. With ``snapshot`` the result is
+    also frozen under ``snapshot_dir`` (see ``write_snapshot``). With
+    ``store_dir`` the merged graph is also loaded (replacing whatever was
     there) into a persistent Oxigraph store; with ``validate`` the SHACL
     shapes are run and their summary included under ``"validation"``.
     """
     paths = list(paths if paths is not None else find_paper_graphs(root))
     graph = load_corpus(paths, root=root)
+    applied = apply_reviews(graph, _stored_reviews() if reviews is None else reviews)
+    manifest = write_snapshot(graph, paths, snapshot_dir, root) if snapshot else None
     written = write_corpus(graph, path)
-    summary = {"path": str(written), "papers": len(paths), "triples": len(graph)}
+    summary = {"path": str(written), "papers": len(paths), "triples": len(graph),
+               "reviews_applied": applied}
+    if manifest is not None:
+        summary["snapshot"] = manifest["snapshot_id"]
+        summary["snapshot_path"] = manifest["path"]
     if store_dir is not None:
         store = open_store(store_dir)
         try:
@@ -124,9 +323,7 @@ def open_corpus(path=None, root=PROJECT_ROOT, store_dir=None) -> Graph:
         return open_store(store_dir, create=False)
     corpus_path = resolve_corpus_path(path)
     if corpus_path.exists():
-        graph = bind_prefixes(Graph())
-        graph.parse(str(corpus_path), format="turtle")
-        return graph
+        return _parse(bind_prefixes(Graph()), corpus_path)
     return load_corpus(root=root)
 
 
@@ -231,6 +428,37 @@ CANNED_QUERIES = {
           ?comp alime:role ?role ; alime:material ?m .
           ?m rdfs:label ?material .
         } GROUP BY ?material ?role ORDER BY DESC(?cells) ?material
+    """,
+    # Cycling results side by side with how each cell was built, so like is
+    # compared with like. Flagged/rejected results and rejected papers are
+    # left out; a temperature with a source was not stated (25 °C default).
+    "comparable_cycling": """
+        SELECT ?doi ?year ?label ?chemistry ?cycleCount ?retention ?format ?configuration
+               ?anodeThickness_um ?npRatio ?electrolyteAmount ?electrolyteUnit
+               ?temperature ?temperatureSource WHERE {
+          ?series alime:retention ?retention ; rdfs:label ?label ; alime:testedCell ?cell .
+          ?fig alime:hasSeries ?series . ?paper alime:hasFigure ?fig ; dcterms:identifier ?doi .
+          FILTER NOT EXISTS { ?series alime:reviewStatus ?status . FILTER(?status IN ("flagged", "rejected")) }
+          FILTER NOT EXISTS { ?paper alime:reviewStatus "rejected" }
+          OPTIONAL { ?series alime:cycleCount ?cycleCount }
+          OPTIONAL { ?paper alime:publicationYear ?year }
+          OPTIONAL { ?cell alime:batteryChemistry/skos:notation ?chemistry }
+          OPTIONAL { ?series alime:hasCellDesign ?design .
+            OPTIONAL { ?design alime:cellFormat/skos:notation ?format }
+            OPTIONAL { ?design alime:cellConfiguration/skos:notation ?configuration }
+            OPTIONAL { ?design alime:anodeThickness/alime:value ?anodeThickness_um }
+            OPTIONAL { ?design alime:npRatio/alime:value ?npRatio }
+            OPTIONAL { ?design alime:electrolyteAmount ?amount .
+                       ?amount alime:value ?electrolyteAmount ; alime:unitLabel ?electrolyteUnit } }
+          OPTIONAL { ?series alime:underProtocol/alime:temperature ?t . ?t alime:value ?temperature .
+                     OPTIONAL { ?t alime:valueSource ?temperatureSource } }
+        } ORDER BY DESC(?cycleCount) DESC(?retention)
+    """,
+    "snapshots": """
+        SELECT ?snapshot ?created ?papers ?code WHERE {
+          ?s a alime:CorpusSnapshot ; alime:snapshotId ?snapshot ; dcterms:created ?created ;
+             alime:paperCount ?papers ; alime:codeVersion ?code .
+        } ORDER BY DESC(?created)
     """,
     "retention": """
         SELECT ?paper ?figure ?label ?chemistry ?retention ?cycleCount WHERE {

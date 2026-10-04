@@ -30,6 +30,7 @@ from urllib.parse import quote
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, PROV, RDF, RDFS, SKOS, XSD
 
+from libs.figure.cell_design import CELL_CONFIGURATIONS, CELL_FORMATS
 from libs.figure.component_names import BATTERY_CHEMISTRIES, _FORMS
 from libs.figure.property_names import PROPERTY_FOMS, X_QUANTITIES
 
@@ -45,6 +46,8 @@ CHEM = Namespace(VOCAB + "chemistry/")
 FORM = Namespace(VOCAB + "form/")
 PROP = Namespace(VOCAB + "property/")
 XQ = Namespace(VOCAB + "quantity/")
+CELLFORMAT = Namespace(VOCAB + "cellformat/")
+CELLCONFIG = Namespace(VOCAB + "cellconfiguration/")
 
 QUDT = Namespace("http://qudt.org/schema/qudt/")
 UNIT = Namespace("http://qudt.org/vocab/unit/")
@@ -55,6 +58,7 @@ DOI = Namespace("https://doi.org/")
 
 PREFIXES = {
     "alime": ALIME, "res": RES, "chem": CHEM, "form": FORM, "prop": PROP, "xq": XQ,
+    "cellformat": CELLFORMAT, "cellconfig": CELLCONFIG,
     "qudt": QUDT, "unit": UNIT, "battery": EMMO_BATTERY, "echem": EMMO_ECHEM,
     "prov": PROV, "dcterms": DCTERMS, "skos": SKOS, "owl": OWL, "xsd": XSD,
 }
@@ -146,6 +150,16 @@ def measurement_iri(base: Namespace, table_number, row_index, index) -> URIRef:
     """
     where = f"table/{_q(table_number)}" if table_number is not None else "statement"
     return base[f"{where}/row/{int(row_index)}/measurement/{int(index)}"]
+
+
+def row_iri(base: Namespace, table_number, row_index) -> URIRef:
+    """The row of a table (or the statement) that a set of measurements shares."""
+    where = f"table/{_q(table_number)}" if table_number is not None else "statement"
+    return base[f"{where}/row/{int(row_index)}"]
+
+
+def snapshot_iri(snapshot_id: str) -> URIRef:
+    return RES[f"snapshot/{_q(snapshot_id)}"]
 
 
 def extraction_iri(base: Namespace, method, model) -> URIRef:
@@ -268,6 +282,13 @@ _CLASSES = [
      "One value reported for a property of a cell: a table cell or a sentence, "
      "not a point on a curve."),
     ("TestProtocol", None, "Measurement conditions a series was recorded under."),
+    ("CellDesign", None,
+     "How the tested cell was built: format, configuration, anode thickness, cathode "
+     "loading, N/P ratio and electrolyte amount. Hangs off a result, not the Cell, so "
+     "two builds of the same electrolyte stay one Cell."),
+    ("CorpusSnapshot", None,
+     "One frozen build of the corpus graph: when it was made, from which code, with "
+     "which papers."),
     ("Quantity", None, "A numerical value with a unit."),
     ("ExtractionRun", "prov:Activity", "The extraction method and model that produced a figure's data."),
 ]
@@ -290,11 +311,22 @@ _OBJECT_PROPERTIES = [
     ("molFraction", "ElectrolyteComponent", "Quantity"),
     ("cRate", "TestProtocol", "Quantity"), ("currentDensity", "TestProtocol", "Quantity"),
     ("voltageRange", "TestProtocol", "Quantity"), ("temperature", "TestProtocol", "Quantity"),
+    ("hasCellDesign", None, "CellDesign"),
+    ("cellFormat", "CellDesign", "skos:Concept"), ("cellConfiguration", "CellDesign", "skos:Concept"),
+    ("anodeThickness", "CellDesign", "Quantity"), ("cathodeLoading", "CellDesign", "Quantity"),
+    ("npRatio", "CellDesign", "Quantity"), ("electrolyteAmount", "CellDesign", "Quantity"),
     ("unit", None, "qudt:Unit"),
 ]
 
 _DATATYPE_PROPERTIES = [
     ("provider", "Paper", XSD.string), ("sourceFile", "Paper", XSD.string), ("builtAt", "Paper", XSD.dateTime),
+    ("publicationYear", "Paper", XSD.integer), ("extractedAt", "Paper", XSD.dateTime),
+    ("reviewStatus", None, XSD.string), ("reviewNote", None, XSD.string),
+    ("valueSource", "Quantity", XSD.string),
+    ("cellFormatAsStated", "CellDesign", XSD.string), ("cellFormatSource", "CellDesign", XSD.string),
+    ("cellConfigurationSource", "CellDesign", XSD.string),
+    ("snapshotId", "CorpusSnapshot", XSD.string), ("paperCount", "CorpusSnapshot", XSD.integer),
+    ("codeVersion", "CorpusSnapshot", XSD.string),
     ("figureNumber", "Figure", XSD.string), ("imageFile", "Figure", XSD.string),
     ("caption", None, XSD.string), ("targetPanel", "Figure", XSD.string), ("warning", None, XSD.string),
     ("panelLabel", "Panel", XSD.string), ("description", "Panel", XSD.string),
@@ -334,6 +366,9 @@ CONCEPT_SCHEMES = {
     "form": (FORM, "Component form / morphology", _FORMS),
     "property": (PROP, "Measured property / figure of merit", PROPERTY_FOMS),
     "quantity": (XQ, "Plotted-against quantity", X_QUANTITIES),
+    "cellformat": (CELLFORMAT, "Cell format / housing", CELL_FORMATS),
+    "cellconfiguration": (CELLCONFIG, "Cell configuration (which electrodes face each other)",
+                          CELL_CONFIGURATIONS),
 }
 
 MAPPING_PATH = Path(__file__).resolve().parent / "mappings" / "emmo_battery.json"

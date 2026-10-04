@@ -48,7 +48,8 @@ def schema_summary() -> str:
         lines.append(f"  {_local(prop)}: {_local(dom) if dom else 'any'} ({_local(rng)})")
     lines.append("CONTROLLED VOCABULARIES (SKOS concepts; use the prefixed IRI, e.g. chem:lithium-ion, prop:discharge_capacity, xq:cycle_number, form:foam):")
     for scheme in sorted(g.subjects(RDF.type, SKOS.ConceptScheme), key=str):
-        prefix = {"chemistry": "chem", "form": "form", "property": "prop", "quantity": "xq"}[_local(scheme)]
+        prefix = {"chemistry": "chem", "form": "form", "property": "prop", "quantity": "xq",
+                  "cellformat": "cellformat", "cellconfiguration": "cellconfig"}[_local(scheme)]
         values = sorted(str(n) for c in g.subjects(SKOS.inScheme, scheme) for n in g.objects(c, SKOS.notation))
         lines.append(f"  {prefix}: {', '.join(values)}")
     lines.append("EXAMPLE QUERY:")
@@ -64,6 +65,19 @@ def schema_summary() -> str:
                  "across papers; the electrolyte's alime:molarCompositionStatus says whether it is complete (ok) "
                  "or covers only some components (partial). "
                  "Series metrics (retention, initialValue, finalValue, cycleCount, meanValue) are on the DataSeries. "
+                 "A paper's publication date is dcterms:issued and alime:publicationYear (integer); "
+                 "alime:extractedAt is when A-LiME ingested it. "
+                 "Every DataSeries and Measurement has alime:reviewStatus: unreviewed, flagged (failed a "
+                 "plausibility check), accepted or rejected; a paper can carry alime:reviewStatus too. Unless "
+                 "the question asks for them, exclude results with status flagged or rejected and results of "
+                 "papers with status rejected. "
+                 "How the tested cell was built: ?result alime:hasCellDesign ?d . with ?d alime:cellFormat "
+                 "(cellformat: concepts), alime:cellConfiguration (cellconfig: concepts), and the quantities "
+                 "alime:anodeThickness (um), alime:cathodeLoading, alime:npRatio, alime:electrolyteAmount. "
+                 "A quantity carrying alime:valueSource was not stated for that result: paper_text (from the "
+                 "experimental section), inferred, or default (temperature assumed 25 C). "
+                 "When ranking results, return the cell design and temperature columns so that only "
+                 "comparable cells are compared. "
                  "Do not use owl or shapes terms; the prefixes above are already declared.")
     return "\n".join(lines)
 
@@ -114,5 +128,6 @@ def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
         if rows:
             break
         feedback = (f"Your previous query ran but returned no rows:\n```sparql\n{sparql}\n```\n"
-                    "Loosen it (OPTIONAL, CONTAINS/LCASE on labels) or reconsider the properties used.")
+                    "Loosen it (OPTIONAL, CONTAINS/LCASE on labels) or reconsider the properties used, "
+                    "but keep every restriction the question itself asks for.")
     return {"sparql": sparql, "rows": rows, "attempts": attempts, "error": error}
