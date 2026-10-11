@@ -6,7 +6,7 @@
 
 Identical electrolytes are converted once. The summary lists how many
 resolved, why the rest did not, and which solvents lack a density or a
-molecular weight: add those to data/solvent_densities.csv or fix the SMILES
+molecular weight: add those to data/solvent_salt_list.csv or fix the SMILES
 upstream. Nothing in the input files is modified.
 """
 

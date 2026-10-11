@@ -115,6 +115,47 @@ class TestDensityLookup:
         assert lookup.lookup("EMC", None) == (1.006, "table:test")                 # by abbreviation
         assert lookup.lookup("unknown", "CCCCCCCC") == (None, None)                # offline miss
 
+    def test_solvent_salt_list_table(self, tmp_path):
+        table = tmp_path / "solvent_salt_list.csv"
+        table.write_bytes(b"abbr,name,category,smiles,density_g_mL,temperature_C,ref_density\r\n"
+                          b"EMC,ethylmethylcarbonate,solvent,CCOC(=O)OC,1.006,25,\r\n"
+                          b"DEE,diethylether,solvent,CCOCC,0.7134,25,\r\n"
+                          b"DEE,\"1,2-diethoxyethane\",solvent,CCOCCOCC,0.842,25,\r\n"
+                          b"TCM,Chloroform,solvent,ClC(Cl)Cl\r\n")
+        cache = tmp_path / "c.json"
+        cache.write_text('{"name:emc": {"cid": 1, "texts": ["9.9"]}}')
+        lookup = DensityLookup(table_path=table, cache_path=cache, online=False)
+        source = "table:solvent_salt_list.csv"
+        assert lookup.lookup("EMC", None) == (1.006, source)       # table before the PubChem cache
+        assert lookup.lookup("x", "COC(=O)OCC") == (1.006, source)  # any SMILES spelling
+        assert lookup.lookup("DEE", "CCOCCOCC") == (0.842, source)  # structure settles DEE
+        assert lookup.lookup("DEE", None) == (None, None)           # ambiguous abbreviation
+        assert lookup.lookup("1,2-diethoxyethane", None) == (0.842, source)
+        assert lookup.lookup("TCM", None) == (None, None)           # row without a density
+
+    def test_default_table_is_solvent_salt_list(self):
+        from libs.unit.density import DEFAULT_TABLE
+        assert DEFAULT_TABLE.name == "solvent_salt_list.csv" and DEFAULT_TABLE.exists()
+        lookup = DensityLookup(cache_path=None, online=False)
+        assert lookup.lookup("anything", "O=C1OCC(F)O1") == (1.485, "table:solvent_salt_list.csv")
+
+    def test_paper_density_beats_table(self, tmp_path):
+        from libs.unit import annotate_molar_composition
+        table = tmp_path / "t.csv"
+        table.write_text("abbr,name,smiles,density_g_mL\nEC,ethylcarbonate,O=C1OCCO1,1.32\n"
+                         "DMC,dimethylcarbonate,COC(=O)OC,1.069\n")
+        doc = {"table_extraction": [{"rows": [{"electrolyte": {
+            "solvents": [solvent("EC", EC, 2, "v:v"), solvent("DMC", DMC, 1, "v:v")],
+            "salts": [salt("LiPF6", LIPF6, 1, "M")]}}]}]}
+        doc["table_extraction"][0]["rows"][0]["electrolyte"]["solvents"][0]["density"] = {
+            "value": 1.4, "unit": "g/mL", "source": "supplementary"}
+        lookup = DensityLookup(table_path=table, cache_path=None, online=False)
+        annotate_molar_composition(doc, densities=lookup)
+        # EC's SI value (1.4) sets the major-solvent ρ_e, not the table's 1.32.
+        summary = doc["table_extraction"][0]["rows"][0]["molar_composition"]
+        assert summary["electrolyte_density_source"] == "major_solvent:EC"
+        assert summary["electrolyte_density"] == pytest.approx(1.4)
+
     def test_cache_is_reparsed(self, tmp_path):
         cache = tmp_path / "c.json"
         cache.write_text('{"name:foo": {"cid": 1, "density": 9.9, "texts": ["0.9 at 25 °C"]}}')

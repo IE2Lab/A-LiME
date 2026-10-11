@@ -1,12 +1,14 @@
 """Pure-component densities (g/mL) for electrolyte conversions.
 
 A volume ratio, a vol% or a molar concentration can only become moles once
-densities are known. For pure solvents they are looked up, in order:
+densities are known. A density the paper or its SI reports for a component
+always wins (``libs.unit.annotate`` checks those first); this lookup is the
+fallback, consulted in order:
 
 1. ``overrides`` passed by the caller (name or SMILES -> g/mL);
-2. ``data/solvent_densities.csv``, a curated table for solvents PubChem has
-   no density for (fluorinated ethers, ionic liquids) or gets wrong — add
-   rows there rather than patching values in code;
+2. ``data/solvent_salt_list.csv``, the curated solvent/salt list
+   (``density_g_mL`` column, matched by structure, then by name or
+   abbreviation) — add or fix densities there rather than in code;
 3. ``data/density_cache.json``, every earlier PubChem answer (including
    "no density on record", so a miss is not re-queried);
 4. PubChem's "Density" section (PUG View), whose free-text entries are
@@ -31,7 +33,7 @@ import urllib.request
 from pathlib import Path
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-DEFAULT_TABLE = _DATA_DIR / "solvent_densities.csv"
+DEFAULT_TABLE = _DATA_DIR / "solvent_salt_list.csv"
 DEFAULT_CACHE = _DATA_DIR / "density_cache.json"
 PUG_VIEW_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/{cid}/JSON?heading=Density"
 REFERENCE_TEMPERATURE_C = 25.0
@@ -176,22 +178,39 @@ class DensityLookup:
 
     @staticmethod
     def _load_table(path):
+        """Rows with a density, keyed by name/abbreviation and by InChIKey.
+
+        Columns: ``smiles``, ``name``, ``abbr`` and ``density_g_mL`` (any
+        case); ``source`` labels the hit, defaulting to the file name. A
+        name or abbreviation that two rows give different densities (DEE:
+        diethyl ether vs 1,2-diethoxyethane) is ambiguous and not used.
+        """
         by_name, by_key = {}, {}
         if not path or not Path(path).exists():
             return by_name, by_key
+        ambiguous = set()
         with open(path, newline="", encoding="utf-8") as fh:
-            for row in csv.DictReader(fh):
+            for raw in csv.DictReader(fh):
+                row = {(k or "").strip().lower(): v for k, v in raw.items()}
                 try:
                     value = float(row["density_g_ml"])
                 except (KeyError, TypeError, ValueError):
                     continue
-                entry = (value, f"table:{row.get('source') or 'curated'}")
+                if value != value:  # NaN
+                    continue
+                entry = (value, f"table:{(row.get('source') or '').strip() or Path(path).name}")
                 for label in (row.get("name"), row.get("abbr")):
-                    if label and label.strip():
-                        by_name.setdefault(_norm_name(label), entry)
+                    norm = _norm_name(label)
+                    if not norm:
+                        continue
+                    if norm in by_name and by_name[norm][0] != value:
+                        ambiguous.add(norm)
+                    by_name.setdefault(norm, entry)
                 key = _inchikey((row.get("smiles") or "").strip())
                 if key:
                     by_key.setdefault(key, entry)
+        for norm in ambiguous:
+            del by_name[norm]
         return by_name, by_key
 
     def _load_cache(self) -> dict:
