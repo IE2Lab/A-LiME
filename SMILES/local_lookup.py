@@ -14,6 +14,7 @@ splitting them into a cation and an anion and joining the two SMILES with a
 from __future__ import annotations
 
 import csv
+import math
 import re
 from pathlib import Path
 
@@ -85,6 +86,29 @@ def _cation_charge(cation_smiles: str) -> int:
     return int(m.group(1)) if m.group(1) else 1
 
 
+def _anion_charge(anion_smiles: str) -> int:
+    """Net negative charge of an anion SMILES: oxalate is 2, nitrate (``[N+]``, two ``[O-]``) is 1."""
+    net = 0
+    for m in re.finditer(r"\[[^\]]*?([+-])(\d*)\]", anion_smiles):
+        charge = int(m.group(2)) if m.group(2) else 1
+        net += charge if m.group(1) == "-" else -charge
+    return net if net > 0 else 1
+
+
+def _join_salt(cat_smiles: str, anion_smiles: str, anion_count: int | None = None) -> str:
+    """Cation(s) and anion(s) in charge-neutral proportion.
+
+    An explicit count ("Zn(TFSI)2") is taken as written; otherwise the counts
+    balance the charges, so lithium oxalate gets two Li+ and zinc sulfate one
+    sulfate.
+    """
+    if anion_count is not None:
+        return ".".join([cat_smiles] + [anion_smiles] * anion_count)
+    q_cat, q_an = _cation_charge(cat_smiles), _anion_charge(anion_smiles)
+    lcm = q_cat * q_an // math.gcd(q_cat, q_an)
+    return ".".join([cat_smiles] * (lcm // q_cat) + [anion_smiles] * (lcm // q_an))
+
+
 def _resolve_salt(name: str, table: dict) -> str | None:
     """Resolve concatenated salt names (LiPF6, NaTFSI, Zn(TFSI)2, ...)."""
     compact = name.replace(" ", "")
@@ -109,8 +133,7 @@ def _resolve_salt(name: str, table: dict) -> str | None:
         if anion_smiles is None:
             continue
 
-        n = count if count is not None else _cation_charge(cat_smiles)
-        return ".".join([cat_smiles] + [anion_smiles] * n)
+        return _join_salt(cat_smiles, anion_smiles, count)
 
     # Spelled-out salts: "lithium hexafluorophosphate" etc.
     lowered = _norm_name(name)
@@ -120,7 +143,7 @@ def _resolve_salt(name: str, table: dict) -> str | None:
         anion_smiles = table["anion_names"].get(lowered[len(cat_name):])
         if anion_smiles is not None:
             cat_smiles = table["cation_names"][cat_name]
-            return ".".join([cat_smiles] + [anion_smiles] * _cation_charge(cat_smiles))
+            return _join_salt(cat_smiles, anion_smiles)
     return None
 
 

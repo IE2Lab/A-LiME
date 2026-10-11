@@ -280,8 +280,13 @@ class DensityLookup:
 
     def _cid(self, name, smiles) -> int | None:
         import pubchempy as pcp
+        from SMILES.name_class import pubchem_allowed
         for identifier, namespace in ((smiles, "smiles"), (name, "name")):
             if not identifier:
+                continue
+            # Abbreviations are paper-specific; a name search on one would
+            # return some unrelated compound's density.
+            if namespace == "name" and not pubchem_allowed(identifier):
                 continue
             self._throttle()
             try:

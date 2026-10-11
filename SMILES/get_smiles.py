@@ -17,6 +17,16 @@ except Exception:  # local table is optional — fall through to PubChem
     def lookup_local_smiles(name):
         return None
 
+try:
+    from libs.monitor import current_doi
+except Exception:
+    def current_doi():
+        return None
+
+from SMILES import paper_resolutions
+from SMILES.name_class import (ABBREVIATION, FORMULA, classify_name, composition_matches,
+                               pubchem_query)
+
 # PubChem deprecated CanonicalSMILES/IsomericSMILES in favour of
 # ConnectivitySMILES/SMILES. Try the current names first and fall back so this
 # works across pubchempy versions.
@@ -30,11 +40,21 @@ class Get_smiles:
     outputs, this records a ``failures`` list of ``{"name", "reason"}`` dicts so
     a caller can report *why* a name did not resolve rather than silently
     storing ``None``.
+
+    Order of sources: the curated exception file, then resolutions the repair
+    agent verified for *this* paper (``doi``, defaulting to the monitor's
+    current DOI), then the local solvent/salt table, then PubChem. PubChem's
+    name search is only used for full names and formulas; abbreviations are
+    paper-specific and ambiguous, so they are never searched there (see
+    ``SMILES.name_class``). ``source_dict`` records where each SMILES came from.
     """
 
-    def __init__(self, name_list, report=True):
+    def __init__(self, name_list, report=True, doi=None):
         self.name_list = name_list
+        # doi="" means "no paper": skip paper-scoped resolutions.
+        self.doi = current_doi() if doi is None else doi
         self.failures = []
+        self.source_dict = {}
         # name -> PubChem CID for names resolved through PubChem (the local
         # table and the exception file carry no CID). Lets a consumer link the
         # chemical to its PubChem record, e.g. as skos:exactMatch in the
@@ -52,8 +72,8 @@ class Get_smiles:
                 details=failure,
             )
 
-    def _record_failure(self, name, reason):
-        self.failures.append({"name": name, "reason": reason})
+    def _record_failure(self, name, reason, **extra):
+        self.failures.append({"name": name, "reason": reason, **extra})
 
     def get_smiles_dict(self):
         cid_list = []
@@ -78,6 +98,20 @@ class Get_smiles:
                 smile = exception_smiles_dict[name_lower]
                 smiles_list.append(smile)
                 smiles_dict[name] = smile
+                self.source_dict[name] = "exception"
+                continue
+
+            # A name this paper defines, verified by the repair agent.
+            stored = paper_resolutions.lookup(self.doi, name)
+            if stored and stored.get("status") in ("resolved", "non_molecular"):
+                smile = stored.get("smiles") if stored.get("status") == "resolved" else None
+                smiles_list.append(smile)
+                smiles_dict[name] = smile
+                self.source_dict[name] = "paper_resolution"
+                if smile is None:
+                    none_smiles_name_list.append(name)
+                elif stored.get("pubchem_cid"):
+                    self.cid_dict[name] = stored["pubchem_cid"]
                 continue
 
             # Local solvent/salt table first: legend acronyms (PC, DMC,
@@ -86,31 +120,42 @@ class Get_smiles:
             if local_smile:
                 smiles_list.append(local_smile)
                 smiles_dict[name] = local_smile
+                self.source_dict[name] = "local"
+                continue
+
+            name_class = classify_name(name)
+            if name_class == ABBREVIATION:
+                # Acronyms are chosen per paper ("PS" is propane sultone in
+                # one, polystyrene in another); PubChem's best guess for one
+                # is not evidence of what this paper meant.
+                smiles_list.append(None)
+                smiles_dict[name] = None
+                none_smiles_name_list.append(name)
+                self._record_failure(
+                    name, "abbreviation not in the local table; PubChem is not searched "
+                          "for abbreviations because they are ambiguous",
+                    name_class=name_class)
                 continue
 
             try:
-                mol = pcp.get_compounds(name, namespace='name')
-                if not mol:
-                    raise LookupError("no PubChem match for this name")
-
-                cid = mol[0].cid
-                cid_list.append(cid)
-                self.cid_dict[name] = cid
-
-                cmpnd = pcp.Compound.from_cid(cid)
-                if not formula_consistent(name, getattr(cmpnd, "molecular_formula", None)):
-                    raise LookupError(
-                        f"PubChem matched '{name}' to CID {cid} "
-                        f"({getattr(cmpnd, 'iupac_name', None) or cmpnd.molecular_formula}), "
-                        "whose elements do not contain the ones in the name; "
-                        "treating as a false name match"
-                    )
+                query = pubchem_query(name)
+                if name_class == FORMULA:
+                    cid, cmpnd = _pubchem_formula_match(query)
+                else:
+                    mol = pcp.get_compounds(query, namespace='name')
+                    if not mol:
+                        raise LookupError("no PubChem match for this name")
+                    cid = mol[0].cid
+                    cmpnd = pcp.Compound.from_cid(cid)
                 smile = _first_smiles(cmpnd)
                 if not smile:
                     raise LookupError(f"PubChem CID {cid} carries no SMILES field")
 
+                cid_list.append(cid)
+                self.cid_dict[name] = cid
                 smiles_list.append(smile)
                 smiles_dict[name] = smile
+                self.source_dict[name] = "pubchem"
 
             except Exception as e:
                 reason = str(e) or type(e).__name__
@@ -118,10 +163,33 @@ class Get_smiles:
                 smiles_list.append(None)
                 smiles_dict[name] = None
                 none_smiles_name_list.append(name)
-                self._record_failure(name, reason)
+                self._record_failure(name, reason, name_class=name_class)
 
         self.cid_list = cid_list
         return smiles_list, smiles_dict, none_smiles_name_list
+
+
+def _pubchem_formula_match(query, max_candidates=5):
+    """``(cid, compound)`` for the first PubChem name hit with ``query``'s exact composition.
+
+    PubChem's top hit for a formula is often a hydrate or a related salt
+    ("Fe2(SO4)3" returns the hydrate first), so a few candidates are checked
+    and none is kept unless its molecular formula matches element for element.
+    PubChem writes hydrates with "." rather than "·", so both are tried.
+    """
+    queries = [query] + ([query.replace("·", ".")] if "·" in query else [])
+    seen = []
+    for q in queries:
+        for compound in (pcp.get_compounds(q, namespace='name') or [])[:max_candidates]:
+            formula = getattr(compound, "molecular_formula", None)
+            if composition_matches(query, formula):
+                return compound.cid, pcp.Compound.from_cid(compound.cid)
+            seen.append(f"CID {compound.cid} ({formula})")
+    if not seen:
+        raise LookupError("no PubChem match for this name")
+    raise LookupError(
+        f"PubChem matched '{query}' only to {', '.join(seen)}, whose composition "
+        "differs from the formula written; treating as a false name match")
 
 
 _ELEMENTS = {

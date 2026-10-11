@@ -1,0 +1,604 @@
+{
+ "10.1002-aenm.71422": {
+  "G2": {
+   "evidence": {
+    "quote": "The resulting sodium tetraphenylborate (NaBPh4) diglyme (G2) electrolyte exhibits a high cation transference number and ionic conductivity.",
+    "source": "main"
+   },
+   "full_name": "diglyme",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "COCCOCCOC",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "NaBPh4": {
+   "evidence": {
+    "quote": "The resulting sodium tetraphenylborate (NaBPh4) diglyme (G2) electrolyte exhibits a high cation transference number and ionic conductivity.",
+    "source": "main"
+   },
+   "full_name": "sodium tetraphenylborate",
+   "method": "definition",
+   "pubchem_cid": 2723787,
+   "resolver": "pubchem:2723787",
+   "smiles": "[Na+].c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002-bte2.20240002": {
+  "PEGDME": {
+   "evidence": {
+    "quote": "polyethylene glycol dimethyl ether (PEGDME; average mn ~ 250, Sigma-Aldrich)",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/adma.202515906": {
+  "DEL": {
+   "evidence": {
+    "quote": "a rationally designed, carbonate-rich electrolyte (DEL)",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/advs.76847": {
+  "LiCl-LiBr-KBr": {
+   "components": [
+    {
+     "name": "LiCl",
+     "resolver": "local",
+     "smiles": "[Cl-].[Li+]"
+    },
+    {
+     "name": "LiBr",
+     "resolver": "local",
+     "smiles": "[Br-].[Li+]"
+    },
+    {
+     "name": "KBr",
+     "resolver": "local",
+     "smiles": "[Br-].[K+]"
+    }
+   ],
+   "kind": "mixture",
+   "method": "mixture_split",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LiCl-LiBr-KBr-CsBr": {
+   "components": [
+    {
+     "name": "LiCl",
+     "resolver": "local",
+     "smiles": "[Cl-].[Li+]"
+    },
+    {
+     "name": "LiBr",
+     "resolver": "local",
+     "smiles": "[Br-].[Li+]"
+    },
+    {
+     "name": "KBr",
+     "resolver": "local",
+     "smiles": "[Br-].[K+]"
+    },
+    {
+     "name": "CsBr",
+     "resolver": "local",
+     "smiles": "[Br-].[Cs+]"
+    }
+   ],
+   "kind": "mixture",
+   "method": "mixture_split",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LiF-LiCl-LiBr-KBr-CsBr": {
+   "components": [
+    {
+     "name": "LiF",
+     "resolver": "local",
+     "smiles": "[F-].[Li+]"
+    },
+    {
+     "name": "LiCl",
+     "resolver": "local",
+     "smiles": "[Cl-].[Li+]"
+    },
+    {
+     "name": "LiBr",
+     "resolver": "local",
+     "smiles": "[Br-].[Li+]"
+    },
+    {
+     "name": "KBr",
+     "resolver": "local",
+     "smiles": "[Br-].[K+]"
+    },
+    {
+     "name": "CsBr",
+     "resolver": "local",
+     "smiles": "[Br-].[Cs+]"
+    }
+   ],
+   "kind": "mixture",
+   "method": "mixture_split",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/advs.77440": {
+  "TTEE": {
+   "evidence": {
+    "quote": "The model system of LHCE for Na-S battery involves sodium bis(fluorosulfonyl)imide (NaFSI) as the sodium salt, hexafluoroisopropyl 2,2,2-trifluoroethyl ether (TTEE) as the inert diluent, and long-chain 1,2-diethoxyethane (DEE) as the func- tional solvent.",
+    "source": "main"
+   },
+   "full_name": "hexafluoroisopropyl 2,2,2-trifluoroethyl ether",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "FC(F)(F)COC(C(F)(F)F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/advs.77610": {
+  "[EMIM][DEP]": {
+   "evidence": {
+    "quote": "4 Experimental Section 4.1 Materials 1-ethyl-3-methylimidazolium diethyl phosphate ([EMIM][DEP]) and 1-Ethyl-3-methylimidazolium bis(trifluoromethylsulfonyl)- imide ([EMIM][TFSI]) were purchased from Shanghai Cheng Jie Chemical Co., Ltd.",
+    "source": "main"
+   },
+   "full_name": "1-ethyl-3-methylimidazolium diethyl phosphate",
+   "method": "definition",
+   "pubchem_cid": 53316406,
+   "resolver": "pubchem:53316406",
+   "smiles": "CCOP(=O)([O-])OCC.CCn1cc[n+](C)c1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/aenm.71422": {
+  "G2": {
+   "evidence": {
+    "quote": "The resulting sodium tetraphenylborate (NaBPh4) diglyme (G2) electrolyte exhibits a high cation transference number and ionic conductivity.",
+    "source": "main"
+   },
+   "full_name": "diglyme",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "COCCOCCOC",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "NaBPh4": {
+   "evidence": {
+    "quote": "The resulting sodium tetraphenylborate (NaBPh4) diglyme (G2) electrolyte exhibits a high cation transference number and ionic conductivity.",
+    "source": "main"
+   },
+   "full_name": "sodium tetraphenylborate",
+   "method": "definition",
+   "pubchem_cid": 2723787,
+   "resolver": "pubchem:2723787",
+   "smiles": "[Na+].c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/batt.70496": {
+  "LO": {
+   "evidence": {
+    "quote": "12 September 2026 Keywords: cathode | chemical engineering | dissolution | electrochemistry | electrode | graphite | high voltage | lithium | materials science | porosity ABSTRACT This study investigates the use of lithium oxalate (LO) as a pre-lithiation additive in LNMO‖Graphite pouch cells.",
+    "source": "main"
+   },
+   "full_name": "lithium oxalate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "O=C([O-])C(=O)[O-].[Li+].[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/smll.75750": {
+  "BPY": {
+   "evidence": {
+    "quote": "Here, a bidentate chelating ligand, bipyridine (BPY) bearing two nitrogen donor sites, is employed as an additive, preferentially coordinating with Zn2 + to occupy the primary solvation shell, thereby expelling w",
+    "source": "main"
+   },
+   "full_name": "bipyridine",
+   "method": "definition",
+   "pubchem_cid": 1474,
+   "resolver": "pubchem:1474",
+   "smiles": "c1ccc(-c2ccccn2)nc1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002_advs.202201718": {
+  "3D LLTO": {
+   "evidence": {
+    "quote": "PEO/3D LLTO ≈45 wt% 8.8 × 10-5 Interphase [111]",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "3D LLZO": {
+   "evidence": {
+    "quote": "PEO/3D LLZO ≈40 wt% 1.2 × 10-4 Interphase/LLZO phase [78a]",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "AlF3-modified anodized aluminum oxide": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "AlF₃-modified anodized aluminum oxide": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Gd0.1Ce0.9O1.95": {
+   "kind": "non_stoichiometric",
+   "method": "non_integer_formula",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LAGP": {
+   "evidence": {
+    "quote": "Wang et al.[15a] reported a composite polymer electrolyte reinforced by verticallyaligned Li1.5Al0.5Ge1.5(PO4)3 (LAGP) ceramic fillers",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LATP": {
+   "evidence": {
+    "quote": "Li1.4Al0.4Ti1.6(PO4)3 (LATP)",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LGPS": {
+   "evidence": {
+    "quote": "active fillers (Li-ion conductive), including Li10GeP2S12 (LGPS),[77]",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LLTO": {
+   "evidence": {
+    "quote": "nanostructured Li3xLa2/3-xTiO3 (LLTO) fillers to construct threedimensional (3D) continuous conducting networks in composite polymer electrolytes.",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "LLZO": {
+   "evidence": {
+    "quote": "Some active fillers, for example, nano-structured LLZO, showed stronger Lewis acid-base character because negatively charged Li+ vacancies created by intentional substitution acted as strong Lewis base centers.[93]",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "La0.8Ga0.8Mg0.2O2.55": {
+   "kind": "non_stoichiometric",
+   "method": "non_integer_formula",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Li salt": {
+   "evidence": {
+    "quote": "Li salt contents",
+    "source": "main"
+   },
+   "kind": "generic",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Mg₂B₂O₅ nanowires": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Nanosized Al₂O₃ with oxygen vacancies": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "PAN": {
+   "evidence": {
+    "quote": "Numerous polymers, for example, polyacrylonitrile (PAN),[27]",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "PVDF": {
+   "evidence": {
+    "quote": "polyvinylidene fluoride (PVDF)",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Palygorskite": {
+   "evidence": {
+    "quote": "Palygorskite nanowires ((Mg,Al)2Si4O10(OH))",
+    "source": "main"
+   },
+   "kind": "material",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Palygorskite nanowires": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Ta-doped LLZO": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Y2O3-doped ZrO2": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "Y₂O₃-doped ZrO₂ nanowires": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1007/s10008-026-06668-z": {
+  "NFMO": {
+   "evidence": {
+    "quote": "In this study, we used the Fe/Mn-based P2-Na2/3Fe1/3Mn2/3O2 (NFMO) cathode material to investi gate different binders",
+    "source": "main"
+   },
+   "kind": "inorganic_solid",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "PVDF": {
+   "evidence": {
+    "quote": "poly(vinylidene fluoride) (PVDF)",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1007/s10800-026-02582-4": {
+  "Trioxan-100": {
+   "evidence": {
+    "quote": "The surfactant Trioxan-100 and vapour grown carbon fibers (VGCF) were then dispersed in a 0.7 : 1.0 (wt : wt) ratio in the remaining water (2.2 wt%) using ultrasonication for eight minutes (solution B).",
+    "source": "main"
+   },
+   "kind": "material",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "VGCF": {
+   "evidence": {
+    "quote": "vapor grown carbon fiber (VGCF) (Applied Sciences Inc.)",
+    "source": "main"
+   },
+   "kind": "material",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1007/s40820-026-02349-8": {
+  "Fe2(SO4)3": {
+   "evidence": {
+    "quote": "Ferric sulfate (Fe2(SO4)3, Aladdin, 99%)",
+    "source": "main"
+   },
+   "full_name": "Ferric sulfate",
+   "method": "agent",
+   "pubchem_cid": 24826,
+   "resolver": "pubchem:24826",
+   "smiles": "O=S(=O)([O-])[O-].O=S(=O)([O-])[O-].O=S(=O)([O-])[O-].[Fe+3].[Fe+3]",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1007/s44373-026-00153-y": {
+  "Li-In alloy (counter electrode)": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1016/j.esci.2026.100644": {
+  "IC": {
+   "evidence": {
+    "quote": "Therefore, a mixed solution containing 99.5 wt% [EMIM]OAc and 0.5 wt% cellulose was selected as the optimized additive (denoted as IC) (Fig. S1).",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "[EMIM]OAc": {
+   "evidence": {
+    "quote": "Herein, we develop a cellulose-ionic liquid electrolyte microenvironment by dissolving cellulose in 1-ethyl-3-methylimidazolium acetate ([EMIM]OAc).",
+    "source": "main"
+   },
+   "full_name": "1-ethyl-3-methylimidazolium acetate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "CC(=O)[O-].CCn1cc[n+](C)c1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "cellulose": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1016/j.est.2026.124833": {
+  "GA": {
+   "evidence": {
+    "quote": "Herein, a tiny amount of small-molecule glycolic acid (GA, 0.1 wt%) with multiple functional groups as a trace-level additive is proposed to promote stable cycling behavior of the zinc electrode through primarily modul",
+    "source": "main"
+   },
+   "full_name": "glycolic acid",
+   "method": "definition",
+   "pubchem_cid": 757,
+   "resolver": "pubchem:757",
+   "smiles": "O=C(O)CO",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1016/j.mtsust.2026.101457": {
+  "Pb(ClO4)2·3H2O": {
+   "evidence": {
+    "quote": "lead perchlorate trihydrate (Pb(ClO4)2·3H2O, Thermo Scientific)",
+    "source": "main"
+   },
+   "full_name": "lead perchlorate trihydrate",
+   "method": "agent",
+   "resolver": "opsin",
+   "smiles": "O.O.O.[O-][Cl+3]([O-])([O-])[O-].[O-][Cl+3]([O-])([O-])[O-].[Pb+2]",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1039_d6cc01108j": {
+  "3FTHF": {
+   "evidence": {
+    "quote": "1 Molecular structure design based on increasing the fluorination degree of 3-fluorotetrahydrofuran (3FTHF): DFETHF, TFETHF, PFPTHF, and SFBTHF.",
+    "source": "main"
+   },
+   "full_name": "3-fluorotetrahydrofuran",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "FC1CCOC1",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  },
+  "fluoroalkyl cyclic ethers": {
+   "evidence": {
+    "quote": "Four fluoroalkyl cyclic ethers shown in Fig. 1 are synthesized and characterized (Fig. S1 and S2).",
+    "source": "main"
+   },
+   "kind": "generic",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.26599/cf.2026.9200087": {
+  "Na0.45K0.55FSI": {
+   "kind": "non_stoichiometric",
+   "method": "non_integer_formula",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.26599/nr.2026.94909122": {
+  "H2Asc": {
+   "evidence": {
+    "quote": "ascorbic acid (H2Asc, AA) as a functional additive",
+    "source": "main"
+   },
+   "full_name": "ascorbic acid",
+   "method": "agent",
+   "pubchem_cid": 54670067,
+   "resolver": "pubchem:54670067",
+   "smiles": "O=C1O[C@H]([C@@H](O)CO)C(O)=C1O",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.26599/nr.2026.94909134": {
+  "AA": {
+   "evidence": {
+    "quote": "Using ascorbic acid (AA) as a proof-ofconcept additive, this bond-length engineering is verified to facilitate Zn2+ desolvation and raise the H2O reduction barrier, leading to even Zn",
+    "source": "main"
+   },
+   "full_name": "ascorbic acid",
+   "method": "definition",
+   "pubchem_cid": 54670067,
+   "resolver": "pubchem:54670067",
+   "smiles": "O=C1O[C@H]([C@@H](O)CO)C(O)=C1O",
+   "status": "resolved",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.3389_fchem.2020.00261": {
+  "EC/DMC": {
+   "components": [
+    {
+     "name": "EC",
+     "resolver": "local",
+     "smiles": "O=C1OCCO1"
+    },
+    {
+     "name": "DMC",
+     "resolver": "local",
+     "smiles": "COC(=O)OC"
+    }
+   ],
+   "kind": "mixture",
+   "method": "mixture_split",
+   "status": "non_molecular",
+   "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ }
+}
