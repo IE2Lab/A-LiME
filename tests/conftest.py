@@ -24,3 +24,14 @@ def _no_smiles_repair(monkeypatch):
     """The SMILES repair step stays off unless a test turns it on (a .env may enable it)."""
     monkeypatch.setenv("A_LIME_REPAIR", "off")
     monkeypatch.setenv("A_LIME_NAME_RESOLUTIONS", str(Path(__file__).parent / ".no-such-resolutions.json"))
+
+
+@pytest.fixture(autouse=True)
+def _no_europepmc_fallback(monkeypatch):
+    """Supplementary discovery's Europe PMC last resort finds nothing, so fake transports need no PMC routes.
+
+    Tests of that adapter patch the real ``discover`` back in.
+    """
+    from libs.supplementary.adapters import europepmc
+    monkeypatch.setattr(europepmc, "discover", lambda doi, transport: {
+        "status": "unavailable", "assets": [], "observations": [], "truncated": False})

@@ -136,6 +136,7 @@ class PaperRecord:
     last_error: str | None = None
     kg_path: str | None = None
     kg_triples: int | None = None
+    last_attempt_at: str | None = None
 
 
 class Store:
@@ -192,7 +193,7 @@ class Store:
         with self._connect() as conn:
             row = conn.execute(
                 "SELECT doi, title, provider, status, attempts, output_path, last_error, "
-                "kg_path, kg_triples FROM papers WHERE doi = ?",
+                "kg_path, kg_triples, last_attempt_at FROM papers WHERE doi = ?",
                 (doi,),
             ).fetchone()
         if row is None:
@@ -207,6 +208,7 @@ class Store:
             last_error=row["last_error"],
             kg_path=row["kg_path"],
             kg_triples=row["kg_triples"],
+            last_attempt_at=row["last_attempt_at"],
         )
 
     def is_done(self, doi: str, max_attempts: int = 3) -> bool:

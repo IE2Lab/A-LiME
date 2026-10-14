@@ -134,7 +134,8 @@ class Transport:
         self.http.headers["User-Agent"] = USER_AGENT
         self.locks = Path(root).resolve() / ".http"
         self.robots = {}
-        self.api_keys = api_keys if api_keys is not None else {"elsevier": os.getenv("ELSEVIER_API_KEY")}
+        self.api_keys = api_keys if api_keys is not None else {"elsevier": os.getenv("ELSEVIER_API_KEY"),
+                                                               "springer": os.getenv("SPRINGER_API_KEY")}
 
     def close(self):
         self.http.close()
@@ -165,7 +166,13 @@ class Transport:
                             and parts.path.startswith("/content/") and not robots
                             and self.api_keys.get("elsevier")):
                         headers["X-ELS-APIKey"] = self.api_keys["elsevier"]
-                    kwargs = dict(stream=True, allow_redirects=False, headers=headers,
+                    # Springer Nature takes its key as a query parameter. Add
+                    # it only to the request, so returned URLs never carry it.
+                    params = None
+                    if (parts.scheme == "https" and parts.netloc == "api.springernature.com"
+                            and not robots and self.api_keys.get("springer")):
+                        params = {"api_key": self.api_keys["springer"]}
+                    kwargs = dict(stream=True, allow_redirects=False, headers=headers, params=params,
                                   timeout=(self.policy.connect_timeout, self.policy.read_timeout))
                     if json_body is not None:
                         response = self.http.post(url, json=json_body, **kwargs)

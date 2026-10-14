@@ -246,6 +246,40 @@ def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
     return to_process
 
 
+@task(log_prints=True)
+def supplementary_inbox_task(supplementary_options: dict | None = None) -> list[dict]:
+    """Import hand-saved SI from the inbox; return papers to extract again with it.
+
+    ``select_new_task`` skips papers already in the database, so SI saved
+    after a paper's first extraction (``python -m libs.supplementary todo``)
+    needs this route back in. A paper is returned once per import: its next
+    attempt, successful or not, is newer than the import.
+    """
+    from libs.supplementary.manual import import_all, pending_reextraction
+    logger = get_run_logger()
+    options = supplementary_options or {}
+    root = options.get("root", "data/supplementary")
+    for result in import_all(root, options.get("policy")):
+        for report in result["files"]:
+            if report["status"] == "imported":
+                logger.info("Imported SI %s for %s", report["file"], result["doi"])
+            elif report["status"] != "already_present":
+                report_issue("supplementary_import_failed", f"Could not import {report['file']}",
+                             doi=result["doi"], details=report)
+    store = Store()
+    api_keys = _api_keys()
+    papers = []
+    for paper in pending_reextraction(root, lambda doi: getattr(store.get_paper(doi), "last_attempt_at", None)):
+        decision = plan_route(paper, api_keys)
+        if decision["action"] == "skip" and not decision["record"]:
+            # Unrecorded skips never advance last_attempt_at; retrying every run is pure cost.
+            logger.warning("Not re-extracting %s with imported SI: %s", paper["doi"], decision["reason"])
+            continue
+        papers.append(paper)
+    logger.info("%d paper(s) to re-extract with hand-imported SI", len(papers))
+    return papers
+
+
 @task(retries=2, retry_delay_seconds=[60, 300], log_prints=True,
       retry_condition_fn=_retry_unless_permanent)
 def extract_paper_task(paper: dict, run_id: int | None,
@@ -476,6 +510,11 @@ def alime_flow(only_oa: bool = True,
 
     papers = search_task(only_oa=only_oa)
     new_papers = select_new_task(papers, max_attempts=max_attempts)
+    rerun = []
+    if supplementary == "extract":
+        queued = {p["doi"].strip().lower() for p in new_papers}
+        rerun = [p for p in supplementary_inbox_task(supplementary_options) if p["doi"] not in queued]
+        new_papers = rerun + new_papers
 
     if max_papers is not None and len(new_papers) > max_papers:
         logger.info("Capping this run at %d of %d new paper(s)",
@@ -530,7 +569,9 @@ def alime_flow(only_oa: bool = True,
     # outcome, so they are the difference between submitted and collected.
     failed = len(new_papers) - len(outcomes)
     not_extracted = len(outcomes) - extracted   # skipped, no figures, no key …
-    already_known = len(papers) - len(new_papers)
+    # Re-extractions with imported SI are known papers, but not search results.
+    reextracted = sum(p in rerun for p in new_papers)
+    already_known = len(papers) - (len(new_papers) - reextracted)
 
     store.finish_run(
         run_id,
@@ -559,7 +600,8 @@ def alime_flow(only_oa: bool = True,
         "run_id": run_id,
         "searched": len(papers),
         "already_known": already_known,
-        "new_papers": len(new_papers),
+        "new_papers": len(new_papers) - reextracted,
+        **({"reextracted_with_si": reextracted} if reextracted else {}),
         "extracted": extracted,
         "not_extracted": not_extracted,
         "failed": failed,

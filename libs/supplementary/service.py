@@ -4,9 +4,12 @@ from datetime import datetime, timezone, timedelta
 import hashlib
 import json
 import logging
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 import re
+import tempfile
 import uuid
+import zipfile
 from urllib.parse import urlsplit
 
 from .adapters import parse_html, VERSION
@@ -48,6 +51,8 @@ def _merge_candidate(manifest, candidate, location):
             asset["urls"].append(alias)
     if candidate.get("original_filename"):
         asset["filename_hint"] = candidate["original_filename"]
+    if candidate.get("bundle"):
+        asset.update(bundle=True, members=candidate.get("members", []))
     if candidate.get("license"):
         asset["license"] = candidate["license"]
         asset["license_source"] = candidate.get("license_source")
@@ -57,24 +62,33 @@ def _merge_candidate(manifest, candidate, location):
     return asset
 
 
+def _structured_routes(doi, transport, policy, cached_xml_dir):
+    """Publisher APIs and verified repositories for a DOI prefix, best first."""
+    if doi.startswith(("10.1021/", "10.1002/", "10.1111/")):
+        from .adapters import figshare
+        yield lambda: figshare.discover(doi, transport, policy)
+    elif doi.startswith(("10.1016/", "10.1006/", "10.1053/")):
+        from .adapters import elsevier
+        yield lambda: elsevier.discover(doi, transport, cache_dir=cached_xml_dir)
+    elif doi.startswith(("10.1007/", "10.1186/")):
+        from .adapters import springer
+        yield lambda: springer.discover(doi, transport)
+
+
 def _discover(manifest, transport, doi, paper, policy, cached_xml_dir):
     queue = [(loc["landing_page_url"], loc, 0, False) for loc in article_pages(doi, paper)]
     seen, observations = set(), []
     found, inspected, truncated = 0, False, False
     covered = False
-    # Prefer verified public publisher repositories and structured metadata to
-    # HTML routes that routinely return access challenges. A repository miss is
-    # NOT proof of absent SI: still attempt the publisher/repository pages.
-    structured = None
-    if doi.startswith(("10.1021/", "10.1002/", "10.1111/")):
-        from .adapters.figshare import discover
-        structured = discover(doi, transport, policy)
-    elif doi.startswith(("10.1016/", "10.1006/", "10.1053/")):
-        from .adapters.elsevier import discover
-        structured = discover(doi, transport, cache_dir=cached_xml_dir)
-    if structured:
+
+    def merge(structured):
+        # True when this source alone settles discovery: verified assets, or
+        # a DOI-verified publisher record that lists none. A repository miss
+        # (e.g. Figshare) is NOT proof of absent SI.
+        nonlocal found, truncated
         observations.extend(structured["observations"])
-        truncated = structured["truncated"]
+        truncated = truncated or structured["truncated"]
+        added = 0
         for candidate in structured["assets"]:
             if len(manifest["assets"]) >= policy.max_assets and not any(
                 candidate["url"] in a["urls"] or (candidate.get("publisher_id") and candidate["publisher_id"] == a.get("publisher_id"))
@@ -83,10 +97,18 @@ def _discover(manifest, transport, doi, paper, policy, cached_xml_dir):
                 truncated = True
                 continue
             _merge_candidate(manifest, candidate, {"version": "publishedVersion"})
-            found += 1
-        if found and structured["status"] == "complete":
+            added += 1
+        found += added
+        return (added and structured["status"] == "complete") or (
+            structured["status"] == "none_found" and structured.get("authoritative"))
+
+    # Prefer verified public publisher repositories and structured metadata to
+    # HTML routes that routinely return access challenges.
+    for route in _structured_routes(doi, transport, policy, cached_xml_dir):
+        if merge(route()):
             covered, inspected = True, True
             queue = []
+            break
     html_pages = 0
     while queue and html_pages < policy.max_pages:
         url, location, depth, inherited = queue.pop(0)
@@ -135,6 +157,12 @@ def _discover(manifest, transport, doi, paper, policy, cached_xml_dir):
             entry.update(status=exc.status, error=str(exc), retryable=exc.retryable, retry_after=exc.retry_after)
         observations.append(entry)
     truncated = truncated or any(url not in seen for url, *_ in queue)
+    if not covered:
+        # PMC deposits are publisher-independent and survive publisher bot
+        # walls, so they are the last resort for any DOI.
+        from .adapters import europepmc
+        if merge(europepmc.discover(doi, transport)):
+            covered, inspected = True, True
     incomplete = any(e["status"] not in {"complete", "none_found", "duplicate_page"}
                      and (not covered or e.get("depth", 0) > 0) for e in observations)
     if found or inspected:
@@ -142,7 +170,7 @@ def _discover(manifest, transport, doi, paper, policy, cached_xml_dir):
     elif any(e["status"] == "blocked" for e in observations):
         status = "blocked"
     else:
-        status = "unsupported_layout" if observations and all(e["status"] in {"unsupported_layout", "identity_unverified", "duplicate_page"} for e in observations) else "failed"
+        status = "unsupported_layout" if observations and all(e["status"] in {"unsupported_layout", "identity_unverified", "duplicate_page", "not_indexed"} for e in observations) else "failed"
     previous = manifest.get("discovery")
     if previous:
         manifest.setdefault("discovery_history", []).append(previous)
@@ -151,6 +179,81 @@ def _discover(manifest, transport, doi, paper, policy, cached_xml_dir):
     manifest["discovery"] = {"status": status, "at": now(), "pages": observations,
                              "adapter_version": VERSION,
                              "truncated": truncated, "next_attempt_at": (datetime.now(timezone.utc) + timedelta(seconds=interval)).isoformat()}
+
+
+def _expand_bundle(manifest, parent, directory, policy, used):
+    """Unpack a repository ZIP (one level) into child assets; returns bytes used.
+
+    Members are validated exactly like downloads. The parent archive was
+    already bounded for entry count and compression ratio by validate_file.
+    """
+    from .download import safe_filename, validate_file
+    from .manifest import checksum
+    labels = {m["name"]: m for m in parent.get("members", [])}
+    try:
+        archive = zipfile.ZipFile(directory / parent["path"])
+    except (OSError, zipfile.BadZipFile):
+        parent["bundle_error"] = "Unreadable archive"
+        return used
+    with archive:
+        for info in archive.infolist():
+            if info.is_dir() or info.filename.startswith("__MACOSX/"):
+                continue
+            name = safe_filename(info.filename)
+            child_id = hashlib.sha256(f"{parent['id']}:{info.filename}".encode()).hexdigest()[:16]
+            child = next((a for a in manifest["assets"] if a["id"] == child_id), None)
+            if child is None:
+                member = labels.get(PurePosixPath(info.filename).name, {})
+                suffix = PurePosixPath(name).suffix.lower().lstrip(".")
+                child = {"id": child_id, "publisher_id": f"{parent.get('publisher_id')}:{info.filename}",
+                         "urls": [], "labels": [member.get("label") or name], "attempts": [],
+                         "evidence": [{"bundle": parent["id"], "member": info.filename, "adapter": "bundle"}],
+                         "status": "discovered", "parent_doi": parent["parent_doi"], "version": parent.get("version"),
+                         "license": parent.get("license"), "license_source": parent.get("license_source"),
+                         "role": member.get("role") or parent["role"], "format_hint": suffix or None,
+                         "bundle_parent": parent["id"], "current_url": parent["current_url"]}
+                manifest["assets"].append(child)
+            if child.get("source_sha256") == parent["sha256"] and (
+                    child["status"] != "downloaded" or reusable(directory, child)):
+                continue
+            child["source_sha256"] = parent["sha256"]
+            if child["role"] not in policy.roles or (child["format_hint"] and child["format_hint"] not in policy.formats):
+                child.update(status="skipped_policy", reason="Role or format excluded")
+                continue
+            limit = min(policy.max_asset_bytes, policy.max_paper_bytes - used)
+            temporary = None
+            try:
+                if info.file_size > limit:
+                    raise AcquisitionError("too_large", "Archive member exceeds byte limit")
+                fd, temporary = tempfile.mkstemp(prefix=f".{child_id}-", suffix=".part", dir=directory / "assets")
+                temporary = Path(temporary)
+                with os.fdopen(fd, "wb") as sink, archive.open(info) as source:
+                    copied = 0
+                    while chunk := source.read(128 * 1024):
+                        copied += len(chunk)
+                        if copied > limit:
+                            raise AcquisitionError("too_large", "Archive member exceeds byte limit")
+                        sink.write(chunk)
+                detected = validate_file(temporary, name, "")
+                if detected not in policy.formats:
+                    raise AcquisitionError("skipped_policy", "Detected format excluded by policy")
+                digest = checksum(temporary)
+                target = directory / "assets" / f"{child_id}__{digest[:12]}__{name}"
+                os.replace(temporary, target)
+                child.update(status="downloaded", path=str(Path("assets") / target.name), sha256=digest,
+                             bytes=copied, format=detected, original_filename=info.filename,
+                             validation="passed", downloaded_at=now())
+                child.pop("last_error", None)
+                used += copied
+            except AcquisitionError as exc:
+                child.update(status=exc.status, last_error=str(exc))
+            except (OSError, RuntimeError, zipfile.BadZipFile, EOFError):
+                # Encrypted or corrupt members; never fatal to the parent.
+                child.update(status="invalid_content", last_error="Unreadable archive member")
+            finally:
+                if temporary:
+                    temporary.unlink(missing_ok=True)
+    return used
 
 
 def summarize(manifest, path):
@@ -165,7 +268,20 @@ def summarize(manifest, path):
                 f"{e.get('adapter', 'html')}: {e.get('error') or e['status']}"
                 for e in manifest.get("discovery", {}).get("pages", [])
                 if e["status"] not in {"complete", "none_found", "duplicate_page"})),
-            "counts": counts, "bytes": sum(a.get("bytes", 0) for a in assets if a["status"] == "downloaded")}
+            "counts": counts, "bytes": sum(a.get("bytes", 0) for a in assets if a["status"] == "downloaded"),
+            "manual": sum(bool(a.get("manual")) and a["status"] == "downloaded" for a in assets)}
+
+
+PAPER_FIELDS = ("title", "oa_url", "oa_urls", "publisher_landing_page", "publication_date", "search_provider")
+
+
+def load_manifest(path, doi):
+    if not path.exists():
+        return {"schema_version": SCHEMA_VERSION, "doi": doi, "assets": [], "created_at": now()}
+    manifest = json.loads(path.read_text())
+    if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("doi") != doi:
+        raise ValueError("Incompatible supplementary manifest")
+    return manifest
 
 
 def collect(paper, *, mode="download", root="data/supplementary", policy=None,
@@ -190,18 +306,20 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
     transport = transport or Transport(policy, root, api_keys=api_keys)
     try:
         with locked(directory / ".lock"):
-            if path.exists():
-                manifest = json.loads(path.read_text())
-                if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("doi") != doi:
-                    raise ValueError("Incompatible supplementary manifest")
-            else:
-                manifest = {"schema_version": SCHEMA_VERSION, "doi": doi, "assets": [], "created_at": now()}
+            manifest = load_manifest(path, doi)
             manifest.update(title=paper.get("title") or manifest.get("title"), policy=policy.to_dict(), mode=mode)
             if paper.get("article_locations"):
                 manifest["article_locations"] = locations_from(paper)
+            # Enough of the search result to route the paper again later,
+            # e.g. when the flow re-extracts it with hand-imported SI.
+            routing = {k: paper[k] for k in PAPER_FIELDS if paper.get(k)}
+            if routing:
+                manifest["paper"] = {**manifest.get("paper", {}), **routing}
             paper.setdefault("article_locations", manifest.get("article_locations", []))
             if refresh_discovery or "discovery" not in manifest or _due(manifest["discovery"].get("next_attempt_at")):
                 _discover(manifest, transport, doi, paper, policy, cached_xml_dir)
+            from .manual import import_inbox
+            import_inbox(manifest, directory, root, policy)
             save(path, manifest)
             # Include retained revisions and orphaned complete files after a
             # crash; a per-paper budget must not reset on every invocation.
@@ -213,11 +331,20 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
                     if asset["status"] != "downloaded":
                         asset.update(status="skipped_policy", reason="Role or format excluded")
                     continue
+                if asset.get("bundle_parent"):
+                    continue  # Unpacked from, and refreshed with, its parent ZIP.
+                if asset.get("manual"):
+                    # Imported by hand: there is no URL to fetch it again from.
+                    if not reusable(directory, asset):
+                        asset.update(status="not_found", last_error="Imported file is missing or changed; import it again")
+                    continue
                 if mode != "download":
                     continue
                 valid = reusable(directory, asset)
                 if valid and not refresh_downloads:
                     asset["status"] = "downloaded"
+                    if asset.get("bundle"):
+                        used = _expand_bundle(manifest, asset, directory, policy, used)
                     continue
                 if not retry_failed and not refresh_downloads:
                     if asset["status"] in {"blocked", "not_found", "invalid_content", "too_large"}:
@@ -252,6 +379,8 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
                         asset["duplicate_of"] = duplicate["id"]
                     else:
                         asset.pop("duplicate_of", None)
+                    if asset.get("bundle"):
+                        used = _expand_bundle(manifest, asset, directory, policy, used)
                 except AcquisitionError as exc:
                     attempt.update(status=exc.status, error=str(exc), http_status=exc.http_status)
                     asset.update(status="downloaded" if valid else exc.status, retryable=exc.retryable,
@@ -278,7 +407,8 @@ def collect_optional(paper, mode="off", options=None):
         # Exception messages from arbitrary transports may contain URL secrets.
         result = {"discovery_status": "failed", "error": type(exc).__name__}
     logger.info("Supplementary acquisition: %s", result)
-    if result.get("discovery_status") not in {"complete", "none_found"} or result.get("refresh_failed") or any(
+    # Hand-imported SI settles a paper no automatic route can reach.
+    if (result.get("discovery_status") not in {"complete", "none_found"} and not result.get("manual")) or result.get("refresh_failed") or any(
         result.get("counts", {}).get(s, 0) for s in ("failed", "blocked", "invalid_content", "not_found", "too_large")
     ):
         try:

@@ -34,7 +34,8 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
         if normalize_doi(manifest['doi']) != normalize_doi(doi):
             raise ValueError('Supplementary manifest has a different parent DOI')
         for asset in manifest['assets']:
-            if not asset.get('eligible'):
+            # A bundle ZIP is mined through its unpacked member assets.
+            if not asset.get('eligible') or asset.get('bundle'):
                 continue
             report = {'asset_id': asset['id']}
             reports.append(report)

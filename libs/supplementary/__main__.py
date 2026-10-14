@@ -1,9 +1,16 @@
-"""Download/backfill attachments without importing extraction or its database."""
+"""Download/backfill attachments without importing extraction or its database.
+
+    python -m libs.supplementary --dois DOI...        discover and download
+    python -m libs.supplementary todo                 inbox folders for unreachable SI
+    python -m libs.supplementary import --inbox       import files saved into them
+    python -m libs.supplementary import --doi DOI FILE...
+"""
 
 import argparse
 import csv
 import json
 from pathlib import Path
+import sys
 
 from .models import Policy, normalize_doi
 from .service import collect
@@ -23,7 +30,54 @@ def options_from(args):
     return {"root": args.supplementary_root, "policy": policy}
 
 
+def import_main(argv):
+    """python -m libs.supplementary import (--doi DOI FILE... | --inbox)"""
+    from .manual import import_all, import_files
+    parser = argparse.ArgumentParser(prog="python -m libs.supplementary import",
+                                     description="Attach SI files you downloaded by hand to a paper.")
+    parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("--doi", help="Parent DOI of FILES.")
+    parser.add_argument("--inbox", action="store_true", help="Import every folder under <root>/inbox instead.")
+    parser.add_argument("--label", help="What the files are, e.g. 'Supporting Information' (default: from the filename).")
+    parser.add_argument("--root", default="data/supplementary")
+    parser.add_argument("--policy", type=Path, help="JSON object of Policy settings")
+    args = parser.parse_args(argv)
+    if args.inbox == bool(args.doi or args.files):
+        parser.error("Give either --doi with FILES, or --inbox")
+    if args.doi and not args.files:
+        parser.error("--doi needs at least one FILE")
+    policy = Policy(**(json.loads(args.policy.read_text()) if args.policy else {}))
+    results = (import_all(args.root, policy) if args.inbox
+               else [import_files(args.doi, args.files, root=args.root, policy=policy, label=args.label)])
+    failed = False
+    for result in results:
+        for report in result["files"]:
+            failed = failed or report["status"] not in {"imported", "already_present"}
+            print(f"{result['doi']}  {report['status']:<16} {report['file']}"
+                  + (f"  ({report['error']})" if report.get("error") else ""))
+    if not results:
+        print("Inbox is empty")
+    return 1 if failed else 0
+
+
+def todo_main(argv):
+    """python -m libs.supplementary todo"""
+    from .manual import write_todo
+    parser = argparse.ArgumentParser(prog="python -m libs.supplementary todo",
+                                     description="Create an inbox folder, with the article link, for each paper whose SI could not be fetched.")
+    parser.add_argument("--root", default="data/supplementary")
+    args = parser.parse_args(argv)
+    created = write_todo(args.root)
+    for doi, folder in created:
+        print(f"https://doi.org/{doi}  ->  {folder}")
+    print(f"{len(created)} new inbox folder(s). Save each paper's SI into its folder; the next run imports them.")
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] in {"import", "todo"}:
+        return {"import": import_main, "todo": todo_main}[argv[0]](argv[1:])
     # Match the main pipeline's credential setup. The key is only sent by the
     # transport to the official Elsevier HTTPS API; never saved to manifests.
     from dotenv import load_dotenv

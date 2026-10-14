@@ -103,6 +103,9 @@ def discover(doi, transport, *, cache_dir="elsevier_LMB_xml"):
         # API identity can only be inherited on an unchanged DOI-scoped URL.
         parsed = parse_xml(doi, body, url, trusted_metadata=meta["final_url"] == url, prefer_api=True)
         entry.update(status=parsed["status"], final_url=meta["final_url"])
+        # META lists every attachment of the verified article, figures
+        # included, so no supplementary entries means the paper has none.
+        parsed["authoritative"] = parsed["status"] == "none_found"
     except AcquisitionError as exc:
         entry.update(status=exc.status, error=str(exc), retry_after=exc.retry_after)
         parsed = {"status": exc.status, "assets": []}

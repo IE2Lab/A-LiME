@@ -354,3 +354,49 @@ The acquisition-only tests do not need the extraction models. Integration tests
 import the existing pipeline and therefore need its normal dependencies/model
 cache. Collection currently targets macOS/Linux (`fcntl` locks); Windows support
 would require a portable lock implementation.
+
+## Why SI downloads were failing (as of 13 Oct
+26)
+Before the changes, 75 of 103 papers in data/supplementary/ were failing:
+
+Publisher	Failing	Real cause
+Wiley (10.1002)	46 / 46	Every Wiley web URL returns 403 to scripts, whether or not the paper is OA. Figshare has almost no Wiley deposits.
+Elsevier	7	A bug, not a block. Elsevier's attachment listing (its META API) shows these papers have no SI at all, only figure images. They were reported as failed and re-tried every hour.
+ECS (10.1149)	6	IOPscience's robots.txt disallows crawlers.
+Springer (10.1007)	2	link.springer.com's robots.txt disallows everything.
+MDPI, PNAS, ACS, ChemRxiv	6	403 responses. ACS also moved to a new URL scheme.
+Small publishers	8	Page layouts the generic parser doesn't recognise.
+
+## What still can't be reached (~57 papers)
+Most of these are subscription Wiley papers (~40) and ECS papers (6). There is no API or repository copy for them, and the only automated way in would be getting around Wiley's bot protection. I didn't build that: it breaks Wiley's terms and could get your institution's TDM access blocked.
+
+The workable fallback is a manual import: you download the SI in your browser and run `python -m libs.supplementary import --doi X file.pdf`. That checks the file and attaches it to the paper's manifest so extraction picks it up. ChemRxiv has a public API and would be the next adapter worth adding. Recent ACS papers should start succeeding once ACS deposits their SI on Figshare, since failed papers are re-checked periodically.
+
+To apply the changes to your existing data once Europe PMC is back, run the line below. It will take about an hour, because Europe PMC asks for 10 seconds between requests.
+
+```bash
+uv run --no-sync python -m libs.supplementary --refresh-discovery --dois $(python3 -c "import json,glob;print(' '.join(json.load(open(p))['doi'] for p in glob.glob('data/supplementary/*/manifest.json')))")
+```
+
+## Adding SI by hand
+
+For papers no automatic route reaches, save the files from your browser into an inbox folder. Acquisition picks them up on its next run.
+
+```bash
+uv run --no-sync python -m libs.supplementary todo           # one inbox folder per unreachable paper
+# open each folder's README.txt link, save the SI files into that folder
+uv run --no-sync python -m libs.supplementary import --inbox  # optional: import now and see what was accepted
+```
+
+Each folder under `data/supplementary/inbox/` needs a `DOI.txt` naming the parent paper. `todo` writes it, together with a `README.txt` holding the article link. To add files without a folder:
+
+```bash
+uv run --no-sync python -m libs.supplementary import --doi 10.1002/adma.74635 ~/Downloads/adma74635-sup-0001.pdf
+```
+
+Imported files are checked like downloads: a saved HTML or challenge page is rejected, and so is a format the policy excludes. Importing the same bytes twice does nothing, and the inbox itself is never changed.
+
+**How each entry point uses imported files**
+
+- `download_and_extract.py` and `run_search_and_extract.py` with `--supplementary extract`: `collect` imports the paper's inbox files before mining, so the SI is used the next time the paper runs.
+- `flows/alime_flow.py --supplementary extract`: each run first imports the whole inbox. It then re-queues every paper whose SI was imported after its last extraction attempt. Without this, the flow would skip papers already in the database. A re-queued paper runs once per import, whether that attempt succeeds or fails. Papers whose route is an unrecorded skip (no API key) are logged and not re-queued.
