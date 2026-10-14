@@ -22,7 +22,7 @@ import sys
 from libs.unit.annotate import iter_electrolytes
 from libs.unit.density import DensityLookup
 from libs.unit.molar import (
-    CATEGORIES, DENSITY_MODELS, convert_electrolyte, convert_experimental,
+    CATEGORIES, DEFAULT_DENSITY_MODEL, DENSITY_MODELS, convert_electrolyte, convert_experimental,
 )
 
 
@@ -43,7 +43,7 @@ def main(argv=None) -> int:
     parser.add_argument("--out", help="write the per-electrolyte report here (JSON)")
     parser.add_argument("--offline", action="store_true",
                         help="no PubChem requests; only the table and cache supply densities")
-    parser.add_argument("--density-model", choices=DENSITY_MODELS, default="major_solvent")
+    parser.add_argument("--density-model", choices=DENSITY_MODELS, default=DEFAULT_DENSITY_MODEL)
     parser.add_argument("--assume-equal-solvent-volumes", action="store_true")
     parser.add_argument("--top", type=int, default=15, help="rows per summary list")
     args = parser.parse_args(argv)

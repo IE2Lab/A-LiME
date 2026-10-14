@@ -150,7 +150,7 @@ class TestDensityLookup:
         doc["table_extraction"][0]["rows"][0]["electrolyte"]["solvents"][0]["density"] = {
             "value": 1.4, "unit": "g/mL", "source": "supplementary"}
         lookup = DensityLookup(table_path=table, cache_path=None, online=False)
-        annotate_molar_composition(doc, densities=lookup)
+        annotate_molar_composition(doc, densities=lookup, density_model="major_solvent")
         # EC's SI value (1.4) sets the major-solvent ρ_e, not the table's 1.32.
         summary = doc["table_extraction"][0]["rows"][0]["molar_composition"]
         assert summary["electrolyte_density_source"] == "major_solvent:EC"
@@ -181,7 +181,7 @@ class TestConvert:
             assert x == pytest.approx(n[name] / total)
 
     def test_major_solvent_tie_uses_mean_of_tied(self, densities):
-        result = convert_electrolyte(lp30(), densities=densities)
+        result = convert_electrolyte(lp30(), densities=densities, density_model="major_solvent")
         # Equal volumes: volume-weighted mean of EC and DMC densities.
         assert result.electrolyte_density == pytest.approx((1.321 + 1.069) / 2)
         assert result.electrolyte_density_source == "major_solvent:EC+DMC"
@@ -189,9 +189,39 @@ class TestConvert:
     def test_major_solvent_picks_largest_volume(self, densities):
         e = lp30()
         e["solvents"][1]["amount"] = 3
-        result = convert_electrolyte(e, densities=densities)
+        result = convert_electrolyte(e, densities=densities, density_model="major_solvent")
         assert result.electrolyte_density == pytest.approx(1.069)
         assert result.electrolyte_density_source == "major_solvent:DMC"
+
+    def test_ideal_mixing_is_default_and_counts_salt_volume(self):
+        lookup = DensityLookup({**RHO, "LiPF6": 2.0}, table_path=None, cache_path=None, online=False)
+        result = convert_electrolyte(lp30(), densities=lookup)
+        # 1 L = 1 mol LiPF6 at its own density + equal EC/DMC volumes in the rest.
+        v = (1000 - mw(LIPF6) / 2.0) / 2
+        n = {"EC": v * 1.321 / mw(EC), "DMC": v * 1.069 / mw(DMC), "LiPF6": 1.0}
+        assert result.status == "ok"
+        assert result.electrolyte_density_source == "ideal_mixing"
+        for name, x in result.mol_fractions().items():
+            assert x == pytest.approx(n[name] / sum(n.values()))
+        mass = v * 1.321 + v * 1.069 + mw(LIPF6)
+        assert result.electrolyte_density == pytest.approx(mass / 1000)
+        assert not result.warnings
+
+    def test_ideal_mixing_salt_without_density_borrows_blend(self, densities):
+        ideal = convert_electrolyte(lp30(), densities=densities)
+        blend = convert_electrolyte(lp30(), densities=densities, density_model="solvent_mixture")
+        for name, x in ideal.mol_fractions().items():
+            assert x == pytest.approx(blend.mol_fractions()[name])
+        assert ideal.electrolyte_density == pytest.approx((1.321 + 1.069) / 2)
+        assert any("no density for LiPF6" in a for a in ideal.assumptions)
+
+    def test_ideal_mixing_salt_beyond_a_litre_falls_back(self):
+        lookup = DensityLookup({"DME": 0.867, "LiFSI": 2.32}, table_path=None, cache_path=None,
+                               online=False)
+        e = {"solvents": [solvent("DME", DME)], "salts": [salt("LiFSI", LIFSI, 15, "M")]}
+        result = convert_electrolyte(e, densities=lookup)  # 15 mol LiFSI alone fill 1.2 L
+        assert result.electrolyte_density_source == "solvent_volume"
+        assert any("ideal_mixing" in w for w in result.warnings)
 
     def test_solvent_volume_model(self, densities):
         result = convert_electrolyte(lp30(), densities=densities, density_model="solvent_volume")
@@ -393,7 +423,7 @@ class TestAnnotate:
             items = block["electrolyte"]["solvents"] + block["electrolyte"]["salts"]
             assert sum(i["mol_fraction"] for i in items) == pytest.approx(1.0, abs=1e-5)
             assert block["molar_composition"]["status"] == "ok"
-            assert block["molar_composition"]["electrolyte_density_source"] == "major_solvent:EC+DMC"
+            assert block["molar_composition"]["electrolyte_density_source"] == "ideal_mixing"
             # Reported values untouched.
             assert block["electrolyte"]["salts"][0]["concentration"] == 1
             assert block["electrolyte"]["salts"][0]["unit"] == "M"

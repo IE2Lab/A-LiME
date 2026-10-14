@@ -183,7 +183,7 @@ class TestSeriesAndCells:
         electrolyte = _one(g, cell, ALIME.hasElectrolyte)
         assert str(_one(g, electrolyte, ALIME.molarCompositionStatus)) == "ok"
         assert float(_one(g, electrolyte, ALIME.electrolyteDensity)) == pytest.approx(1.2047)
-        assert str(_one(g, electrolyte, ALIME.electrolyteDensitySource)) == "major_solvent:PC"
+        assert str(_one(g, electrolyte, ALIME.electrolyteDensitySource)) == "ideal_mixing"
         salt = _one(g, electrolyte, ALIME.hasSalt)
         solvent = _one(g, electrolyte, ALIME.hasSolvent)
         fractions = [float(_one(g, _one(g, c, ALIME.molFraction), ALIME.value)) for c in (salt, solvent)]

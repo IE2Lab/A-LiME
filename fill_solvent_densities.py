@@ -5,6 +5,10 @@ sections). Rows are matched on RDKit canonical SMILES computed for both
 files, so different SMILES spellings of the same molecule still match.
 The JSON carries no temperatures, so every filled row gets 25 °C.
 
+The CSV lists ions separately, so every JSON salt not yet in it is first
+appended as a ``salt`` row; libs/unit uses salt densities for the
+ideal-mixing solution volume.
+
 Usage:
     python fill_solvent_densities.py [--csv data/solvent_salt_list.csv]
                                      [--json data/solvent_salt_dict.json]
@@ -87,6 +91,24 @@ def load_density_table(json_path: Path) -> tuple[dict[str, dict], list[str]]:
     return table, notes
 
 
+def add_missing_salts(df: pd.DataFrame, json_path: Path) -> tuple[pd.DataFrame, list[str]]:
+    """Append each JSON salt whose structure has no CSV row (category "salt")."""
+    salts = json.loads(json_path.read_text()).get("Salts", {})
+    present = {canonical_smiles(s) for s in df["smiles"]}
+    rows, added = [], []
+    for name, entry in salts.items():
+        canon = canonical_smiles(entry.get("SMILES"))
+        if canon is None or canon in present:
+            continue
+        present.add(canon)
+        rows.append({"abbr": name, "name": entry.get("IUPAC", pd.NA), "category": "salt",
+                     "smiles": entry["SMILES"]})
+        added.append(name)
+    if rows:
+        df = pd.concat([df, pd.DataFrame(rows)], ignore_index=True)
+    return df, added
+
+
 def fill(df: pd.DataFrame, table: dict[str, dict], overwrite: bool) -> tuple[pd.DataFrame, list[dict]]:
     df = df.copy()
     for col in ("density_g_mL", "temperature_C", "ref_density"):
@@ -106,6 +128,10 @@ def fill(df: pd.DataFrame, table: dict[str, dict], overwrite: bool) -> tuple[pd.
         df.at[idx, "temperature_C"] = record["temperature"]
         df.at[idx, "ref_density"] = record["ref"] if record["ref"] else pd.NA
         matches.append({"csv_abbr": row["abbr"], "json_name": record["name"], **record})
+    # pandas reads a column with blanks as float; keep "25", not "25.0".
+    df["temperature_C"] = pd.Series(
+        [int(v) if isinstance(v, float) and v.is_integer() else v for v in df["temperature_C"]],
+        index=df.index, dtype=object)
     return df, matches
 
 
@@ -119,10 +145,12 @@ def main() -> None:
 
     table, notes = load_density_table(args.json)
     df = pd.read_csv(args.csv)
+    df, added_salts = add_missing_salts(df, args.json)
     filled, matches = fill(df, table, args.overwrite)
 
     for note in notes:
         print(f"[note] {note}")
+    print(f"salt rows added ({len(added_salts)}): {', '.join(added_salts)}")
     print(f"JSON entries with a density: {len(table)} unique SMILES")
     print(f"CSV rows filled: {len(matches)} / {len(df)}")
     for m in matches:

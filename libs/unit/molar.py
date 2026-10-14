@@ -40,7 +40,14 @@ Electrolyte density
 Only molarity and g/L rows need the solution density ρ_e. A reported value
 is used as is; otherwise ``density_model`` decides:
 
-``"major_solvent"`` (default)
+``"ideal_mixing"`` (default)
+    The solution volume is the sum of every component's own volume,
+    n_i·M_i/ρ_i, salts included (ρ_salt: the salt's density from the
+    paper/SI, data/solvent_salt_list.csv or PubChem). This stays linear in
+    the unknowns, and ρ_e = Σ n_i·M_i / Σ n_i·M_i/ρ_i follows from the
+    solution. A salt or additive with no density borrows the volume-weighted
+    density of the solvent blend (recorded in ``assumptions``).
+``"major_solvent"``
     ρ_e = density of the solvent present in the largest volume (ties: their
     volume-weighted mean).
 ``"solvent_mixture"``
@@ -49,10 +56,13 @@ is used as is; otherwise ``density_model`` decides:
     No ρ_e: the solution volume is taken to equal the solvent volume
     ("1 M" read as 1 mol per litre of solvent).
 
-Assuming ρ_e is a solvent's density ignores the mass the salt adds, so it
-*overestimates* the salt share, badly at high concentration (4 M LiFSI in
-DME leaves room for barely a third of the true DME). Results that rest on an
-approximated ρ_e with more than 20 wt% dissolved salt carry a warning.
+Assuming ρ_e is a solvent's density ignores the mass the salt adds, so
+``major_solvent`` and ``solvent_mixture`` *overestimate* the salt share,
+badly at high concentration (4 M LiFSI in DME leaves room for barely a third
+of the true DME); ``solvent_volume`` errs the other way. ``ideal_mixing``
+gives the salt its own volume, leaving only the (smaller) non-ideal volume
+change on dissolution. Results with more than 20 wt% dissolved salt carry a
+warning when ρ_e rests on a solvent density.
 
 Conventions
 -----------
@@ -88,7 +98,8 @@ from libs.unit.units import RATIO_KINDS, RATIO_OF_FRACTION, UnitSpec, classify_u
 CATEGORIES = ("solvents", "salts", "additives", "fillers")
 _QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount",
                    "fillers": "amount"}
-DENSITY_MODELS = ("major_solvent", "solvent_mixture", "solvent_volume")
+DENSITY_MODELS = ("ideal_mixing", "major_solvent", "solvent_mixture", "solvent_volume")
+DEFAULT_DENSITY_MODEL = "ideal_mixing"
 EO_UNIT_MW = 44.053  # -CH2CH2O-
 _EO_POLYMER = re.compile(r"\bP?EO\b|\bPEG|poly\s*\(?\s*ethylene\s*(?:oxide|glycol)", re.I)
 _CLOSES_TO_ONE = 0.015
@@ -260,7 +271,7 @@ class _Missing(Exception):
 
 def convert_electrolyte(electrolyte: dict, *, densities: DensityLookup | None = None,
                         electrolyte_density: float | None = None,
-                        density_model: str = "major_solvent",
+                        density_model: str = DEFAULT_DENSITY_MODEL,
                         assume_equal_solvent_volumes: bool = False,
                         smiles_resolver: Callable[[str], str | None] | None = _local_smiles,
                         ) -> MolarComposition:
@@ -291,18 +302,24 @@ def convert_electrolyte(electrolyte: dict, *, densities: DensityLookup | None = 
     amounts, inconsistent = _solve(active, rows, uses_scale)
     if inconsistent and source not in (None, "reported", "solvent_volume"):
         # A salt heavier per litre than the approximated solution (8 M LiFSI
-        # in DME at 0.87 g/mL) has no solution under that density; the
-        # solvent-volume reading always has one.
+        # in DME at 0.87 g/mL), or bulkier than a litre at its own density,
+        # has no solution; the solvent-volume reading always has one.
         retry = _equations(active, densities, None, "solvent_volume")
         retry_amounts, retry_inconsistent = _solve(retry[0], retry[3], retry[4])
         if not retry_inconsistent:
+            why = (f"electrolyte density {rho_e:.3f} g/mL ({source})" if source != "ideal_mixing"
+                   else "the summed component volumes (ideal_mixing)")
             result.warnings.append(
-                f"no composition fits electrolyte density {rho_e:.3f} g/mL ({source}): the "
-                "dissolved salt outweighs it; fell back to solution volume = solvent volume")
+                f"no composition fits {why}: the dissolved salt outweighs it; "
+                "fell back to solution volume = solvent volume")
             active, rho_e, source, rows, uses_scale = retry
             amounts, inconsistent = retry_amounts, retry_inconsistent
+    blend = None
+    if source == "ideal_mixing":
+        # rho_e was only the blend density lent to components without one.
+        blend, rho_e = rho_e, (None if inconsistent else _mixture_density(amounts, rho_e))
     result.electrolyte_density, result.electrolyte_density_source = rho_e, source
-    _finish(result, active, amounts, inconsistent, rho_e, source)
+    _finish(result, active, amounts, inconsistent, rho_e, source, blend)
     return result
 
 
@@ -312,7 +329,7 @@ def _equations(active, densities, reported, model):
     while True:
         try:
             rho_e, source = _electrolyte_density(active, densities, reported, model)
-            rows, uses_scale = _build_rows(active, densities, rho_e, model)
+            rows, uses_scale = _build_rows(active, densities, rho_e, model, source)
             return active, rho_e, source, rows, uses_scale
         except _Missing as missing:
             missing.comp.issue = missing.reason
@@ -418,8 +435,27 @@ def _own_density(comp: Component, densities: DensityLookup, why: str) -> float:
     return comp.density
 
 
+def _known_density(comp: Component, densities: DensityLookup) -> float | None:
+    """Like :func:`_own_density`, but a miss is an answer, not a gap."""
+    if comp.density is None:
+        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles)
+    return comp.density
+
+
+def _mixture_density(amounts, blend):
+    """Σ mass / Σ volume over the solved amounts (ideal mixing)."""
+    mass = sum(n * c.mw for c, n in amounts.items())
+    volume = sum(n * c.mw / (c.density if c.density is not None else blend)
+                 for c, n in amounts.items())
+    return mass / volume if volume > 0 else None
+
+
 def _electrolyte_density(active, densities, reported, model):
-    """ρ_e (g/mL) and its source, or ``(None, None)`` when no row needs it."""
+    """ρ_e (g/mL) and its source, or ``(None, None)`` when no row needs it.
+
+    For ``ideal_mixing`` the value returned is the solvent-blend density lent
+    to components without a density of their own (``None`` if none lacks one).
+    """
     needs = [c for c in active if c.spec and c.spec.kind in _SOLUTION_KINDS]
     if not needs:
         return None, None
@@ -427,6 +463,22 @@ def _electrolyte_density(active, densities, reported, model):
         return reported, "reported"
     if model == "solvent_volume":
         return None, "solvent_volume"
+    if model == "ideal_mixing":
+        lacking = [c for c in active
+                   if c.category != "solvents" and _known_density(c, densities) is None]
+        if not lacking:
+            return None, "ideal_mixing"
+        try:
+            rho, _ = _solvent_blend_density(active, needs, densities, "solvent_mixture")
+        except _Missing as missing:
+            raise _Missing(lacking[0], f"density of {lacking[0].name} unknown and no solvent "
+                                       f"blend density to stand in ({missing.reason})")
+        return rho, "ideal_mixing"
+    return _solvent_blend_density(active, needs, densities, model)
+
+
+def _solvent_blend_density(active, needs, densities, model):
+    """ρ of the major solvent(s) or of the whole blend, from the solvent proportions."""
     # Solvent proportions without the rows that need ρ_e.
     first_pass = [c for c in active if c not in needs]
     solvents = [c for c in first_pass if c.category == "solvents"]
@@ -452,7 +504,7 @@ def _electrolyte_density(active, densities, reported, model):
     return rho, label
 
 
-def _build_rows(active, densities, rho_e, model):
+def _build_rows(active, densities, rho_e, model, source=None):
     """Equations as coefficient vectors over ``active`` (+ a trailing scale column)."""
     index = {id(c): k for k, c in enumerate(active)}
     solvents = [c for c in active if c.category == "solvents"]
@@ -493,7 +545,17 @@ def _build_rows(active, densities, rho_e, model):
         return on_behalf_of(c, lambda: total(
             lambda m: volume(m, f"the liquid volume behind {c.name}'s vol%"), liquids))
 
+    def component_volume(m, why):
+        if m.category != "solvents" and m.density is None:
+            if rho_e is None:
+                raise _Missing(m, f"density of {m.name} unknown (needed for {why})")
+            return {index[id(m)]: m.mw / rho_e}  # the solvent blend stands in
+        return volume(m, why)
+
     def solution_volume(c):
+        if source == "ideal_mixing":
+            return on_behalf_of(c, lambda: total(
+                lambda m: component_volume(m, f"the solution volume of {c.name}"), active))
         if model == "solvent_volume" and rho_e is None:
             return on_behalf_of(c, lambda: total(
                 lambda s: volume(s, f"the solution volume of {c.name}"), solvents))
@@ -604,7 +666,7 @@ def _solve(active, rows, uses_scale):
     return amounts, False
 
 
-def _finish(result, active, amounts, inconsistent, rho_e, source):
+def _finish(result, active, amounts, inconsistent, rho_e, source, blend=None):
     components = result.components
     for c in active:
         if c not in amounts and c.issue is None:
@@ -634,17 +696,31 @@ def _finish(result, active, amounts, inconsistent, rho_e, source):
         c.mol_fraction = amounts[c] / total
     result.status = "ok" if len(resolved) == len(components) else "partial"
 
+    solutes = [c for c in resolved if c.spec and c.spec.kind in _SOLUTION_KINDS]
+    all_mass = sum(amounts[c] * c.mw for c in resolved)
+    salt_mass = sum(amounts[c] * c.mw for c in solutes)
+    concentrated = all_mass and salt_mass / all_mass > _CONCENTRATED
+    if source == "ideal_mixing":
+        borrowed = [c for c in resolved if c.category != "solvents" and c.density is None]
+        result.assumptions.append(
+            "solution volume taken as the sum of the component volumes (ideal mixing)"
+            + (f": electrolyte density {rho_e:.4g} g/mL" if rho_e else ""))
+        for c in borrowed:
+            result.assumptions.append(f"no density for {c.name}: its volume taken at the solvent "
+                                      f"blend density ({blend:.4g} g/mL)")
+        if concentrated and any(c in borrowed for c in solutes):
+            result.warnings.append(
+                f"{100 * salt_mass / all_mass:.0f} wt% dissolved solute without a density of its "
+                "own: the salt share is likely overestimated; add the salt's density to "
+                "data/solvent_salt_list.csv")
+        return
     if rho_e is not None and source != "reported":
-        salt_mass = sum(amounts[c] * c.mw for c in resolved
-                        if c.spec and c.spec.kind in _SOLUTION_KINDS)
-        all_mass = sum(amounts[c] * c.mw for c in resolved)
-        if all_mass and salt_mass / all_mass > _CONCENTRATED:
+        if concentrated:
             result.warnings.append(
                 f"electrolyte density approximated ({source}, {rho_e:.3f} g/mL) with "
                 f"{100 * salt_mass / all_mass:.0f} wt% dissolved solute: the salt share is "
-                "likely overestimated; a reported density or density_model='solvent_volume' "
+                "likely overestimated; a reported density or density_model='ideal_mixing' "
                 "is more reliable here")
-    if rho_e is not None and source != "reported":
         result.assumptions.append(f"electrolyte density taken as {rho_e:.4g} g/mL ({source})")
     elif source == "solvent_volume":
         result.assumptions.append("solution volume taken as the solvent volume")
