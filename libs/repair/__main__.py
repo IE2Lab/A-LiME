@@ -60,7 +60,9 @@ def main(argv=None) -> int:
                          summarize, write_report)
 
     store = Store(args.db) if args.db else Store()
-    run_ids = None if args.all else (args.run or [latest_run_with_failures(store)])
+    # A DOI names the paper, whichever run (or none: download_and_extract.py
+    # alone does not open one) logged its failures.
+    run_ids = None if args.all or (args.doi and not args.run) else (args.run or [latest_run_with_failures(store)])
     failures, stats = collect_failures(store, run_ids=run_ids, dois=args.doi)
     print(f"{sum(map(len, failures.values()))} distinct name(s) in {len(failures)} paper(s) "
           f"from {stats.get('issues', 0)} issue(s); skipped {stats.get('no_doi', 0)} without a DOI")

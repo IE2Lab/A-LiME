@@ -391,7 +391,9 @@ def alime_flow(only_oa: bool = True,
                build_kg: bool = True,
                kg_points: bool = False,
                supplementary: str = "off",
-               supplementary_options: dict | None = None) -> dict:
+               supplementary_options: dict | None = None,
+               repair: str | None = None,
+               repair_model: str | None = None) -> dict:
     """
     One periodic pass: search → skip known DOIs → extract new ones → report.
 
@@ -439,8 +441,17 @@ def alime_flow(only_oa: bool = True,
         extracted, rebuild the merged ``data/alime_kg.ttl``.
     kg_points : bool
         Also inline every digitized (x, y) point into the knowledge graph.
+    repair : str or None
+        SMILES repair after each paper: ``"off"``, ``"rules"`` (definitions the
+        paper states, no model calls) or ``"llm"`` (also the text LLM, every
+        answer checked against the paper). ``None`` reads ``A_LIME_REPAIR``
+        (default ``off``). See ``libs/repair/pipeline.py``.
+    repair_model : str or None
+        Model for ``repair="llm"``; defaults to the text model.
     """
     logger = get_run_logger()
+    from libs.repair.pipeline import apply_options as apply_repair_options
+    repair = apply_repair_options(repair, repair_model)
 
     sources = parse_sources(sources if sources is not None
                             else os.getenv("A_LIME_SOURCES"))
@@ -455,6 +466,9 @@ def alime_flow(only_oa: bool = True,
     logger.info("Sources: %s (tables: %s); digitization: %s%s",
                 ", ".join(sources), table_method, digitization_method,
                 " with VLM pre-filter" if use_vlm_filter else "")
+    logger.info("SMILES repair: %s%s", repair,
+                f" (model: {os.getenv('A_LIME_REPAIR_MODEL')})" if repair == "llm"
+                and os.getenv("A_LIME_REPAIR_MODEL") else "")
 
     store = Store()
     run_id = store.start_run(trigger="prefect")
@@ -569,6 +583,8 @@ def _parse_args(argv=None):
     )
     from libs.supplementary.__main__ import add_arguments
     add_arguments(parser)
+    from libs.repair.pipeline import add_arguments as add_repair_arguments
+    add_repair_arguments(parser)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true",
                       help="Run the flow immediately and exit (default).")
@@ -693,6 +709,8 @@ def _flow_options(args) -> dict:
         kg_points=args.kg_points,
         **({"supplementary": args.supplementary, "supplementary_options": options_from(args)}
            if args.supplementary != "off" else {}),
+        **({"repair": args.repair} if args.repair else {}),
+        **({"repair_model": args.repair_model} if args.repair_model else {}),
     )
 
 

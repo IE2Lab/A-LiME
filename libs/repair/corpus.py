@@ -76,6 +76,21 @@ class PaperCorpus:
         corpus._load_supplementary(root)
         return corpus
 
+    @classmethod
+    def from_pipeline(cls, doi: str, output: dict, content_path=None, paper_dir=None,
+                      root: Path = PROJECT_ROOT) -> "PaperCorpus":
+        """The corpus of a paper being extracted right now (output not yet saved)."""
+        corpus = cls(doi=doi, paper_dir=Path(paper_dir) if paper_dir else None)
+        corpus._load_output_dict(output or {})
+        if content_path:
+            corpus._read_content(Path(content_path))
+        elif corpus.paper_dir:
+            corpus._load_main_text(root)
+        if corpus.paper_dir:
+            corpus._load_captions()
+        corpus._load_supplementary(root)
+        return corpus
+
     def _add(self, source: str, text: str) -> None:
         text = normalize_text(text)
         if text:
@@ -87,6 +102,10 @@ class PaperCorpus:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return
+        self._load_output_dict(data)
+
+    def _load_output_dict(self, data: dict) -> None:
+        """Title and the SI's grounded acronym definitions from an extraction output."""
         self.title = data.get("title") or (data.get("metadata") or {}).get("title")
         context = data.get("supplementary_context") or {}
         for fact in context.get("facts") or []:
@@ -106,6 +125,15 @@ class PaperCorpus:
             content = None
         if content is None:
             self.notes.append("main text (XML/PDF) not on disk")
+            return
+        self._read_content(content)
+
+    def _read_content(self, content: Path) -> None:
+        if content.is_dir():  # Wiley/OA downloads keep the PDF in a folder
+            found = sorted(content.glob("*.xml")) or sorted(content.glob("*.pdf"))
+            content = found[0] if found else content
+        if not content.is_file():
+            self.notes.append(f"main text not found at {content}")
             return
         try:
             if content.suffix.lower() == ".xml":

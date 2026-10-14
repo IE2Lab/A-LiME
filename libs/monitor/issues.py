@@ -72,6 +72,32 @@ ISSUE_KINDS: dict[str, IssueKind] = {
              "<paper>/structures/<Figure>/review.html. They supersede the earlier "
              "smiles_lookup_failed issue for the same name.",
     ),
+    "smiles_repaired": IssueKind(
+        key="smiles_repaired",
+        label="SMILES repaired from the paper text",
+        default_severity="info",
+        important=False,
+        hint="A name that failed lookup was resolved by the repair step (libs/repair) "
+             "from a definition the paper states, or classed as not a single molecule "
+             "(polymer, ceramic, mixture). Marked smiles_source=repair with the quote in "
+             "smiles_evidence. It supersedes the earlier smiles_lookup_failed issue for "
+             "the same name and paper.",
+    ),
+    "smiles_repair_failed": IssueKind(
+        key="smiles_repair_failed",
+        label="SMILES repair step failed",
+        default_severity="warning",
+        hint="The repair step raised an error; the paper was saved without it.",
+    ),
+    "smiles_repair_needs_review": IssueKind(
+        key="smiles_repair_needs_review",
+        label="SMILES repair needs a person",
+        default_severity="warning",
+        hint="The repair step found a structure for a name but a check failed: sources "
+             "disagree, the charges do not balance, a hydrate formula does not match, or "
+             "only part of the paper's name converts. Nothing was stored; confirm the "
+             "structure and add it to data/solvent_salt_list.csv or SMILES/smiles_dict.json.",
+    ),
     "structure_recognition_failed": IssueKind(
         key="structure_recognition_failed",
         label="Structure recognition failed",

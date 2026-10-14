@@ -423,6 +423,8 @@ if __name__ == "__main__":
     from libs.supplementary.__main__ import add_arguments, options_from
     parser = argparse.ArgumentParser(description=__doc__)
     add_arguments(parser)
+    from libs.repair.pipeline import add_arguments as add_repair_arguments, apply_options as apply_repair_options
+    add_repair_arguments(parser)
     # CLI flags override the search configuration without changing defaults
     # for programmatic callers.
     if str(SEARCH_DIR) not in sys.path:
@@ -432,6 +434,7 @@ if __name__ == "__main__":
     parser.set_defaults(supplementary=supplement_config.get("mode", "extract"),
                         supplementary_root=supplement_config.get("root", "data/supplementary"))
     args = parser.parse_args()
+    apply_repair_options(args.repair, args.repair_model)
     supplement_options = options_from(args)
     if not args.supplementary_policy:
         supplement_options["policy"] = supplement_config.get("policy", {})

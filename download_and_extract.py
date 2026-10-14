@@ -35,6 +35,7 @@ from libs.records import count_measurements
 from libs.records.finalize import finalize_extracted, scan_paper
 from libs.records.paper_meta import now_iso, resolve_publication_date
 from libs.structure import backfill_structure_smiles
+from libs.repair.pipeline import repair_extracted_output
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
 from libs.unit import annotate_molar_composition
@@ -775,6 +776,20 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
             report_issue("supplementary_structure_failed", "SI structure lookup failed",
                          doi=doi, details={"error": type(exc).__name__})
 
+    # Names still without SMILES: look for the definition the paper states
+    # ("diglyme (G2)") and accept only what passes the checks in libs/repair.
+    # Off unless --repair / A_LIME_REPAIR asks for it; never fatal.
+    try:
+        repaired = repair_extracted_output(final_output, doi=doi, content_path=content_path,
+                                           paper_dir=paper_image_dir)
+        if repaired:
+            print("-> SMILES repair: " + ", ".join(
+                f"{count} {outcome}" for outcome, count in repaired.most_common()))
+    except Exception as e:
+        print(f"   Warning: SMILES repair step failed: {e}")
+        report_issue("smiles_repair_failed", f"SMILES repair step failed for {doi}: {e}",
+                     details={"error": str(e)})
+
     # Every electrolyte entry also in mole fractions, beside the reported
     # amount and unit. Needs the final SMILES, hence after the backfill; an
     # enrichment like the SMILES, so never fatal either.
@@ -1272,6 +1287,9 @@ def parse_args():
              "--sources tables.",
     )
 
+    from libs.repair.pipeline import add_arguments as add_repair_arguments
+    add_repair_arguments(parser)
+
     kg_group = parser.add_argument_group("Knowledge graph")
     kg_group.add_argument(
         "--no-knowledge-graph", dest="build_kg", action="store_false", default=True,
@@ -1328,6 +1346,8 @@ if __name__ == "__main__":
         os.environ["A_LIME_LLM_MODEL"] = args.llm_model
     if args.llm_base_url:
         os.environ["A_LIME_LLM_BASE_URL"] = args.llm_base_url
+    from libs.repair.pipeline import apply_options as apply_repair_options
+    apply_repair_options(args.repair, args.repair_model)
 
     OPENAI_API_KEY = args.openai_api_key or os.getenv("OPENAI_API_KEY")
 

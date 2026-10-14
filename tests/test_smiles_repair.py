@@ -387,3 +387,99 @@ def test_apply_report_stores_only_accepted(tmp_path, monkeypatch):
     assert main(["--apply-report", str(report)]) == 0
     stored = paper_resolutions.load_all()["10.1/x"]
     assert set(stored) == {"G2", "PAN"} and stored["G2"]["verified_at"]
+
+
+# ── Pipeline step (libs.repair.pipeline) ─────────────────────────────────
+
+def _output_with(*names):
+    items = [{"name": n, "SMILES": None} for n in names]
+    return {"doi": "10.1/pipe", "title": "T",
+            "graph_digitization": {"Figure1.png": {"series": [{"electrolyte": {"solvents": items}}]}}}
+
+
+@pytest.fixture
+def paper_text(tmp_path):
+    path = tmp_path / "paper.xml"
+    path.write_text("<article><p>Cells used 1 M NaBPh4 in diglyme (G2) as electrolyte. "
+                    "TFETHF was synthesized (Fig. 1).</p></article>")
+    return path
+
+
+class TestPipelineStep:
+    def test_off_by_default_changes_nothing(self, monkeypatch, paper_text):
+        from libs.repair.pipeline import repair_extracted_output
+        monkeypatch.delenv("A_LIME_REPAIR", raising=False)
+        output = _output_with("G2")
+        assert repair_extracted_output(output, doi="10.1/pipe", content_path=paper_text) is None
+        assert "smiles_repair" not in output
+
+    def test_rules_mode_stamps_and_stores(self, resolver, paper_text):
+        from libs.repair.pipeline import repair_extracted_output
+        from SMILES import paper_resolutions
+        output = _output_with("G2", "TFETHF")
+        counts = repair_extracted_output(output, doi="10.1/pipe", content_path=paper_text, mode="rules")
+        assert counts == {"resolved": 1, "unresolved": 1}
+        g2, tfethf = output["graph_digitization"]["Figure1.png"]["series"][0]["electrolyte"]["solvents"]
+        assert g2["SMILES"] == "COCCOCCOC" and g2["smiles_source"] == "repair"
+        assert g2["full_name"] == "diglyme" and "diglyme (G2)" in g2["smiles_evidence"]["quote"]
+        assert tfethf["SMILES"] is None and "smiles_source" not in tfethf
+        assert [r["outcome"] for r in output["smiles_repair"]["results"]] == ["resolved", "unresolved"]
+        assert paper_resolutions.lookup("10.1/pipe", "G2")["smiles"] == "COCCOCCOC"
+
+    def test_stored_resolution_is_reused_without_repairing(self, monkeypatch, resolver, paper_text):
+        from libs.repair import agent
+        from libs.repair.pipeline import repair_extracted_output
+        repair_extracted_output(_output_with("G2"), doi="10.1/pipe", content_path=paper_text, mode="rules")
+        monkeypatch.setattr(agent, "repair_name", lambda *a, **k: pytest.fail("repaired twice"))
+        output = _output_with("G2")
+        repair_extracted_output(output, doi="10.1/pipe", content_path=paper_text, mode="llm",
+                                llm=ScriptedLLM())
+        item = output["graph_digitization"]["Figure1.png"]["series"][0]["electrolyte"]["solvents"][0]
+        assert item["SMILES"] == "COCCOCCOC"
+
+    def test_llm_mode_uses_the_model_for_what_rules_leave(self, resolver, tmp_path):
+        from libs.repair.pipeline import repair_extracted_output
+        path = tmp_path / "p.xml"
+        path.write_text("<p>The solvent, diglyme, abbreviated G2 here, was dried.</p>")
+        llm = ScriptedLLM({"action": "answer", "full_name": "diglyme",
+                           "quote": "diglyme, abbreviated G2 here"})
+        output = _output_with("G2")
+        counts = repair_extracted_output(output, doi="10.1/pipe2", content_path=path, mode="llm", llm=llm)
+        assert counts == {"resolved": 1} and llm.prompts
+
+    def test_needs_review_is_not_stamped(self, resolver, tmp_path):
+        from libs.repair.pipeline import repair_extracted_output
+        path = tmp_path / "p.xml"
+        path.write_text("<p>the salt, hexafluoroisopropyl 2,2,2-trifluoroethyl ether (TTEE) as diluent</p>")
+        output = _output_with("TTEE")
+        assert repair_extracted_output(output, doi="10.1/pipe3", content_path=path, mode="rules") == {
+            "needs_review": 1}
+        item = output["graph_digitization"]["Figure1.png"]["series"][0]["electrolyte"]["solvents"][0]
+        assert item["SMILES"] is None and "smiles_source" not in item
+
+    def test_options(self, monkeypatch):
+        import argparse
+        from libs.repair.pipeline import add_arguments, apply_options, repair_mode
+        # setenv (not delenv) so the values apply_options writes are undone afterwards.
+        monkeypatch.setenv("A_LIME_REPAIR", "off")
+        monkeypatch.setenv("A_LIME_REPAIR_MODEL", "")
+        parser = argparse.ArgumentParser()
+        add_arguments(parser)
+        args = parser.parse_args(["--repair", "llm", "--repair-model", "qwen3.8:27b"])
+        assert apply_options(args.repair, args.repair_model) == "llm"
+        assert repair_mode() == "llm"
+        assert apply_options(None) == "llm"            # no flag: environment kept
+        with pytest.raises(ValueError):
+            apply_options("sometimes")
+
+
+def test_run_report_drops_names_repaired_later():
+    from libs.monitor.agent import build_digest
+    issues = [
+        {"kind": "smiles_lookup_failed", "doi": "10.1/a", "message": "m", "details": {"name": "G2"}},
+        {"kind": "smiles_lookup_failed", "doi": "10.1/a", "message": "m", "details": {"name": "TFETHF"}},
+        {"kind": "smiles_repaired", "doi": "10.1/a", "message": "m", "details": {"name": "G2"}},
+    ]
+    text, _, failures = build_digest(issues)
+    assert failures == {"TFETHF": 1}
+    assert "1 of these were repaired later" in text

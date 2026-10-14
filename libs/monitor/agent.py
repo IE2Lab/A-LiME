@@ -103,11 +103,18 @@ def build_digest(issues: list[dict], paper_counts: dict[str, int] | None = None,
     issue_counts = {kind: len(items) for kind, items in by_kind.items()}
 
     # The actionable aggregate: which chemical names failed, and how often.
+    # Names the repair step resolved later in the same paper are no longer
+    # actionable, so they drop out of the list.
+    repaired = {(i.get("doi"), (i.get("details") or {}).get("name"))
+                for i in by_kind.get("smiles_repaired", []) if isinstance(i.get("details"), dict)}
     smiles_failures = Counter()
+    superseded = 0
     for issue in by_kind.get("smiles_lookup_failed", []):
         details = issue.get("details") or {}
         name = details.get("name") if isinstance(details, dict) else None
-        if name:
+        if name and (issue.get("doi"), name) in repaired:
+            superseded += 1
+        elif name:
             smiles_failures[name] += 1
 
     lines: list[str] = []
@@ -149,6 +156,8 @@ def build_digest(issues: list[dict], paper_counts: dict[str, int] | None = None,
             lines.append(f"  papers affected ({len(affected)}): {shown}{more}")
 
         if kind == "smiles_lookup_failed":
+            if superseded:
+                lines.append(f"  {superseded} of these were repaired later in the run (smiles_repaired)")
             lines.append("  unresolved chemical names (count):")
             for name, n in smiles_failures.most_common(25):
                 lines.append(f"    - {name} ({n})")

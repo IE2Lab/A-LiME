@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 
@@ -15,3 +17,10 @@ def _offline_metadata(monkeypatch, tmp_path):
     """No publication-date lookups over the network, and no writes to data/alime.db."""
     monkeypatch.setenv("A_LIME_FETCH_METADATA", "0")
     monkeypatch.setenv("A_LIME_DB", str(tmp_path / "alime.db"))
+
+
+@pytest.fixture(autouse=True)
+def _no_smiles_repair(monkeypatch):
+    """The SMILES repair step stays off unless a test turns it on (a .env may enable it)."""
+    monkeypatch.setenv("A_LIME_REPAIR", "off")
+    monkeypatch.setenv("A_LIME_NAME_RESOLUTIONS", str(Path(__file__).parent / ".no-such-resolutions.json"))

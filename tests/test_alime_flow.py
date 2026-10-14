@@ -167,6 +167,7 @@ class TestCommandLine:
             "--digitization-method", "ocr", "--use-vlm-filter",
             "--sources", "figures,tables,text", "--table-method", "text",
             "--no-knowledge-graph", "--kg-points", "--no-report-llm",
+            "--repair", "llm", "--repair-model", "qwen3.8:27b",
         ])
         assert args.max_workers == 4
         assert _flow_options(args) == dict(
@@ -177,6 +178,7 @@ class TestCommandLine:
             max_papers=5, max_attempts=2, report_with_llm=False, build_kg=False,
             kg_points=True,
             supplementary="extract", supplementary_options={"root": "data/supplementary", "policy": {}},
+            repair="llm", repair_model="qwen3.8:27b",
         )
 
     def test_sources_all_and_legacy_digitization_flag(self):
