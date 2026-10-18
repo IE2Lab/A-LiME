@@ -7,7 +7,7 @@ vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
 simply passing a different ``vlm_model`` string.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
-Its result follows the per-series schema (``schema_version`` 6): every
+Its result follows the per-series schema (``schema_version`` 7): every
 series carries the battery chemistry, cell components, electrolyte, cell
 design and measurement conditions it was recorded under, resolved against a
 figure-level ``shared`` block, so curves in one panel that differ by
@@ -28,6 +28,7 @@ Usage
 from __future__ import annotations
 
 import base64
+from copy import deepcopy
 import json
 import logging
 import re
@@ -47,12 +48,13 @@ from libs.figure.property_names import (
 )
 from libs.llm import parse_llm_json, repair_truncated_json
 from libs.monitor import report_issue
+from libs.figure.electrodes import ELECTRODE_RULES, normalize_electrode
 
 logger = logging.getLogger(__name__)
 
 # ── Default VLM extraction prompt ──────────────────────────────────────────
 
-_EXTRACTION_PROMPT = """\
+_EXTRACTION_PROMPT = ELECTRODE_RULES + """\
 You are a scientific data extraction assistant specialising in reading \
 quantitative data from scientific graphs and charts.
 
@@ -479,7 +481,7 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
 
 # ── Per-series result schema ──────────────────────────────────────────────
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 # "fillers" is the ceramic/inorganic phase of a composite polymer electrolyte
 # (LLZO in PEO, Al2O3 in PAN). Its content is the variable such studies
 # sweep, so it carries an amount like a salt carries a concentration; that
@@ -610,6 +612,8 @@ def _normalize_components(raw) -> dict[str, Any]:
         return components
     for key in COMPONENT_KEYS:
         components[key] = normalize_component(raw.get(key))
+        if key in {"cathode", "anode"}:
+            normalize_electrode(components[key], key)
     other = raw.get("other") or []
     if not isinstance(other, list):
         other = [other]
@@ -675,8 +679,15 @@ def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
         inherited.append("battery_chemistry")
     for key in COMPONENT_KEYS:
         if series["cell_components"][key] is None and shared["cell_components"][key] is not None:
-            series["cell_components"][key] = dict(shared["cell_components"][key])
+            series["cell_components"][key] = deepcopy(shared["cell_components"][key])
             inherited.append(key)
+        elif key in {"cathode", "anode"}:
+            own, common = series["cell_components"][key], shared["cell_components"][key]
+            if isinstance(own, dict) and isinstance(common, dict) and own.get("name") == common.get("name"):
+                for field, value in common.items():
+                    if own.get(field) is None and value is not None:
+                        own[field] = deepcopy(value)
+                        inherited.append(f"{key}.{field}")
     if not series["cell_components"]["other"] and shared["cell_components"]["other"]:
         series["cell_components"]["other"] = [dict(c) for c in shared["cell_components"]["other"]]
         inherited.append("other")

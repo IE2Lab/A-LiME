@@ -13,7 +13,7 @@ from pathlib import Path
 from .manifest import checksum, locked, reusable, save
 from .models import normalize_doi, now
 
-VERSION = 2
+VERSION = 3
 
 
 def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):

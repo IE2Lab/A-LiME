@@ -13,6 +13,12 @@ extracted before they existed. No model is called and nothing is re-extracted:
   the paper states one value, the configuration inferred from the
   electrodes, and 25 °C where no temperature is stated (each marked with
   ``"source"``). Figures in the pre-schema-4 layout are upgraded first.
+* electrode composition from data/cathode_anode_list.csv, separate crystal
+  system/space group and any already-extracted recipe metadata.
+
+With --electrodes, also call the configured text LLM on local manuscript and
+checksum-verified SI files to recover missing electrode metadata. Figures are
+not re-digitized. Only --write updates the CSV and records source quotes.
 
 Without ``--write`` it only reports what it would change. With ``--write``
 the original JSON is kept once as ``extracted_data.pre-backfill.json`` and
@@ -129,7 +135,7 @@ def count_filled(data) -> Counter:
     return counts
 
 
-def backfill_paper(json_path: Path, store, offline: bool, write: bool) -> dict:
+def backfill_paper(json_path: Path, store, offline: bool, write: bool, *, electrode_llm=None) -> dict:
     from libs.records.finalize import finalize_extracted
     from libs.records.paper_meta import fetch_publication_date, normalize_date
 
@@ -175,7 +181,43 @@ def backfill_paper(json_path: Path, store, offline: bool, write: bool) -> dict:
 
     before = count_filled(data)
     upgraded = upgrade_legacy_figures(data)
+    if electrode_llm is not None:
+        from libs.figure.electrodes import scan_source
+        context = {"facts": [], "diagnostics": []}
+        content = find_content_file(paper_dir, data.get("provider"))
+        sources = [(content, "main", "")] if content else []
+        manifest_path = (data.get("supplementary_summary") or {}).get("manifest_path")
+        if manifest_path and Path(manifest_path).is_file():
+            from libs.supplementary.manifest import reusable
+            from libs.supplementary.models import normalize_doi
+            manifest_path = Path(manifest_path)
+            manifest = json.loads(manifest_path.read_text())
+            if normalize_doi(manifest["doi"]) != normalize_doi(doi):
+                raise ValueError("SI manifest parent DOI mismatch")
+            for asset in manifest.get("assets", []):
+                if (asset.get("eligible") and asset.get("status") == "downloaded"
+                        and asset.get("format") in {"pdf", "docx"}
+                        and asset.get("parent_doi") == manifest["doi"]
+                        and reusable(manifest_path.parent, asset)):
+                    sources.append((manifest_path.parent / asset["path"], asset["id"], asset["sha256"]))
+        for source, asset_id, sha256 in sources:
+            try:
+                result = scan_source(source, electrode_llm, asset_id=asset_id, sha256=sha256)
+                context["facts"].extend(result["facts"])
+                context["diagnostics"].extend(result["diagnostics"])
+            except Exception as exc:
+                context["diagnostics"].append({"asset_id": asset_id, "error": type(exc).__name__})
+        if not sources:
+            context["diagnostics"].append({"error": "No local manuscript or verified SI files"})
+        data["electrode_context"] = context
+        report["electrode scan"] = f"{len(context['facts'])} facts, {len(context['diagnostics'])} diagnostics"
     finalize_extracted(data)
+    from libs.figure.electrodes import annotate_electrodes, iter_blocks
+    annotate_electrodes(data, update_table=write)
+    report["electrode compositions"] = sum(
+        bool((block.get("cell_components") or {}).get(role, {}).get("composition"))
+        for block in iter_blocks(data) for role in ("cathode", "anode")
+        if isinstance((block.get("cell_components") or {}).get(role), dict))
     filled = count_filled(data) - before
     report["legacy figures upgraded"] = upgraded
     report["filled"] = ", ".join(f"{k} x{n}" for k, n in filled.most_common()) or "-"
@@ -201,12 +243,18 @@ def main(argv=None) -> int:
                              f"{BACKUP_NAME}) and rebuild knowledge_graph.ttl")
     parser.add_argument("--offline", action="store_true",
                         help="Do not look publication dates up on OpenAlex/Crossref")
+    parser.add_argument("--electrodes", action="store_true",
+                        help="Scan local main/SI text with the configured LLM for electrode metadata")
     parser.add_argument("--merge", action="store_true",
                         help="With --write: rebuild and snapshot data/alime_kg.ttl afterwards")
     args = parser.parse_args(argv)
 
     from dotenv import load_dotenv
     load_dotenv(PROJECT_ROOT / ".env")
+    electrode_llm = None
+    if args.electrodes:
+        from libs.llm import build_text_llm
+        electrode_llm = build_text_llm()
 
     if args.paper_dirs:
         dirs = [Path(m) for pattern in args.paper_dirs for m in glob.glob(pattern)]
@@ -228,7 +276,7 @@ def main(argv=None) -> int:
     totals: Counter = Counter()
     for path in paths:
         try:
-            report = backfill_paper(path, store, args.offline, args.write)
+            report = backfill_paper(path, store, args.offline, args.write, electrode_llm=electrode_llm)
         except Exception as e:
             report = {"paper": str(path.parent), "error": str(e)}
             totals["failed"] += 1

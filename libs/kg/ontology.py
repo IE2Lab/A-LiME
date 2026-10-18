@@ -167,8 +167,13 @@ def extraction_iri(base: Namespace, method, model) -> URIRef:
     return base[f"extraction/{digest}"]
 
 
-def material_iri(name: str) -> URIRef:
+def material_iri(name: str, composition: str | None = None) -> URIRef:
     """One node per canonical material name, shared by every paper."""
+    from libs.figure.electrodes import composition_key
+    key = composition_key(composition)
+    if key:
+        token = "".join(f"{element}{count:g}" for element, count in key) if isinstance(key, tuple) else key
+        return RES[f"material/composition/{_q(token)}"]
     return RES[f"material/{_q(name)}"]
 
 
@@ -214,13 +219,28 @@ def cell_hash(cell: dict) -> str:
     """
     components = cell.get("cell_components") or {}
     component_keys = {}
+    from libs.figure.electrodes import FIELDS, composition_key
+    def component_identity(comp):
+        composition = composition_key(comp.get("composition"))
+        base = (composition or comp.get("name"), comp.get("form"))
+        # Recipe/coating changes identify different electrodes. Citations and
+        # spelling never do. Keep legacy identity when no metadata is known.
+        metadata = {}
+        for key in FIELDS:
+            value = comp.get(key)
+            if key == "composition" or value is None:
+                continue
+            if isinstance(value, dict):
+                value = {k: value.get(k) for k in ("value", "unit")}
+            metadata[key] = value
+        return (*base, metadata) if metadata else base
     for role, value in sorted(components.items()):
         if isinstance(value, list):
-            entries = [(c.get("name"), c.get("form")) for c in value if isinstance(c, dict)]
+            entries = [component_identity(c) for c in value if isinstance(c, dict)]
             if entries:
                 component_keys[role] = entries
         elif isinstance(value, dict) and value.get("name"):
-            component_keys[role] = (value.get("name"), value.get("form"))
+            component_keys[role] = component_identity(value)
     electrolyte_keys = {}
     for cat, items in sorted((cell.get("electrolyte") or {}).items()):
         entries = [(i.get("name"), i.get("amount", i.get("concentration")), i.get("unit"))
@@ -304,6 +324,9 @@ _OBJECT_PROPERTIES = [
     ("measuresProperty", None, "skos:Concept"), ("againstQuantity", None, "skos:Concept"),
     ("batteryChemistry", "Cell", "skos:Concept"), ("hasComponent", "Cell", "CellComponent"),
     ("material", "CellComponent", "Material"), ("form", "CellComponent", "skos:Concept"),
+    ("activeMaterialContent", "CellComponent", "Quantity"),
+    ("conductiveAdditiveContent", "CellComponent", "Quantity"),
+    ("binderContent", "CellComponent", "Quantity"),
     ("hasElectrolyte", "Cell", "Electrolyte"), ("hasSolvent", "Electrolyte", "Solvent"),
     ("hasSalt", "Electrolyte", "Salt"), ("hasAdditive", "Electrolyte", "Additive"),
     ("hasFiller", "Electrolyte", "Filler"),
@@ -319,6 +342,12 @@ _OBJECT_PROPERTIES = [
 ]
 
 _DATATYPE_PROPERTIES = [
+    ("composition", "CellComponent", XSD.string),
+    ("crystalSystem", "CellComponent", XSD.string), ("spaceGroup", "CellComponent", XSD.string),
+    ("phase", "CellComponent", XSD.string), ("coating", "CellComponent", XSD.string),
+    ("morphology", "CellComponent", XSD.string), ("conductiveAdditive", "CellComponent", XSD.string),
+    ("binder", "CellComponent", XSD.string), ("electrodeEvidence", "CellComponent", XSD.string),
+    ("compositionSource", "CellComponent", XSD.string), ("electrodeConflict", "CellComponent", XSD.string),
     ("provider", "Paper", XSD.string), ("sourceFile", "Paper", XSD.string), ("builtAt", "Paper", XSD.dateTime),
     ("publicationYear", "Paper", XSD.integer), ("extractedAt", "Paper", XSD.dateTime),
     ("reviewStatus", None, XSD.string), ("reviewNote", None, XSD.string),

@@ -501,6 +501,59 @@ from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
 from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
+#### Electrode composition and preparation (`libs/figure/electrodes.py`)
+
+Cathodes and anodes retain their reported mention in `as_stated`, alongside
+their normalized `name` and an additional `composition` formula. Composition
+lookup uses `data/cathode_anode_list.csv` (`abbr,name,category,composition`),
+matching abbreviations, full names or equivalent elemental compositions within
+the electrode role. `NMC811` and `NCM811` therefore resolve to
+`LiNi0.8Mn0.1Co0.1O2`. Generic families, metals and carbon allotropes receive no
+guessed formula. Ambiguous full names remain unresolved.
+
+Each `cell_components.cathode` / `.anode` additionally carries separate
+`crystal_system`, `space_group`, `phase`, `coating`, `morphology`,
+`active_material_content`, `conductive_additive`, `conductive_additive_content`,
+`binder` and `binder_content`. Unknown fields are `null`. Contents use numerical
+quantities with explicit units, for example `{"value": 80, "unit": "wt%"}`.
+They describe the dry electrode recipe, separately from elemental stoichiometry,
+composite sulfur fraction, coating amount and areal loading. A layered designation
+such as `P2` belongs to `phase`; a space group never implies a crystal system.
+
+A dedicated text scan finds electrode facts throughout the manuscript; the SI
+context scan uses the same citation checks. Missing fields are filled only for
+the matching electrode and sample. Conflicting formulas/recipes are retained in
+`electrode_conflicts`; supporting quotes and locations are in `electrode_evidence`.
+Paper-local numbered/doped/coated sample aliases remain local. A newly encountered
+portable abbreviation is appended to the CSV only when explicitly defined with
+its formula in the source. Existing rows are never overwritten; additions record
+their DOI and quote in `data/cathode_anode_list.evidence.jsonl`. Concurrent workers
+use a file lock and atomic CSV replacement.
+
+Figure, table, running-text and legacy experimental outputs preserve these
+fields. New figure results use schema version 7 and table/text measurement sets
+use version 3. The knowledge graph exposes them on the cathode/anode component, using
+quantity nodes for contents. Cell identity compares element counts rather than
+formula ordering, and includes reported crystallography, coating, morphology and
+recipe so different electrodes stay distinct. Old graph hashes are regenerated
+when material metadata changes.
+
+Existing results can be upgraded without re-digitizing figures:
+
+```bash
+# Preview lookup/metadata normalization; no LLM calls.
+python backfill_extracted_data.py --offline
+# Also scan local main/SI files with the configured text LLM.
+python backfill_extracted_data.py 'wiley_LMB_image/*' --offline --electrodes
+# Save, retain the existing backup, rebuild paper graphs and merge the corpus.
+python backfill_extracted_data.py 'wiley_LMB_image/*' --offline --electrodes --write --merge
+```
+
+`--offline` disables publication-date lookups. `--electrodes` uses the configured
+LLM backend, which may be remote. Without `--write`, extracted results and the
+composition CSV are unchanged. SI files must match the parent DOI and their
+manifest checksums. Facts not recovered from local sources remain `null`.
+
 #### SMILES from structure drawings (`libs/structure/`, mol2sm)
 
 Names still without SMILES after that lookup are usually paper-specific

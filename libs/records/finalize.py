@@ -62,6 +62,8 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
     filled: Counter = Counter()
     if not isinstance(extracted, dict):
         return filled
+    from libs.figure.electrodes import annotate_electrodes
+    annotate_electrodes(extracted)
     scan = paper_scan if paper_scan is not None else extracted.get("cell_design")
 
     for entry in (extracted.get("graph_digitization") or {}).values():

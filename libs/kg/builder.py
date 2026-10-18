@@ -474,6 +474,9 @@ class PaperGraphBuilder:
             # row can be the same cell). Record that this source describes it
             # too, then leave the existing description alone.
             self.g.add((cell, ALIME.extractionSource, Literal(source)))
+            for role, comp in (block.get("cell_components") or {}).items():
+                if isinstance(comp, dict):
+                    self._component(cell, role, comp)
             return cell
         self._cells.add(cell)
         g = self.g
@@ -511,7 +514,7 @@ class PaperGraphBuilder:
         g.add((cell, ALIME.hasComponent, node))
         g.add((node, RDF.type, ALIME[COMPONENT_CLASSES.get(role, "OtherComponent")]))
         g.add((node, ALIME.role, Literal(role)))
-        material = material_iri(comp["name"])
+        material = material_iri(comp["name"], comp.get("composition"))
         g.add((node, ALIME.material, material))
         g.add((material, RDF.type, ALIME.Material))
         g.add((material, RDFS.label, Literal(str(comp["name"]))))
@@ -519,6 +522,27 @@ class PaperGraphBuilder:
             g.add((node, ALIME.form, concept_iri(FORM, str(comp["form"]))))
         if comp.get("as_stated"):
             g.add((node, ALIME.asStated, Literal(str(comp["as_stated"]))))
+        from libs.figure.electrodes import TEXT_FIELDS, CONTENT_FIELDS
+        predicates = {"composition": "composition", "crystal_system": "crystalSystem",
+                      "space_group": "spaceGroup", "phase": "phase", "coating": "coating",
+                      "morphology": "morphology", "conductive_additive": "conductiveAdditive",
+                      "binder": "binder", "active_material_content": "activeMaterialContent",
+                      "conductive_additive_content": "conductiveAdditiveContent", "binder_content": "binderContent"}
+        for field in TEXT_FIELDS:
+            if comp.get(field) is not None:
+                g.add((node, ALIME[predicates[field]], Literal(str(comp[field]))))
+        for field in CONTENT_FIELDS:
+            quantity = comp.get(field)
+            if isinstance(quantity, dict) and quantity.get("value") is not None:
+                qnode = URIRef(f"{node}/{field}")
+                g.add((node, ALIME[predicates[field]], qnode))
+                self._quantity(qnode, quantity["value"], quantity.get("unit"), quantity.get("source"))
+        if comp.get("electrode_evidence"):
+            g.add((node, ALIME.electrodeEvidence, Literal(json.dumps(comp["electrode_evidence"], sort_keys=True))))
+        if comp.get("composition_source"):
+            g.add((node, ALIME.compositionSource, Literal(str(comp["composition_source"]))))
+        if comp.get("electrode_conflicts"):
+            g.add((node, ALIME.electrodeConflict, Literal(json.dumps(comp["electrode_conflicts"], sort_keys=True))))
 
     def _electrolyte(self, cell, electrolyte, composition=None) -> None:
         if not isinstance(electrolyte, dict):
@@ -808,7 +832,7 @@ class PaperGraphBuilder:
                     continue
                 block = {
                     "battery_chemistry": [],
-                    "cell_components": {role: normalize_component(raw.get(field))
+                    "cell_components": {role: normalize_component((raw.get("cell_components") or {}).get(role) or raw.get(field))
                                         for field, role in _TEXT_COMPONENT_FIELDS.items()},
                     "electrolyte": {},
                 }

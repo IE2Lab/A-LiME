@@ -265,9 +265,10 @@ _COMPONENT_SYNONYMS = {
     "AC": ["ac", "activatedcarbon"],
     "CNT": ["cnt", "cnts", "carbonnanotube", "carbonnanotubes", "mwcnt", "swcnt"],
     "graphene": ["graphene", "rgo", "reducedgrapheneoxide", "go", "grapheneoxide"],
-    "NCM811": ["ncm811", "nmc811", "lini08co01mn01o2", "lini08mn01co01o2", "nca811"],
+    "NCM811": ["ncm811", "nmc811", "lini08co01mn01o2", "lini08mn01co01o2"],
     "NCM622": ["ncm622", "nmc622", "lini06co02mn02o2"],
-    "NCM532": ["ncm532", "nmc532", "lini05co02mn03o2"],
+    "NCM532": ["ncm532", "nmc523", "lini05co03mn02o2", "lini05mn02co03o2"],
+    "NCM523": ["ncm523", "nmc532", "lini05co02mn03o2", "lini05mn03co02o2"],
     "NCM111": ["ncm111", "nmc111", "ncm333", "nmc333", "lini13co13mn13o2"],
     "NCA": ["nca", "lini08co015al005o2"],
     "LFP": ["lfp", "lifepo4", "lithiumironphosphate"],
@@ -292,13 +293,20 @@ def normalize_component(value, form=None) -> dict | None:
     """Canonicalise one component mention.
 
     Accepts a string ("Ni-foam current collector") or a dict with ``name``
-    and optional ``form``. Returns ``{"name", "form", "as_stated"}`` or
+    and optional ``form``. Preserves additional metadata and the original
+    ``as_stated`` on re-normalization. Returns ``{"name", "form", "as_stated", ...}`` or
     ``None`` when there is no usable name. Unknown names are kept, minus
     form/role words, so "RGO-CMK-5 composite electrode" -> "RGO-CMK-5".
     """
+    metadata = {}
     if isinstance(value, dict):
+        from copy import deepcopy
+        metadata = deepcopy({k: v for k, v in value.items() if k not in {"name", "form", "as_stated"}})
+        stated = value.get("as_stated")
         form = form or value.get("form")
         value = value.get("name")
+    else:
+        stated = None
     if not isinstance(value, str) or not value.strip():
         return None
     raw = value.strip()
@@ -316,21 +324,25 @@ def normalize_component(value, form=None) -> dict | None:
         if form == "fibre":
             form = "fiber"
 
+    qualified = bool(re.search(
+        r"\([^)]*(?:dop|coat|modif|treat|pristine|[xyz]\s*=|\d\s*(?:wt|mol)\s*%)", raw, re.I))
     stripped = _FORM_RE.sub(" ", raw)
     stripped = _ROLE_WORDS.sub(" ", stripped)
-    stripped = re.sub(r"\(.*?\)", " ", stripped)
+    if not qualified:
+        stripped = re.sub(r"\(.*?\)", " ", stripped)
     stripped = re.sub(r"\s+", " ", stripped).strip(" -–—/,;:")
 
     # Try the full mention first (so "glass fiber" is not reduced to "glass"
     # by form stripping), then the mention minus form/role words.
-    sans_parens = re.sub(r"\(.*?\)", " ", raw)
+    sans_parens = raw if qualified else re.sub(r"\(.*?\)", " ", raw)
     canonical = None
     for candidate in (sans_parens, _ROLE_WORDS.sub(" ", sans_parens), stripped, raw):
         canonical = _COMPONENT_LOOKUP.get(_key(candidate))
         if canonical:
             break
     name = canonical or (stripped if stripped else raw)
-    return {"name": name, "form": form, "as_stated": raw}
+    return {**metadata, "name": name, "form": form,
+            "as_stated": stated if isinstance(stated, str) and stated.strip() else raw}
 
 
 # ── Quantities: amounts, concentrations, solvent ratios ───────────────────

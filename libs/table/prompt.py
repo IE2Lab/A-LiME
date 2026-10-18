@@ -10,8 +10,9 @@ notation.
 """
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+from libs.figure.electrodes import ELECTRODE_RULES
 
-_SHARED_RULES = """\
+_SHARED_RULES = ELECTRODE_RULES + """\
 A table row is one material or system with one or more measured values on
 it. Return every row, and every measured value in every row.
 

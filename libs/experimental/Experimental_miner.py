@@ -347,4 +347,8 @@ class All_ExperimentalMiner:
 def get_prompt(property_str):
     prompt_module = importlib.import_module('libs.experimental.prompt') #prompt path
     prompt_var_name = f"PROMPT_{property_str.upper()}"
-    return getattr(prompt_module, prompt_var_name, None)
+    prompt = getattr(prompt_module, prompt_var_name, None)
+    if prompt and property_str in {"cathode", "cathode_not_mentioned", "anode", "anode_not_mentioned"}:
+        from libs.figure.electrodes import ELECTRODE_RULES
+        prompt += "\nAdd the following metadata fields to each electrode record.\n" + ELECTRODE_RULES
+    return prompt

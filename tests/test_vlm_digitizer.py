@@ -119,7 +119,7 @@ class TestNormalizeVlmResult:
 
     def test_schema_version_and_top_level_keys(self):
         r = V.normalize_vlm_result(_raw())
-        assert r["schema_version"] == 6
+        assert r["schema_version"] == 7
         assert set(r) == {"schema_version", "shared", "panels", "series", "warnings"}
         assert set(r["shared"]) == {"battery_chemistry", "battery_chemistry_as_stated",
                                     "cell_components", "electrolyte", "conditions",

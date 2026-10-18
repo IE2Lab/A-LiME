@@ -328,11 +328,11 @@ You must follow rules belows:
 - "ratio_of_activate_material" refers to the ratio of active mateiral substances constituting the active material. In the case of sulfur cathode, the ratio must be extracted in that order of sulfur:host material. (e.g. S/CeO2/MXene was mixed CeO2/MXene with S at a mass ratio of 3:7. -> "active_material": {{"material": ["S", "CeO2/MXene"], "ratio_of_active_material": [0.7, 0.3]}})
 - The "ratio_of_activate_material" of NCM or NMC active material must be extracted in that order of nickel:manganese:cobalt ratio (e.g. NCM721 -> [0.7:0.1:0.2], NMC721 -> [0.7:0.2:0.1], LiCoO2 (LCO) -> [0:0:1]). NMC811 cathode means the "active material" is LiNi0.8Mn0.1Co0.1O2 and the "ratio_of_active_material" is [0.8,0.1,0.1].
 - The "ratio_of_active_material" of LFP (LiFePO4) is 1.
-- "ratio_of_cathode_weight" is a mass ratio of the active material, conductive catbon, and binder. And the ratio must be extracted in that order of active material:conductive additive:binder. For substances that do not exist, enter 0 in the ratio. If only active material is exist without conductive additive and binder, the "ratio_of_cathode_weight" is [1:0:0].
+- "ratio_of_cathode_weight" is the reported mass ratio in active material:conductive additive:binder order. Use null for an unknown ratio or ingredient amount. Zero is allowed only when the source explicitly reports absence. Keep this recipe separate from active-material stoichiometry.
 - If the "area loading of active material" value is not given as a specific value but is given as a range such as 0.5-2.0 mg/cm2, please return the average value (e.g. The sulfur loading of 1.3-1.5mg\cm2 -> "area loading of active material" : {{"value" : 1.4, "unit" : "mg\cm2"}}).
 - If the "area loading of active material" value is mentioned multiple times, extract each with a different cathode.
 - active material loading (* mg cm-2) and sulfur ratio (* wt%) is different.
-- You must not extract additional layers which coated on the cathode. (e.g. The solution coated on as prepared CNT@S cathode via doctor blade to form ZB/G hybrid layer coated cathode. -> don't extract about ZB/G materials.)
+- Report layers coated on the cathode in "coating", separately from the active-material composition and electrode recipe. Do not transfer separator coatings to the cathode.
 - For unknown information, write null.
 
 Begin!
@@ -894,11 +894,11 @@ You must follow rules belows:
 - "ratio_of_activate_material" refers to the ratio of active mateiral substances constituting the active material. In the case of sulfur cathode, the ratio must be extracted in that order of sulfur:host material. (e.g. S/CeO2/MXene was mixed CeO2/MXene with S at a mass ratio of 3:7. -> "active_material": {{"material": ["S", "CeO2/MXene"], "ratio_of_active_material": [0.7, 0.3]}})
 - The "ratio_of_activate_material" of NCM or NMC active material must be extracted in that order of nickel:manganese:cobalt ratio (e.g. NCM721 -> [0.7:0.1:0.2], NMC721 -> [0.7:0.2:0.1]). NMC811 cathode means the "active material" is LiNi0.8Mn0.1Co0.1O2 and the "ratio_of_active_material" is [0.8,0.1,0.1].
 - The "ratio_of_active_material" of LFP (LiFePO4) is 1.
-- "ratio_of_cathode_weight" is a mass ratio of the active material, conductive catbon, and binder. And the ratio must be extracted in that order of active material:conductive additive:binder. For substances that do not exist, enter 0 in the ratio. If only active material is exist without conductive additive and binder, the "ratio_of_cathode_weight" is [1:0:0].
+- "ratio_of_cathode_weight" is the reported mass ratio in active material:conductive additive:binder order. Use null for an unknown ratio or ingredient amount. Zero is allowed only when the source explicitly reports absence. Keep this recipe separate from active-material stoichiometry.
 - If the "area loading of active material" value is not given as a specific value but is given as a range such as 0.5-2.0 mg/cm2, please return the average value (e.g. The sulfur loading of 1.3-1.5mg\cm2 -> "area loading of active material" : {{"value" : 1.4, "unit" : "mg\cm2"}}).
 - If the "area loading of active material" value is mentioned multiple times, extract each with a different cathode.
 - active material loading (* mg cm-2) and sulfur ratio (* wt%) is different.
-- You must not extract additional layers which coated on the cathode. (e.g. The solution coated on as prepared CNT@S cathode via doctor blade to form ZB/G hybrid layer coated cathode. -> don't extract about ZB/G materials.)
+- Report layers coated on the cathode in "coating", separately from the active-material composition and electrode recipe. Do not transfer separator coatings to the cathode.
 - For unknown information, write null.
 
 Begin!

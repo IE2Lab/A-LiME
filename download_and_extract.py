@@ -751,6 +751,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     # for every result that does not state its own. Each filled value is
     # marked with its "source".
     filled = finalize_extracted(final_output)
+    # Material metadata can occur far from a plotted measurement. Scan the
+    # full main text once and combine it with already grounded SI facts.
+    from libs.figure.electrodes import scan_electrodes, annotate_electrodes
+    final_output["electrode_context"] = scan_electrodes(pp.texts, text_llm)
+    annotate_electrodes(final_output, update_table=True)
     if filled:
         print("-> Filled from the paper / defaults: " + ", ".join(
             f"{field} x{count}" for field, count in filled.most_common()))

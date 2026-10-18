@@ -9,8 +9,9 @@ result it is: a review sentence such as "Lin et al. developed ... achieving
 """
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+from libs.figure.electrodes import ELECTRODE_RULES
 
-PROMPT_TEXT_STATEMENTS = """\
+PROMPT_TEXT_STATEMENTS = ELECTRODE_RULES + """\
 You are a scientific data extraction assistant reading a battery/electrolyte \
 research paper.
 

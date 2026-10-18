@@ -55,7 +55,7 @@ from libs.records.validate import validate_measurement
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 QUALIFIERS = ("initial", "maximum", "minimum", "after_cycling")
 _BOUND_RE = re.compile(r"^\s*([<>≤≥⩽⩾])")
 _CITATION_RE = re.compile(r"\[\s*\d+[a-z]?(?:\s*[,–-]\s*\d+[a-z]?)*\s*\]")

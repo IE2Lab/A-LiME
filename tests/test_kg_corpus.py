@@ -62,7 +62,8 @@ def test_shared_chemicals_and_materials_merge_into_one_node(tmp_path):
     root = _workspace(tmp_path)
     graph = load_corpus(root=root)
     materials = {str(m) for m in graph.subjects(RDF.type, ALIME.Material)}
-    assert materials == {str(RES["material/NCM811"]), str(RES["material/Li"])}
+    from libs.kg.ontology import material_iri
+    assert materials == {str(material_iri("NCM811", "LiNi0.8Mn0.1Co0.1O2")), str(RES["material/Li"])}
     chemicals = list(graph.subjects(RDF.type, ALIME.Chemical))
     assert len(chemicals) == 3          # DME, LiTFSI, LiPF6 — LiTFSI once despite two papers
     # ontology is included so class labels resolve
