@@ -55,6 +55,7 @@ from dotenv import load_dotenv  # noqa: E402
 from prefect import flow, get_run_logger, task  # noqa: E402
 from prefect.task_runners import ThreadPoolTaskRunner  # noqa: E402
 
+from crawling.manuscript import NoOpenAccessPDF  # noqa: E402
 from crawling.wiley_download import WileyDownloadError  # noqa: E402
 from download_and_extract import EntitlementError  # noqa: E402
 from libs.kg import build_corpus, resolve_store_dir  # noqa: E402
@@ -205,6 +206,8 @@ def _retry_unless_permanent(task, task_run, state) -> bool:
         return exc.response.status_code not in _PERMANENT_HTTP_STATUSES
     if isinstance(exc, EntitlementError):
         return False
+    if isinstance(exc, NoOpenAccessPDF):
+        return False
     if isinstance(exc, WileyDownloadError) and "access denied" in str(exc).lower():
         return False
     return True
@@ -294,8 +297,8 @@ def extract_paper_task(paper: dict, run_id: int | None,
                        supplementary_options: dict | None = None) -> dict:
     """Download and extract a single paper, recording the outcome.
 
-    Retries cover transient publisher/LLM API failures. Routing decisions that
-    cannot succeed (unsupported publisher, missing key) return without retrying.
+    Acquisition tries publisher TDM, then OpenAlex before reporting failure.
+    Retries cover transient download/LLM failures after fallback is exhausted.
     """
     logger = get_run_logger()
     api_keys = _api_keys()
@@ -345,7 +348,7 @@ def extract_paper_task(paper: dict, run_id: int | None,
         )
 
     store.record_attempt(
-        doi, outcome["status"], provider=provider, title=outcome["title"],
+        doi, outcome["status"], provider=outcome.get("provider") or provider, title=outcome["title"],
         output_path=outcome["output_path"], run_id=run_id,
         kg_path=outcome.get("kg_path"), kg_triples=outcome.get("kg_triples"),
     )

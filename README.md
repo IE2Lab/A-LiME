@@ -34,7 +34,30 @@
 | **Springer Nature** (Nature, BMC, etc.) | JATS XML (TDM API) | `<graphic>` tags in XML | `SPRINGER_API_KEY` |
 | **Wiley** (Wiley-VCH) | PDF (TDM API) | Extracted from PDF | `TDM_API_KEY` |
 
-The pipeline automatically detects the publisher from the DOI prefix and routes to the appropriate download and parsing logic.
+The pipeline detects the publisher from the DOI and tries its TDM API when a
+key is configured. Missing credentials, denied access, metadata-only Elsevier
+responses, and download failures fall back to OpenAlex: the DOI is looked up
+and available OA PDF copies are tried in turn. `OPENALEX_API_KEY` and
+`OPENALEX_EMAIL` can be set in the environment for the lookup. Known OA links
+from search results are reused first and refreshed through OpenAlex if they fail.
+This policy is shared by `download_and_extract.py`, `download_pdf.py`,
+`run_search_and_extract.py`, and `flows/alime_flow.py`.
+
+Successful fallback extraction writes to
+`openalex_LMB_image/<DOI with / replaced by _>/extracted_data.json`, with the
+PDF under `openalex_LMB_pdf/`. Both the JSON and run database record the actual
+`openalex` download provider. If neither route succeeds, the run reports failure;
+SI extraction can still proceed independently.
+
+For acquisition without extraction, run:
+
+```bash
+uv run python download_pdf.py --doi 10.1002/adma.202515906 --output-dir downloads
+```
+
+This saves manuscript PDF/XML under `downloads/<DOI with / replaced by _>/`
+and prints its path and provider. Elsevier/Springer TDM return XML;
+Wiley and the OpenAlex fallback return PDF.
 
 ## Pipeline Overview
 
@@ -260,15 +283,12 @@ solid/polymer electrolytes; `openalex_title_terms` additionally requires an
 electrolyte word in the title so the hits are electrolyte studies rather than
 electrode papers that mention the electrolyte.
 
-Whichever index found a paper, Wiley and Elsevier hits are downloaded through
-the publisher API pipelines (`TDM_API_KEY`, `ELSEVIER_API_KEY` in `.env`)
-rather than from the Open Access URL — those two sites refuse programmatic
-downloads (HTTP 403) even for OA papers. Wiley's TDM token and Elsevier's full-text entitlement are
-tied to your institution's IP range, so run from the campus network or VPN; a
-paper that fails for that reason is recorded without in-run retries and is
-picked up again on a later run. Every other publisher (Springer and Nature
-included) is fetched directly, trying each PDF location Unpaywall and OpenAlex
-list in turn.
+Whichever index found a paper, Elsevier, Wiley, and Springer first try their
+TDM pipeline when credentials are configured. Failure or missing credentials
+routes acquisition to known OA PDF copies and an OpenAlex DOI lookup. A paper
+without a PDF link in the search result is still looked up in OpenAlex. Failed
+acquisition is recorded only after fallback is exhausted; transient failures
+remain eligible for the scheduled flow's retry policy.
 
 Search hits are filtered before any API call or download (all configured in
 `config.py`): by OpenAlex work type (`work_types` — research articles,

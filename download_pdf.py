@@ -1,162 +1,78 @@
-## Wiley 
-from urllib import response
-from wiley_tdm import TDMClient
-from dotenv import load_dotenv
+"""Download manuscript PDF/XML via publisher TDM, then OpenAlex OA PDFs.
+
+Usage: uv run python download_pdf.py --doi 10.1002/adma.202515906
+Elsevier and Springer TDM supply XML; Wiley and OpenAlex supply PDF.
+"""
+
+import argparse
+import json
 import os
+from pathlib import Path
 
-## Springer Nature
-import springernature_api_client.metadata as metadata
-import springernature_api_client.openaccess as openaccess
-import springernature_api_client.meta as meta
-import springernature_api_client.tdm as tdm
+from dotenv import load_dotenv
 
-if __name__ == '__main__':
+from crawling.manuscript import acquire_manuscript, fetch_pdf
+from crawling.provider_detect import detect_provider
+
+
+def download_manuscript(doi, api_keys, *, provider=None, oa_url=None, output_dir="downloads"):
+    """Acquire one manuscript without loading or running extraction models."""
+    if provider is None:
+        try:
+            provider = detect_provider(doi)
+        except ValueError:
+            provider = "openalex"
+    directory = Path(output_dir) / doi.replace("/", "_")
+    directory.mkdir(parents=True, exist_ok=True)
+
+    def publisher_download(chosen, key):
+        if chosen == "wiley":
+            from crawling.wiley_download import wiley_pdf_download
+            return Path(wiley_pdf_download(key, doi, directory))
+        path = directory / (doi.replace("/", "_") + ".xml")
+        if chosen == "elsevier":
+            from crawling.elsevier_download import elsevier_text_download
+            text = elsevier_text_download(key, doi, output=str(path))
+            if not any(marker in text for marker in ("<ce:sections", "<xocs:rawtext", "<ce:para")):
+                path.unlink(missing_ok=True)
+                raise ValueError("Elsevier returned metadata without manuscript full text")
+        else:
+            from crawling.springer_download import springer_text_download
+            springer_text_download(key, doi, output=str(path))
+        return path
+
+    def openalex_download(urls):
+        path = directory / (doi.replace("/", "_") + ".pdf")
+        for index, url in enumerate(urls):
+            try:
+                fetch_pdf(url, path)
+                return path
+            except Exception:
+                if index == len(urls) - 1:
+                    raise
+
+    actual, path = acquire_manuscript(
+        doi, api_keys, provider=provider, publisher_download=publisher_download,
+        openalex_download=openalex_download, oa_urls=oa_url)
+    return {"doi": doi, "provider": actual, "format": path.suffix.lstrip("."),
+            "output_path": str(path)}
+
+
+def main(argv=None):
     load_dotenv()
-    # TDM_API_KEY = os.getenv('TDM_API_KEY')
-
-    # # Uses TDM_API_TOKEN from environment
-    # tdm = TDMClient(TDM_API_KEY)
-
-    # print("Wiley TDM Client initialized.")
-    # #tdm.download_pdfs(["10.1111/jtsb.12390", "10.1111/jlse.12141"])
-    # #tdm.download_pdfs(["10.1002/aenm.201702097", "10.1002/adfm.202001285"])
-    # tdm.download_pdfs(["10.1002/batt.202300080"])
-
-    springer_api = os.getenv('SPRINGER_API_KEY')
-    openaccess_client = openaccess.OpenAccessAPI(api_key=springer_api)
-    meta_client = meta.MetaAPI(api_key=springer_api)
-    metadata_client = metadata.MetadataAPI(api_key=springer_api)
-    tdm_client = tdm.TDMAPI(api_key=springer_api)
-    response = tdm_client.search(q="liquid electrolytes lithium metal battery", p=5, s=1, fetch_all=False, is_premium=False)
-    print(response)
-    file_path = tdm_client.save_xml(response, "output_tdm.xml")
-    # from springernature_api_client.openaccess import OpenAccessAPI
-
-    # client = OpenAccessAPI(api_key=springer_api)
-    # response = client.search(
-    #     q="liquid electrolytes lithium metal battery",
-    #     p=5,
-    #     s=1,
-    #     fetch_all=False,
-    #     is_premium=False
-    # )
-    # print(response)
-
-# springer_api=""
-# openaccess_client = openaccess.OpenAccessAPI(api_key=springer_api)
-# meta_client = meta.MetaAPI(api_key=springer_api)
-# metadata_client = metadata.MetadataAPI(api_key=springer_api)
-# tdm_client = tdm.TDMAPI(api_key=springer_api)
-# #response = tdm_client.search(q="liquid electrolytes lithium metal battery", p=20, s=1, fetch_all=False, is_premium=False)
-# response = openaccess_client.search(q="liquid electrolytes lithium metal battery", p=20, s=1, fetch_all=False, is_premium=False)
-# print(response)
-
-## Elsevier
-# """An example program that uses the elsapy module"""
-
-# from elsapy.elsclient import ElsClient
-# from elsapy.elsprofile import ElsAuthor, ElsAffil
-# from elsapy.elsdoc import FullDoc, AbsDoc
-# from elsapy.elssearch import ElsSearch
-# import json
-
-## Load configuration
-#con_file = open("config.json")
-#config = json.load(con_file)
-#con_file.close()
-
-## Initialize client
-#client = ElsClient(config['apikey'])
-#client.inst_token = config['insttoken']
-# client = ElsClient('')
-# client.inst_token = ''
-
-# ## Author example
-# # Initialize author with uri
-# my_auth = ElsAuthor(
-#         uri = 'https://api.elsevier.com/content/author/author_id/7004367821')
-# # Read author data, then write to disk
-# if my_auth.read(client):
-#     print ("my_auth.full_name: ", my_auth.full_name)
-#     my_auth.write()
-# else:
-#     print ("Read author failed.")
-
-## Affiliation example
-# Initialize affiliation with ID as string
-# my_aff = ElsAffil(affil_id = '')
-# if my_aff.read(client):
-#     print ("my_aff.name: ", my_aff.name)
-#     my_aff.write()
-# else:
-#     print ("Read affiliation failed.")
-
-# ## Scopus (Abtract) document example
-# # Initialize document with ID as integer
-# scp_doc = AbsDoc(scp_id = )
-# if scp_doc.read(client):
-#     print ("scp_doc.title: ", scp_doc.title)
-#     scp_doc.write()
-# else:
-#     print ("Read document failed.")
-
-# ## ScienceDirect (full-text) document example using PII
-# pii_doc = FullDoc(sd_pii = '')
-# if pii_doc.read(client):
-#     print ("pii_doc.title: ", pii_doc.title)
-#     pii_doc.write()
-# else:
-#     print ("Read document failed.")
-
-# ## ScienceDirect (full-text) document example using DOI
-# doi_doc = FullDoc(doi = '10.1016/S1525-1578(10)60571-5')
-# if doi_doc.read(client):
-#     print ("doi_doc.title: ", doi_doc.title)
-#     doi_doc.write()
-# else:
-#     print ("Read document failed.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--doi", required=True)
+    parser.add_argument("--provider", choices=["elsevier", "wiley", "springer", "openalex"])
+    parser.add_argument("--oa-url", action="append", help="Optional OA PDF candidate; repeat for multiple copies")
+    parser.add_argument("--output-dir", default="downloads")
+    args = parser.parse_args(argv)
+    result = download_manuscript(
+        args.doi, {"elsevier": os.getenv("ELSEVIER_API_KEY"),
+                   "wiley": os.getenv("TDM_API_KEY"), "springer": os.getenv("SPRINGER_API_KEY")},
+        provider=args.provider, oa_url=args.oa_url, output_dir=args.output_dir)
+    print(json.dumps(result, indent=2))
+    return result
 
 
-# ## Load list of documents from the API into affilation and author objects.
-# # Since a document list is retrieved for 25 entries at a time, this is
-# #  a potentially lenghty operation - hence the prompt.
-# print ("Load documents (Y/N)?")
-# s = input('--> ')
-
-# if (s == "y" or s == "Y"):
-
-#     ## Read all documents for example author, then write to disk
-#     if my_auth.read_docs(client):
-#         print ("my_auth.doc_list has " + str(len(my_auth.doc_list)) + " items.")
-#         my_auth.write_docs()
-#     else:
-#         print ("Read docs for author failed.")
-
-#     ## Read all documents for example affiliation, then write to disk
-#     if my_aff.read_docs(client):
-#         print ("my_aff.doc_list has " + str(len(my_aff.doc_list)) + " items.")
-#         my_aff.write_docs()
-#     else:
-#         print ("Read docs for affiliation failed.")
-
-# ## Initialize author search object and execute search
-# auth_srch = ElsSearch('authlast(keuskamp)','author')
-# auth_srch.execute(client)
-# print ("auth_srch has", len(auth_srch.results), "results.")
-
-# ## Initialize affiliation search object and execute search
-# aff_srch = ElsSearch('affil(amsterdam)','affiliation')
-# aff_srch.execute(client)
-# print ("aff_srch has", len(aff_srch.results), "results.")
-
-# ## Initialize doc search object using Scopus and execute search, retrieving
-# #   all results
-# doc_srch = ElsSearch("AFFIL(dartmouth) AND AUTHOR-NAME(lewis) AND PUBYEAR > 2011",'scopus')
-# doc_srch.execute(client, get_all = True)
-# print ("doc_srch has", len(doc_srch.results), "results.")
-
-# ## Initialize doc search object using ScienceDirect and execute search,
-# #   retrieving all results
-# doc_srch = ElsSearch("star trek vs star wars",'sciencedirect')
-# doc_srch.execute(client, get_all = False)
-# print ("doc_srch has", len(doc_srch.results), "results.")
+if __name__ == "__main__":
+    main()

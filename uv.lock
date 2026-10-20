@@ -35,6 +35,7 @@ dependencies = [
     { name = "pytesseract" },
     { name = "python-dotenv" },
     { name = "rdflib" },
+    { name = "rdkit" },
     { name = "regex" },
     { name = "requests" },
     { name = "scikit-learn" },
@@ -50,7 +51,6 @@ dependencies = [
 kg = [
     { name = "oxrdflib" },
     { name = "pyshacl" },
-    { name = "rdkit" },
 ]
 
 [package.metadata]
@@ -80,7 +80,7 @@ requires-dist = [
     { name = "pytesseract", specifier = ">=0.3.10,<0.4" },
     { name = "python-dotenv", specifier = "==1.0.1" },
     { name = "rdflib", specifier = ">=7.0,<8" },
-    { name = "rdkit", marker = "extra == 'kg'" },
+    { name = "rdkit" },
     { name = "regex", specifier = "==2024.7.24" },
     { name = "requests" },
     { name = "scikit-learn", specifier = ">=1.3,<2.0" },

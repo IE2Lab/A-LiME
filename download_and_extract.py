@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 # Import existing crawler and miner modules from A-LiME
 from crawling.elsevier_download import elsevier_text_download, elsevier_image_download, get_figure_info
 from crawling.provider_detect import detect_provider
+from crawling.manuscript import acquire_manuscript, fetch_pdf as _fetch_pdf
 from crawling.springer_download import (
     springer_text_download, get_springer_figure_info, springer_image_download,
 )
@@ -80,8 +81,8 @@ class EntitlementError(RuntimeError):
 
     Elsevier serves metadata + abstract to any key and the body only to
     entitled requests (an institutional IP range, or an article Elsevier
-    itself flags as open access). Nothing in the pipeline can fix that, so it
-    is reported as its own error and the flow does not retry it.
+    itself flags as open access). The acquisition router falls back to
+    OpenAlex when this happens.
     """
 
 
@@ -280,32 +281,6 @@ def _prepare_pdf_for_extraction(pdf_path, paper_image_dir):
     print("-> Successfully prepared captions.json and figure images.")
 
 
-def _fetch_pdf(url, pdf_path):
-    """Stream ``url`` to ``pdf_path``; raise if it is not a PDF."""
-    response = requests.get(
-        url,
-        headers={"User-Agent": "A-LiME Research Bot"},
-        timeout=60,
-        stream=True,
-        allow_redirects=True,
-    )
-    response.raise_for_status()
-
-    chunks = response.iter_content(chunk_size=8192)
-    first_chunk = next((chunk for chunk in chunks if chunk), b"")
-    content_type = response.headers.get("Content-Type", "").lower()
-    if "pdf" not in content_type and b"%PDF" not in first_chunk[:1024]:
-        raise ValueError(
-            f"OA URL did not return a PDF (Content-Type: {content_type or 'unknown'})"
-        )
-
-    with open(pdf_path, "wb") as f:
-        f.write(first_chunk)
-        for chunk in chunks:
-            if chunk:
-                f.write(chunk)
-
-
 def _download_openalex(doi, oa_url, pdf_dir, image_dir):
     """
     Download an OA PDF and prepare it for the extraction pipeline.
@@ -490,7 +465,7 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         or ``'openalex'``).
         If None, auto-detected from the DOI.
     oa_url : str or None
-        Direct Open Access PDF URL. Required when ``provider='openalex'``.
+        Optional OA PDF candidate; OpenAlex is queried by DOI when needed.
     use_vlm_filter : bool
         If True (default), use a Vision-Language Model to pre-screen
         extracted figures and reject non-plot images (icons, logos, photos)
@@ -528,67 +503,44 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
     -------
     dict
         ``{"doi", "provider", "status", "title", "output_path", "kg_path",
-        "kg_triples"}``. ``status`` is one of ``extracted``, ``no_api_key``,
-        ``unsupported_provider``, ``download_failed``, or
-        ``no_target_figures``. Callers that only want the side effects (the
-        written JSON) can ignore it.
+        "kg_triples"}``. The provider identifies the successful download route.
+        Acquisition failures raise after OpenAlex fallback is exhausted.
+        Extraction returns statuses such as ``extracted`` or ``no_target_figures``;
+        an invalid explicit provider returns ``unsupported_provider``.
     """
-    # 0. Detect provider
+    # Publisher TDM first; missing keys and failed downloads use OpenAlex.
     if provider is None:
-        provider = detect_provider(doi)
+        try:
+            provider = detect_provider(doi)
+        except ValueError:
+            provider = "openalex"
     print(f"Detected provider: {provider}")
+    if provider not in {"elsevier", "springer", "wiley", "openalex"}:
+        print(f"Error: Unsupported provider '{provider}'.")
+        return {"doi": doi, "provider": provider, "status": "unsupported_provider",
+                "title": None, "output_path": None, "kg_path": None, "kg_triples": None}
 
-    def _result(status, title=None, output_path=None):
-        return {"doi": doi, "provider": provider, "status": status,
-                "title": title, "output_path": output_path,
-                "kg_path": None, "kg_triples": None}
-
-    api_key = api_keys.get(provider)
-    if provider != "openalex" and not api_key:
-        print(f"Error: No API key configured for provider '{provider}'. "
-              f"Please set the appropriate key in your .env file.")
-        return _result("no_api_key")
-
-    # 1–2. Download content + figures (provider-specific)
-    content_dir = Path(
-        './openalex_LMB_pdf' if provider == 'openalex'
-        else f'./{provider}_LMB_xml'
-    )
-    image_dir = Path(f'./{provider}_LMB_image')
-    content_dir.mkdir(exist_ok=True, parents=True)
-    image_dir.mkdir(exist_ok=True, parents=True)
+    def publisher_download(chosen, api_key):
+        content_dir = Path(f"{chosen}_LMB_xml")
+        image_dir = Path(f"{chosen}_LMB_image")
+        content_dir.mkdir(exist_ok=True, parents=True)
+        image_dir.mkdir(exist_ok=True, parents=True)
+        downloader = {"elsevier": _download_elsevier, "springer": _download_springer,
+                      "wiley": _download_wiley}[chosen]
+        return downloader(doi, api_key, content_dir, image_dir)
 
     try:
-        if provider == 'elsevier':
-            content_path, paper_image_dir = _download_elsevier(
-                doi, api_key, content_dir, image_dir
-            )
-        elif provider == 'springer':
-            content_path, paper_image_dir = _download_springer(
-                doi, api_key, content_dir, image_dir
-            )
-        elif provider == 'wiley':
-            content_path, paper_image_dir = _download_wiley(
-                doi, api_key, content_dir, image_dir
-            )
-        elif provider == 'openalex':
-            content_path, paper_image_dir = _download_openalex(
-                doi, oa_url, content_dir, image_dir
-            )
-        else:
-            print(f"Error: Unsupported provider '{provider}'.")
-            return _result("unsupported_provider")
+        provider, (content_path, paper_image_dir) = acquire_manuscript(
+            doi, api_keys, provider=provider, publisher_download=publisher_download,
+            openalex_download=lambda urls: _download_openalex(
+                doi, urls, Path("openalex_LMB_pdf"), Path("openalex_LMB_image")),
+            oa_urls=oa_url,
+        )
     except Exception as e:
         print(f"Error during download: {e}")
-        report_issue(
-            "download_failed",
-            f"Download failed for {doi} ({provider}): {e}",
-            details={"provider": provider, "error": str(e)},
-        )
-        if provider == "openalex":
-            # Let the orchestrator record a failed direct download accurately.
-            raise
-        return _result("download_failed")
+        report_issue("download_failed", f"Download failed for {doi} ({provider}): {e}",
+                     details={"provider": provider, "error": str(e)})
+        raise
 
     supplementary_context = before_extraction(doi, provider, content_path, paper_image_dir) if before_extraction else None
     return _run_extraction_pipeline(
@@ -1228,7 +1180,7 @@ def parse_args():
     )
     parser.add_argument(
         "--oa-url", default=None,
-        help="Direct Open Access PDF URL. Required when --provider openalex is used.",
+        help="Optional direct Open Access PDF URL; otherwise OpenAlex is queried by DOI.",
     )
 
     from libs.supplementary.__main__ import add_arguments
@@ -1330,8 +1282,6 @@ def parse_args():
     else:
         if not args.doi:
             parser.error("A DOI (positional or --doi) or --pdf PATH is required.")
-        if args.provider == "openalex" and not args.oa_url:
-            parser.error("--oa-url is required when --provider openalex is used.")
 
     return args
 

@@ -1,0 +1,773 @@
+{
+    "Solvents": {
+        "DME": {
+            "SMILES": "COCCOC",
+            "Density (g/ML)": 0.86285
+        },
+        "EC": {
+            "SMILES": "C1COC(=O)O1",
+            "Density (g/ML)": 1.32
+        },
+        "PC": {
+            "SMILES": "CC1COC(=O)O1",
+            "Density (g/ML)": 1.205
+        },
+        "DEC": {
+            "SMILES": "CCOC(=O)OCC",
+            "Density (g/ML)": 0.975
+        },
+        "DMC": {
+            "SMILES": "COC(=O)OC",
+            "Density (g/ML)": 1.069
+        },
+        "FEC": {
+            "SMILES": "C1C(OC(=O)O1)F",
+            "Density (g/ML)": 1.485
+        },
+        "FDMB": {
+            "SMILES": "COCC(F)(F)C(F)(F)COC",
+            "Density (g/ML)": 1.21
+        },
+        "BTFE": {
+            "SMILES": "C(C(F)(F)F)OCC(F)(F)F",
+            "IUPAC": "1,1,1-trifluoro-2-(2,2,2-trifluoroethoxy)ethane",
+            "Density (g/ML)": 1.404,
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "FEMC": {
+            "SMILES": "COC(=O)OCCF",
+            "Density (g/ML)": 1.3
+        },
+        "D2": {
+            "SMILES": "C(C(F)(F)F)OC(C(F)F)(F)F",
+            "Density (g/ML)": 1.487
+        },
+        "TTE": {
+            "SMILES": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+            "Density (g/ML)": 1.54,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/sds/aldrich/933961?userType=anonymous",
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "DOL": {
+            "SMILES": "C1COCO1",
+            "Density (g/ML)": 1.06
+        },
+        "DEE1O": {
+            "SMILES": "CCOCC",
+            "Density (g/ML)": 0.7134
+        },
+        "FM": {
+            "SMILES": "FC",
+            "Density (g/ML)": 0.557
+        },
+        "DMB": {
+            "SMILES": "COC(C)C(C)OC",
+            "Density (g/ML)": 0.856
+        },
+        "TMS": {
+            "SMILES": "O=S1(=O)CCCC1",
+            "Density (g/ML)": 1.26
+        },
+        "TFEO": {
+            "SMILES": "FC(COC(OCC(F)(F)F)OCC(F)(F)F)(F)F",
+            "IUPAC": "2-[bis(2,2,2-trifluoroethoxy)methoxy]-1,1,1-trifluoroethane",
+            "Density (g/ML)": 1.457,
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "TFEC": {
+            "SMILES": "C(C(F)(F)F)OC(=O)OCC(F)(F)F",
+            "Density (g/ML)": 1.51
+        },
+        "TEP": {
+            "SMILES": "CCOP(=O)(OCC)OCC",
+            "Density (g/ML)": 1.072
+        },
+        "EMC": {
+            "SMILES": "CCOC(=O)OC",
+            "Density (g/ML)": 1.006
+        },
+        "VC": {
+            "SMILES": "C1=COC(=O)O1",
+            "Density (g/ML)": 1.35
+        },
+        "GBL": {
+            "SMILES": "O=C1OCCC1",
+            "Density (g/ML)": 1.1296
+        },
+        "HFME": {
+            "SMILES": "COC(C(F)(F)F)C(F)(F)F",
+            "Density (g/ML)": 1.38
+        },
+        "DMSO": {
+            "SMILES": "CS(=O)C",
+            "Density (g/ML)": 1.1
+        },
+        "SL": {
+            "SMILES": "O=S1(=O)CCCC1",
+            "Density (g/ML)": 1.261
+        },
+        "ACN": {
+            "SMILES": "CC#N",
+            "Density (g/ML)": 0.786
+        },
+        "THF": {
+            "SMILES": "C1CCOC1",
+            "IUPAC": "oxolane",
+            "Density (g/ML)": 0.888
+        },
+        "MTHF": {
+            "SMILES": "O1C(C)CCC1",
+            "Density (g/ML)": 0.854
+        },
+        "EA": {
+            "SMILES": "O=C(OCC)C",
+            "Density (g/ML)": 0.902
+        },
+        "DCM": {
+            "SMILES": "C(Cl)Cl",
+            "Density (g/ML)": 1.33,
+            "fgrp": ["Cl", "diluent"],
+            "alt_acronym": ["DCME"]
+        },
+        "ETFEC": {
+            "SMILES": "O=C(OCC)OCC(F)(F)F",
+            "Density (g/ML)": 1.253
+        },
+        "FDMA": {
+            "SMILES": "CN(C)C(=O)C(F)(F)F",
+            "Density (g/ML)": 1.26
+        },
+        "TG": {
+            "SMILES": "COCCOCCOCCOC",
+            "Density (g/ML)": 1.009
+        },
+        "TEGDME": {
+            "SMILES": "COCCOCCOCCOCCOC",
+            "Density (g/ML)": NaN
+        },
+        "DEG-FTriEG": {
+            "SMILES": "COCCOCCOCC(F)(F)OC(F)(F)OC(F)(F)COCCOCCOC",
+            "Density (g/ML)": 1.21
+        },
+        "MTFP": {
+            "SMILES": "COC(=O)CC(F)(F)F",
+            "Density (g/ML)": 1.241
+        },
+        "FB": {
+            "SMILES": "Fc1ccccc1",
+            "Density (g/ML)": 1.024,
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "TMSB": {
+            "SMILES": "B(O[Si](C)(C)C)(O[Si](C)(C)C)O[Si](C)(C)",
+            "Density (g/ML)": 0.831
+        },
+        "CE-12-4": {
+            "SMILES": "O1CCOCCOCCOCC1",
+            "Density (g/ML)": 1.09
+        },
+        "CE-18-6": {
+            "SMILES": "O1CCOCCOCCOCCOCCOCC1",
+            "Density (g/ML)": 1.24
+        },
+        "EGD": {
+            "SMILES": "CC(=O)OCCOC(C)=O",
+            "Density (g/ML)": 1.104
+        },
+        "TTFEB": {
+            "SMILES": "B(OCC(F)(F)F)(OCC(F)(F)F)OCC(F)(F)F",
+            "Density (g/ML)": 1.43
+        },
+        "ES": {
+            "SMILES": "C1COS(=O)O1",
+            "IUPAC": "1,3,2-dioxathiolane 2-oxide",
+            "Density (g/ML)": 1.01,
+            "fgrp": ["Sulfite"]
+        },
+        "DMeTHF": {
+            "SMILES": "CC1CCC(C)O1",
+            "Density (g/ML)": 0.833
+        },
+        "FDMH": {
+            "SMILES": "COCC(F)(F)C(F)(F)C(F)(F)C(F)(F)COC",
+            "Density (g/ML)": 1.3
+        },
+        "FSA": {
+            "SMILES": "CN(C)S(=O)(=O)F",
+            "Density (g/ML)": 1.48
+        },
+        "BTFEC": {
+            "SMILES": "C(C(F)(F)F)OC(=O)OCC(F)(F)F",
+            "IUPAC": "bis(2,2,2-trifluoroethyl) carbonate",
+            "Density (g/ML)": 1.51
+        },
+        "TFEB": {
+            "SMILES": "FCCOB(OCCF)OCCF",
+            "Density (g/ML)": 1.43
+        },
+        "DOX-14": {
+            "SMILES": "O1CCOCC1",
+            "IUPAC": "1,4-dioxane",
+            "Density (g/ML)": 1.06
+        },
+        "DEE2O": {
+            "SMILES": "CCOCCOCC",
+            "Density (g/ML)": 0.842
+        },
+        "F3DEE": {
+            "SMILES": "FC(F)(F)COCCOCC",
+            "Density (g/ML)": 1.07
+        },
+        "F4DEE": {
+            "SMILES": "FC(F)COCCOCC(F)(F)",
+            "Density (g/ML)": 1.24
+        },
+        "F5DEE": {
+            "SMILES": "FC(F)COCCOCC(F)(F)(F)",
+            "Density (g/ML)": 1.29
+        },
+        "F6DEE": {
+            "SMILES": "FC(F)(F)COCCOCC(F)(F)(F)",
+            "Density (g/ML)": 1.4
+        },
+        "MTBE": {
+            "SMILES": "O(C(C)(C)C)C",
+            "IUPAC": "2-methoxy-2-methylpropane",
+            "Density (g/ML)": 0.7404,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB2853178.htm",
+            "fgrp": ["Ether"]
+        },
+        "MBE": {
+            "SMILES": "CCCCOC",
+            "IUPAC": "1-methoxybutane",
+            "Density (g/ML)": NaN
+        },
+        "DBE": {
+            "SMILES": "CCCCOCCCC",
+            "IUPAC": "1-butoxybutane",
+            "Density (g/ML)": 0.831
+        },
+        "EBE": {
+            "SMILES": "CCCCOCC",
+            "IUPAC": "1-ethoxybutane",
+            "Density (g/ML)": NaN
+        },
+        "DiPE": {
+            "SMILES": "CC(C)OC(C)C",
+            "IUPAC": "2-propan-2-yloxypropane",
+            "Density (g/ML)": NaN
+        },
+        "DPE": {
+            "SMILES": "CCCOCCC",
+            "IUPAC": "1-propoxypropane",
+            "Density (g/ML)": NaN
+        },
+        "MP": {
+            "SMILES": "CCC(=O)OC",
+            "IUPAC": "methyl propanoate",
+            "Density (g/ML)": NaN
+        },
+        "DFEC": {
+            "SMILES": "C1(C(OC(=O)O1)F)F",
+            "IUPAC": "4,5-difluoro-1,3-dioxolan-2-one",
+            "Density (g/ML)": NaN
+        },
+        "CFH": {
+            "SMILES": "C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F",
+            "IUPAC": "1,1,1,2,2,3,3,4,4,5,5,6,6-tridecafluorohexane",
+            "Density (g/ML)": 1.6843,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB5303407.htm",
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "TMP": {
+            "SMILES": "COP(=O)(OC)OC",
+            "IUPAC": "trimethyl phosphate",
+            "Density (g/ML)": 1.197,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/132195?msockid=270177f907216061287e643d0654613c",
+            "fgrp": []
+        },
+        "FB-12": {
+            "SMILES": "c1ccc(c(c1)F)F",
+            "IUPAC": "1,2-difluorobenzene",
+            "Density (g/ML)": 1.158,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB8286000_EN.htm",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-13": {
+            "SMILES": "c1cc(cc(c1)F)F",
+            "IUPAC": "1,3-difluorobenzene",
+            "Density (g/ML)": 1.163,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB9853566_EN.htm",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-14": {
+            "SMILES": "c1cc(ccc1F)F",
+            "IUPAC": "1,4-difluorobenzene",
+            "Density (g/ML)": 1.11,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB4853763_EN.htm",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-123": {
+            "SMILES": "Fc1cccc(F)c1F",
+            "IUPAC": "1,2,3-trifluorobenzene",
+            "Density (g/ML)": 1.28,
+            "ref_density": "https://www.anstarmaterial.com/123-trifluorobenzene-cas-no-1489-53-8/",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-135": {
+            "SMILES": "Fc1cc(F)cc(F)c1",
+            "IUPAC": "1,3,5-trifluorobenzene",
+            "Density (g/ML)": 1.277,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/196851?msockid=270177f907216061287e643d0654613c",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-124": {
+            "SMILES": "Fc1ccc(F)c(F)c1",
+            "IUPAC": "1,2,4-trifluorobenzene",
+            "Density (g/ML)": 1.264,
+            "ref_density": "https://www.fishersci.com/shop/products/1-2-4-trifluorobenzene-98-thermo-scientific/AAA1142406",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-1245": {
+            "SMILES": "Fc1cc(F)c(F)cc1F",
+            "IUPAC": "1,2,4,5-tetrafluorobenzene",
+            "Density (g/ML)": 1.344,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/t11657?msockid=270177f907216061287e643d0654613c",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "FB-12345": {
+            "SMILES": "c1c(c(c(c(c1F)F)F)F)F",
+            "IUPAC": "1,2,3,4,5-pentafluorobenzene",
+            "Density (g/ML)": 1.514,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB1366226_EN.htm",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "TMOS": {
+            "SMILES": "CO[Si](C)(C)C",
+            "IUPAC": "methoxy(trimethyl)silane",
+            "Density (g/ML)": 0.756,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/253006?msockid=270177f907216061287e643d0654613c"
+        },
+        "2MTHF": {
+            "SMILES": "CC1CCCO1",
+            "IUPAC": "2-methyloxolane",
+            "Density (g/ML)": 0.855,
+            "ref_density": "https://www.chempoint.com/products/penn-a-kem/penn-furan-and-furfural-based-solvents/viridisol-m/viridisol-m?infinity=ict2~net~gaw~cmp~328015182~ag~1335906647972421~ar~~kw~2-methyltetrahydrofuran~mt~e~acr~4075002673&customer_id=407-500-2673&_bt=&_bk=2-methyltetrahydrofuran&_bm=e&_bn=o&_bg=1335906647972421&msclkid=15f0cbbf16141a0fbb94a38fb85ad944&utm_source=bing&utm_medium=cpc&utm_campaign=Search%20%7C%20Poly%2FCIA%20%7C%20MeTHF%20-%20Pi&utm_term=2-methyltetrahydrofuran&utm_content=MeTHF"
+        },
+        "MNE": {
+            "SMILES": "COC(C(C(C(F)(F)F)(F)F)(F)F)(F)F",
+            "IUPAC": "1,1,1,2,2,3,3,4,4-nonafluoro-4-methoxybutane",
+            "Density (g/ML)": 1.52,
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/apolloscientificltd/apo455837211?context=bbe&msockid=270177f907216061287e643d0654613c",
+            "fgrp": ["Ether", "F", "diluent"],
+            "alt_acronym": ["MPE"]
+        },
+        "DMM": {
+            "SMILES": "COCOC",
+            "IUPAC": "dimethoxymethane",
+            "Density (g/ML)": 0.86,
+            "ref_density": "https://www.osha.gov/chemicaldata/104",
+            "fgrp": ["Ether"]
+        },
+        "DEM": {
+            "SMILES": "CCOCOCC",
+            "IUPAC": "ethoxymethoxyethane",
+            "Density (g/ML)": 0.831,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB4128049.htm",
+            "fgrp": ["Ether"]
+        },
+        "DMP": {
+            "SMILES": "CC(COC)OC",
+            "IUPAC": "1,2-dimethoxypropane",
+            "Density (g/ML)": 0.855,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB3486225.htm",
+            "fgrp": ["Ether"]
+        },
+        "THP": {
+            "SMILES": "C1CCOCC1",
+            "IUPAC": "oxane",
+            "Density (g/ML)": 0.881,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB1709492.htm#:~:text=Tetrahydropyran%20%28CAS%20142-68-7%29%20information%2C%20including%20chemical%20properties%2C%20structure%2C,prices%2C%20suppliers%2C%20SDS%20and%20more%2C%20available%20at%20Chemicalbook.",
+            "fgrp": ["Ether"]
+        },
+        "DOX-13": {
+            "SMILES": "C1COCOC1",
+            "IUPAC": "1,3-dioxane",
+            "Density (g/ML)": 1.032,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB9379059_EN.htm"
+        },
+        "M-2-DOL": {
+            "SMILES": "CC1OCCO1",
+            "IUPAC": "2-methyl-1,3-dioxolane",
+            "Density (g/ML)": 0.982,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB7254570_EN.htm"
+        },
+        "DM-24-DOL": {
+            "SMILES": "CC1COC(O1)C",
+            "IUPAC": "2,4-dimethyl-1,3-dioxolane",
+            "Density (g/ML)": 0.93,
+            "ref_density": "https://www.tcichemicals.com/US/en/p/D5748",
+            "fgrp": ["Ether"]
+        },
+        "TM-224-DOL": {
+            "SMILES": "CC1COC(O1)(C)C",
+            "IUPAC": "2,2,4-trimethyl-1,3-dioxolane",
+            "Density (g/ML)": 0.897,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB4349505_EN.htm",
+            "fgrp": ["Ether"]
+        },
+        "EGEME": {
+            "SMILES": "CCOCCOC",
+            "IUPAC": "1-ethoxy-2-methoxyethane",
+            "Density (g/ML)": 0.850,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB1679308_EN.htm",
+            "fgrp": ["Ether"]
+        },
+        "BDA": {
+            "SMILES": "CCCC(OCC)OCC",
+            "IUPAC": "1,1-diethoxybutane",
+            "Density (g/ML)": 0.829,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB8388533_EN.htm",
+            "fgrp": ["Ether"]
+        },
+        "MFSI": {
+            "SMILES": "CN(S(=O)(=O)F)S(=O)(=O)F",
+            "IUPAC": "N-fluorosulfonyl-N-methylsulfamoyl fluoride",
+            "Density (g/ML)": 1.71,
+            "ref_density": "https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1002%2Fanie.202216169&file=anie202216169-sup-0001-misc_information.pdf",
+            "fgrp": []
+        },
+        "TFF": {
+            "SMILES": "C1C(C(CO1)(F)F)(F)F",
+            "IUPAC": "3,3,4,4-tetrafluorooxolane",
+            "Density (g/ML)": 1.37,
+            "ref_density": "https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1002%2Fanie.202216169&file=anie202216169-sup-0001-misc_information.pdf",
+            "fgrp": ["Ether", "F"]
+        },
+        "Anisole": {
+            "SMILES": "COc1ccccc1",
+            "IUPAC": "anisole",
+            "Density (g/ML)": NaN
+        },
+        "TEB": {
+            "SMILES": "B(OCC)(OCC)OCC",
+            "IUPAC": "triethyl borate",
+            "Density (g/ML)": NaN
+        },
+        "BDE": {
+            "SMILES": "C(C(F)F)OCC(F)F",
+            "IUPAC": "2-(2,2-difluoroethoxy)-1,1-difluoroethane",
+            "Density (g/ML)": NaN,
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "TEOS": {
+            "SMILES": "CCO[Si](OCC)(OCC)OCC",
+            "IUPAC": "tetraethyl silicate",
+            "Density (g/ML)": 0.933,
+            "ref_density": "https://www.rsc.org/suppdata/d2/ee/d2ee01756c/d2ee01756c1.pdf"
+        },
+        "MTES": {
+            "SMILES": "CCO[Si](C)(OCC)OCC",
+            "IUPAC": "triethoxy(methyl)silane",
+            "Density (g/ML)": 0.895,
+            "ref_density": "https://www.rsc.org/suppdata/d2/ee/d2ee01756c/d2ee01756c1.pdf"
+        },
+        "DMES": {
+            "SMILES": "CCO[Si](C)(C)OCC",
+            "IUPAC": "diethoxy(dimethyl)silane",
+            "Density (g/ML)": 0.865,
+            "ref_density": "https://www.rsc.org/suppdata/d2/ee/d2ee01756c/d2ee01756c1.pdf"
+        },
+        "DMMS": {
+            "SMILES": "CO[Si](C)(C)OC",
+            "IUPAC": "dimethoxy(dimethyl)silane",
+            "Density (g/ML)": 0.865,
+            "ref_density": "https://www.rsc.org/suppdata/d2/ee/d2ee01756c/d2ee01756c1.pdf"
+        },
+        "TFMB": {
+            "SMILES": "c1ccc(cc1)OC(F)(F)F",
+            "IUPAC": "trifluoromethoxybenzene",
+            "Density (g/ML)": 1.226,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB5207299_EN.htm",
+            "fgrp": ["Ether", "F", "Aromatic", "diluent"]
+        },
+        "BZTF": {
+            "SMILES": "c1ccc(cc1)C(F)(F)F",
+            "IUPAC": "trifluoromethylbenzene",
+            "Density (g/ML)": 1.19,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB1292738_EN.htm",
+            "fgrp": ["Aromatic", "F", "diluent"]
+        },
+        "HM": {
+            "SMILES": "COC(C(C(F)(F)F)(F)F)(F)F",
+            "IUPAC": "1,1,1,2,2,3,3-heptafluoro-3-methoxypropane",
+            "Density (g/ML)": 1.409,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB1464670_EN.htm",
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "BTFM": {
+            "SMILES": "C(C(F)(F)F)OCOCC(F)(F)F",
+            "IUPAC": "1,1,1-trifluoro-2-(2,2,2-trifluoroethoxymethoxy)ethane",
+            "Density (g/ML)": 1.568,
+            "ref_density": "https://ars.els-cdn.com/content/image/1-s2.0-S2451929422006489-mmc1.pdf",
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "NFS": {
+            "SMILES": "C(F)(F)(F)C(F)(F)C(F)(F)C(F)(F)S(=O)(=O)N(C)C",
+            "IUPAC": "1,1,2,2,3,3,4,4,4-nonafluoro-N,N-dimethylbutane-1-sulfonamide",
+            "Density (g/ML)": NaN
+        },
+        "MDFA": {
+            "SMILES": "COC(=O)C(F)(F)S(=O)(=O)F",
+            "IUPAC": "methyl 2,2-difluoro-2-fluorosulfonylacetate",
+            "Density (g/ML)": NaN,
+            "fgrp": ["Sulfonyl fluoride", "Ether", "F", "diluent"]
+        },
+        "TFE": {
+            "SMILES": "C(C(F)(F)F)F",
+            "IUPAC": "1,1,1,2-tetrafluoroethane",
+            "Density (g/ML)": 1.21,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB8323060.htm",
+            "fgrp": ["F", "diluent"]
+        },
+        "PFE": {
+            "SMILES": "C(C(F)(F)F)(F)F",
+            "IUPAC": "1,1,1,2,2-pentafluoroethane",
+            "Density (g/ML)": 1.24,
+            "ref_density": "https://www.bocsci.com/pentafluoroethane-cas-354-33-6-item-66913.html?utm_term=protac&utm_campaign=Dynamic-Products&utm_source=bing&utm_medium=ppc&hsa_acc=8252592073&hsa_cam=1406405954&hsa_grp=1326012675392396&hsa_ad=&hsa_src=o&hsa_tgt=dat-2334675503052596:loc-190&hsa_kw=protac&hsa_mt=b&hsa_net=adwords&hsa_ver=3&msclkid=9e8e9051aac71ba52f32f86539be9544&utm_content=protac",
+            "fgrp": ["F", "diluent"]
+        },
+        "HFP": {
+            "SMILES": "C(C(F)(F)F)(C(F)(F)F)F",
+            "IUPAC": "1,1,1,2,3,3,3-heptafluoropropane",
+            "Density (g/ML)": 1.409,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_EN_CB4692270.htm",
+            "fgrp": ["F", "diluent"]
+        },
+        "Me2O": {
+            "SMILES": "COC",
+            "IUPAC": "methoxymethane",
+            "Density (g/ML)": 1.617,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB8765901_EN.htm",
+            "fgrp": ["Ether"]
+        },
+        "Cl2DEE": {
+            "SMILES": "C(CCl)OCCCl",
+            "IUPAC": "1-chloro-2-(2-chloroethoxy)ethane",
+            "Density (g/ML)": 1.22,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB6374619_EN.htm",
+            "fgrp": ["Ether", "Cl", "diluent"]
+        },
+        "TFMP": {
+            "SMILES": "COCC(C(F)F)(F)F",
+            "IUPAC": "1,1,2,2-tetrafluoro-3-methoxypropane",
+            "Density (g/ML)": NaN,
+            "fgrp": ["Ether", "F", "diluent"]
+        },
+        "BFME": {
+            "SMILES": "C(CF)OCOCCF",
+            "IUPAC": "1-fluoro-2-(2-fluoroethoxymethoxy)ethane",
+            "Density (g/ML)": 1.15,
+            "ref_density": "https://www.pnas.org/action/downloadSupplement?doi=10.1073%2Fpnas.2418623122&file=pnas.2418623122.sapp.pdf",
+            "fgrp": ["Ether", "F"],
+            "alt_acronym": ["F2DEM"]
+        },
+        "BTP": {
+            "SMILES": "C[Si](C)(C)OCCCO[Si](C)(C)C",
+            "IUPAC": "trimethyl(3-trimethylsilyloxypropoxy)silane",
+            "Density (g/ML)": 0.843,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB91249339_EN.htm",
+            "fgrp": ["Silyl ether"]
+        },
+        "BTE": {
+            "SMILES": "C[Si](C)(C)OCCO[Si](C)(C)C",
+            "IUPAC": "trimethyl(2-trimethylsilyloxyethoxy)silane",
+            "Density (g/ML)": 0.842,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB7452130_EN.htm",
+            "fgrp": ["Silyl ether"]
+        },
+        "CFD": {
+            "SMILES": "[2H]C(Cl)(Cl)Cl",
+            "IUPAC": "trichloro(deuterio)methane",
+            "Density (g/ML)": 1.5,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB2103569_EN.htm",
+            "fgrp": ["Cl", "diluent"]
+        },
+        "DCE": {
+            "SMILES": "C(CCl)Cl",
+            "IUPAC": "1,2-dichloroethane",
+            "Density (g/ML)": 1.256,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB7295478_EN.htm",
+            "fgrp": ["Cl", "diluent"]
+        },
+        "DCPE": {
+            "SMILES": "C(CCl)CCl",
+            "IUPAC": "1,3-dichloropropane",
+            "Density (g/ML)": 1.19,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB2666149_EN.htm",
+            "fgrp": ["Cl", "diluent"]
+        },
+        "TCEE": {
+            "SMILES": "C(C(Cl)Cl)(Cl)Cl",
+            "IUPAC": "1,1,2,2-tetrachloroethane",
+            "Density (g/ML)": 1.586,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB9384693_EN.htm",
+            "fgrp": ["Cl", "diluent"],
+            "alt_acronym": ["TCE"]
+        },
+        "HFCP": {
+            "SMILES": "C1C(C(C(C1(F)F)(F)F)(F)F)F",
+            "IUPAC": "1,1,2,2,3,3,4-heptafluorocyclopentane",
+            "Density (g/ML)": 1.580,
+            "ref_density": "https://www.chemicalbook.com/ProductChemicalPropertiesCB4712619_EN.htm",
+            "fgrp": ["F", "diluent"]
+        },
+        "3FTHF": {
+            "SMILES": "C1CC(CO1)F",
+            "fgrp": ["Ether", "F"]
+        },
+        "3FMTHF": {
+            "SMILES": "C1CC(CO1)CF",
+            "fgrp": ["Ether", "F"]
+        },
+        "2FMTHF": {
+            "SMILES": "C1CCC(O1)CF",
+            "fgrp": ["Ether", "F"]
+        },
+        "BMC": {
+            "SMILES": "COCCOC(=O)OCCOC",
+            "fgrp": ["Ether", "Carbonate"]
+        },
+        "TFSF": {
+            "SMILES": "C(C(F)(F)F)OS(=O)(=O)C(F)(F)F",
+            "IUPAC": "2,2,2-trifluoroethyl trifluoromethanesulfonate",
+            "fgrp": ["Sulfonate", "F", "diluent"]
+        },
+        "PhCl": {
+            "SMILES": "Clc1ccccc1",
+            "IUPAC": "Chlorobenzene",
+            "Density (g/ML)": NaN,
+            "fgrp": ["Aromatic", "Cl", "diluent"]
+        },
+        "DMEE": {
+            "SMILES": "C(COCCOC)(F)F",
+            "IUPAC": "1,1-difluoro-2-(2-methoxyethoxy)ethane",
+            "Density (g/ML)": 1.08,
+            "ref_density": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-59967-w/MediaObjects/41467_2025_59967_MOESM1_ESM.pdf",
+            "fgrp": ["Ether", "F"]
+        },
+        "TMEE": {
+            "SMILES": "COCCOCC(F)(F)F",
+            "IUPAC": "1,1,1-trifluoro-2-(2-methoxyethoxy)ethane",
+            "Density (g/ML)": 1.10,
+            "ref_density": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-59967-w/MediaObjects/41467_2025_59967_MOESM1_ESM.pdf",
+            "fgrp": ["Ether", "F"]
+        },
+        "TNE": {
+            "SMILES": "CCCOC(C(F)F)(F)F",
+            "IUPAC": "1-(1,1,2,2-tetrafluoroethoxy)propane",
+            "Density (g/ML)": NaN,
+            "fgrp": ["Ether", "F", "diluent"]
+        }
+    },
+
+    "Salts": {
+        "LiFSI": {
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "Density (g/ML)": 2.32,
+            "alt_acronym": ["LiFSA"]
+        },
+        "LiPF6": {
+            "SMILES": "[Li+].F[P-](F)(F)(F)(F)F",
+            "Density (g/ML)": 1.50,
+            "ref_density": "https://www.sigmaaldrich.com/catalog/product/aldrich/201146?lang=en&region=US&utm_medium=referral&utm_source=pubchem&utm_campaign=pubchem_2017"
+        },
+        "LiTFSI": {
+            "SMILES": "[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiBOB": {
+            "SMILES": "[Li+].[B-]12(OC(=O)C(=O)O1)OC(=O)C(=O)O2",
+            "Density (g/ML)": NaN
+        },
+        "LiDFP": {
+            "SMILES": "[Li+].[O-]P(=O)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiNO3": {
+            "SMILES": "[Li+].[N+](=O)([O-])[O-]",
+            "Density (g/ML)": 2.38,
+            "ref_density": "Alfa Aeser (ChemSpider)"
+        },
+        "LiDFOB": {
+            "SMILES": "[Li+].[B-]1(OC(=O)C(=O)O1)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiTFPFB": {
+            "SMILES": "[Li+].F[B-](F)(F)OC(C(F)(F)(F))(C(F)(F)(F))C(F)(F)(F)",
+            "Density (g/ML)": NaN
+        },
+        "LiBF4": {
+            "SMILES": "[Li+].F[B-](F)(F)(F)",
+            "Density (g/ML)": NaN
+        },
+        "LiFNFSI": {
+            "SMILES": "[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiPO2F2": {
+            "SMILES": "[Li+].FP(F)(=O)([O-])",
+            "Density (g/ML)": NaN
+        },
+        "LiAsF6": {
+            "SMILES": "[Li+].F[As-](F)(F)(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiClO4": {
+            "SMILES": "[Li+].[O-]Cl(=O)(=O)=O",
+            "Density (g/ML)": NaN
+        },
+        "Li2S5": {
+            "SMILES": "[Li+][S-]SSS[S-][Li+]",
+            "Density (g/ML)": NaN
+        },
+        "TMS-FNFSI": {
+            "SMILES": "CSi(C)(C)([N+]).C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "RbNO3": {
+            "SMILES": "[Rb+].[N+](=O)([O-])[O-]",
+            "Density (g/ML)": NaN
+        },
+        "LiBETI": {
+            "SMILES": "[Li+].C1=CN=CN1.C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiFTA": {
+            "SMILES": "[Li+].[N-]([S](=O)(=O)F)[S](=O)(=O)C(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiTFA": {
+            "SMILES": "[Li+].C(=O)(C(F)(F)F)[O-]",
+            "Density (g/ML)": NaN
+        },
+        "LiOTf": {
+            "SMILES": "[Li+].C(F)(F)(F)S(=O)(=O)[O-]",
+            "Density (g/ML)": NaN
+        },
+        "LiDFBOP": {
+            "SMILES": "[Li+].C1(=O)C(=O)O[P-]2(O1)(OC(=O)C(=O)O2)(F)F",
+            "Density (g/ML)": 2.191,
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_CN_CB64755500.htm",
+            "alt_acronym": ["LiDFOP", "LiDODFP", "LiDFBP"]
+        },
+        "LiSTFSI": {
+            "SMILES": "[Li+].[N-]([S](C(F)(F)F)=O)[S](C(F)(F)F)(=O)=O",
+            "Density (g/ML)": NaN
+        },
+        "LiBSTFSI": {
+            "SMILES": "[Li+].[N-]([S](C(F)(F)F)=O)[S](C(F)(F)F)=O",
+            "Density (g/ML)": NaN
+        }
+    }
+}

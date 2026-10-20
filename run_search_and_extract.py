@@ -5,9 +5,8 @@ A single run does everything:
 
   1. Searches Crossref or OpenAlex + checks Open Access (the search stage under
      ``libs/search-paper``, configured in ``libs/search-paper/config.py``).
-  2. Downloads OpenAlex results from their direct OA PDF URL.
-  3. Keeps DOI-based publisher routing for Crossref results, sending Elsevier,
-     Wiley, and Springer Nature papers through their existing API pipelines.
+  2. Tries Elsevier, Wiley, and Springer TDM with configured credentials.
+  3. Falls back to OpenAlex OA PDF locations on missing keys or download failure.
 """
 
 import os
@@ -18,18 +17,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from crawling.provider_detect import detect_provider
+from crawling.manuscript import pdf_urls
 from download_and_extract import parse_sources, run_download_and_extraction
 from libs.monitor import get_store, report_issue, run_context
 
 # Publishers we have download + image-extraction routes for.
 SUPPORTED_PROVIDERS = {"elsevier", "wiley", "springer"}
-
-# OpenAlex hits from these publishers are fetched through the publisher API
-# instead of the Open Access URL, because their websites refuse programmatic
-# downloads (HTTP 403) even for OA papers. Springer is deliberately absent:
-# its OA PDFs on link.springer.com / nature.com download directly, and its
-# API pipeline is unreliable.
-API_ROUTED_PUBLISHERS = {"elsevier", "wiley"}
 
 # The bundled search stage lives in this directory (hyphen ⇒ not a package).
 SEARCH_DIR = Path(__file__).resolve().parent / "libs" / "search-paper"
@@ -137,75 +130,24 @@ def oa_pdf_urls(paper):
     Landing pages (``https://doi.org/...``) are left out — they never serve a
     PDF, so trying them only produces a 403 or an HTML page.
     """
-    raw = paper.get("oa_urls") or paper.get("oa_url") or ""
-    candidates = raw if isinstance(raw, (list, tuple)) else str(raw).split(" | ")
-    urls = []
-    for url in candidates:
-        url = (url or "").strip()
-        if url and not url.startswith(("https://doi.org/", "http://doi.org/",
-                                       "https://dx.doi.org/")) and url not in urls:
-            urls.append(url)
-    return urls
+    return pdf_urls(paper.get("oa_urls"), paper.get("oa_url"),
+                    paper.get("openalex_pdf_urls"))
 
 
 def plan_route(paper, api_keys):
-    """
-    Decide how one search result should be handled — without downloading.
+    """Plan acquisition without network calls or skipping DOI-only papers.
 
-    The same rules apply whichever index (OpenAlex or Crossref) found the
-    paper; both get their Open Access locations from Unpaywall in the search
-    stage:
-
-    1. Wiley and Elsevier (``API_ROUTED_PUBLISHERS``) go through the
-       publisher API when a key is configured — their sites refuse direct
-       downloads even for OA papers.
-    2. Otherwise the paper is downloaded from its OA locations, tried in
-       turn, under the ``openalex`` route (named after the index that
-       introduced direct OA downloads; it serves Crossref hits too).
-    3. With no OA location the paper is skipped.
-
-    Returns a dict with:
-
-    ``action``
-        ``"extract"`` or ``"skip"``.
-    ``provider``
-        Resolved provider name (``openalex`` for direct OA downloads).
-    ``oa_url``
-        Candidate OA PDF URLs (a list, best first) when the provider is
-        ``openalex``.
-    ``status``
-        For skips, the status to record.
-    ``record``
-        Whether a skip should count as an attempt against the paper. A missing
-        API key is a local configuration gap, not a property of the paper, so
-        it is not recorded — the paper stays eligible once the key is set. A
-        missing OA copy is recorded, but not terminal: an OA copy can appear
-        later (embargo ends, repository deposit).
+    The shared downloader tries publisher TDM when credentials are present,
+    then known OA copies and a fresh OpenAlex DOI lookup. Missing credentials
+    or search-result URLs must not prevent that lookup.
     """
     doi = (paper.get("doi") or "").strip()
     provider = resolve_provider(doi)
-
-    if provider in API_ROUTED_PUBLISHERS and api_keys.get(provider):
-        return {"action": "extract", "provider": provider, "oa_url": None,
-                "status": None, "record": True,
-                "reason": f"routing to {provider} pipeline (publisher site "
-                          f"blocks direct downloads)"}
-
-    oa_urls = oa_pdf_urls(paper)
-    if oa_urls:
-        return {"action": "extract", "provider": "openalex", "oa_url": oa_urls,
-                "status": None, "record": True,
-                "reason": "downloading directly from the Open Access URL"}
-
-    if provider in API_ROUTED_PUBLISHERS:
-        return {"action": "skip", "provider": provider, "oa_url": None,
-                "status": "skipped_no_key", "record": False,
-                "reason": f"no API key configured for '{provider}' and no "
-                          f"Open Access PDF URL"}
-
-    return {"action": "skip", "provider": provider or "unknown", "oa_url": None,
-            "status": "skipped_no_oa_url", "record": True,
-            "reason": "no direct OA PDF URL available"}
+    return {"action": "extract", "provider": provider or "openalex",
+            "oa_url": oa_pdf_urls(paper) or None, "status": None, "record": True,
+            "reason": (f"trying {provider} TDM, with OpenAlex fallback"
+                       if provider in SUPPORTED_PROVIDERS and api_keys.get(provider)
+                       else "resolving Open Access PDF locations through OpenAlex")}
 
 
 def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
@@ -253,7 +195,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
 
     return {
         "doi": doi,
-        "provider": provider,
+        "provider": outcome.get("provider") or provider,
         "status": outcome.get("status", "extracted"),
         "title": outcome.get("title") or title,
         "output_path": outcome.get("output_path"),
@@ -359,6 +301,7 @@ def route_and_extract(papers, api_keys, openai_api_key=None,
                 kg_points=kg_points,
                 supplementary=supplementary, supplementary_options=supplementary_options,
             )
+            provider = outcome.get("provider") or provider
             counts[provider] = counts.get(provider, 0) + 1
             if "supplementary" in outcome:
                 supplementary_results[doi] = outcome["supplementary"]

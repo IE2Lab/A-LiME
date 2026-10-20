@@ -955,24 +955,25 @@ class TestRunDownloadAndExtraction:
 
 
     @patch('download_and_extract.detect_provider')
-    def test_pipeline_returns_early_if_api_key_missing(
+    def test_pipeline_tries_openalex_if_api_key_missing(
         self,
         mock_detect,
         api_keys,
         capsys,
     ):
-        """Test that pipeline returns early if required API key is missing."""
+        """A missing key only fails after the OpenAlex lookup finds no PDF."""
         doi = "10.1016/j.est.2023.108706"
         mock_detect.return_value = 'elsevier'
         
         # Don't provide elsevier key
         incomplete_keys = {'wiley': 'key', 'springer': 'key'}
         
-        run_download_and_extraction(
-            doi,
-            incomplete_keys,
-        )
-        
+        from crawling.manuscript import NoOpenAccessPDF
+        with patch('crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
+            with pytest.raises(NoOpenAccessPDF):
+                run_download_and_extraction(doi, incomplete_keys)
+        lookup.assert_called_once_with(doi)
+
         captured = capsys.readouterr()
         assert 'No API key configured' in captured.out
 
@@ -1401,24 +1402,23 @@ class TestEdgeCasesAndErrorHandling:
 
     @patch('download_and_extract.detect_provider')
     @patch('download_and_extract._download_elsevier')
-    def test_paid_provider_exception_is_caught(
+    def test_failed_publisher_and_no_oa_copy_reaches_caller(
         self,
         mock_download,
         mock_detect,
         api_keys,
         capsys,
     ):
-        """Test that exceptions from paid providers are caught and logged."""
+        """Exhausted fallback propagates the publisher error for flow retries."""
         doi = "10.1016/j.est.2023.108706"
         mock_detect.return_value = 'elsevier'
         mock_download.side_effect = Exception("API Error: 403 Forbidden")
         
-        # Should not raise, just log
-        run_download_and_extraction(
-            doi,
-            api_keys,
-        )
-        
+        with patch('crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
+            with pytest.raises(Exception, match="API Error: 403 Forbidden"):
+                run_download_and_extraction(doi, api_keys)
+        lookup.assert_called_once_with(doi)
+
         captured = capsys.readouterr()
         assert 'Error during download' in captured.out
 

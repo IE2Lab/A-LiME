@@ -3,6 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 import requests
+import pytest
 
 from run_search_and_extract import oa_pdf_urls, plan_route
 
@@ -13,90 +14,40 @@ def _paper(doi, provider="openalex", **extra):
     return {"doi": doi, "title": "t", "search_provider": provider, **extra}
 
 
-class TestOpenAlexRouting:
-    def test_wiley_doi_uses_tdm_pipeline_when_key_present(self):
-        decision = plan_route(_paper("10.1002/aenm.71566",
-                                     oa_url="https://onlinelibrary.wiley.com/doi/pdfdirect/x"), KEYS)
+class TestPublisherRouting:
+    @pytest.mark.parametrize("doi,provider", [
+        ("10.1002/x", "wiley"), ("10.1016/x", "elsevier"), ("10.1007/x", "springer")])
+    def test_tdm_first_with_oa_candidates_retained(self, doi, provider):
+        decision = plan_route(_paper(doi, oa_url="https://repo.example/x.pdf"),
+                              {provider: "key"})
+        assert decision["action"] == "extract"
+        assert decision["provider"] == provider
+        assert decision["oa_url"] == ["https://repo.example/x.pdf"]
+        assert "OpenAlex fallback" in decision["reason"]
+
+    def test_missing_key_and_search_urls_still_attempt_doi_lookup(self):
+        decision = plan_route(_paper("10.1002/x"), {})
         assert decision["action"] == "extract"
         assert decision["provider"] == "wiley"
         assert decision["oa_url"] is None
-        assert "blocks direct downloads" in decision["reason"]
+        assert decision["record"] is True
 
-    def test_elsevier_doi_uses_api_pipeline(self):
-        decision = plan_route(_paper("10.1016/j.jpowsour.2026.241452",
-                                     oa_url="https://doi.org/10.1016/j.jpowsour.2026.241452"), KEYS)
-        assert decision["provider"] == "elsevier"
-        assert decision["action"] == "extract"
-
-    def test_springer_downloads_directly_even_with_a_key(self):
-        keys = dict(KEYS, springer="s-key")
-        decision = plan_route(_paper("10.1007/s40820-026-0001",
-                                     oa_url="https://link.springer.com/content/pdf/x.pdf"), keys)
-        assert decision["provider"] == "openalex"
-        assert decision["oa_url"] == ["https://link.springer.com/content/pdf/x.pdf"]
-
-    def test_api_publisher_without_key_falls_back_to_oa_urls(self):
-        decision = plan_route(_paper("10.1002/x", oa_url="https://repo.example/x.pdf"),
-                              dict(KEYS, wiley=None))
-        assert decision["provider"] == "openalex"
-        assert decision["oa_url"] == ["https://repo.example/x.pdf"]
+    def test_springer_without_urls_still_attempts_acquisition(self):
+        decision = plan_route(_paper("10.1007/x", provider="crossref"), {"springer": "key"})
+        assert decision["action"] == "extract" and decision["provider"] == "springer"
 
     @patch("run_search_and_extract.resolve_provider", return_value=None)
-    def test_other_publisher_gets_every_oa_location(self, _resolve):
-        decision = plan_route(_paper(
-            "10.20517/energyz.2026.17",
-            oa_url="https://f.oaes.cc/a.pdf",
-            oa_urls="https://f.oaes.cc/a.pdf | https://doi.org/10.20517/energyz.2026.17 | "
-                    "https://repo.example/a.pdf"), KEYS)
-        assert decision["provider"] == "openalex"
-        assert decision["oa_url"] == ["https://f.oaes.cc/a.pdf", "https://repo.example/a.pdf"]
-
-    @patch("run_search_and_extract.resolve_provider", return_value=None)
-    def test_landing_page_only_is_skipped(self, _resolve):
-        decision = plan_route(_paper("10.9999/x", oa_url="https://doi.org/10.9999/x",
-                                     oa_urls="https://doi.org/10.9999/x"), KEYS)
-        assert decision == {"action": "skip", "provider": "unknown", "oa_url": None,
-                            "status": "skipped_no_oa_url", "record": True,
-                            "reason": "no direct OA PDF URL available"}
-
-    def test_api_publisher_without_key_or_oa_url_stays_eligible(self):
-        decision = plan_route(_paper("10.1002/x", oa_url=None), dict(KEYS, wiley=None))
-        assert decision["action"] == "skip"
-        assert decision["status"] == "skipped_no_key"
-        assert decision["record"] is False
-
-
-class TestCrossrefRouting:
-    """Crossref hits follow the same rules — they get OA locations from Unpaywall too."""
-
-    def test_wiley_with_key_uses_api(self):
-        decision = plan_route(_paper("10.1002/x", provider="crossref",
-                                     oa_url="https://onlinelibrary.wiley.com/doi/pdf/x"), KEYS)
-        assert decision["provider"] == "wiley" and decision["action"] == "extract"
-
-    def test_springer_with_oa_url_downloads_directly(self):
-        decision = plan_route(_paper("10.1007/x", provider="crossref",
-                                     oa_urls="https://link.springer.com/content/pdf/x.pdf"),
-                              dict(KEYS, springer="s-key"))
-        assert decision["provider"] == "openalex"
-        assert decision["oa_url"] == ["https://link.springer.com/content/pdf/x.pdf"]
-
-    def test_springer_without_oa_url_is_skipped_not_sent_to_api(self):
-        decision = plan_route(_paper("10.1007/x", provider="crossref"), dict(KEYS, springer="s-key"))
-        assert decision == {"action": "skip", "provider": "springer", "oa_url": None,
-                            "status": "skipped_no_oa_url", "record": True,
-                            "reason": "no direct OA PDF URL available"}
-
-    @patch("run_search_and_extract.resolve_provider", return_value=None)
-    def test_other_publisher_with_oa_url_downloads_directly(self, _resolve):
-        decision = plan_route(_paper("10.1039/x", provider="crossref",
-                                     oa_urls="https://pubs.rsc.org/en/content/articlepdf/x"), KEYS)
+    def test_other_publisher_looks_up_openalex_without_known_urls(self, _resolve):
+        decision = plan_route(_paper("10.9999/x", oa_url="https://doi.org/10.9999/x"), {})
         assert decision["action"] == "extract" and decision["provider"] == "openalex"
+        assert decision["oa_url"] is None
 
     @patch("run_search_and_extract.resolve_provider", return_value=None)
-    def test_other_publisher_without_oa_url_is_skipped(self, _resolve):
-        decision = plan_route(_paper("10.1039/x", provider="crossref"), KEYS)
-        assert decision["status"] == "skipped_no_oa_url" and decision["provider"] == "unknown"
+    def test_all_oa_candidates_are_retained(self, _resolve):
+        decision = plan_route(_paper("10.9999/x", oa_url="https://a/x.pdf",
+            oa_urls="https://b/x.pdf | https://doi.org/10.9999/x",
+            openalex_pdf_urls="https://c/x.pdf"), {})
+        assert decision["oa_url"] == ["https://b/x.pdf", "https://a/x.pdf", "https://c/x.pdf"]
 
 
 class TestOaPdfUrls:
