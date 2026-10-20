@@ -73,6 +73,8 @@ class CommandLLM:
 
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 DEFAULT_OLLAMA_MODEL = "llama3.1"
+DEFAULT_OLLAMA_NUM_CTX = 262144
+DEFAULT_OLLAMA_NUM_PREDICT = 65536
 
 
 @dataclass
@@ -86,11 +88,11 @@ class OllamaLLM:
     model: str
     base_url: str = DEFAULT_OLLAMA_BASE_URL
     temperature: float = 0.0
-    timeout: int = 600
-    # The miners expect short JSON answers. Small local models sometimes fall
-    # into endless repetition loops on the long extraction prompts; without a
-    # generation cap one bad call blocks the pipeline until `timeout`.
-    max_tokens: int = 4096
+    timeout: int = 3600
+    # Reasoning and the final JSON share the generation budget. Keep a finite
+    # cap to bound repetition while leaving room for medium thinking.
+    max_tokens: int = DEFAULT_OLLAMA_NUM_PREDICT
+    context_length: int = DEFAULT_OLLAMA_NUM_CTX
 
     def _supports_thinking(self) -> bool:
         if not hasattr(self, "_thinking"):
@@ -120,12 +122,11 @@ class OllamaLLM:
             "options": {
                 "temperature": self.temperature,
                 "num_predict": self.max_tokens,
+                "num_ctx": self.context_length,
             },
         }
         if self._supports_thinking():
-            # Thinking models reason unboundedly on the long extraction
-            # prompts and can take many minutes per call; switch it off.
-            payload["think"] = False
+            payload["think"] = "medium"
         try:
             response = requests.post(url, json=payload, timeout=self.timeout)
         except requests.exceptions.ConnectionError as e:
@@ -166,7 +167,11 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     - ``A_LIME_LLM_API_KEY``: API key for the configured backend.
     - ``A_LIME_LLM_COMMAND``: command used when backend is ``command``.
     - ``A_LIME_LLM_TIMEOUT``: command/request timeout in seconds, default
-      ``300`` (``600`` for ``ollama``).
+      ``300`` (``3600`` for ``ollama``).
+    - ``A_LIME_LLM_NUM_PREDICT``: Ollama generation cap, default ``65536``
+      (includes reasoning and the final answer).
+    - ``A_LIME_OLLAMA_NUM_CTX``: Ollama context window for text and vision,
+      default ``262144``.
     """
 
     backend = _env("A_LIME_LLM_BACKEND", "openai-compatible").lower()
@@ -176,7 +181,9 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
             model=_env("A_LIME_LLM_MODEL", DEFAULT_OLLAMA_MODEL),
             base_url=_env("A_LIME_LLM_BASE_URL", DEFAULT_OLLAMA_BASE_URL),
             temperature=temperature,
-            timeout=int(_env("A_LIME_LLM_TIMEOUT", "600")),
+            timeout=int(_env("A_LIME_LLM_TIMEOUT", "3600")),
+            max_tokens=int(_env("A_LIME_LLM_NUM_PREDICT", str(DEFAULT_OLLAMA_NUM_PREDICT))),
+            context_length=int(_env("A_LIME_OLLAMA_NUM_CTX", str(DEFAULT_OLLAMA_NUM_CTX))),
         )
 
     if backend == "command":

@@ -17,6 +17,10 @@ local_LMB_image/*
 benchmark_LMB_image/*
 
 libs/**/__pycache__/*
+libs/experimental/__pycache__/*
+libs/reader/__pycache__/*
+libs/merge/__pycache__/*
+libs/result/__pycache__/*
 crawling/**/__pycache__/*
 flows/**/__pycache__/*
 MatGD-main/**/__pycache__/*

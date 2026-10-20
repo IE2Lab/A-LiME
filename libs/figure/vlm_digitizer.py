@@ -47,6 +47,7 @@ from libs.figure.property_names import (
     PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
 )
 from libs.llm import parse_llm_json, repair_truncated_json
+from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT
 from libs.monitor import report_issue
 from libs.figure.electrodes import ELECTRODE_RULES, normalize_electrode
 
@@ -423,11 +424,8 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
     """
     if vlm_model.startswith(("ollama/", "ollama_chat/")):
         # Ollama is called natively rather than through litellm: litellm's
-        # ollama_chat provider maps no parameter to Ollama's `think` flag
-        # (only reasoning_effort -> think=True), so a thinking model spends
-        # its whole num_predict budget on reasoning and returns empty
-        # content. Going direct also means a local-only run does not need
-        # litellm installed at all.
+        # ollama_chat provider does not preserve our named `think` level.
+        # Going direct also means a local-only run does not need litellm.
         try:
             raw_text = _ollama_vlm_chat(
                 vlm_model.split("/", 1)[1], prompt_text, b64_image
@@ -1170,7 +1168,7 @@ def normalize_vlm_model(vlm_model: str) -> str:
 # `shared` + panels + every data point of every series; with four cycling
 # curves that runs well past 8k tokens, and a response cut off by the cap is
 # unparseable JSON. Override with A_LIME_VLM_NUM_PREDICT.
-DEFAULT_VLM_NUM_PREDICT = 16384
+DEFAULT_VLM_NUM_PREDICT = DEFAULT_OLLAMA_NUM_PREDICT
 
 
 def _ollama_vlm_chat(
@@ -1179,15 +1177,15 @@ def _ollama_vlm_chat(
     b64_image: str,
     temperature: float = 0.1,
     num_predict: int | None = None,
-    timeout: int = 1200,
+    timeout: int | None = None,
 ) -> str:
     """Send one image + prompt to Ollama's ``/api/chat`` and return the text.
 
     Mirrors ``libs.llm.client.OllamaLLM`` (the proven text path) but attaches
     an image. Ollama takes raw base64 in ``messages[].images`` — not a
     ``data:`` URI, which it rejects as "illegal base64 data at input byte 4".
-    ``think`` is switched off for thinking-capable models so the generation
-    budget produces an answer instead of reasoning tokens. A response that
+    Thinking-capable models use medium thinking; reasoning and the answer
+    share the generation budget. A response that
     Ollama stopped at ``num_predict`` (``done_reason == "length"``) is
     returned as-is but logged, since it is the usual cause of "could not
     parse" errors downstream.
@@ -1198,6 +1196,8 @@ def _ollama_vlm_chat(
 
     if num_predict is None:
         num_predict = int(os.getenv("A_LIME_VLM_NUM_PREDICT", DEFAULT_VLM_NUM_PREDICT))
+    if timeout is None:
+        timeout = int(os.getenv("A_LIME_VLM_TIMEOUT", "3600"))
     base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
     payload: dict[str, Any] = {
         "model": model_tag,
@@ -1207,10 +1207,14 @@ def _ollama_vlm_chat(
         "stream": False,
         # Cap generation: small local models can fall into endless repetition
         # loops and otherwise never return.
-        "options": {"temperature": temperature, "num_predict": num_predict},
+        "options": {
+            "temperature": temperature,
+            "num_predict": num_predict,
+            "num_ctx": int(os.getenv("A_LIME_OLLAMA_NUM_CTX", DEFAULT_OLLAMA_NUM_CTX)),
+        },
     }
     if _ollama_model_thinks(model_tag):
-        payload["think"] = False
+        payload["think"] = "medium"
 
     try:
         response = requests.post(f"{base}/api/chat", json=payload, timeout=timeout)

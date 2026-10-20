@@ -102,6 +102,9 @@ uv pip install pytesseract>=0.3.10
 
 Create a `.env` file in the project root with:
 
+You can also copy `.env.example` for the local Qwen configuration and add
+the API keys for publishers you use. Keep `.env` private; it is ignored by Git.
+
 ```
 # Text LLM. Either use OPENAI_API_KEY, or configure A_LIME_LLM_* below.
 OPENAI_API_KEY=sk-...
@@ -129,19 +132,33 @@ API key needed. Start `ollama serve`, pull the models you want, and set:
 
 ```
 A_LIME_LLM_BACKEND=ollama
-A_LIME_LLM_MODEL=llama3.1            # text-mining model
-A_LIME_VLM_MODEL=llama3.2-vision     # vision model for figure digitization
+A_LIME_LLM_MODEL=qwen3.8:27b        # text-mining model
+A_LIME_VLM_MODEL=qwen3.8:27b        # vision model for figure digitization
 A_LIME_LLM_BASE_URL=http://localhost:11434
+A_LIME_OLLAMA_NUM_CTX=262144        # shared context window
+A_LIME_LLM_NUM_PREDICT=65536       # text generation cap
+A_LIME_VLM_NUM_PREDICT=65536       # vision generation cap
+A_LIME_LLM_TIMEOUT=3600            # text request timeout, seconds
+A_LIME_VLM_TIMEOUT=3600            # vision request timeout, seconds
 ```
 
 `run_search_and_extract.py` picks this up automatically (see the
 `LLM_BACKEND` block in its `__main__` section); the vision model must be a
 multimodal one (e.g. `llama3.2-vision`, `qwen2.5vl`, `llava`). Thinking
-models (e.g. the qwen3 family) are detected automatically and run with
-thinking disabled — otherwise they reason for minutes per extraction call.
+models (e.g. the qwen3 family) are detected automatically and requested with
+medium thinking. Models with named levels must support `medium`; Ollama
+uses the model default for unsupported level names. Requests allow up to
+one hour by default because reasoning can take minutes per extraction call.
+
+Ollama requests default to a 262,144-token context window, shared by the
+input, reasoning, and final answer. Larger contexts require more memory;
+lower `A_LIME_OLLAMA_NUM_CTX` for smaller models or memory-constrained hosts.
+Text and vision generation are each capped at 65,536 tokens by default,
+including reasoning. Override the text cap with `A_LIME_LLM_NUM_PREDICT`.
 
 The vision model's answer is capped at `A_LIME_VLM_NUM_PREDICT` tokens
-(default 16384). A figure with many long series can exceed it; the log then
+(default 65536, including reasoning). A figure with many long series can
+exceed it; the log then
 says `Ollama stopped <model> after num_predict=... tokens`, the leading part
 of the answer is kept with a "response was cut off" warning on the figure,
 and raising the cap recovers the missing series.
