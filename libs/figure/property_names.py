@@ -47,7 +47,8 @@ PROPERTY_FOMS = (
     "energy_density", "power_density",
     "ionic_conductivity", "electronic_conductivity", "transference_number",
     "diffusion_coefficient", "viscosity",
-    "voltage", "overpotential", "open_circuit_voltage",
+    "overpotential", "open_circuit_voltage",
+    # "voltage", "overpotential", "open_circuit_voltage", ## removing voltage on 10-21-26 as too many irrelevant figures are being digitized
     "electrochemical_stability_window", "oxidative_stability", "reductive_stability",
     "current", "current_density", "impedance", "resistance",
     "cycle_life", "self_discharge", "leakage_current",

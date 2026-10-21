@@ -4,7 +4,8 @@ Each extractor fills in what its own figure, table or sentence states. Some
 facts are stated once for the whole paper instead — "CR2032 coin cells with
 50 µm Li foil" in the experimental section — and some are a convention when
 nothing is stated at all (room temperature). ``finalize_extracted`` applies
-both to every figure series, table row and text record of one paper:
+both to figure series and cell/formulation records of one paper. Standalone
+chemical/material records retain their reported conditions without defaults:
 
 * cell-design fields from the paper's experimental section, through
   ``libs.figure.cell_design.scan_cell_design`` (only where the paper states a
@@ -25,6 +26,7 @@ from libs.figure.cell_design import (
     apply_condition_defaults, resolve_cell_design, scan_cell_design,
 )
 from libs.figure.vlm_digitizer import finalize_block
+from libs.records.subjects import is_standalone
 
 
 def scan_paper(pp) -> dict:
@@ -83,10 +85,13 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
         for row in record_set.get("rows") or []:
             if not isinstance(row, dict):
                 continue
-            design = row.get("cell_design")
-            if not isinstance(design, dict):
-                design = row["cell_design"] = {}
-            filled.update(resolve_cell_design(design, row.get("cell_components"), scan))
+            if is_standalone(row):
+                continue  # pure-substance conditions stay unknown when unstated
+            if (row.get("subject") or {}).get("type", "cell") == "cell":
+                design = row.get("cell_design")
+                if not isinstance(design, dict):
+                    design = row["cell_design"] = {}
+                filled.update(resolve_cell_design(design, row.get("cell_components"), scan))
             for measurement in row.get("measurements") or []:
                 if isinstance(measurement, dict):
                     conditions = measurement.get("conditions")

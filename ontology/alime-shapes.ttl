@@ -104,12 +104,15 @@ shp:TableShape a sh:NodeShape ;
 
 shp:MeasurementShape a sh:NodeShape ;
     sh:targetClass alime:Measurement ;
+    sh:property [ sh:path alime:measurementSubject ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path alime:subjectType ; sh:maxCount 1 ;
+                  sh:in ( "chemical_substance" "electrolyte_formulation" "cell" "material" "unknown" ) ] ;
     sh:property [ sh:path alime:value ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:message "A measurement must report a value." ] ;
     sh:property [ sh:path alime:measuresProperty ; sh:minCount 1 ; sh:class skos:Concept ;
                   sh:message "A measurement must say which property it measures." ] ;
     sh:property [ sh:path alime:extractionSource ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:pattern "^(table|text)$" ] ;
+                  sh:pattern "^(table|text|figure)$" ] ;
     sh:property [ sh:path alime:underProtocol ; sh:maxCount 1 ; sh:class alime:TestProtocol ] ;
     sh:property [ sh:path alime:canonicalValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
     sh:property [ sh:path alime:isThisWork ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;

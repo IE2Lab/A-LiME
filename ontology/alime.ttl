@@ -230,6 +230,16 @@ alime:form a owl:ObjectProperty ;
     rdfs:domain alime:CellComponent ;
     rdfs:range skos:Concept .
 
+alime:fromFigure a owl:ObjectProperty ;
+    rdfs:label "fromFigure" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range alime:Figure .
+
+alime:fromSeries a owl:ObjectProperty ;
+    rdfs:label "fromSeries" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range alime:DataSeries .
+
 alime:fromTable a owl:ObjectProperty ;
     rdfs:label "fromTable" ;
     rdfs:domain alime:Measurement ;
@@ -271,8 +281,46 @@ alime:hasFiller a owl:ObjectProperty ;
 
 alime:hasMeasurement a owl:ObjectProperty ;
     rdfs:label "hasMeasurement" ;
-    rdfs:domain alime:Cell ;
     rdfs:range alime:Measurement .
+
+alime:measurementSubject a owl:ObjectProperty ;
+    rdfs:label "measurementSubject" ;
+    rdfs:domain alime:Measurement .
+
+alime:pressure a owl:ObjectProperty ;
+    rdfs:label "pressure" ;
+    rdfs:domain alime:TestProtocol ;
+    rdfs:range alime:Quantity .
+
+alime:casNumber a owl:DatatypeProperty ;
+    rdfs:label "casNumber" ;
+    rdfs:domain alime:Chemical ;
+    rdfs:range xsd:string .
+
+alime:subjectType a owl:DatatypeProperty ;
+    rdfs:label "subjectType" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:measurementMethod a owl:DatatypeProperty ;
+    rdfs:label "measurementMethod" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:unitSource a owl:DatatypeProperty ;
+    rdfs:label "unitSource" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:valueOrigin a owl:DatatypeProperty ;
+    rdfs:label "valueOrigin" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
+
+alime:originEvidence a owl:DatatypeProperty ;
+    rdfs:label "originEvidence" ;
+    rdfs:domain alime:Measurement ;
+    rdfs:range xsd:string .
 
 alime:hasPanel a owl:ObjectProperty ;
     rdfs:label "hasPanel" ;
@@ -529,7 +577,6 @@ alime:valueAsStated a owl:DatatypeProperty ;
 
 alime:valueSource a owl:DatatypeProperty ;
     rdfs:label "valueSource" ;
-    rdfs:domain alime:Quantity ;
     rdfs:range xsd:string .
 
 alime:voltageRange a owl:ObjectProperty ;
@@ -544,6 +591,14 @@ alime:warning a owl:DatatypeProperty ;
 alime:x a owl:DatatypeProperty ;
     rdfs:label "x" ;
     rdfs:domain alime:DataPoint ;
+    rdfs:range xsd:decimal .
+
+alime:xCategory a owl:DatatypeProperty ;
+    rdfs:label "xCategory" ;
+    rdfs:range xsd:string .
+
+alime:xIndex a owl:DatatypeProperty ;
+    rdfs:label "xIndex" ;
     rdfs:range xsd:decimal .
 
 alime:xLabel a owl:DatatypeProperty ;
@@ -1446,7 +1501,7 @@ alime:CellDesign a owl:Class ;
 
 alime:Measurement a owl:Class ;
     rdfs:label "Measurement" ;
-    rdfs:comment "One value reported for a property of a cell: a table cell or a sentence, not a point on a curve."@en .
+    rdfs:comment "One property value for a sample, from a table, sentence, or categorical figure."@en .
 
 alime:CellComponent a owl:Class ;
     rdfs:label "CellComponent" ;

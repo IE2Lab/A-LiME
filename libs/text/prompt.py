@@ -10,8 +10,9 @@ result it is: a review sentence such as "Lin et al. developed ... achieving
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
 from libs.figure.electrodes import ELECTRODE_RULES
+from libs.records.subjects import SUBJECT_RULES
 
-PROMPT_TEXT_STATEMENTS = ELECTRODE_RULES + """\
+PROMPT_TEXT_STATEMENTS = ELECTRODE_RULES + SUBJECT_RULES + """\
 You are a scientific data extraction assistant reading a battery/electrolyte \
 research paper.
 
@@ -54,7 +55,7 @@ measurement's "conditions".
 **Battery chemistry vocabulary** — "battery_chemistry" entries come ONLY \
 from this list: {chemistry_vocab}
 
-**Cell description rules**
+**Cell description rules** (only for formulation/cell subjects)
 - A polymer host (PEO, PVDF, PAN) is an electrolyte SOLVENT; a lithium salt \
 (LiTFSI, LiClO₄) is a SALT; an inorganic filler dispersed in the polymer \
 (LLZO, Al₂O₃, SiO₂) goes in "electrolyte.fillers" with its content as \
@@ -67,6 +68,8 @@ amount + unit.
   "rows": [
     {{
       "label": "<material or system>",
+      "subject": {{"type": "<chemical_substance, electrolyte_formulation, cell, material or unknown>",
+                   "name": "<full name>", "aliases": [], "cas": null, "role": null}},
       "statement": "<the sentence this came from, verbatim>",
       "battery_chemistry": ["<vocabulary entry>", ...],
       "cell_components": {{"cathode": null, "anode": null, "binder": null,
@@ -78,7 +81,7 @@ amount + unit.
                       "additives": [],
                       "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]}},
       "conditions": {{"C_rate": null, "current_density": null,
-                     "voltage_range": null, "temperature": null}},
+                     "voltage_range": null, "temperature": null, "pressure": null}},
       """ + CELL_DESIGN_JSON + """,
       "cited_reference": "<citation text or null>",
       "is_this_work": <true, false or null>,
@@ -87,7 +90,7 @@ amount + unit.
           "value": <number>, "unit": "<string>", "value_as_stated": "<as written>",
           "qualifier": null,
           "conditions": {{"C_rate": null, "current_density": null,
-                         "voltage_range": null, "temperature": null}}}}
+                         "voltage_range": null, "temperature": null, "pressure": null}}}}
       ]
     }}, ...
   ],

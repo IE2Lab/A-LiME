@@ -7,7 +7,7 @@ vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
 simply passing a different ``vlm_model`` string.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
-Its result follows the per-series schema (``schema_version`` 7): every
+Its result follows the per-series schema (``schema_version`` 8): every
 series carries the battery chemistry, cell components, electrolyte, cell
 design and measurement conditions it was recorded under, resolved against a
 figure-level ``shared`` block, so curves in one panel that differ by
@@ -50,6 +50,7 @@ from libs.llm import parse_llm_json, repair_truncated_json
 from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT
 from libs.monitor import report_issue
 from libs.figure.electrodes import ELECTRODE_RULES, normalize_electrode
+from libs.figure.categorical import CATEGORY_FIELDS, expand_series
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,20 @@ text (including any "Electrolyte composition statements" block).
   inherited by every series.
 - Anything that differs between series goes in that series' own block. A \
   per-series value always overrides the shared one.
+
+**Categorical x-axes (sample/material/formulation comparisons)**:
+- Set x_quantity to "category". Every point has "x": "<exact category label>",
+  "x_category": "<exact category label>", and "x_index": <plot position>.
+  The index preserves display order only; never use it as a measured quantity.
+- Add a "sample" object to EACH categorical point with its battery_chemistry,
+  cell_components, electrolyte, conditions and cell_design, using the same
+  structures as a series. Include the COMPLETE electrolyte for that sample,
+  including common solvents and salts. Never list alternative diluents as
+  ingredients of one mixture. Keep unstated concentrations and ratios null.
+- Use the same "sample_ref" for the same sample on both y axes. Labels and
+  sample references are local to this figure, not universal chemical IDs.
+- Shared metadata must apply to every sample, not merely every plotted curve.
+- Numeric axes (temperature, concentration, cycle number, etc.) retain numeric x.
 
 **Battery chemistry** — "battery_chemistry" is a list of strings chosen \
 ONLY from this vocabulary (use "other" if none fits; never invent a name):
@@ -236,7 +251,7 @@ The layout below is indented only for readability:
       "conditions": {{ <same keys as shared.conditions; null when inherited> }},
       "cell_design": {{ <same keys as shared.cell_design; null when inherited> }},
       "data_points": [
-        {{"x": <number>, "y": <number>}},
+        {{"x": <number or category label>, "y": <number>}},
         ...
       ]
     }},
@@ -294,7 +309,7 @@ def digitize_figure_vlm(
     Returns
     -------
     dict or None
-        The per-series result (``schema_version`` 5): ``shared`` (chemistry,
+        The per-series result (``schema_version`` 8): ``shared`` (chemistry,
         cell components, electrolyte and conditions common to every curve),
         ``panels`` (axes, ``property_fom`` and ``x_quantity`` per sub-plot),
         ``series`` (each with its own resolved
@@ -479,7 +494,7 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
 
 # ── Per-series result schema ──────────────────────────────────────────────
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 # "fillers" is the ceramic/inorganic phase of a composite polymer electrolyte
 # (LLZO in PEO, Al2O3 in PAN). Its content is the variable such studies
 # sweep, so it carries an amount like a salt carries a concentration; that
@@ -537,8 +552,9 @@ def _normalize_item(item, category: str) -> dict | None:
     if value is None and embedded_value is not None:
         value, unit = embedded_value, embedded_unit or unit
     entry = {"name": name, field: value, "unit": unit}
-    if "SMILES" in item:
-        entry["SMILES"] = item["SMILES"]
+    for key in ("SMILES", "pubchem_cid", "mol_fraction"):
+        if key in item:
+            entry[key] = item[key]
     return entry
 
 
@@ -659,6 +675,8 @@ def _normalize_panel(raw) -> dict[str, Any]:
     panel["x_quantity"] = normalize_x_quantity(
         raw.get("x_quantity"), panel["x_label"], panel["x_unit"]
     )
+    if isinstance(raw.get("x_categories"), dict):
+        panel["x_categories"] = deepcopy(raw["x_categories"])
     # A Ragone plot's x-axis (power density) is not also a y-property: drop a
     # y entry that names the x-quantity, as long as something else remains.
     if len(fom) > 1 and panel["x_quantity"] in fom:
@@ -689,7 +707,7 @@ def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
     if not series["cell_components"]["other"] and shared["cell_components"]["other"]:
         series["cell_components"]["other"] = [dict(c) for c in shared["cell_components"]["other"]]
         inherited.append("other")
-    for cat in ELECTROLYTE_CATEGORIES:
+    for cat in (() if series.get("electrolyte_is_complete") else ELECTROLYTE_CATEGORIES):
         if not series["electrolyte"][cat] and shared["electrolyte"][cat]:
             series["electrolyte"][cat] = [dict(item) for item in shared["electrolyte"][cat]]
             inherited.append(cat)
@@ -769,16 +787,34 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         ),
         "cell_design": normalize_cell_design(shared_raw.get("cell_design")),
     }
-    _apply_single_solvent_rule(shared["electrolyte"])
     corrections = reconcile_chemistry_with_anode(shared)
 
     panels_raw = parsed.get("panels") if isinstance(parsed.get("panels"), dict) else {}
     if not panels_raw and isinstance(parsed.get("axes"), dict) and parsed["axes"]:
         panels_raw = {"main": dict(parsed["axes"])}
     panels = {str(key): _normalize_panel(value) for key, value in panels_raw.items()}
+    # A shared solvent in a categorical comparison is only the common part
+    # of each recipe, not evidence that every sample is a pure solvent.
+    if not any(p["x_quantity"] == "category" for p in panels.values()):
+        _apply_single_solvent_rule(shared["electrolyte"])
 
     series_out = []
-    for raw in parsed.get("series") or []:
+    expanded = []
+    for index, original in enumerate(parsed.get("series") or []):
+        if not isinstance(original, dict):
+            continue
+        raw = deepcopy(original)
+        panel_key = raw.get("panel")
+        suffix = _PANEL_SUFFIX_RE.search(raw.get("label") or "")
+        if panel_key is None and suffix:
+            panel_key = suffix.group(1)
+        if isinstance(panel_key, str):
+            panel_key = panel_key.strip() or None
+        if panel_key is None and len(panels) == 1:
+            panel_key = next(iter(panels))
+        raw["panel"] = panel_key
+        expanded.extend(expand_series(raw, panels.get(panel_key) or {}, index))
+    for raw in expanded:
         if not isinstance(raw, dict):
             continue
         label = raw.get("label")
@@ -806,7 +842,13 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             "inherited": [],
             "data_points": raw.get("data_points") or [],
         }
+        for key in CATEGORY_FIELDS:
+            if key in raw:
+                series[key] = deepcopy(raw[key])
         series["inherited"] = _resolve_against_shared(series, shared)
+        if raw.get("sample_ref"):
+            series["inherited"] = list(dict.fromkeys(
+                [k for k in raw.get("inherited") or [] if isinstance(k, str)] + series["inherited"]))
         corrections += reconcile_chemistry_with_anode(series)
         _apply_single_solvent_rule(series["electrolyte"])
         # What this curve measures comes from its panel; copied so every
@@ -815,13 +857,24 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         series["y_axis"] = _normalize_y_axis(raw.get("y_axis"))
         series["property_fom"] = _own_property(raw.get("property_fom"), label,
                                                series["y_axis"], panel_info)
-        series["x_quantity"] = panel_info["x_quantity"] if panel_info else None
+        series["x_quantity"] = ("category" if raw.get("x_quantity") == "category"
+                                else panel_info["x_quantity"] if panel_info else None)
+        # The original legend still disambiguates properties on dual axes.
+        if series.get("source_series_label"):
+            series["property_fom"] = _own_property(raw.get("property_fom"),
+                series["source_series_label"], series["y_axis"], panel_info)
         series_out.append(series)
     _narrow_dual_axis_properties(series_out, panels)
     for series in series_out:
         finalize_block(series, series["property_fom"], series["x_quantity"])
+        if series["x_quantity"] == "category":
+            temperature = series["conditions"].get("temperature") or {}
+            if temperature.get("source") == "default":
+                series.setdefault("sample_warnings", []).append(
+                    "Temperature is a pipeline assumption (source=default), not a reported condition.")
+            series["sample_warnings"] = list(dict.fromkeys(series.get("sample_warnings") or []))
 
-    warnings = parsed.get("warnings") or []
+    warnings = deepcopy(parsed.get("warnings") or [])
     if not isinstance(warnings, list):
         warnings = [str(warnings)]
     warnings.extend(dict.fromkeys(corrections))
@@ -960,6 +1013,8 @@ plot). Read the y values against the RIGHT-axis tick marks, NOT the left \
 ones. Give each curve the legend label of the left-axis curve it belongs to \
 (same colour / marker shape). Extract every data point you can resolve and \
 do not snap values to "nice numbers".
+For categorical x-axes, copy the category label into x and x_category;
+keep its plot position separately as x_index. Never replace labels by numbers.
 
 "property_fom" is chosen ONLY from this vocabulary: {fom_vocab}
 
@@ -967,7 +1022,7 @@ Return valid JSON and nothing else, compact on a single line:
 {{"panels": {{"<panel key>": {{"y2_label": "<right y-axis label as shown>", \
 "y2_unit": "<right y-axis unit>", "property_fom": "<vocabulary entry>"}}}}, \
 "series": [{{"label": "<legend label>", "panel": "<panel key>", \
-"data_points": [{{"x": <number>, "y": <number>}}, ...]}}]}}
+"data_points": [{{"x": <number or category label>, "y": <number>}}, ...]}}]}}
 
 A listed panel that turns out to have no right y-axis is left out and gets \
 no series.
@@ -984,7 +1039,7 @@ def _right_axis_panel_block(result: dict, keys: list[str]) -> str:
     lines = []
     for key in keys:
         panel = result["panels"][key]
-        labels = list(dict.fromkeys(s["label"] for s in result["series"]
+        labels = list(dict.fromkeys(s.get("source_series_label", s["label"]) for s in result["series"]
                                     if s["panel"] == key and s["label"]))
         parts = [f'- panel "{key}"']
         if panel.get("description"):
@@ -1024,10 +1079,17 @@ def _merge_right_axis(parsed: dict, extra: dict, result: dict, keys: list[str]) 
         if _clean_value(info.get("property_fom")):
             fom_by_panel[key] = info["property_fom"]
 
-    # parsed["series"] dicts line up one-to-one with the normalised series.
+    # Categorical comparisons expand to several sample series. Match the
+    # original panel/legend rather than zipping lists of different lengths.
     raw_series = [s for s in parsed.get("series") or [] if isinstance(s, dict)]
-    twins = {(norm["panel"], _label_key(norm["label"])): raw
-             for raw, norm in zip(raw_series, result["series"])}
+    twins = {}
+    for raw in raw_series:
+        label = raw.get("source_series_label", raw.get("label")) or ""
+        suffix = _PANEL_SUFFIX_RE.search(label)
+        panel = raw.get("panel") or (suffix.group(1) if suffix else None)
+        if panel is None and len(result["panels"]) == 1:
+            panel = next(iter(result["panels"]))
+        twins[(str(panel).strip(), _label_key(label))] = raw
     added = []
     for rec in extra.get("series") or []:
         if not isinstance(rec, dict):
@@ -1043,9 +1105,21 @@ def _merge_right_axis(parsed: dict, extra: dict, result: dict, keys: list[str]) 
         if twin:
             twin.pop("property_fom", None)
             twin["y_axis"] = "left"
+            # The second axis measures the same categorical samples.
+            originals = {str(p.get("x_category", p.get("x"))): p
+                         for p in twin.get("data_points") or [] if isinstance(p, dict)}
+            for point in points:
+                original = originals.get(str(point.get("x_category", point.get("x")))) or {}
+                for field in ("sample", "sample_ref", "x_category", "x_index"):
+                    if field in original and field not in point:
+                        point[field] = deepcopy(original[field])
         new.update(panel=panel, y_axis="right", data_points=points)
         if panel in fom_by_panel:
             new["property_fom"] = fom_by_panel[panel]
+        else:
+            right_property = _axis_property(result["panels"].get(panel) or {}, "right")
+            if right_property:
+                new["property_fom"] = [right_property]
         added.append(new)
     if added:
         parsed["series"] = raw_series + added

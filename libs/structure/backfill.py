@@ -57,7 +57,7 @@ def electrolyte_items(obj):
                     if isinstance(item, dict) and isinstance(item.get("name"), str):
                         yield item
         for key, value in obj.items():
-            if key != "electrolyte":
+            if key not in ("electrolyte", "unresolved_sample_metadata"):
                 yield from electrolyte_items(value)
     elif isinstance(obj, list):
         for value in obj:

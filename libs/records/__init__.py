@@ -1,4 +1,4 @@
-"""Measurement records: a cell description plus the values measured on it.
+"""Measurement records: a typed subject plus its reported property values.
 
 Produced by the table extractor (``libs.table``) and the in-text statement
 extractor (``libs.text``), consumed by the knowledge-graph builder. See

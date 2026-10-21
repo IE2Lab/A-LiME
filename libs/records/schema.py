@@ -1,9 +1,11 @@
 """The measurement-record schema shared by the table and text extractors.
 
-A record is one cell description plus the values measured on it. Tables and
-in-text statements both produce records; figures do not, because a curve is
-already fully described by the per-series schema in
-``libs.figure.vlm_digitizer``.
+A record is one typed subject plus its reported values. A subject can be a
+chemical substance, electrolyte formulation, cell, material or unknown entity.
+Legacy records without a subject retain their cell interpretation. Tables and
+in-text statements produce records; categorical figures also expose this view
+through ``libs.records.figures``. Numeric curves retain the per-series schema
+in ``libs.figure.vlm_digitizer``.
 
 The cell description is deliberately the *same* structure the figure path
 uses, normalised by the *same* functions. That is what lets
@@ -11,7 +13,9 @@ uses, normalised by the *same* functions. That is what lets
 describing the same electrolyte one identity, so the knowledge graph merges
 them rather than recording two unrelated cells.
 
-On top of the cell description a record carries, per measurement:
+Pure substances carry names, aliases and CAS identifiers without a fabricated
+cell or recipe. Unstated conditions remain unknown for these subjects.
+Each record carries, per measurement:
 
 * ``property_fom`` from the controlled vocabulary, with the wording as
   printed in ``property_as_stated``;
@@ -31,6 +35,7 @@ from __future__ import annotations
 
 import logging
 import re
+from copy import deepcopy
 from typing import Any
 
 from libs.figure.cell_design import (
@@ -52,10 +57,11 @@ from libs.figure.vlm_digitizer import (
     _resolve_against_shared, empty_components, empty_conditions, empty_electrolyte,
 )
 from libs.records.validate import validate_measurement
+from libs.records.subjects import is_standalone, normalize_subject
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 QUALIFIERS = ("initial", "maximum", "minimum", "after_cycling")
 _BOUND_RE = re.compile(r"^\s*([<>≤≥⩽⩾])")
 _CITATION_RE = re.compile(r"\[\s*\d+[a-z]?(?:\s*[,–-]\s*\d+[a-z]?)*\s*\]")
@@ -97,6 +103,18 @@ def _qualifier(raw, value_as_stated) -> str | None:
     return None
 
 
+def _record_conditions(raw):
+    conditions = _normalize_conditions(raw)
+    if isinstance(raw, dict) and "pressure" in raw:
+        pressure = raw["pressure"]
+        value, unit = (parse_quantity(pressure.get("value"), pressure.get("unit"))
+                       if isinstance(pressure, dict) else parse_quantity(pressure))
+        conditions["pressure"] = {"value": value, "unit": unit} if value is not None else None
+        if conditions["pressure"] and isinstance(pressure, dict) and pressure.get("source"):
+            conditions["pressure"]["source"] = pressure["source"]
+    return conditions
+
+
 def normalize_measurement(raw, row_conditions=None) -> dict | None:
     """One measured value -> property, number, reported unit, canonical unit.
 
@@ -126,7 +144,7 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
     property_fom = fom[0] if fom else "other"
     canonical_value, canonical_unit = canonical_measurement(property_fom, value, unit)
 
-    conditions = _normalize_conditions(raw.get("conditions"))
+    conditions = _record_conditions(raw.get("conditions"))
     for key, condition in (row_conditions or {}).items():
         if conditions.get(key) is None and condition is not None:
             conditions[key] = condition
@@ -146,6 +164,9 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         "conditions": conditions,
     }
     measurement["warnings"] = value_warnings + validate_measurement(measurement)
+    for key in ("method", "value_origin", "origin_evidence", "unit_source"):
+        if raw.get(key) is not None:
+            measurement[key] = deepcopy(raw[key])
     return measurement
 
 
@@ -204,7 +225,7 @@ def normalize_block(raw) -> dict[str, Any]:
         "battery_chemistry_as_stated": chemistry_as_stated,
         "cell_components": _normalize_components(raw.get("cell_components")),
         "electrolyte": _normalize_electrolyte(raw.get("electrolyte")),
-        "conditions": _normalize_conditions(raw.get("conditions")),
+        "conditions": _record_conditions(raw.get("conditions")),
         "cell_design": normalize_cell_design(raw.get("cell_design")),
     }
     _apply_single_solvent_rule(block["electrolyte"])
@@ -281,13 +302,29 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
     for index, raw in enumerate(parsed.get("rows") or []):
         if not isinstance(raw, dict):
             continue
-        row = normalize_block(raw)
         label = _clean_value(raw.get("label"))
-        row["label"] = label.strip() if isinstance(label, str) else ""
+        label = label.strip() if isinstance(label, str) else ""
+        subject = normalize_subject(raw.get("subject"), label)
+        standalone = is_standalone({"subject": subject})
+        row = empty_block() if standalone else normalize_block(raw)
+        row["subject"] = subject
+        row["label"] = label or subject["name"]
         row["row_index"] = index
-        row["inherited"] = _resolve_against_shared(row, shared)
-        corrections += reconcile_chemistry_with_anode(row)
-        row["cell_from_label"] = _ensure_cell_identity(row)
+        if standalone:
+            # Shared cell recipes and electrode metadata never apply to a
+            # pure compound. Only explicitly shared measurement conditions do.
+            row["conditions"] = _record_conditions(raw.get("conditions"))
+            for key, value in shared["conditions"].items():
+                if row["conditions"].get(key) is None and value is not None:
+                    row["conditions"][key] = deepcopy(value)
+            row["inherited"] = []
+            row["cell_from_label"] = False
+        else:
+            row["inherited"] = _resolve_against_shared(row, shared)
+            corrections += reconcile_chemistry_with_anode(row)
+            row["cell_from_label"] = _ensure_cell_identity(row)
+            if row["conditions"].get("pressure") is None and shared["conditions"].get("pressure") is not None:
+                row["conditions"]["pressure"] = deepcopy(shared["conditions"]["pressure"])
         cited, is_this_work = _citation(raw)
         row["cited_reference"] = cited
         row["is_this_work"] = is_this_work
@@ -302,12 +339,22 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
         ]
         if not measurements:
             continue                   # a row with no readable number is not a record
+        for measurement in measurements:
+            measurement["warnings"].extend(subject.get("warnings") or [])
+            if standalone and measurement["unit"] is None and measurement["canonical_unit"] == "°C":
+                # A temperature-valued property can be printed in K or °F.
+                # The legacy unit helper assumes °C; standalone substances
+                # must not turn an unstated unit into a reported one.
+                measurement["canonical_value"] = None
+                measurement["canonical_unit"] = None
         # Unstated temperatures become 25 °C per value, after the row's own
         # conditions were merged in; the row's design is completed from its
         # electrodes (the paper-level fill happens once the paper is read).
-        for measurement in measurements:
-            apply_condition_defaults(measurement["conditions"], measurement["property_fom"])
-        resolve_cell_design(row["cell_design"], row["cell_components"])
+        if not standalone:
+            for measurement in measurements:
+                apply_condition_defaults(measurement["conditions"], measurement["property_fom"])
+            if subject["type"] == "cell":
+                resolve_cell_design(row["cell_design"], row["cell_components"])
         row["measurements"] = measurements
 
         # A row whose values each cite a reference is quoting other work even
@@ -350,6 +397,9 @@ def normalize_records(parsed: dict, provenance: dict, method: str,
 
 def _iter_electrolyte_items(result: dict):
     for block in [result["shared"], *result["rows"]]:
+        subject = block.get("subject") or {}
+        if subject.get("type") == "chemical_substance" and subject.get("name"):
+            yield subject
         for category in ELECTROLYTE_CATEGORIES:
             yield from block["electrolyte"][category]
 
@@ -376,6 +426,8 @@ def annotate_smiles(result: dict, label: str) -> None:
             item["SMILES"] = helper.smiles_dict.get(item["name"])
             if cids.get(item["name"]) is not None:
                 item["pubchem_cid"] = cids[item["name"]]
+            if getattr(helper, "source_dict", {}).get(item["name"]):
+                item["smiles_source"] = helper.source_dict[item["name"]]
     except Exception as e:
         logger.warning("Could not fetch SMILES for %s: %s", label, e)
 

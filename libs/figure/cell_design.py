@@ -525,8 +525,9 @@ _TEMPERATURE_PROPERTIES = frozenset(p for p, u in CANONICAL_UNITS.items() if u =
 def apply_condition_defaults(conditions, property_fom=None, x_quantity=None) -> list[str]:
     """Fill the conventional defaults into ``conditions`` in place.
 
-    A paper that does not state a temperature measured at room temperature,
-    so ``temperature`` becomes 25 °C with ``"source": "default"``. Skipped
+    An unstated temperature is assigned the pipeline's room-temperature
+    assumption, 25 °C with ``"source": "default"``; this is not evidence of
+    the actual measurement temperature. Skipped
     for a curve plotted *against* temperature and for a property that is
     itself a temperature. Returns the keys filled.
     """

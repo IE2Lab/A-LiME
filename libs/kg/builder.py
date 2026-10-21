@@ -16,14 +16,19 @@ miners) becomes additional ``alime:Cell`` nodes tagged
 ``alime:extractionSource "text"``, linked to their figure.
 
 ``table_extraction`` and ``text_measurements`` (the measurement records of
-``libs.records``) become ``alime:Measurement`` nodes hung off the cell they
-were measured on. A measurement is a single reported value, not a curve, so
+``libs.records``) become ``alime:Measurement`` nodes linked to their typed
+subject: Chemical, Electrolyte, Cell or Material. Legacy rows retain their
+cell interpretation. A measurement is a single reported value, not a curve, so
 it is deliberately not modelled as a one-point ``alime:DataSeries``: the
 series metrics would describe a fabricated axis, and a row with no x-axis
 would lose its value entirely. Because the cell description goes through the
 same normalisers as a figure's, ``cell_hash`` gives a table row and a
 digitized curve describing the same electrolyte one node, and the two
 sources merge.
+
+Categorical figure samples also produce scalar ``alime:Measurement`` nodes,
+linked back to their figure and series. Category labels and display indices
+are separate from numeric coordinates; default condition provenance is kept.
 
 Every result is first completed the way the pipeline completes it
 (``libs.records.finalize``): cell-design fields the paper states once in its
@@ -75,7 +80,7 @@ _QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": 
                    "fillers": "amount"}
 _PROTOCOL_PROPERTIES = {
     "C_rate": "cRate", "current_density": "currentDensity",
-    "voltage_range": "voltageRange", "temperature": "temperature",
+    "voltage_range": "voltageRange", "temperature": "temperature", "pressure": "pressure",
 }
 _TEXT_COMPONENT_FIELDS = {
     "name_cathode": "cathode", "name_anode": "anode", "name_separator": "separator",
@@ -319,6 +324,12 @@ class PaperGraphBuilder:
     def _normalize_entry(self, entry: dict, method: str) -> dict:
         version = entry.get("schema_version")
         if isinstance(version, int) and version >= 4:
+            if version < 8 and any(
+                isinstance(p, dict) and p.get("x_quantity") == "category"
+                for p in (entry.get("panels") or {}).values()
+            ):
+                from libs.figure.vlm_digitizer import normalize_vlm_result
+                return normalize_vlm_result(entry)
             return entry
         series = entry.get("series") or []
         is_ocr = method == "ocr" or "x_axis" in entry or any(
@@ -408,6 +419,9 @@ class PaperGraphBuilder:
             g.add((node, ALIME.againstQuantity, concept_iri(XQ, xq)))
 
     def _add_series(self, fig, number, index, series, panels, run, data_file) -> None:
+        if series.get("sample_ref"):
+            # Model/sample references are local to this figure, never corpus IDs.
+            series = {**series, "sample_ref": f"{fig}/sample/{quote(str(series['sample_ref']), safe='')}"}
         g = self.g
         node = series_iri(self.scope, number, index)
         g.add((fig, ALIME.hasSeries, node))
@@ -447,11 +461,20 @@ class PaperGraphBuilder:
         for field in series.get("inherited") or []:
             g.add((node, ALIME.inheritedFromShared, Literal(str(field))))
 
-        points = numeric_points(series.get("data_points"))
+        categorical = xq == "category"
+        points = numeric_points(series.get("data_points")) if not categorical else []
+        category_points = [p for p in series.get("data_points") or []
+                           if isinstance(p, dict) and _number(p.get("y")) is not None]
         metrics = series_metrics(points, xq, fom)
+        if categorical:
+            ys = [_number(p["y"]) for p in category_points]
+            metrics = {"pointCount": len(ys)}
+            if ys:
+                metrics.update(yMin=min(ys), yMax=max(ys))
         for name, value in metrics.items():
             g.add((node, ALIME[name], _lit(value)))
         warnings = _series_warnings(fom, metrics, panel, series.get("y_axis"))
+        warnings += list(series.get("sample_warnings") or [])
         for warning in warnings:
             g.add((node, ALIME.warning, Literal(warning)))
         g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
@@ -463,6 +486,22 @@ class PaperGraphBuilder:
                 g.add((point, ALIME.pointIndex, Literal(i)))
                 g.add((point, ALIME.x, Literal(x, datatype=XSD.decimal)))
                 g.add((point, ALIME.y, Literal(y, datatype=XSD.decimal)))
+            if categorical:
+                for i, raw in enumerate(category_points):
+                    point = URIRef(f"{node}/point/{i}")
+                    g.add((node, ALIME.hasPoint, point))
+                    g.add((point, RDF.type, ALIME.DataPoint))
+                    g.add((point, ALIME.pointIndex, Literal(i)))
+                    g.add((point, ALIME.y, _lit(_number(raw["y"]))))
+                    if raw.get("x_category") is not None:
+                        g.add((point, ALIME.xCategory, Literal(str(raw["x_category"]))))
+                    if _number(raw.get("x_index")) is not None:
+                        g.add((point, ALIME.xIndex, _lit(_number(raw["x_index"]))))
+        if categorical:
+            from libs.records.figures import categorical_series_record
+            row = categorical_series_record(series, panel or {}, index)
+            if row:
+                self._add_row(row, None, number, run, "figure", series_node=node, figure_node=fig)
 
     # ── Cells ───────────────────────────────────────────────────────────
 
@@ -544,14 +583,15 @@ class PaperGraphBuilder:
         if comp.get("electrode_conflicts"):
             g.add((node, ALIME.electrodeConflict, Literal(json.dumps(comp["electrode_conflicts"], sort_keys=True))))
 
-    def _electrolyte(self, cell, electrolyte, composition=None) -> None:
+    def _electrolyte(self, cell, electrolyte, composition=None, *, node=None) -> None:
         if not isinstance(electrolyte, dict):
             return
         if not any(electrolyte.get(cat) for cat in ELECTROLYTE_CATEGORIES):
             return
         g = self.g
-        node = URIRef(f"{cell}/electrolyte")
-        g.add((cell, ALIME.hasElectrolyte, node))
+        node = node if node is not None else URIRef(f"{cell}/electrolyte")
+        if cell is not None:
+            g.add((cell, ALIME.hasElectrolyte, node))
         g.add((node, RDF.type, ALIME.Electrolyte))
         # How far the mole fractions below can be trusted (libs.unit).
         if isinstance(composition, dict) and composition.get("status"):
@@ -596,6 +636,10 @@ class PaperGraphBuilder:
         g = self.g
         g.add((chem, RDF.type, ALIME.Chemical))
         g.add((chem, RDFS.label, Literal(name)))
+        if item.get("cas"):
+            g.add((chem, ALIME.casNumber, Literal(str(item["cas"]))))
+        for alias in item.get("aliases") or []:
+            g.add((chem, SKOS.altLabel, Literal(str(alias))))
         if smiles:
             g.add((chem, ALIME.smiles, Literal(smiles)))
             key = inchikey(smiles)
@@ -687,9 +731,8 @@ class PaperGraphBuilder:
     def _add_record_set(self, record_set) -> None:
         """One table's (or the text harvest's) records -> Measurement nodes.
 
-        The cell each row describes goes through ``self._cell``, the same
-        path a figure series takes, so a row and a curve describing the same
-        electrolyte share one ``alime:Cell``.
+        Cell rows share the figure cell path. Pure substances and standalone
+        formulations instead link directly to Chemical/Electrolyte subjects.
         """
         if not isinstance(record_set, dict):
             return
@@ -729,33 +772,61 @@ class PaperGraphBuilder:
             if isinstance(row, dict):
                 self._add_row(row, table, number, run, extraction_source)
 
-    def _add_row(self, row, table, table_number, run, extraction_source) -> None:
+    def _add_row(self, row, table, table_number, run, extraction_source,
+                 series_node=None, figure_node=None) -> None:
         g = self.g
-        cell = self._cell(row, source=extraction_source)
         row_index = row.get("row_index")
         row_index = row_index if isinstance(row_index, int) else 0
+        row_node = series_node or row_iri(self.scope, table_number, row_index)
+        subject = row.get("subject") or {"type": "cell"}
+        kind = subject.get("type", "cell")
+        if kind == "chemical_substance":
+            cell = self._chemical(subject)
+        elif kind == "electrolyte_formulation":
+            cell = URIRef(f"{self.base}formulation/{cell_hash(row)}")
+            self._electrolyte(None, row.get("electrolyte"), row.get("molar_composition"), node=cell)
+            g.add((cell, RDF.type, ALIME.Electrolyte))
+            g.add((cell, RDFS.label, Literal(subject.get("name") or row.get("label") or "formulation")))
+        elif kind in ("material", "unknown"):
+            # Without a verified composition, material names can be paper-local.
+            cell = URIRef(f"{row_node}/subject")
+            g.add((cell, RDF.type, ALIME.Material))
+            g.add((cell, RDFS.label, Literal(subject.get("name") or row.get("label") or "unknown")))
+        else:
+            cell = self._cell(row, source=extraction_source)
 
         # The row's own conditions become a protocol on the cell, so a
         # measurement that states none still says how the cell was tested.
-        protocol = URIRef(f"{row_iri(self.scope, table_number, row_index)}/protocol")
+        protocol = URIRef(f"{row_node}/protocol")
         has_row_protocol = self._protocol(protocol, row.get("conditions"))
-        if has_row_protocol:
+        if has_row_protocol and kind == "cell":
             g.add((cell, ALIME.reportedProtocol, protocol))
         # How the cell of this row was built, shared by all its measurements.
-        design = URIRef(f"{row_iri(self.scope, table_number, row_index)}/design")
-        has_design = self._design(design, row.get("cell_design"))
+        design = URIRef(f"{row_node}/design")
+        has_design = kind == "cell" and self._design(design, row.get("cell_design"))
 
         for index, measurement in enumerate(row.get("measurements") or []):
             if not isinstance(measurement, dict):
                 continue
-            node = measurement_iri(self.scope, table_number, row_index, index)
+            node = (URIRef(f"{series_node}/measurement/{index}") if series_node is not None
+                    else measurement_iri(self.scope, table_number, row_index, index))
             g.add((cell, ALIME.hasMeasurement, node))
+            g.add((node, ALIME.measurementSubject, cell))
+            g.add((node, ALIME.subjectType, Literal(kind)))
             g.add((node, RDF.type, ALIME.Measurement))
             g.add((node, PROV.wasGeneratedBy, run))
             g.add((node, ALIME.extractionSource, Literal(extraction_source)))
             g.add((node, ALIME.rowIndex, Literal(row_index)))
             if table is not None:
                 g.add((node, ALIME.fromTable, table))
+            if series_node is not None:
+                g.add((node, ALIME.fromSeries, series_node))
+                g.add((node, ALIME.fromFigure, figure_node))
+                g.add((node, ALIME.valueSource, Literal("digitized")))
+                if measurement.get("x_category") is not None:
+                    g.add((node, ALIME.xCategory, Literal(str(measurement["x_category"]))))
+                if _number(measurement.get("x_index")) is not None:
+                    g.add((node, ALIME.xIndex, _lit(_number(measurement["x_index"]))))
 
             fom = measurement.get("property_fom")
             if isinstance(fom, str) and fom:
@@ -783,6 +854,12 @@ class PaperGraphBuilder:
                        Literal(str(measurement["value_as_stated"]))))
             if measurement.get("qualifier"):
                 g.add((node, ALIME.qualifier, Literal(str(measurement["qualifier"]))))
+            if measurement.get("method"):
+                g.add((node, ALIME.measurementMethod, Literal(str(measurement["method"]))))
+            for field, prop in (("unit_source", "unitSource"), ("value_origin", "valueOrigin"),
+                                ("origin_evidence", "originEvidence")):
+                if measurement.get(field):
+                    g.add((node, ALIME[prop], Literal(str(measurement[field]))))
 
             label = row.get("label")
             g.add((node, RDFS.label, _measurement_label(label, fom, measurement)))

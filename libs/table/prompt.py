@@ -11,13 +11,14 @@ notation.
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
 from libs.figure.electrodes import ELECTRODE_RULES
+from libs.records.subjects import SUBJECT_RULES
 
-_SHARED_RULES = ELECTRODE_RULES + """\
+_SHARED_RULES = ELECTRODE_RULES + SUBJECT_RULES + """\
 A table row is one material or system with one or more measured values on
 it. Return every row, and every measured value in every row.
 
 **What each row is**
-- The row's descriptive columns (filler, system, electrolyte, sample name,
+- For formulation/cell subjects, the descriptive columns (filler, system, electrolyte, sample name,
   composition) describe the cell it was measured on. Put them into the same
   cell description used elsewhere in this project: "battery_chemistry",
   "cell_components", "electrolyte".
@@ -25,14 +26,11 @@ it. Return every row, and every measured value in every row.
   column and a transference-number column yields TWO measurements.
 - "label" is the row's own name, taken from its first descriptive column
   (e.g. "3D LLZO nanofibers"). Never put a number or unit in the label.
-- **The row's name is usually the material itself, and must also appear in
-  the cell description** — never leave "electrolyte" and "cell_components"
-  empty just because the table has no separate composition column. A row
-  named after an organic solvent or a polymer host (DOL, DME, PC, PEO,
-  PVDF) is that solvent: put it in "electrolyte.solvents". A row named after
-  a salt (LiTFSI, LiClO₄, LiPF₆) goes in "electrolyte.salts". A row named
-  after an inorganic filler or an electrode material goes in
-  "cell_components". Without this the row has no material identity and
+- **Give every row a subject identity**, even without a composition column. A row
+  named after a pure solvent or salt uses "subject.type": "chemical_substance"
+  and its name/aliases/CAS under "subject". An individual polymer, filler or
+  electrode material uses "subject.type": "material". Mixtures and cells use
+  the composition/component fields. Without this the row has no material identity and
   cannot be matched to the same material elsewhere.
 
 **Tables are sometimes transposed**
@@ -89,8 +87,8 @@ every value in that column**
 - A superscript LETTER (`ᵃ`, `ᶜ`) is a footnote marker, not a citation. Read
   the footnote it points at and apply any condition it states; do not put it
   in "cited_reference".
-- A row whose values carry no citation at all is this paper's own result:
-  "cited_reference": null and "is_this_work": true.
+- A row whose values carry no citation has "cited_reference": null. Use
+  "is_this_work": null unless the source explicitly states whose results they are.
 
 **Values with a parenthetical second number**
 - `1 × 10⁻⁵ @30 °C (Initial: 10⁻⁶)` is TWO measurements of the same
@@ -104,7 +102,7 @@ every value in that column**
 - `>250` is value 250 with qualifier "minimum"; `<0.01` is 0.01 with
   qualifier "maximum"; `≈3 × 10⁻⁷` is 0.0000003.
 
-**Cell description rules** (same as the figure extractor)
+**Cell description rules** (only for formulation/cell subjects)
 - "battery_chemistry" comes ONLY from this vocabulary, as a list; use
   "other" if none fits and never invent a name: {chemistry_vocab}
 - Each cell component is {{"name": ..., "form": ...}}. "name" is the bare
@@ -138,12 +136,14 @@ Put the column header's own wording in "property_as_stated".
 
 **Conditions** — each is {{"value": ..., "unit": ...}} or null:
 - "temperature": {{"value": 30, "unit": "°C"}}
+- "pressure": {{"value": 100, "unit": "kPa"}} when explicitly stated
 - "C_rate": {{"value": 0.5, "unit": "C"}}
 - "current_density": {{"value": 1, "unit": "mA/cm2"}}
 - "voltage_range": {{"value": [2.0, 4.3], "unit": "V"}}
 Conditions written in a column header or a footnote belong to the
 measurements in that column. A temperature the paper does not state is left
-null (the pipeline records it as room temperature itself).
+null. Pure-substance records keep it unknown; the legacy cell/formulation
+pipeline may supply a separately flagged default.
 
 """ + CELL_DESIGN_RULES + """
 **Output format** — return valid JSON and nothing else:
@@ -163,19 +163,22 @@ null (the pipeline records it as room temperature itself).
       "fillers": [{{"name": "<string>", "amount": <number or null>, "unit": "<string or null>"}}]
     }},
     "conditions": {{"C_rate": null, "current_density": null,
-                    "voltage_range": null, "temperature": null}},
+                    "voltage_range": null, "temperature": null, "pressure": null}},
     """ + CELL_DESIGN_JSON + """
   }},
   "rows": [
     {{
       "label": "<row name>",
+      "subject": {{"type": "<chemical_substance/electrolyte_formulation/cell/material/unknown>",
+                   "name": "<full name as printed>", "aliases": ["<abbreviation>"],
+                   "cas": "<CAS number or null>", "role": "<role as stated or null>"}},
       "battery_chemistry": [],
       "cell_components": {{ <same keys as shared.cell_components; null / [] when inherited> }},
       "electrolyte": {{ <same shape as shared.electrolyte; empty lists when inherited> }},
       "conditions": {{ <same keys as shared.conditions; null when inherited> }},
       "cell_design": {{ <same keys as shared.cell_design; null when inherited> }},
       "cited_reference": "<citation text or null>",
-      "is_this_work": <true or false>,
+      "is_this_work": <true, false or null>,
       "measurements": [
         {{
           "property_fom": "<property vocabulary entry>",

@@ -279,10 +279,17 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
         for page_index in range(len(doc)):
             page = doc[page_index]
             blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
+            # A searchable caption can sit above a raster-only table. Include
+            # image geometry in the same caption-anchored walk; the VLM reads
+            # the rendered region, so no OCR text is required here.
+            image_rects = {tuple(info["bbox"]) for info in page.get_image_info()}
+            for rect in image_rects:
+                if rect[2] - rect[0] >= 40 and rect[3] - rect[1] >= 20:
+                    blocks.append((*rect, "", -1, 1))
             blocks.sort(key=lambda b: (round(b[1], 1), b[0]))
             if not blocks:
                 continue
-            columns = _page_columns(blocks, page.rect.width)
+            columns = _page_columns([b for b in blocks if b[6] == 0], page.rect.width)
 
             for index, block in enumerate(blocks):
                 match = _caption_match(block[4])
@@ -328,7 +335,7 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                         "continue onto the next page, which is not captured."
                     )
                 tables.append(TableSource(
-                    number=number, label=f"Table {number}", caption=caption,
+                    number=number, label=("Supplementary " if re.match(r"\s*Supplementary\b", block[4], re.I) else "") + f"Table {number}", caption=caption,
                     footnotes=footnotes, image_path=image_path,
                     page=page_index + 1, kind="pdf", warnings=warnings,
                 ))
@@ -431,7 +438,7 @@ def _walk_region(blocks, label_index: int, columns):
             break
         height = block[3] - block[1]
         is_footnote = bool(_FOOTNOTE_RE.match(text)) and len(text) < 400
-        if not is_footnote:
+        if not is_footnote and block[6] != 1:
             if height > _MAX_ROW_BLOCK_HEIGHT or _looks_like_prose(text):
                 break
         accepted.append(index)

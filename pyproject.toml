@@ -1,7 +1,7 @@
 [project]
 name = "a-lime"
 version = "0.1.0"
-description = "Automated Literature Mining Engine for scientific literature and battery cycling plots."
+description = "Autonomous Literature Mining Engine for scientific literature and battery cycling plots."
 readme = "README.md"
 requires-python = "==3.10.*"
 dependencies = [

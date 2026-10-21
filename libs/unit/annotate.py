@@ -57,6 +57,8 @@ def iter_electrolytes(node):
         if isinstance(electrolyte, dict) and any(electrolyte.get(c) for c in CATEGORIES):
             yield "categories", node
         for key, value in node.items():
+            if key == "unresolved_sample_metadata":
+                continue  # archived alternatives are not a physical mixture
             if key != "electrolyte" or (isinstance(value, dict) and "Li_salt" in value):
                 yield from iter_electrolytes(value)
     elif isinstance(node, list):

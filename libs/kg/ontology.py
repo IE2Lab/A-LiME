@@ -252,6 +252,10 @@ def cell_hash(cell: dict) -> str:
         "components": component_keys,
         "electrolyte": electrolyte_keys,
     }
+    if cell.get("sample_ref"):
+        # A named categorical sample may differ in unreported recipe details.
+        # The builder scopes this reference to the source figure.
+        canonical["sample_ref"] = cell["sample_ref"]
     payload = json.dumps(canonical, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:10]
 
@@ -299,8 +303,7 @@ _CLASSES = [
     ("Chemical", None, "A chemical substance shared across papers, identified by InChIKey/SMILES."),
     ("Table", None, "A table of a paper that measurement records were read from."),
     ("Measurement", None,
-     "One value reported for a property of a cell: a table cell or a sentence, "
-     "not a point on a curve."),
+     "One property value for a sample, from a table, sentence, or categorical figure."),
     ("TestProtocol", None, "Measurement conditions a series was recorded under."),
     ("CellDesign", None,
      "How the tested cell was built: format, configuration, anode thickness, cathode "
@@ -315,8 +318,11 @@ _CLASSES = [
 
 _OBJECT_PROPERTIES = [
     ("hasFigure", "Paper", "Figure"), ("hasCell", "Paper", "Cell"),
-    ("hasTable", "Paper", "Table"), ("hasMeasurement", "Cell", "Measurement"),
+    ("hasTable", "Paper", "Table"), ("hasMeasurement", None, "Measurement"),
+    ("measurementSubject", "Measurement", None),
+    ("pressure", "TestProtocol", "Quantity"),
     ("fromTable", "Measurement", "Table"),
+    ("fromFigure", "Measurement", "Figure"), ("fromSeries", "Measurement", "DataSeries"),
     ("hasPanel", "Figure", "Panel"), ("hasSeries", "Figure", "DataSeries"),
     ("inPanel", "DataSeries", "Panel"), ("testedCell", "DataSeries", "Cell"),
     ("underProtocol", None, "TestProtocol"), ("reportedProtocol", "Cell", "TestProtocol"),
@@ -342,6 +348,11 @@ _OBJECT_PROPERTIES = [
 ]
 
 _DATATYPE_PROPERTIES = [
+    ("casNumber", "Chemical", XSD.string), ("subjectType", "Measurement", XSD.string),
+    ("measurementMethod", "Measurement", XSD.string),
+    ("unitSource", "Measurement", XSD.string),
+    ("valueOrigin", "Measurement", XSD.string),
+    ("originEvidence", "Measurement", XSD.string),
     ("composition", "CellComponent", XSD.string),
     ("crystalSystem", "CellComponent", XSD.string), ("spaceGroup", "CellComponent", XSD.string),
     ("phase", "CellComponent", XSD.string), ("coating", "CellComponent", XSD.string),
@@ -351,7 +362,7 @@ _DATATYPE_PROPERTIES = [
     ("provider", "Paper", XSD.string), ("sourceFile", "Paper", XSD.string), ("builtAt", "Paper", XSD.dateTime),
     ("publicationYear", "Paper", XSD.integer), ("extractedAt", "Paper", XSD.dateTime),
     ("reviewStatus", None, XSD.string), ("reviewNote", None, XSD.string),
-    ("valueSource", "Quantity", XSD.string),
+    ("valueSource", None, XSD.string),
     ("cellFormatAsStated", "CellDesign", XSD.string), ("cellFormatSource", "CellDesign", XSD.string),
     ("cellConfigurationSource", "CellDesign", XSD.string),
     ("snapshotId", "CorpusSnapshot", XSD.string), ("paperCount", "CorpusSnapshot", XSD.integer),
@@ -370,6 +381,7 @@ _DATATYPE_PROPERTIES = [
     ("retention", "DataSeries", XSD.decimal), ("cycleCount", "DataSeries", XSD.decimal),
     ("meanValue", "DataSeries", XSD.decimal),
     ("pointIndex", "DataPoint", XSD.integer), ("x", "DataPoint", XSD.decimal), ("y", "DataPoint", XSD.decimal),
+    ("xCategory", None, XSD.string), ("xIndex", None, XSD.decimal),
     ("tableNumber", "Table", XSD.string), ("rowIndex", "Measurement", XSD.integer),
     ("rowLabel", "Measurement", XSD.string), ("qualifier", "Measurement", XSD.string),
     ("valueAsStated", "Measurement", XSD.string),
@@ -448,7 +460,8 @@ def build_ontology_graph() -> Graph:
         g.add((prop, RDFS.label, Literal(name)))
         if domain:
             g.add((prop, RDFS.domain, _ref(domain)))
-        g.add((prop, RDFS.range, _ref(range_)))
+        if range_:
+            g.add((prop, RDFS.range, _ref(range_)))
 
     for name, domain, range_ in _DATATYPE_PROPERTIES:
         prop = ALIME[name]

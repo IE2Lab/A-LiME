@@ -3,7 +3,7 @@
 
   # A-LiME
 
-  **Automated Literature Mining Engine**
+  **Autonomous Literature Mining Engine**
 
   Turn scientific papers and battery-cycling figures into structured,
   analysis-ready data.
@@ -22,11 +22,12 @@
 
 - **Multi-publisher ingestion** — Download and parse papers from Elsevier, Springer Nature, and Wiley.
 - **LLM-powered extraction** — Identify cycling figures and mine battery materials, cell metadata, and experimental conditions.
-- **Graph digitization** — Recover numerical series from cycling plots with OpenCV, OCR, and vision models.
+- **Graph/table digitization** — Recover numerical series from plots and tables with OpenCV, OCR, and vision models.
 - **Automation-ready** — Run one paper, process searches in bulk, or schedule resilient Prefect workflows.
 - **Knowledge graph** — Every paper's materials, cells, electrolytes, test protocols and performance land in an ontology-backed RDF graph you can query across papers with SPARQL.
+- **Autonomous data correction** - 
 
-## Supported Publishers
+## Supported Publishers through TDM
 
 | Publisher | Content Format | Figure Source | API Key Variable |
 |---|---|---|---|
@@ -144,8 +145,6 @@ SPRINGER_API_KEY=...     # Springer Nature API key
 ```
 
 You only need the API keys for the publishers you intend to query.
-Text extraction can also use an OpenClaw command bridge via
-`A_LIME_LLM_BACKEND=command`; see `docs/openclaw_llm.md`.
 
 ### Local LLMs via Ollama
 
@@ -349,12 +348,29 @@ The pipeline produces an `extracted_data.json` in `<provider>_LMB_image/<doi_saf
 
 ### Measurement records (`--sources tables` / `--sources text`)
 
-A table row — or a sentence stating a value — is *one cell plus the values
-measured on it*, which is not the shape of a curve. Each becomes a **record**:
+A table row — or a sentence stating a value — is one typed subject plus its
+reported values. Each becomes a **record**. Schema version 4 adds `subject.type`:
+`chemical_substance`, `electrolyte_formulation`, `cell`, `material`, or `unknown`.
+Legacy records without a subject retain their cell interpretation.
+
+Pure substances use `subject.name`, `aliases`, `cas` and optional `role`/`purity`.
+CAS numbers are validated as identifiers, not extracted as numerical properties.
+SMILES are resolved through the existing lookup, with resolver provenance.
+These rows have empty cell/recipe fields and receive no assumed temperature or
+paper-level cell design. Explicit temperature and pressure stay with each value;
+melting/boiling/flash points are properties, not measurement conditions. Missing
+units and result ownership remain unknown. Price columns are retained as `other`
+with their printed header and currency, rather than treated as physical properties.
+
+PDF table detection includes image bodies below searchable table captions, so a
+raster table is passed to the VLM even when its cells have no PDF text layer.
+Fully scanned pages without searchable captions still need an OCR detection step.
+
+For example, a cell record retains the existing composition fields:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 4,
   "source": { "kind": "table", "label": "Table 3", "number": "3",
               "caption": "Composite polymer electrolytes with active fillers.",
               "page": 11, "source_kind": "pdf", "image": "Table3_p11.png" },
@@ -362,6 +378,7 @@ measured on it*, which is not the shape of a curve. Each becomes a **record**:
   "shared": { "battery_chemistry": [], "cell_components": {}, "electrolyte": {}, "conditions": {} },
   "rows": [{
     "label": "3D LLZO nanofibers",
+    "subject": {"type": "cell", "name": "3D LLZO nanofibers"},
     "row_index": 3,
     "battery_chemistry": ["lithium-metal"],
     "cell_components": { "other": [{ "name": "LLZO", "form": "nanofiber" }] },
@@ -419,7 +436,7 @@ Points worth knowing:
   Nothing is corrected or dropped; the warning reaches `alime:warning`.
 
 
-### VLM digitization (`--digitization-method vlm`, `schema_version` 5)
+### VLM digitization (`--digitization-method vlm`, `schema_version` 8)
 
 Each figure entry is **per series**: every curve carries the battery
 chemistry, cell components, electrolyte and conditions it was measured under,
@@ -427,6 +444,44 @@ because curves in one panel usually differ by exactly those things. Values
 that are the same for every curve are stated once in `shared` and copied into
 each series; the series' `inherited` list records which of its fields came
 from `shared` rather than being stated for that curve.
+
+Categorical comparisons (for example, conductivity and viscosity across five
+electrolytes) are split into one sample/property series per category. Each
+series has its own complete composition; alternative diluents are never
+combined into one electrolyte. The original curve grouping is retained in
+`source_series_label` and `source_series_index`. A point stores its category
+in `x` and `x_category`, its plotting position in `x_index`, and a figure-local
+`sample_ref` shared with the series and with the other property of that sample:
+
+```json
+{"x": "LiFSI-TEP/C1-2Cl", "x_category": "LiFSI-TEP/C1-2Cl", "x_index": 1,
+ "sample_ref": "sample:example", "y": 2.03}
+```
+
+The VLM supplies a `sample` metadata block on each categorical point. The
+normalizer promotes it to the resulting series so existing chemical enrichment
+works on each actual formulation. Numeric curves keep numeric `x`. Legacy
+indices can be mapped with an explicit panel `x_categories` object such as
+`{"1": "LiFSI-TEP/C1-2Cl"}`. The normalizer does not infer labels from warning
+sentences or guess recipes from names. Unassignable combined metadata is kept
+under `unresolved_sample_metadata`, withheld from sample composition, and
+flagged with `sample_metadata_status: "unresolved"`.
+
+For aggregation, `libs.records.figures.figure_measurement_records(figure,
+source={"doi": ..., "figure": ...})` generates rows in the table/text measurement
+format after enrichment, including normalized units, sample metadata, conditions,
+and series/point provenance. The knowledge graph automatically exports these as
+`alime:Measurement` nodes, linked by `fromFigure` and `fromSeries`, even without
+`--include-points`. Category indices do not produce numeric x-axis extents.
+Categorical sample identities are scoped to their figure, so incomplete recipes
+with different sample labels cannot silently merge. Chemical identities still
+use the existing chemical normalization.
+
+An unstated temperature retains the pipeline assumption
+`{"value": 25, "unit": "°C", "source": "default"}`. Categorical sample warnings
+identify that assumption, and the measurement view and RDF protocols preserve
+the `source`/`valueSource` marker for filtering. Reported temperatures override
+defaults; unstated concentrations and mixture ratios remain null.
 
 Names are canonicalised so the same thing has one spelling across papers:
 
@@ -470,7 +525,7 @@ experimental section far from the figure they describe.
 
 ```json
 "Figure7": {
-  "schema_version": 5,
+  "schema_version": 8,
   "target_panels": ["D"],
   "source": "Figure7.png",
   "shared": {
@@ -538,6 +593,32 @@ from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
 from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
+#### Updating the lookup CSVs
+
+Extraction does **not** append solvents or measured properties to
+`data/solvent_salt_list.csv`. The SMILES resolver reads it. Paper-specific
+resolutions produced by the repair workflow go to
+`data/paper_name_resolutions.json`, scoped by DOI. A typed substance record keeps
+its printed aliases and CAS number in the extraction output; extraction alone
+does not promote those aliases into either registry.
+
+To curate the solvent lookup, verify a full name and its SMILES, check for an
+existing identity or conflicting alias, then add an `abbr,name,category,smiles`
+entry using the existing CSV columns. Leave `abbr` empty for a name-only entry;
+paper-local labels such as `C1-2Cl` belong in the DOI-scoped resolution store.
+Restart a long-running extraction process after editing: the lookup is cached.
+An automated updater should perform these same checks, stage proposed additions,
+and apply only conflict-free verified identities with a source audit trail.
+
+Do not overwrite a curated density with an arbitrary newly reported density.
+The CSV's optional `density_g_ml`, `density_temperature_c`, and `density_source`
+fields describe one curated lookup value. Retain all extracted density,
+melting/boiling/flash-point values and their conditions in measurement records.
+For Supplementary Table 1, density temperature is unstated, so it cannot be
+promoted as a known-temperature density. The electrode alias updater described
+below already performs evidence-based, append-only updates; it does not store
+these physical-property measurements.
+
 #### Electrode composition and preparation (`libs/figure/electrodes.py`)
 
 Cathodes and anodes retain their reported mention in `as_stated`, alongside
@@ -568,8 +649,8 @@ their DOI and quote in `data/cathode_anode_list.evidence.jsonl`. Concurrent work
 use a file lock and atomic CSV replacement.
 
 Figure, table, running-text and legacy experimental outputs preserve these
-fields. New figure results use schema version 7 and table/text measurement sets
-use version 3. The knowledge graph exposes them on the cathode/anode component, using
+fields. New figure results use schema version 8 and table/text measurement sets
+use version 4. The knowledge graph exposes them on the cathode/anode component, using
 quantity nodes for contents. Cell identity compares element counts rather than
 formula ordering, and includes reported crystallography, coating, morphology and
 recipe so different electrodes stay distinct. Old graph hashes are regenerated
@@ -746,10 +827,11 @@ Alignment with the community battery ontology (EMMO domain-battery /
 resolved by label from a local copy of the ontology once:
 `python build_knowledge_graph.py --emmo-ttl battery.ttl electrochemistry.ttl`.
 
-```sparql
-
 **Measurements from tables and text** (`--sources tables,text`) become
-`alime:Measurement` nodes hung off the cell they were measured on:
+`alime:Measurement` nodes linked by `alime:measurementSubject` to a Chemical,
+Electrolyte, Cell or Material. `alime:subjectType` distinguishes the JSON subject
+types; `alime:hasMeasurement` remains the inverse link used by older queries.
+For a legacy cell record:
 
 ```turtle
 res:.../cell/a8e107a05f
