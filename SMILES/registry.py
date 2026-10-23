@@ -1,0 +1,321 @@
+"""Register resolved solvent/salt identities after a paper has been extracted.
+
+The CSV keeps one row per standardized structure. The adjacent identities JSON
+retains alternate names, paper-scoped aliases, evidence and removed duplicate
+rows. No model or network is called. Run ``python -m SMILES.registry --help``
+for offline registration of existing extracted_data.json files.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from copy import deepcopy
+import csv
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+
+from SMILES.name_class import ABBREVIATION, classify_name
+from SMILES.paper_resolutions import normalize_doi, lookup as paper_lookup
+from SMILES.standardize import STANDARDIZATION, standardized_smiles
+
+DEFAULT_TABLE = Path(__file__).resolve().parent.parent / 'data/solvent_salt_list.csv'
+HEADERS = ['abbr', 'name', 'category', 'smiles', 'density_g_mL', 'temperature_C', 'ref_density']
+TRUSTED_SOURCES = {'pubchem', 'local', 'exception', 'paper_resolution', 'repair', 'figure_structure'}
+
+
+def table_path():
+    return Path(os.getenv('A_LIME_CHEMICAL_TABLE') or DEFAULT_TABLE)
+
+
+def identities_path(table):
+    return Path(table).with_suffix('.identities.json')
+
+
+def name_key(name):
+    return ''.join(str(name or '').lower().split())
+
+
+def read_identities(table):
+    path = identities_path(table)
+    if not path.exists():
+        return {'schema_version': 1, 'standardization': STANDARDIZATION, 'identities': {}}
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if data.get('schema_version') != 1 or data.get('standardization') != STANDARDIZATION:
+        raise ValueError('Unsupported chemical registry schema/standardization')
+    if not isinstance(data.get('identities'), dict):
+        raise ValueError('Invalid chemical identity registry')
+    return data
+
+
+def density_alias_rows(table, rows):
+    """Global aliases with their curated density fields for the density reader."""
+    if not identities_path(table).exists():
+        return
+    structures = {standardized_smiles(r.get('smiles')): r for r in rows}
+    for key, entry in read_identities(table)['identities'].items():
+        if key not in structures:
+            continue
+        for observation in entry['observations']:
+            if observation.get('global_name', True):
+                if observation.get('original_row'):
+                    yield observation['original_row']
+                else:
+                    yield {**structures[key], 'name': observation.get('name', ''),
+                           'abbr': observation.get('abbr', '')}
+
+
+def _blocks(output):
+    """Only normalized extraction blocks; never archived raw/model metadata."""
+    def walk(block, path):
+        if not isinstance(block, dict):
+            return
+        yield block, path
+        for key in ('shared', 'series', 'rows'):
+            value = block.get(key)
+            if isinstance(value, dict):
+                yield from walk(value, f'{path}.{key}')
+            elif isinstance(value, list):
+                for i, item in enumerate(value):
+                    yield from walk(item, f'{path}.{key}[{i}]')
+    for name, figure in (output.get('graph_digitization') or {}).items():
+        yield from walk(figure, f'graph_digitization.{name}')
+    for i, table in enumerate(output.get('table_extraction') or []):
+        yield from walk(table, f'table_extraction[{i}]')
+    yield from walk(output.get('text_measurements'), 'text_measurements')
+
+
+def collect_candidates(output):
+    doi = normalize_doi(output.get('doi'))
+    for block, path in _blocks(output):
+        items = []
+        for plural, category in (('solvents', 'solvent'), ('salts', 'salt')):
+            for i, item in enumerate((block.get('electrolyte') or {}).get(plural) or []):
+                items.append((item, category, f'{path}.electrolyte.{plural}[{i}]'))
+        subject = block.get('subject') or {}
+        if subject.get('type') == 'chemical_substance':
+            role = str(subject.get('role') or '').strip().lower()
+            category = {'solvent': 'solvent', 'diluent': 'solvent', 'salt': 'salt'}.get(role)
+            if category:
+                items.append((subject, category, f'{path}.subject'))
+        for item, category, location in items:
+            if not isinstance(item, dict) or not item.get('name'):
+                continue
+            candidate = deepcopy(item)
+            candidate.update(category=category, doi=doi, location=location)
+            # Older figure output recorded the CID but omitted smiles_source.
+            if not candidate.get('smiles_source') and candidate.get('pubchem_cid'):
+                candidate['smiles_source'] = 'pubchem'
+            if candidate.get('smiles_source') in ('paper_resolution', 'repair'):
+                stored = paper_lookup(doi, item['name']) or {}
+                if stored.get('status') == 'resolved':
+                    candidate.setdefault('full_name', stored.get('full_name'))
+                    candidate.setdefault('smiles_evidence', stored.get('evidence'))
+            yield candidate
+
+
+def _observation(candidate, key):
+    name = str(candidate.get('full_name') or candidate['name']).strip()
+    global_name = classify_name(name) != ABBREVIATION
+    doi = normalize_doi(candidate.get('doi'))
+    if not global_name and not doi:
+        raise ValueError('A paper-local name needs a DOI')
+    aliases = candidate.get('aliases') or []
+    aliases = [aliases] if isinstance(aliases, str) else aliases
+    paper_names = list(dict.fromkeys([candidate['name']] + [a for a in aliases if isinstance(a, str)]))
+    observation = {'name': name, 'abbr': '', 'category': candidate['category'],
+                   'global_name': global_name, 'paper_names': paper_names, 'doi': doi,
+                   'source': candidate['smiles_source'], 'original_smiles': candidate['SMILES']}
+    for field in ('cas', 'pubchem_cid', 'smiles_evidence', 'structure_evidence', 'location'):
+        if candidate.get(field) is not None:
+            observation[field] = candidate[field]
+    csv_name = name if global_name else f'{name} [{doi}]'
+    return observation, {'abbr': '', 'name': csv_name, 'category': candidate['category'], 'smiles': key}
+
+
+def _names(observation):
+    if observation.get('global_name', True):
+        for field in ('name', 'abbr'):
+            if observation.get(field):
+                yield ('', name_key(observation[field]))
+    doi = normalize_doi(observation.get('doi'))
+    if doi:
+        for name in observation.get('paper_names') or []:
+            yield (doi, name_key(name))
+
+
+def _add_observation(state, key, observation):
+    entry = state['identities'].setdefault(key, {'observations': []})
+    if observation not in entry['observations']:
+        entry['observations'].append(observation)
+
+
+def _atomic_write(path, content):
+    path = Path(path)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', newline='',
+                                         dir=path.parent, delete=False) as stream:
+            tmp = Path(stream.name)
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if path.exists():
+            shutil.copymode(path, tmp)
+        os.replace(tmp, path)
+    finally:
+        if tmp is not None and tmp.exists():
+            tmp.unlink()
+
+
+def update_registry(candidates, *, table=None, write=False):
+    """Compare all structures under one process lock; append only new identities.
+
+    Existing duplicate rows consolidate into their first row; original rows and
+    names survive in the sidecar. Curated physical properties are never replaced
+    by values extracted from a paper. A byte-for-byte CSV backup precedes changes.
+    """
+    from rdkit import rdBase
+    table = Path(table) if table is not None else table_path()
+    # Dry runs do not create directories, lock files, backups or sidecars.
+    if write:
+        table.parent.mkdir(parents=True, exist_ok=True)
+    from contextlib import nullcontext
+    lock_context = table.with_suffix('.lock').open('a') if write else nullcontext(None)
+    with lock_context as lock:
+        if lock is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        original_bytes = table.read_bytes() if table.exists() else b''
+        if table.exists():
+            with table.open(newline='', encoding='utf-8-sig') as stream:
+                reader = csv.DictReader(stream)
+                headers, original_rows = reader.fieldnames, list(reader)
+            if not headers or not set(HEADERS[:4]).issubset(headers):
+                raise ValueError('Chemical CSV is missing identity columns')
+        else:
+            headers, original_rows = HEADERS, []
+        state = read_identities(table)
+        before_state = deepcopy(state)
+        rows, identities, names = [], {}, defaultdict(set)
+        report = {'table': str(table), 'write': write, 'standardization': STANDARDIZATION,
+                  'rdkit_version': rdBase.rdkitVersion, 'decisions': [], 'duplicates_removed': 0}
+        for row in original_rows:
+            key = standardized_smiles(row.get('smiles'))
+            if not key:
+                raise ValueError(f"Existing CSV has invalid SMILES for {row.get('name') or row.get('abbr')}; fix it before automatic registration")
+            for token in (row.get('name'), row.get('abbr')):
+                if token:
+                    names[('', name_key(token))].add(key)
+            if key in identities:
+                primary = identities[key]
+                for old in (primary, row):
+                    _add_observation(state, key, {'name': old.get('name', ''), 'abbr': old.get('abbr', ''),
+                        'category': old['category'], 'source': 'curated_csv', 'original_row': deepcopy(old)})
+                if not primary.get('name'):
+                    primary['name'] = row.get('name', '')
+                report['duplicates_removed'] += 1
+            else:
+                identities[key] = deepcopy(row)
+                rows.append(identities[key])
+        for key, entry in state['identities'].items():
+            if key in identities:
+                for observation in entry['observations']:
+                    for token in _names(observation):
+                        names[token].add(key)
+
+        prepared = []
+        for candidate in candidates:
+            decision = {'name': candidate.get('name'), 'doi': candidate.get('doi'),
+                        'location': candidate.get('location')}
+            report['decisions'].append(decision)
+            if candidate.get('non_molecular') or candidate.get('category') not in ('solvent', 'salt'):
+                decision.update(status='skipped', reason='Not a molecular solvent or salt')
+                continue
+            if candidate.get('smiles_source') not in TRUSTED_SOURCES:
+                decision.update(status='skipped', reason='No supported structure-resolution provenance')
+                continue
+            key = standardized_smiles(candidate.get('SMILES'))
+            if not key:
+                decision.update(status='skipped', reason='Invalid or unsupported molecular structure')
+                continue
+            try:
+                observation, row = _observation(candidate, key)
+            except ValueError as exc:
+                decision.update(status='skipped', reason=str(exc))
+                continue
+            prepared.append((key, observation, row, decision))
+        # Detect conflicts across the whole batch before accepting either version.
+        claims = deepcopy(names)
+        for key, observation, row, decision in prepared:
+            for token in _names(observation):
+                claims[token].add(key)
+        # Prefer a full name when a batch also contains a paper-local alias for
+        # the same new structure (e.g. a figure label and a substance table).
+        prepared.sort(key=lambda item: not item[1]['global_name'])
+        for key, observation, row, decision in prepared:
+            if any(len(claims[token]) > 1 for token in _names(observation)):
+                decision.update(status='conflict', reason='Name/alias refers to different standardized structures')
+                continue
+            decision['standardized_smiles'] = key
+            decision['status'] = 'existing' if key in identities else 'added'
+            if key not in identities:
+                identities[key] = {h: row.get(h, '') for h in headers}
+                rows.append(identities[key])
+            elif observation['global_name']:
+                scoped_names = {f"{o['name']} [{o['doi']}]"
+                                for o in state['identities'].get(key, {}).get('observations', [])
+                                if o.get('global_name') is False}
+                if identities[key].get('name') in scoped_names:
+                    identities[key]['name'] = observation['name']
+            _add_observation(state, key, observation)
+        state['rdkit_version'] = rdBase.rdkitVersion
+        if write:
+            import io
+            stream = io.StringIO(newline='')
+            writer = csv.DictWriter(stream, fieldnames=headers)
+            writer.writeheader()
+            writer.writerows(rows)
+            csv_content = stream.getvalue()
+            csv_changed = rows != original_rows
+            if csv_changed and original_bytes:
+                backup = table.with_suffix(table.suffix + '.pre-registry.bak')
+                if not backup.exists():
+                    backup.write_bytes(original_bytes)
+            # Metadata first: readers use aliases only for identities present in
+            # the CSV. An interruption cannot make an unregistered alias live.
+            if state != before_state:
+                _atomic_write(identities_path(table), json.dumps(state, indent=2, ensure_ascii=False) + '\n')
+            if csv_changed:
+                _atomic_write(table, csv_content)
+        report['counts'] = dict(Counter(d['status'] for d in report['decisions']))
+        return report
+
+
+def register_extracted(output, *, table=None, write=None):
+    if write is None:
+        if os.getenv('A_LIME_UPDATE_CHEMICAL_REGISTRY', '1').lower() in ('0', 'false', 'off'):
+            return {'status': 'disabled'}
+        write = True
+    return update_registry(collect_candidates(output), table=table, write=write)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('extractions', nargs='*', type=Path, help='extracted_data.json files')
+    parser.add_argument('--table', type=Path, default=None)
+    parser.add_argument('--write', action='store_true', help='Apply changes (default: read-only preview)')
+    args = parser.parse_args()
+    candidates = []
+    for path in args.extractions:
+        data = json.loads(path.read_text())
+        for candidate in collect_candidates(data):
+            candidate['location'] = f'{path}:{candidate["location"]}'
+            candidates.append(candidate)
+    print(json.dumps(update_registry(candidates, table=args.table, write=args.write), indent=2))
+
+
+if __name__ == '__main__':
+    main()

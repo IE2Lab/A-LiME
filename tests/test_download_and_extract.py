@@ -883,6 +883,9 @@ class TestRunDownloadAndExtraction:
         assert final_output['title'] == 'High-Performance Lithium-ion Battery Study'
         assert 'text_extraction' in final_output
         assert 'graph_digitization' in final_output
+        # The registry step runs as part of extraction; the suite's fixture
+        # disables actual global writes independently of SMILES resolution.
+        assert final_output['chemical_registry_update'] == {'status': 'disabled'}
 
 
     @patch('download_and_extract.detect_provider')

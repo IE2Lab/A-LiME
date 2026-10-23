@@ -25,6 +25,7 @@ TEXT_FIELDS = ("composition", "crystal_system", "space_group", "phase", "coating
 CONTENT_FIELDS = ("active_material_content", "conductive_additive_content", "binder_content")
 FIELDS = TEXT_FIELDS + CONTENT_FIELDS
 SYSTEMS = {"triclinic", "monoclinic", "orthorhombic", "tetragonal", "trigonal", "hexagonal", "cubic"}
+CRYSTAL_FIELDS = ("crystal_system", "space_group")
 _SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉−", "0123456789-")
 
 # Escaped braces allow these rules to be included in str.format prompts.
@@ -156,10 +157,90 @@ def lookup_composition(name, role, table=DEFAULT_TABLE):
     return next(iter(matches.values())) if len(matches) == 1 else None
 
 
-def normalize_electrode(comp, role, table=DEFAULT_TABLE):
+def _crystal_rows(name, role, table):
+    """Prefer exact material aliases over formula-only polymorph matches."""
+    if not text_value(name) or not Path(table).is_file():
+        return []
+    with Path(table).open(newline="", encoding="utf-8-sig") as stream:
+        rows = [r for r in csv.DictReader(stream) if r.get("category", "").strip().lower() == role]
+    exact = [r for r in rows if name_key(name) in
+             {name_key(r.get("abbr")), name_key(r.get("name"))}]
+    if exact:
+        return exact
+    key = composition_key(name)
+    return [r for r in rows if key and key == composition_key(r.get("composition"))]
+
+
+def _clear_crystal_defaults(comp):
+    """Recompute defaults after new paper evidence or a changed lookup table."""
+    metadata = comp.pop("electrode_lookup", {}) or {}
+    if not isinstance(metadata, dict):
+        return
+    for field in CRYSTAL_FIELDS:
+        old = metadata.get(field) or {}
+        if not isinstance(old, dict):
+            continue
+        if old and comp.get(field) == old.get("value"):
+            comp[field] = None
+        if old:
+            comp.pop(f"{field}_source", None)
+
+
+def _group_key(value):
+    return re.sub(r"[\s_]", "", str(value or "")).replace("−", "-").casefold()
+
+
+def _crystal_defaults(comp, role, table):
+    if any(k in (comp.get("electrode_conflicts") or {}) for k in
+           (*CRYSTAL_FIELDS, "phase", "composition")):
+        return
+    rows = _crystal_rows(comp.get("as_stated"), role, table) or _crystal_rows(comp.get("name"), role, table)
+    compositions = {composition_key(r.get("composition")) or r.get("composition") for r in rows}
+    if len(compositions) != 1:
+        return  # an ambiguous material family is not a specific electrode
+    eligible = []
+    for row in rows:
+        if comp.get("composition") and composition_key(comp["composition"]) != composition_key(row.get("composition")):
+            continue
+        system = field_value("crystal_system", row.get("crystal_system"))
+        group = text_value(row.get("space_group"))
+        if comp.get("crystal_system") and comp["crystal_system"] != system:
+            continue
+        if comp.get("space_group") and _group_key(comp["space_group"]) not in {
+                _group_key(group), _group_key(row.get("space_group_no"))}:
+            continue
+        if comp.get("phase"):
+            # Match explicit phase words, not substrings (ordered != disordered).
+            tokens = lambda s: set(re.findall(r"[a-z0-9]+", str(s or "").casefold()
+                .replace("α", "alpha").replace("β", "beta").replace("γ", "gamma")))
+            description = " ".join(row.get(k) or "" for k in ("phase", "structure_type", "abbr"))
+            if not tokens(comp["phase"]) <= tokens(description):
+                continue
+        eligible.append(row)
+    for field in CRYSTAL_FIELDS:
+        if comp.get(field) is not None or not eligible:
+            continue
+        values = {field_value(field, r.get(field)) for r in eligible}
+        if field == "space_group":
+            values = {None if _group_key(v) in {"notapplicable", "na"} else v for v in values}
+        if len(values) != 1 or None in values:
+            continue
+        value = next(iter(values))
+        source = f"table:{Path(table).name}"
+        comp[field] = value
+        comp[f"{field}_source"] = source
+        comp.setdefault("electrode_lookup", {})[field] = {
+            "value": value, "source": source,
+            "matches": [{k: r.get(k) for k in ("abbr", "name", "composition", "structure_type", "reference")}
+                        for r in eligible],
+        }
+
+
+def normalize_electrode(comp, role, table=DEFAULT_TABLE, *, fill_crystal_defaults=True):
     """Normalize metadata in place. Never attach these fields to a separator."""
     if not isinstance(comp, dict):
         return comp
+    _clear_crystal_defaults(comp)
     legacy = text_value(comp.get("crystal_structure") or comp.get("crystal"))
     phase = re.match(r"^([PO][23])[-–]", str(comp.get("composition") or comp.get("as_stated") or ""))
     if phase and not comp.get("phase"):
@@ -192,6 +273,8 @@ def normalize_electrode(comp, role, table=DEFAULT_TABLE):
             phase = re.search(r"\b([PO][23])\b", legacy)
             if phase:
                 comp["phase"] = phase[1]
+    if fill_crystal_defaults:
+        _crystal_defaults(comp, role, table)
     return comp
 
 
@@ -314,7 +397,7 @@ def iter_blocks(output):
 
 
 def annotate_electrodes(output, *, table=DEFAULT_TABLE, update_table=False):
-    """Lookup first, then scoped main/SI evidence; preserve conflicts and provenance."""
+    """Resolve composition and paper evidence before adding crystal defaults."""
     from libs.figure.component_names import normalize_component
     facts = [f for source in ("electrode_context", "supplementary_context")
              for f in (output.get(source) or {}).get("facts", []) if f.get("kind") == "electrode"]
@@ -334,7 +417,7 @@ def annotate_electrodes(output, *, table=DEFAULT_TABLE, update_table=False):
                 for field in FIELDS:
                     if block.get(field) is not None:
                         comp.setdefault(field, deepcopy(block[field]))
-            normalize_electrode(comp, role, table)
+            normalize_electrode(comp, role, table, fill_crystal_defaults=False)
             comps[role] = comp
             names = {name_key(comp.get(k)) for k in ("name", "as_stated")}
             # Role/form wording is permitted in a reported mention. Match
@@ -362,6 +445,8 @@ def annotate_electrodes(output, *, table=DEFAULT_TABLE, update_table=False):
                     comp.setdefault("electrode_evidence", {})[field] = deepcopy(fact["evidence"])
                     if field == "composition":
                         comp["composition_source"] = "paper_text" if fact["evidence"]["asset_id"] == "main" else "supplementary"
+                    elif field in CRYSTAL_FIELDS:
+                        comp[f"{field}_source"] = "paper_text" if fact["evidence"]["asset_id"] == "main" else "supplementary"
                 elif not equal:
                     comp.setdefault("electrode_conflicts", {})[field] = {"existing": deepcopy(old), "candidate": deepcopy(fact)}
                 else:
@@ -382,6 +467,7 @@ def annotate_electrodes(output, *, table=DEFAULT_TABLE, update_table=False):
                         elif not all(comp[field].get(k) == v for k, v in quantity.items()):
                             comp.setdefault("electrode_conflicts", {})[field] = {"existing": deepcopy(comp[field]), "candidate": quantity,
                                                                                 "evidence": deepcopy(recipe["evidence"])}
+            _crystal_defaults(comp, role, table)
         if comps:
             block["cell_components"] = comps
     if update_table:

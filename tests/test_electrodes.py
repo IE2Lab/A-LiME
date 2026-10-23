@@ -42,6 +42,145 @@ def block(name="NMC811", label="A"):
     return {"label": label, "cell_components": {"cathode": {"name": name}}, "measurements": []}
 
 
+@pytest.fixture
+def crystal_table(tmp_path):
+    path = tmp_path / "cathode_anode_list.csv"
+    path.write_text(
+        "abbr,name,category,composition,crystal_system,space_group,space_group_no,structure_type,reference\n"
+        "LFP,Lithium iron phosphate,cathode,LiFePO4,orthorhombic,Pnma,62,Olivine,https://example.org/lfp\n"
+        "LNMO-dis,Disordered LNMO,cathode,LiNi0.5Mn1.5O4,cubic,Fd-3m,227,Disordered spinel,\n"
+        "LNMO-ord,Ordered LNMO,cathode,LiNi0.5Mn1.5O4,cubic,P4332,212,Ordered spinel,\n"
+        "Zn,Zinc,anode,Zn,hexagonal,P63/mmc,194,Metal,\n"
+        "HC,Hard carbon,anode,C,disordered_amorphous,not_applicable,,Amorphous,\n")
+    return path
+
+
+def test_crystal_lookup_provenance_and_idempotence(crystal_table):
+    comp = normalize_electrode(normalize_component("LFP"), "cathode", crystal_table)
+    assert comp["crystal_system"] == "orthorhombic"
+    assert comp["space_group"] == "Pnma"
+    for field in ("crystal_system", "space_group"):
+        assert comp[f"{field}_source"] == "table:cathode_anode_list.csv"
+        assert comp["electrode_lookup"][field]["matches"][0]["reference"] == "https://example.org/lfp"
+    saved = deepcopy(comp)
+    assert normalize_electrode(comp, "cathode", crystal_table) == saved
+
+
+@pytest.mark.parametrize("reported", [
+    {"phase": "maricite"}, {"phase": "high pressure"},
+    {"crystal_system": "monoclinic"}, {"space_group": "P21/c"},
+    {"composition": "FePO4"},
+])
+def test_crystal_lookup_respects_incompatible_reported_metadata(crystal_table, reported):
+    comp = normalize_electrode({"name": "LFP", **reported}, "cathode", crystal_table)
+    for field in ("crystal_system", "space_group"):
+        assert comp[field] == reported.get(field)
+    assert "electrode_lookup" not in comp
+
+
+def test_crystal_lookup_compatible_phase_and_numeric_group(crystal_table):
+    comp = normalize_electrode({"name": "LFP", "phase": "olivine", "space_group": 62}, "cathode", crystal_table)
+    assert comp["space_group"] == "62"  # preserve the reported representation
+    assert comp["crystal_system"] == "orthorhombic"
+    assert "space_group" not in comp["electrode_lookup"]
+
+
+def test_polymorph_ambiguity_and_specific_aliases(crystal_table):
+    comp = normalize_electrode({"name": "LiNi0.5Mn1.5O4"}, "cathode", crystal_table)
+    assert comp["crystal_system"] == "cubic"
+    assert comp["space_group"] is None
+    for name, group in (("LNMO-dis", "Fd-3m"), ("LNMO-ord", "P4332")):
+        assert normalize_electrode({"name": name}, "cathode", crystal_table)["space_group"] == group
+    comp = normalize_electrode({"name": "LiNi0.5Mn1.5O4", "phase": "ordered spinel"}, "cathode", crystal_table)
+    assert comp["space_group"] == "P4332"
+
+
+def test_inapplicable_polymorph_prevents_space_group_consensus(crystal_table):
+    with crystal_table.open("a") as stream:
+        stream.write("LNMO-alt,Alternate LNMO,cathode,LiNi0.5Mn1.5O4,,not_applicable,,Amorphous,\n")
+    comp = normalize_electrode({"name": "LiNi0.5Mn1.5O4"}, "cathode", crystal_table)
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+
+
+def test_phase_evidence_alone_removes_previous_defaults(crystal_table):
+    row = block("LFP")
+    output = {"text_measurements": {"rows": [row]}}
+    annotate_electrodes(output, table=crystal_table)
+    output["electrode_context"] = {"facts": [fact("phase", "maricite", target="LFP")]}
+    annotate_electrodes(output, table=crystal_table)
+    comp = row["cell_components"]["cathode"]
+    assert comp["phase"] == "maricite"
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+    assert "electrode_lookup" not in comp
+
+
+def test_crystal_lookup_does_not_use_parent_of_modified_material(crystal_table):
+    comp = normalize_component({"name": "LFP (Al2O3-coated)", "composition": "LiFePO4"})
+    normalize_electrode(comp, "cathode", crystal_table)
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+
+
+def test_crystal_lookup_elements_inapplicable_and_role(crystal_table):
+    comp = normalize_electrode({"name": "Zn"}, "anode", crystal_table)
+    assert comp["composition"] is None
+    assert comp["crystal_system"] == "hexagonal" and comp["space_group"] == "P63/mmc"
+    for name, role in (("HC", "anode"), ("Zn", "cathode"), ("unknown", "cathode")):
+        comp = normalize_electrode({"name": name}, role, crystal_table)
+        assert comp["crystal_system"] is None and comp["space_group"] is None
+
+
+def test_paper_evidence_replaces_defaults_and_alternate_phase_removes_them(crystal_table):
+    row = block("LFP")
+    output = {"table_extraction": [{"rows": [row]}]}
+    annotate_electrodes(output, table=crystal_table)
+    assert row["cell_components"]["cathode"]["space_group"] == "Pnma"
+    output["supplementary_context"] = {"facts": [
+        fact("phase", "maricite", target="LFP"), fact("space_group", "P21/c", target="LFP")]}
+    annotate_electrodes(output, table=crystal_table)
+    comp = row["cell_components"]["cathode"]
+    assert comp["space_group"] == "P21/c" and comp["space_group_source"] == "supplementary"
+    assert comp["crystal_system"] is None
+    assert "electrode_lookup" not in comp and "crystal_system_source" not in comp
+    saved = deepcopy(output)
+    annotate_electrodes(output, table=crystal_table)
+    assert output == saved
+
+
+def test_conflicting_phase_facts_prevent_crystal_defaults(crystal_table):
+    row = block("LFP")
+    output = {"text_measurements": {"rows": [row]}, "electrode_context": {"facts": [
+        fact("phase", "olivine", target="LFP"), fact("phase", "maricite", target="LFP")]}}
+    annotate_electrodes(output, table=crystal_table)
+    comp = row["cell_components"]["cathode"]
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+    assert "phase" in comp["electrode_conflicts"]
+
+
+def test_lookup_provenance_survives_records_and_kg(crystal_table):
+    comp = normalize_electrode({"name": "LFP"}, "cathode", crystal_table)
+    raw = {"rows": [{"label": "A", "cell_components": {"cathode": comp},
+                     "measurements": [{"property_fom": "discharge_capacity", "value": 150, "unit": "mAh/g"}]}]}
+    records = normalize_records(raw, {"table_number": "1"}, "text")
+    graph = build_paper_graph({"doi": "10.1000/example", "table_extraction": [records]})
+    assert list(graph.triples((None, ALIME.spaceGroup, Literal("Pnma"))))
+    for predicate in (ALIME.crystalSystemSource, ALIME.spaceGroupSource):
+        assert list(graph.triples((None, predicate, Literal("table:cathode_anode_list.csv"))))
+    assert list(graph.objects(None, ALIME.electrodeLookup))
+
+
+def test_reported_shared_structure_takes_precedence_over_series_defaults():
+    raw = {"shared": {"cell_components": {"cathode": {"name": "LFP", "space_group": "P21/c", "phase": "alternate"}}},
+           "series": [{"label": "A", "cell_components": {"cathode": {"name": "LFP"}}}]}
+    result = normalize_vlm_result(raw)
+    comp = result["series"][0]["cell_components"]["cathode"]
+    assert comp["space_group"] == "P21/c"
+    assert comp["crystal_system"] is None
+    assert "electrode_lookup" not in comp
+    raw["series"][0]["measurements"] = [{"property_fom": "discharge_capacity", "value": 150, "unit": "mAh/g"}]
+    records = normalize_records({"shared": raw["shared"], "rows": raw["series"]}, {"table_number": "1"}, "text")
+    assert records["rows"][0]["cell_components"]["cathode"]["space_group"] == "P21/c"
+
+
 def test_lookup_alias_role_formula_order_and_nonmatches(table):
     expected = "LiNi0.8Mn0.1Co0.1O2"
     for name in ("NMC-811", "NCM811", "lithium nickel manganese cobalt oxide", "LiNi0.8Co0.1Mn0.1O2"):

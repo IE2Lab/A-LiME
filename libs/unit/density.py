@@ -190,25 +190,30 @@ class DensityLookup:
             return by_name, by_key
         ambiguous = set()
         with open(path, newline="", encoding="utf-8") as fh:
-            for raw in csv.DictReader(fh):
-                row = {(k or "").strip().lower(): v for k, v in raw.items()}
-                try:
-                    value = float(row["density_g_ml"])
-                except (KeyError, TypeError, ValueError):
+            table_rows = list(csv.DictReader(fh))
+        # Consolidation keeps alternate names in the registry sidecar. Preserve
+        # name-only density lookups as well as lookups by molecular structure.
+        from SMILES.registry import density_alias_rows
+        table_rows += list(density_alias_rows(path, table_rows))
+        for raw in table_rows:
+            row = {(k or "").strip().lower(): v for k, v in raw.items()}
+            try:
+                value = float(row["density_g_ml"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if value != value:  # NaN
+                continue
+            entry = (value, f"table:{(row.get('source') or '').strip() or Path(path).name}")
+            for label in (row.get("name"), row.get("abbr")):
+                norm = _norm_name(label)
+                if not norm:
                     continue
-                if value != value:  # NaN
-                    continue
-                entry = (value, f"table:{(row.get('source') or '').strip() or Path(path).name}")
-                for label in (row.get("name"), row.get("abbr")):
-                    norm = _norm_name(label)
-                    if not norm:
-                        continue
-                    if norm in by_name and by_name[norm][0] != value:
-                        ambiguous.add(norm)
-                    by_name.setdefault(norm, entry)
-                key = _inchikey((row.get("smiles") or "").strip())
-                if key:
-                    by_key.setdefault(key, entry)
+                if norm in by_name and by_name[norm][0] != value:
+                    ambiguous.add(norm)
+                by_name.setdefault(norm, entry)
+            key = _inchikey((row.get("smiles") or "").strip())
+            if key:
+                by_key.setdefault(key, entry)
         for norm in ambiguous:
             del by_name[norm]
         return by_name, by_key

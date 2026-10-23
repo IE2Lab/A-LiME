@@ -747,6 +747,17 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         report_issue("smiles_repair_failed", f"SMILES repair step failed for {doi}: {e}",
                      details={"error": str(e)})
 
+    # Register resolved identities only after structure/name repair. The CSV
+    # update compares standardized structures and preserves source evidence.
+    try:
+        from SMILES.registry import register_extracted
+        final_output["chemical_registry_update"] = register_extracted(final_output)
+    except Exception as e:
+        print(f"   Warning: chemical registry update failed: {e}")
+        report_issue("chemical_registry_update_failed",
+                     f"Chemical registry update failed for {doi}: {e}",
+                     details={"error": str(e)})
+
     # Every electrolyte entry also in mole fractions, beside the reported
     # amount and unit. Needs the final SMILES, hence after the backfill; an
     # enrichment like the SMILES, so never fatal either.

@@ -13,8 +13,9 @@ extracted before they existed. No model is called and nothing is re-extracted:
   the paper states one value, the configuration inferred from the
   electrodes, and 25 °C where no temperature is stated (each marked with
   ``"source"``). Figures in the pre-schema-4 layout are upgraded first.
-* electrode composition from data/cathode_anode_list.csv, separate crystal
-  system/space group and any already-extracted recipe metadata.
+* electrode composition and compatible crystal-system/space-group defaults
+  from data/cathode_anode_list.csv, preserving explicit paper values, phase
+  constraints, lookup provenance and already-extracted recipe metadata.
 
 With --electrodes, also call the configured text LLM on local manuscript and
 checksum-verified SI files to recover missing electrode metadata. Figures are

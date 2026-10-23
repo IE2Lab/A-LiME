@@ -359,6 +359,8 @@ _DATATYPE_PROPERTIES = [
     ("morphology", "CellComponent", XSD.string), ("conductiveAdditive", "CellComponent", XSD.string),
     ("binder", "CellComponent", XSD.string), ("electrodeEvidence", "CellComponent", XSD.string),
     ("compositionSource", "CellComponent", XSD.string), ("electrodeConflict", "CellComponent", XSD.string),
+    ("crystalSystemSource", "CellComponent", XSD.string), ("spaceGroupSource", "CellComponent", XSD.string),
+    ("electrodeLookup", "CellComponent", XSD.string),
     ("provider", "Paper", XSD.string), ("sourceFile", "Paper", XSD.string), ("builtAt", "Paper", XSD.dateTime),
     ("publicationYear", "Paper", XSD.integer), ("extractedAt", "Paper", XSD.dateTime),
     ("reviewStatus", None, XSD.string), ("reviewNote", None, XSD.string),

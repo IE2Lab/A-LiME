@@ -5,6 +5,7 @@ No network: PubChem, OPSIN and the model are replaced by fakes.
 
 from __future__ import annotations
 
+import csv
 import json
 from types import SimpleNamespace
 
@@ -18,6 +19,18 @@ from SMILES.local_lookup import lookup_local_smiles
 def _isolated_resolutions(monkeypatch, tmp_path):
     monkeypatch.setenv("A_LIME_NAME_RESOLUTIONS", str(tmp_path / "resolutions.json"))
     monkeypatch.setenv("A_LIME_MONITOR", "off")
+    # These tests intentionally repair an unknown G2. Keep that premise stable
+    # as real extraction runs learn new names in the persistent registry.
+    from SMILES.registry import DEFAULT_TABLE
+    with DEFAULT_TABLE.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        headers, rows = reader.fieldnames, list(reader)
+    table = tmp_path / "chemicals.csv"
+    with table.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(r for r in rows if r.get("abbr") != "G2")
+    monkeypatch.setenv("A_LIME_CHEMICAL_TABLE", str(table))
 
 
 class FakePubChem:

@@ -10,6 +10,8 @@ def _no_structure_worker(monkeypatch):
     Tests of the structure step turn it back on and inject a fake worker.
     """
     monkeypatch.setenv("A_LIME_STRUCTURE_SMILES", "0")
+    # Pipeline tests must never mutate the real chemical registry.
+    monkeypatch.setenv("A_LIME_UPDATE_CHEMICAL_REGISTRY", "0")
 
 
 @pytest.fixture(autouse=True)

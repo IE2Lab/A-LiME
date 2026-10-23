@@ -47,6 +47,8 @@ data/alime.db
 data/alime.db-wal
 data/alime.db-shm
 data/cathode_anode_list.lock
+data/solvent_salt_list.lock
+data/solvent_salt_list.csv.pre-registry.bak
 # Merged knowledge graph; rebuilt from the per-paper graphs by
 # `python build_knowledge_graph.py --merge`.
 data/alime_kg.ttl

@@ -694,6 +694,11 @@ def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
         series["battery_chemistry_as_stated"] = list(shared["battery_chemistry_as_stated"])
         inherited.append("battery_chemistry")
     for key in COMPONENT_KEYS:
+        if key in {"cathode", "anode"}:
+            # Inherit reported figure/table metadata before filling reference
+            # defaults. A default must not mask an explicit shared structure.
+            for block in (series, shared):
+                normalize_electrode(block["cell_components"][key], key, fill_crystal_defaults=False)
         if series["cell_components"][key] is None and shared["cell_components"][key] is not None:
             series["cell_components"][key] = deepcopy(shared["cell_components"][key])
             inherited.append(key)
@@ -704,6 +709,9 @@ def _resolve_against_shared(series: dict, shared: dict) -> list[str]:
                     if own.get(field) is None and value is not None:
                         own[field] = deepcopy(value)
                         inherited.append(f"{key}.{field}")
+        if key in {"cathode", "anode"}:
+            for block in (series, shared):
+                normalize_electrode(block["cell_components"][key], key)
     if not series["cell_components"]["other"] and shared["cell_components"]["other"]:
         series["cell_components"]["other"] = [dict(c) for c in shared["cell_components"]["other"]]
         inherited.append("other")
@@ -1184,6 +1192,8 @@ def _annotate_smiles(result: dict, image_name: str) -> None:
         cids = getattr(helper, "cid_dict", {}) or {}
         for item in _iter_electrolyte_items(result):
             item["SMILES"] = helper.smiles_dict.get(item["name"])
+            if getattr(helper, "source_dict", {}).get(item["name"]):
+                item["smiles_source"] = helper.source_dict[item["name"]]
             # Only present when PubChem was the source; the knowledge graph
             # turns it into a link to the PubChem record.
             if cids.get(item["name"]) is not None:

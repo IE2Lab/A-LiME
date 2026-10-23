@@ -14,7 +14,7 @@ except Exception:  # monitoring is optional — never block a SMILES lookup
 try:
     from SMILES.local_lookup import lookup_local_smiles
 except Exception:  # local table is optional — fall through to PubChem
-    def lookup_local_smiles(name):
+    def lookup_local_smiles(name, doi=None):
         return None
 
 try:
@@ -30,7 +30,7 @@ from SMILES.name_class import (ABBREVIATION, FORMULA, classify_name, composition
 # PubChem deprecated CanonicalSMILES/IsomericSMILES in favour of
 # ConnectivitySMILES/SMILES. Try the current names first and fall back so this
 # works across pubchempy versions.
-_SMILES_ATTRS = ("connectivity_smiles", "smiles", "canonical_smiles", "isomeric_smiles")
+_SMILES_ATTRS = ("smiles", "isomeric_smiles", "connectivity_smiles", "canonical_smiles")
 
 
 class Get_smiles:
@@ -116,7 +116,7 @@ class Get_smiles:
 
             # Local solvent/salt table first: legend acronyms (PC, DMC,
             # LiPF6, ...) rarely resolve through PubChem's name search.
-            local_smile = lookup_local_smiles(name)
+            local_smile = lookup_local_smiles(name, doi=self.doi)
             if local_smile:
                 smiles_list.append(local_smile)
                 smiles_dict[name] = local_smile
@@ -254,6 +254,12 @@ def _first_smiles(compound):
     straight out of the already-fetched record, so no extra request is made.
     """
     for attr in _SMILES_ATTRS:
+        if attr == "connectivity_smiles":
+            # Older clients expose no stereo-aware attribute, but their raw
+            # PubChem record can still carry Absolute/Isomeric SMILES.
+            recorded = _smiles_from_record(compound)
+            if recorded:
+                return recorded
         try:
             value = getattr(compound, attr, None)
         except Exception:

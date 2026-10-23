@@ -1,12 +1,12 @@
 """Local SMILES lookup backed by ``data/solvent_salt_list.csv``.
 
 The CSV maps common electrolyte abbreviations (PC, DMC, EC, TFSI, ...) to
-SMILES, with ``solvent``, ``cation``, and ``anion`` categories.  Names coming
+SMILES, with ``solvent``, ``salt``, ``cation``, and ``anion`` categories. Names coming
 out of figure legends and captions are usually acronyms that PubChem cannot
 resolve, so this local table is consulted *before* any PubChem call.
 
-Salts are not stored as single rows: cations and anions are separate entries,
-so salt names like ``LiPF6``, ``NaTFSI`` or ``Zn(TFSI)2`` are resolved by
+Complete salts can be stored directly. Cation and anion entries also resolve
+salt names like ``LiPF6``, ``NaTFSI`` or ``Zn(TFSI)2`` by
 splitting them into a cation and an anion and joining the two SMILES with a
 ``.`` (count inferred from the cation charge when not written explicitly).
 """
@@ -24,6 +24,7 @@ _CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "solvent_salt_list
 _CONC_PREFIX = re.compile(r"^\s*\d+(?:\.\d+)?\s*[mM]\s+")
 
 _cache: dict | None = None
+_cache_stamp = None
 
 
 def _norm_name(name: str) -> str:
@@ -31,50 +32,76 @@ def _norm_name(name: str) -> str:
     return re.sub(r"\s+", "", name).lower()
 
 
-def _load_table() -> dict:
-    """Load and index the CSV once; returns lookup dicts keyed by category."""
-    global _cache
-    if _cache is not None:
-        return _cache
+def _index_row(table, row):
+    abbr = (row.get("abbr") or "").strip()
+    name = (row.get("name") or "").strip()
+    category = (row.get("category") or "").strip().lower()
+    smiles = (row.get("smiles") or "").strip()
+    if not smiles or not (abbr or name):
+        return
+    if abbr:
+        table["abbr"].setdefault(abbr.lower(), (smiles, category))
+    if name:
+        table["name"].setdefault(_norm_name(name), (smiles, category))
+    if category == "cation":
+        if abbr:
+            table["cations"].setdefault(abbr.lower(), smiles)
+        base = _norm_name(name)
+        if base.endswith("ion"):
+            base = base[:-3]
+        if base:
+            table["cation_names"].setdefault(base, smiles)
+    elif category == "anion":
+        if abbr:
+            table["anions"].setdefault(abbr.lower(), smiles)
+        if name:
+            table["anion_names"].setdefault(_norm_name(name), smiles)
 
-    table = {
-        "abbr": {},        # lowercased abbr -> (smiles, category)
-        "name": {},        # normalised full name -> (smiles, category)
-        "cations": {},     # lowercased abbr -> smiles  (e.g. "li" -> "[Li+]")
-        "cation_names": {},  # "lithium" -> smiles (CSV names minus "ion")
-        "anions": {},      # lowercased abbr -> smiles
-        "anion_names": {},
-    }
+
+def _file_stamp(path):
     try:
-        with open(_CSV_PATH, newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                abbr = (row.get("abbr") or "").strip()
-                name = (row.get("name") or "").strip()
-                category = (row.get("category") or "").strip().lower()
-                smiles = (row.get("smiles") or "").strip()
-                if not smiles or not (abbr or name):
-                    continue
-                if abbr:
-                    table["abbr"].setdefault(abbr.lower(), (smiles, category))
-                if name:
-                    table["name"].setdefault(_norm_name(name), (smiles, category))
-                if category == "cation":
-                    if abbr:
-                        table["cations"].setdefault(abbr.lower(), smiles)
-                    base = _norm_name(name)
-                    if base.endswith("ion"):
-                        base = base[:-3]
-                    if base:
-                        table["cation_names"].setdefault(base, smiles)
-                elif category == "anion":
-                    if abbr:
-                        table["anions"].setdefault(abbr.lower(), smiles)
-                    if name:
-                        table["anion_names"].setdefault(_norm_name(name), smiles)
+        stat = path.stat()
+        return str(path), stat.st_ino, stat.st_mtime_ns, stat.st_size
+    except FileNotFoundError:
+        return str(path), None
+
+
+def _load_table() -> dict:
+    """Read CSV and aliases again when either changes, including in other workers."""
+    import os
+    from SMILES.registry import identities_path, read_identities
+    from SMILES.standardize import standardized_smiles
+    global _cache, _cache_stamp
+    path = Path(os.getenv("A_LIME_CHEMICAL_TABLE") or _CSV_PATH)
+    sidecar = identities_path(path)
+    stamp = (_file_stamp(path), _file_stamp(sidecar))
+    if _cache is not None and stamp == _cache_stamp:
+        return _cache
+    table = {key: {} for key in ("abbr", "name", "cations", "cation_names", "anions", "anion_names", "paper_names")}
+    rows = []
+    try:
+        with path.open(newline="", encoding="utf-8-sig") as stream:
+            rows = list(csv.DictReader(stream))
+        for row in rows:
+            _index_row(table, row)
     except FileNotFoundError:
         pass
-
-    _cache = table
+    if sidecar.exists():
+        # A sidecar observation cannot resurrect an identity removed from CSV.
+        structures = {standardized_smiles(r.get("smiles")): r.get("smiles") for r in rows}
+        state = read_identities(path)
+        for key, entry in state["identities"].items():
+            smiles = structures.get(key)
+            if not smiles:
+                continue
+            for observation in entry["observations"]:
+                if observation.get("global_name", True):
+                    _index_row(table, {**observation, "smiles": smiles})
+                doi = observation.get("doi")
+                if doi:
+                    for name in observation.get("paper_names") or []:
+                        table["paper_names"].setdefault((doi, _norm_name(name)), smiles)
+    _cache, _cache_stamp = table, stamp
     return table
 
 
@@ -147,7 +174,7 @@ def _resolve_salt(name: str, table: dict) -> str | None:
     return None
 
 
-def lookup_local_smiles(name: str) -> str | None:
+def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
     """Resolve a chemical name/acronym to SMILES using the local CSV.
 
     Tries, in order: abbreviation match, full-name match, and salt
@@ -160,6 +187,12 @@ def lookup_local_smiles(name: str) -> str | None:
         return None
 
     cleaned = _CONC_PREFIX.sub("", name).strip()
+
+    if doi:
+        from SMILES.paper_resolutions import normalize_doi
+        hit = table["paper_names"].get((normalize_doi(doi), _norm_name(cleaned)))
+        if hit:
+            return hit
 
     hit = table["abbr"].get(cleaned.lower())
     if hit:

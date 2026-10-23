@@ -595,29 +595,59 @@ from PubChem (a PubChem hit whose elements contradict a formula-like name, such 
 
 #### Updating the lookup CSVs
 
-Extraction does **not** append solvents or measured properties to
-`data/solvent_salt_list.csv`. The SMILES resolver reads it. Paper-specific
-resolutions produced by the repair workflow go to
-`data/paper_name_resolutions.json`, scoped by DOI. A typed substance record keeps
-its printed aliases and CAS number in the extraction output; extraction alone
-does not promote those aliases into either registry.
+Extraction now **automatically registers resolved solvent and salt identities** in
+`data/solvent_salt_list.csv` after name and structure repair. This includes
+solvent/salt components in figures, tables and text, and standalone substance
+records whose stated role is solvent, diluent or salt. The registrar is offline:
+it uses structures already resolved by the pipeline and records their provenance.
+Unresolved names, unsupported structures and conflicting name assignments are
+reported in `chemical_registry_update`; they are not added.
 
-To curate the solvent lookup, verify a full name and its SMILES, check for an
-existing identity or conflicting alias, then add an `abbr,name,category,smiles`
-entry using the existing CSV columns. Leave `abbr` empty for a name-only entry;
-paper-local labels such as `C1-2Cl` belong in the DOI-scoped resolution store.
-Restart a long-running extraction process after editing: the lookup is cached.
-An automated updater should perform these same checks, stage proposed additions,
-and apply only conflict-free verified identities with a source audit trail.
+Both existing and incoming SMILES undergo RDKit Cleanup and canonical isomeric
+SMILES serialization before comparison. Atom maps and equivalent atom/fragment
+ordering do not create new identities. Counterions, stoichiometry, hydration,
+isotopes and stereochemistry remain part of identity. No fragment removal,
+neutralization, or tautomer/stereochemistry collapse is applied. See the
+[RDKit standardization reference](https://www.rdkit.org/docs/source/rdkit.Chem.MolStandardize.rdMolStandardize.html).
+Complete salts can be stored as `category=salt`, alongside the cation/anion rows
+used to assemble salt names. A shared ion alone is not a duplicate of a full salt.
 
-Do not overwrite a curated density with an arbitrary newly reported density.
-The CSV's optional `density_g_ml`, `density_temperature_c`, and `density_source`
-fields describe one curated lookup value. Retain all extracted density,
-melting/boiling/flash-point values and their conditions in measurement records.
-For Supplementary Table 1, density temperature is unstated, so it cannot be
-promoted as a known-temperature density. The electrode alias updater described
-below already performs evidence-based, append-only updates; it does not store
-these physical-property measurements.
+The CSV contains one row per standardized structure. Existing duplicate rows
+consolidate into the first row; alternate names, original rows, and extraction
+source/DOI/CAS/CID evidence survive in `data/solvent_salt_list.identities.json`.
+The lookup reads that file too, including ion aliases needed to resolve salts.
+New full names are globally reusable. Paper-specific names such as `C1-2Cl` are
+DOI-scoped. An otherwise unnamed new chemical gets a paper-qualified CSV name;
+when a full name becomes available, that name replaces the generated label.
+Names resolving to conflicting structures are flagged instead of overwritten.
+Keep the CSV and its identities JSON together when copying or versioning them.
+
+Concurrent writers use a file lock and atomic replacement. A byte-for-byte
+`solvent_salt_list.csv.pre-registry.bak` backup is kept before the first CSV
+change. Lookups reload automatically when the CSV or identity metadata changes.
+The standardization policy and RDKit version are recorded in the metadata.
+
+For existing extractions, preview and then apply the same offline process:
+
+```bash
+python -m SMILES.registry path/to/extracted_data.json
+python -m SMILES.registry path/to/extracted_data.json --write
+# Consolidate existing duplicates without adding extracted candidates:
+python -m SMILES.registry --write
+```
+
+Multiple JSON paths are supported. `--table` selects a different CSV for this
+command. `A_LIME_CHEMICAL_TABLE` selects the registry used by the pipeline and
+SMILES lookup. Set `A_LIME_UPDATE_CHEMICAL_REGISTRY=0` to disable automatic
+registration during extraction; explicit `--write` remains available.
+
+Registration adds identities, leaving new rows' physical-property columns blank.
+It never overwrites a curated density with an arbitrary newly reported density.
+The CSV columns `density_g_mL`, `temperature_C`, and `ref_density` describe one
+curated lookup value. All extracted property values and their conditions remain
+in measurement records. Consolidation preserves the first row's curated values
+and archives every removed row, including any differing density information,
+in the identities JSON. The electrode alias updater below remains independent.
 
 #### Electrode composition and preparation (`libs/figure/electrodes.py`)
 
@@ -637,6 +667,18 @@ quantities with explicit units, for example `{"value": 80, "unit": "wt%"}`.
 They describe the dry electrode recipe, separately from elemental stoichiometry,
 composite sulfur fraction, coating amount and areal loading. A layered designation
 such as `P2` belongs to `phase`; a space group never implies a crystal system.
+
+Missing `crystal_system` and `space_group` default to the matching electrode
+lookup row after paper/SI evidence is applied. For example, LFP receives
+`orthorhombic` and `Pnma`. Exact aliases take precedence over formula matches;
+ambiguous polymorphs receive only values shared by all matching rows. Explicit
+paper values are preserved. A conflicting or unrecognized reported phase,
+composition, or crystal designation prevents incompatible defaults. Lookup
+defaults are re-evaluated when evidence changes. Each default has a
+`crystal_system_source` or `space_group_source` of `table:cathode_anode_list.csv`,
+plus matched rows and references in `electrode_lookup`; this provenance is also
+exported to the knowledge graph. These are reference defaults, not evidence that
+the paper measured the structure. Blank or inapplicable lookup values stay null.
 
 A dedicated text scan finds electrode facts throughout the manuscript; the SI
 context scan uses the same citation checks. Missing fields are filled only for

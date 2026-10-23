@@ -578,8 +578,13 @@ class PaperGraphBuilder:
                 self._quantity(qnode, quantity["value"], quantity.get("unit"), quantity.get("source"))
         if comp.get("electrode_evidence"):
             g.add((node, ALIME.electrodeEvidence, Literal(json.dumps(comp["electrode_evidence"], sort_keys=True))))
-        if comp.get("composition_source"):
-            g.add((node, ALIME.compositionSource, Literal(str(comp["composition_source"]))))
+        for field, predicate in (("composition_source", "compositionSource"),
+                                 ("crystal_system_source", "crystalSystemSource"),
+                                 ("space_group_source", "spaceGroupSource")):
+            if comp.get(field):
+                g.add((node, ALIME[predicate], Literal(str(comp[field]))))
+        if comp.get("electrode_lookup"):
+            g.add((node, ALIME.electrodeLookup, Literal(json.dumps(comp["electrode_lookup"], sort_keys=True))))
         if comp.get("electrode_conflicts"):
             g.add((node, ALIME.electrodeConflict, Literal(json.dumps(comp["electrode_conflicts"], sort_keys=True))))
 

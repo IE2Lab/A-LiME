@@ -519,6 +519,20 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1038/s41467-025-63303-7": {
+  "1,1,1,2,2-Pentafluoro-3-(2-methoxyethoxy)propane": {
+   "evidence": {
+    "quote": "130 (SMILES: FC(F)(F)COCCOCCOCC(F)(F)F) 1 M LiFSA Cu||LFP 55.04 E3CH2F31 (SMILES: FCCOCCOCCOCCF) 1 M LiFSA Cu||LFP 1.40 1,1,1,2,2-Pentafluoro-3-(2-methoxyethoxy)propane (SMILES: COCCOCC(C(F)(F)F)(F)F) 1 M LiFSA Cu||LFP 97.92 1,1,1,2,2-Pentafluoro-3-(2-methoxyethoxy)propane (SMILES: COCCO",
+    "source": "main"
+   },
+   "full_name": "1,1,1,2,2-Pentafluoro-3-(2-methoxyethoxy)propane",
+   "method": "name_itself",
+   "resolver": "opsin",
+   "smiles": "COCCOCC(F)(F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-10-22T22:12:38+05:30"
+  }
+ },
  "10.1038/s41467-025-65138-8": {
   "C1-2Cl": {
    "evidence": {

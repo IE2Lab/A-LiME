@@ -20,6 +20,21 @@
     dcterms:creator "IE2 Lab / A-LiME" ;
     rdfs:comment "Classes and properties for data extracted from battery papers by A-LiME: papers, figures, data series, cells, components, electrolytes, chemicals, test protocols and derived performance metrics."@en .
 
+alime:crystalSystemSource a owl:DatatypeProperty ;
+    rdfs:label "crystalSystemSource" ;
+    rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
+
+alime:spaceGroupSource a owl:DatatypeProperty ;
+    rdfs:label "spaceGroupSource" ;
+    rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
+
+alime:electrodeLookup a owl:DatatypeProperty ;
+    rdfs:label "electrodeLookup" ;
+    rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
+
 alime:Anode a owl:Class ;
     rdfs:label "Anode" ;
     rdfs:seeAlso "EMMO: NegativeElectrode" ;

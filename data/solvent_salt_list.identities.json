@@ -1,0 +1,691 @@
+{
+  "schema_version": 1,
+  "standardization": "rdkit-cleanup-isomeric-v1",
+  "identities": {
+    "COCCOCCOC": {
+      "observations": [
+        {
+          "name": "diglyme",
+          "abbr": "DEG",
+          "category": "solvent",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "DEG",
+            "name": "diglyme",
+            "category": "solvent",
+            "smiles": "COCCOCCOC",
+            "density_g_mL": "0.937",
+            "temperature_C": "20",
+            "ref_density": "https://en.wikipedia.org/wiki/Diglyme"
+          }
+        },
+        {
+          "name": "diglyme",
+          "abbr": "DG",
+          "category": "solvent",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "DG",
+            "name": "diglyme",
+            "category": "solvent",
+            "smiles": "COCCOCCOC",
+            "density_g_mL": "0.937",
+            "temperature_C": "20",
+            "ref_density": "https://en.wikipedia.org/wiki/Diglyme"
+          }
+        },
+        {
+          "name": "diglyme",
+          "abbr": "G2",
+          "category": "solvent",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "G2",
+            "name": "diglyme",
+            "category": "solvent",
+            "smiles": "COCCOCCOC",
+            "density_g_mL": "0.937",
+            "temperature_C": "20",
+            "ref_density": "https://en.wikipedia.org/wiki/Diglyme"
+          }
+        }
+      ]
+    },
+    "COP(=O)(OC)OC": {
+      "observations": [
+        {
+          "name": "trimethylphosphate",
+          "abbr": "TM",
+          "category": "solvent",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "TM",
+            "name": "trimethylphosphate",
+            "category": "solvent",
+            "smiles": "COP(=O)(OC)OC",
+            "density_g_mL": "1.197",
+            "temperature_C": "25",
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/132195?msockid=270177f907216061287e643d0654613c"
+          }
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "TMP",
+          "category": "solvent",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "TMP",
+            "name": "Trimethyl phosphate",
+            "category": "solvent",
+            "smiles": "COP(=O)(OC)OC",
+            "density_g_mL": "1.197",
+            "temperature_C": "25",
+            "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/132195?msockid=270177f907216061287e643d0654613c"
+          }
+        }
+      ]
+    },
+    "CCn1cc[n+](C)c1": {
+      "observations": [
+        {
+          "name": "1-ethyl-3-methylimidazolium",
+          "abbr": "EMIM",
+          "category": "cation",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "EMIM",
+            "name": "1-ethyl-3-methylimidazolium",
+            "category": "cation",
+            "smiles": "CCn1cc[n+](C)c1",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "1-ethyl-3-methylimidazolium",
+          "abbr": "EMI",
+          "category": "cation",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "EMI",
+            "name": "1-ethyl-3-methylimidazolium",
+            "category": "cation",
+            "smiles": "CCn1cc[n+](C)c1",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "CC[N+](C)(CC)CC": {
+      "observations": [
+        {
+          "name": "triethylmethylammonium",
+          "abbr": "Et3MeN",
+          "category": "cation",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "Et3MeN",
+            "name": "triethylmethylammonium",
+            "category": "cation",
+            "smiles": "CC[N+](C)(CC)CC",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "triethylmethylammonium",
+          "abbr": "TEMA",
+          "category": "cation",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "TEMA",
+            "name": "triethylmethylammonium",
+            "category": "cation",
+            "smiles": "CC[N+](C)(CC)CC",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "O=S(=O)(F)[N-]S(=O)(=O)F": {
+      "observations": [
+        {
+          "name": "bis(fluorosulfonyl)imide",
+          "abbr": "FSI",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "FSI",
+            "name": "bis(fluorosulfonyl)imide",
+            "category": "anion",
+            "smiles": "O=S(=O)(F)[N-]S(=O)(=O)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "bis(fluorosulfonyl)amide",
+          "abbr": "FSA",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "FSA",
+            "name": "bis(fluorosulfonyl)amide",
+            "category": "anion",
+            "smiles": "O=S(=O)(F)[N-]S(=O)(=O)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F": {
+      "observations": [
+        {
+          "name": "bis(trifluoromethylsulfonyl)imide",
+          "abbr": "TFSI",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "TFSI",
+            "name": "bis(trifluoromethylsulfonyl)imide",
+            "category": "anion",
+            "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "bis(trifluoromethylsulfonyl)amide",
+          "abbr": "TFSA",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "TFSA",
+            "name": "bis(trifluoromethylsulfonyl)amide",
+            "category": "anion",
+            "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F": {
+      "observations": [
+        {
+          "name": "(Fluorosulfonyl)(trifluoromethylsulfonyl)imide",
+          "abbr": "FTI",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "FTI",
+            "name": "(Fluorosulfonyl)(trifluoromethylsulfonyl)imide",
+            "category": "anion",
+            "smiles": "O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "(Fluorosulfonyl)(trifluoromethylsulfonyl)amide",
+          "abbr": "FTA",
+          "category": "anion",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "FTA",
+            "name": "(Fluorosulfonyl)(trifluoromethylsulfonyl)amide",
+            "category": "anion",
+            "smiles": "O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)F",
+            "density_g_mL": "",
+            "temperature_C": "",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "O=S(=O)(F)[N-]S(=O)(=O)F.[Li+]": {
+      "observations": [
+        {
+          "name": "Lithium bis(fluorosulfonyl)imide",
+          "abbr": "LiFSI",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiFSI",
+            "name": "Lithium bis(fluorosulfonyl)imide",
+            "category": "salt",
+            "smiles": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "density_g_mL": "2.32",
+            "temperature_C": "25",
+            "ref_density": ""
+          }
+        },
+        {
+          "name": "Lithium bis(fluorosulfonyl)amide",
+          "abbr": "LiFSA",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiFSA",
+            "name": "Lithium bis(fluorosulfonyl)amide",
+            "category": "salt",
+            "smiles": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "density_g_mL": "2.32",
+            "temperature_C": "25",
+            "ref_density": ""
+          }
+        }
+      ]
+    },
+    "O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F.[Li+]": {
+      "observations": [
+        {
+          "name": "Lithium bis(trifluoromethylsulfonyl)imide",
+          "abbr": "LiTFSI",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiTFSI",
+            "name": "Lithium bis(trifluoromethylsulfonyl)imide",
+            "category": "salt",
+            "smiles": "[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
+            "density_g_mL": "2.15",
+            "temperature_C": "20",
+            "ref_density": "https://www.sigmaaldrich.com/US/en/sds/aldrich/919977?userType=anonymous"
+          }
+        },
+        {
+          "name": "Lithium bis(trifluoromethylsulfonyl)amide",
+          "abbr": "LiTFSA",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiTFSA",
+            "name": "Lithium bis(trifluoromethylsulfonyl)amide",
+            "category": "salt",
+            "smiles": "[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
+            "density_g_mL": "2.15",
+            "temperature_C": "20",
+            "ref_density": "https://www.sigmaaldrich.com/US/en/sds/aldrich/919977?userType=anonymous"
+          }
+        }
+      ]
+    },
+    "O=C1O[P-]2(F)(F)(OC1=O)OC(=O)C(=O)O2.[Li+]": {
+      "observations": [
+        {
+          "name": "",
+          "abbr": "LiDFBOP",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiDFBOP",
+            "name": "",
+            "category": "salt",
+            "smiles": "[Li+].C1(=O)C(=O)O[P-]2(O1)(OC(=O)C(=O)O2)(F)F",
+            "density_g_mL": "2.191",
+            "temperature_C": "25",
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_CN_CB64755500.htm"
+          }
+        },
+        {
+          "name": "Lithium bis(oxalato)difluorophosphate",
+          "abbr": "LiDFBP",
+          "category": "salt",
+          "source": "curated_csv",
+          "original_row": {
+            "abbr": "LiDFBP",
+            "name": "Lithium bis(oxalato)difluorophosphate",
+            "category": "salt",
+            "smiles": "[Li+].C1(=O)C(=O)O[P-]2(O1)(OC(=O)C(=O)O2)(F)F",
+            "density_g_mL": "2.191",
+            "temperature_C": "25",
+            "ref_density": "https://www.chemicalbook.com/ChemicalProductProperty_CN_CB64755500.htm"
+          }
+        }
+      ]
+    },
+    "ClCCl": {
+      "observations": [
+        {
+          "name": "Dichloromethane",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "Dichloromethane",
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "C(Cl)Cl",
+          "cas": "75-09-2",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[0].subject"
+        },
+        {
+          "name": "C1-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCl",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C1-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCl",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C1-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCl",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C1-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCl",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[7].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C1-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C1-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCl",
+          "pubchem_cid": 6344,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[13].electrolyte.solvents[1]"
+        }
+      ]
+    },
+    "ClCCCl": {
+      "observations": [
+        {
+          "name": "1,2-Dichloroethane",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "1,2-Dichloroethane",
+            "C2-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "local",
+          "original_smiles": "ClCCCl",
+          "cas": "107-06-2",
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[1].subject"
+        }
+      ]
+    },
+    "ClCCCCl": {
+      "observations": [
+        {
+          "name": "1,3-Dichloropropane",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "1,3-Dichloropropane",
+            "C3-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "C(CCl)CCl",
+          "cas": "142-28-9",
+          "pubchem_cid": 8881,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[2].subject"
+        }
+      ]
+    },
+    "ClCCCCCl": {
+      "observations": [
+        {
+          "name": "1,4-Dichlorobutane",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "1,4-Dichlorobutane",
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "C(CCCl)CCl",
+          "cas": "110-56-5",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[3].subject"
+        },
+        {
+          "name": "C4-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCl",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C4-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCl",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[8].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C4-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCl",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C4-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCl",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[10].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C4-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C4-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCl",
+          "pubchem_cid": 8059,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[16].electrolyte.solvents[1]"
+        }
+      ]
+    },
+    "ClCCCCCCl": {
+      "observations": [
+        {
+          "name": "1,5-Dichloropentane",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "1,5-Dichloropentane",
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "C(CCCl)CCCl",
+          "cas": "628-76-2",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[4].subject"
+        },
+        {
+          "name": "C5-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCCl",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C5-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCCl",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure8.series[9].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C5-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCCl",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C5-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCCl",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[11].electrolyte.solvents[1]"
+        },
+        {
+          "name": "C5-2Cl",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "C5-2Cl"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "ClCCCCCCl",
+          "pubchem_cid": 12353,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:graph_digitization.Figure9.series[17].electrolyte.solvents[1]"
+        }
+      ]
+    },
+    "FC(F)C(F)(F)COC(F)(F)C(F)F": {
+      "observations": [
+        {
+          "name": "1,1,2,2-Tetrafluoroethyl-2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "1,1,2,2-Tetrafluoroethyl-2,2,3,3-tetrafluoropropyl ether",
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-025-65138-8",
+          "source": "pubchem",
+          "original_smiles": "C(C(C(F)F)(F)F)OC(C(F)F)(F)F",
+          "cas": "16627-68-2",
+          "pubchem_cid": 2776662,
+          "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[5].subject"
+        }
+      ]
+    }
+  },
+  "rdkit_version": "2026.03.6"
+}
