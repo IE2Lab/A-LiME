@@ -8,6 +8,7 @@ merges those files into a corpus graph you can query with SPARQL.
 - ``ontology``  — namespaces, IRI minting, the ``alime`` ontology itself.
 - ``builder``   — JSON -> per-paper graph.
 - ``metrics``   — derived scalar performance metrics per series.
+- ``observations`` — unified evidence rows across curves, tables, text and SI.
 - ``corpus``    — merge per-paper graphs, run queries, SHACL validation,
                   optional persistent Oxigraph store.
 - ``export``    — networkx / GraphML / Neo4j CSV for browsing.
@@ -25,6 +26,7 @@ from .corpus import (
 from .emmo import fetch_emmo, local_emmo_files
 from .export import to_networkx, write_graphml, write_neo4j_csv
 from .ontology import ALIME, RES, build_ontology_graph, resolve_emmo_mapping
+from .observations import observation_rows, write_observations
 
 __all__ = [
     "ALIME", "RES", "KG_FILENAME", "CANNED_QUERIES", "DEFAULT_CORPUS_PATH", "SHAPES_PATH",
@@ -34,4 +36,5 @@ __all__ = [
     "resolve_store_dir", "validate_graph", "write_corpus",
     "ask", "schema_summary", "fetch_emmo", "local_emmo_files", "resolve_emmo_mapping",
     "to_networkx", "write_graphml", "write_neo4j_csv",
+    "observation_rows", "write_observations",
 ]

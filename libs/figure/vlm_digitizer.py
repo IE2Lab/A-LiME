@@ -56,7 +56,9 @@ logger = logging.getLogger(__name__)
 
 # ── Default VLM extraction prompt ──────────────────────────────────────────
 
-_EXTRACTION_PROMPT = ELECTRODE_RULES + """\
+from libs.formulations import FORMULATION_RULES
+
+_EXTRACTION_PROMPT = FORMULATION_RULES + ELECTRODE_RULES + """\
 You are a scientific data extraction assistant specialising in reading \
 quantitative data from scientific graphs and charts.
 

@@ -82,6 +82,1475 @@
             "temperature_C": "25",
             "ref_density": "https://www.sigmaaldrich.com/US/en/product/aldrich/132195?msockid=270177f907216061287e643d0654613c"
           }
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[11].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[13].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure26.series[15].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure27.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure27.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure27.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure27.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure28.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure30.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure30.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure31.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure31.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure31.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure31.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure34.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure35.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure35.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure35.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure36.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure36.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure38.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure38.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure38.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure38.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure38.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure40.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure40.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure40.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure43.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure43.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure43.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure43.series[11].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure45.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure45.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure45.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure45.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure55.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure56.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure57.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure58.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure59.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure66.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "graph_digitization.Figure78.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[0].rows[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[2].rows[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[3].rows[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[5].rows[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "table_extraction[6].rows[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TMP"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "COP(=O)(OC)OC",
+          "location": "text_measurements.rows[0].electrolyte.solvents[0]"
         }
       ]
     },
@@ -683,6 +2152,2237 @@
           "cas": "16627-68-2",
           "pubchem_cid": 2776662,
           "location": "data/supplementary/10.1038_s41467-025-65138-8--8e9080f983b2/extraction/c0741eee63bd044e--513c745c0f4dab04/extracted_data.json:table_extraction[0].rows[5].subject"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure30.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure31.shared.electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure31.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure31.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure31.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure35.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure35.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure35.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.shared.electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[6].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure56.series[7].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure66.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[2].rows[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[3].rows[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].shared.electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "table_extraction[5].rows[6].electrolyte.solvents[1]"
+        },
+        {
+          "name": "1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "text_measurements.rows[0].electrolyte.solvents[1]"
+        }
+      ]
+    },
+    "O=C([O-])[O-]": {
+      "observations": [
+        {
+          "name": "carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "carbonate"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "O=C([O-])[O-]",
+          "location": "graph_digitization.Figure43.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "carbonate"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "O=C([O-])[O-]",
+          "location": "graph_digitization.Figure43.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "carbonate"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "O=C([O-])[O-]",
+          "location": "graph_digitization.Figure43.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "carbonate"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "O=C([O-])[O-]",
+          "location": "graph_digitization.Figure43.series[12].electrolyte.solvents[0]"
+        }
+      ]
+    },
+    "O=S(=O)(F)[N-]S(=O)(=O)F.[K+]": {
+      "observations": [
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure25.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure25.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure25.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure25.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure25.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[10].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[12].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[14].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure26.series[15].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure27.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure28.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure28.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure28.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure30.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure30.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure30.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure30.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure34.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure34.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure34.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure38.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[10].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure43.series[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure55.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure56.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[10].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure57.series[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure58.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure58.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure58.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure58.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[10].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[12].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[14].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure59.series[15].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure61.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure61.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "graph_digitization.Figure61.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "table_extraction[5].rows[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "KFSI",
+          "abbr": "",
+          "category": "salt",
+          "global_name": false,
+          "paper_names": [
+            "KFSI"
+          ],
+          "doi": "10.1038/s41467-026-71940-9",
+          "source": "local",
+          "original_smiles": "[K+].O=S(=O)(F)[N-]S(=O)(=O)F",
+          "location": "text_measurements.rows[0].electrolyte.salts[0]"
         }
       ]
     }

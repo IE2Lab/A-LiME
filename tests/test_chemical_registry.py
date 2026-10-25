@@ -57,29 +57,62 @@ def test_invalid_and_generic_structures_are_rejected(smiles):
     assert standard(smiles) is None
 
 
-def test_deduplicates_existing_and_incoming_preserving_aliases_and_density(tmp_path,monkeypatch):
+def test_preserves_existing_rows_while_deduplicating_incoming_structures(tmp_path,monkeypatch):
     table=csv_table(tmp_path,[
         {'abbr':'EA','name':'ethanol','category':'solvent','smiles':'CCO','density_g_mL':'.789','temperature_C':'20'},
         {'abbr':'EB','name':'ethyl alcohol','category':'solvent','smiles':'OCC','density_g_mL':'.789','temperature_C':'20'}])
     original=table.read_bytes()
-    report=update_registry([candidate('ethanol','[CH3:1][CH2:2]O'),candidate('propanol','CCCO')],table=table,write=True)
-    assert report['duplicates_removed']==1 and report['counts']=={'existing':1,'added':1}
-    assert len(rows(table))==2
-    assert rows(table)[0]['density_g_mL']=='.789'
-    assert rows(table)[1]['density_g_mL']==''
+    original_rows=rows(table)
+    report=update_registry([candidate('ethanol','[CH3:1][CH2:2]O'),candidate('propanol','CCCO'),
+                            candidate('propanol','OCCC')],table=table,write=True)
+    assert report['duplicates_removed']==0 and report['counts']=={'existing':2,'added':1}
+    assert len(rows(table))==3
+    assert rows(table)[:2]==original_rows
+    assert rows(table)[2]['density_g_mL']==''
     assert table.with_suffix('.csv.pre-registry.bak').read_bytes()==original
     monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
-    assert local_lookup.lookup_local_smiles('EB')=='CCO'
-    assert local_lookup.lookup_local_smiles('ethyl alcohol')=='CCO'
+    assert local_lookup.lookup_local_smiles('EB')=='OCC'
+    assert local_lookup.lookup_local_smiles('ethyl alcohol')=='OCC'
     assert local_lookup.lookup_local_smiles('propanol')=='CCCO'
     before=(table.read_bytes(),identities_path(table).read_bytes())
     again=update_registry([candidate('propanol','OCCC')],table=table,write=True)
     assert again['counts']=={'existing':1}
-    assert len(rows(table))==2
+    assert len(rows(table))==3
     # A second observation can add evidence; a byte-identical repeated run cannot.
     second=(table.read_bytes(),identities_path(table).read_bytes())
     update_registry([candidate('propanol','OCCC')],table=table,write=True)
     assert second==(table.read_bytes(),identities_path(table).read_bytes())
+
+
+def test_empty_update_keeps_existing_duplicate_rows_byte_identical(tmp_path):
+    row={'abbr':'EA','name':'ethanol','category':'solvent','smiles':'CCO'}
+    table=csv_table(tmp_path,[row,row,dict(row,abbr='EB',name='ethyl alcohol',smiles='OCC')])
+    original=table.read_bytes()
+    report=update_registry([],table=table,write=True)
+    assert report['duplicates_removed']==0
+    assert table.read_bytes()==original
+    assert not table.with_suffix('.csv.pre-registry.bak').exists()
+
+
+def test_salt_alias_rows_and_their_density_values_survive_registration(tmp_path,monkeypatch):
+    from libs.unit.density import DensityLookup
+    smiles='[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F'
+    table=csv_table(tmp_path,[
+        {'abbr':'LiFSI','category':'salt','smiles':smiles,'density_g_mL':'2.32',
+         'temperature_C':'25','ref_density':'FSI reference'},
+        {'abbr':'LiFSA','category':'salt','smiles':smiles,'density_g_mL':'2.30',
+         'temperature_C':'20','ref_density':'FSA reference'}])
+    original_rows=rows(table)
+    salt=candidate('LiFSA',smiles);salt['category']='salt'
+    report=update_registry([salt,candidate('propanol','CCCO')],table=table,write=True)
+    assert report['counts']=={'existing':1,'added':1}
+    assert rows(table)[:2]==original_rows
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
+    for alias in ('LiFSI','LiFSA'):
+        assert standard(local_lookup.lookup_local_smiles(alias))==standard(smiles)
+    lookup=DensityLookup(table_path=table,cache_path=None,online=False)
+    assert lookup.lookup('LiFSI',None)[0]==2.32
+    assert lookup.lookup('LiFSA',None)[0]==2.30
 
 
 def test_all_alternate_ion_names_still_assemble_salts(tmp_path,monkeypatch):
@@ -192,7 +225,7 @@ def test_pubchem_stereo_form_preferred_over_connectivity():
     assert _first_smiles(c)=='F[C@](Cl)(Br)I'
 
 
-def test_removed_alias_keeps_name_only_density_lookup(tmp_path):
+def test_preserved_alias_keeps_name_only_density_lookup(tmp_path):
     from libs.unit.density import DensityLookup
     table=csv_table(tmp_path,[
         {'name':'ethanol','abbr':'EA','category':'solvent','smiles':'CCO','density_g_mL':'.789'},

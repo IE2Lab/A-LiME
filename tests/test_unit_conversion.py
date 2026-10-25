@@ -324,6 +324,7 @@ class TestConvert:
             convert_electrolyte(lp30(), densities=densities).mol_fractions())
 
     def test_missing_density_blocks_only_what_needs_it(self, densities):
+        densities.empirical = False  # Exercise a genuine miss with estimation disabled.
         e = {"solvents": [solvent("DME", DME), solvent("X", "CCCCCCCCO", 1, "v:v")]}
         e["solvents"][0].update(amount=1, unit="v:v")
         result = convert_electrolyte(e, densities=densities)

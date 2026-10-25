@@ -1,8 +1,9 @@
 """Register resolved solvent/salt identities after a paper has been extracted.
 
-The CSV keeps one row per standardized structure. The adjacent identities JSON
-retains alternate names, paper-scoped aliases, evidence and removed duplicate
-rows. No model or network is called. Run ``python -m SMILES.registry --help``
+The CSV preserves existing rows, including aliases sharing a structure. Only
+structures not already present are appended. The adjacent identities JSON
+retains additional names, paper-scoped aliases and evidence, including rows
+archived by older versions. No model or network is called. Run ``python -m SMILES.registry --help``
 for offline registration of existing extracted_data.json files.
 """
 from __future__ import annotations
@@ -174,9 +175,10 @@ def _atomic_write(path, content):
 def update_registry(candidates, *, table=None, write=False):
     """Compare all structures under one process lock; append only new identities.
 
-    Existing duplicate rows consolidate into their first row; original rows and
-    names survive in the sidecar. Curated physical properties are never replaced
-    by values extracted from a paper. A byte-for-byte CSV backup precedes changes.
+    Existing rows and their order are preserved, even when structures repeat.
+    Structure matching prevents duplicate additions, including within a batch.
+    Curated physical properties are never replaced by values extracted from a
+    paper. A byte-for-byte CSV backup precedes changes.
     """
     from rdkit import rdBase
     table = Path(table) if table is not None else table_path()
@@ -200,6 +202,7 @@ def update_registry(candidates, *, table=None, write=False):
         state = read_identities(table)
         before_state = deepcopy(state)
         rows, identities, names = [], {}, defaultdict(set)
+        roles = defaultdict(set)
         report = {'table': str(table), 'write': write, 'standardization': STANDARDIZATION,
                   'rdkit_version': rdBase.rdkitVersion, 'decisions': [], 'duplicates_removed': 0}
         for row in original_rows:
@@ -209,17 +212,13 @@ def update_registry(candidates, *, table=None, write=False):
             for token in (row.get('name'), row.get('abbr')):
                 if token:
                     names[('', name_key(token))].add(key)
-            if key in identities:
-                primary = identities[key]
-                for old in (primary, row):
-                    _add_observation(state, key, {'name': old.get('name', ''), 'abbr': old.get('abbr', ''),
-                        'category': old['category'], 'source': 'curated_csv', 'original_row': deepcopy(old)})
-                if not primary.get('name'):
-                    primary['name'] = row.get('name', '')
-                report['duplicates_removed'] += 1
-            else:
-                identities[key] = deepcopy(row)
-                rows.append(identities[key])
+            if row.get('category') in ('solvent','salt'):
+                roles[key].add(row['category'])
+            # Index the first row for incoming identity checks, without merging
+            # or removing curated alias rows such as LiFSI and LiFSA.
+            existing = deepcopy(row)
+            rows.append(existing)
+            identities.setdefault(key, existing)
         for key, entry in state['identities'].items():
             if key in identities:
                 for observation in entry['observations']:
@@ -249,13 +248,18 @@ def update_registry(candidates, *, table=None, write=False):
             prepared.append((key, observation, row, decision))
         # Detect conflicts across the whole batch before accepting either version.
         claims = deepcopy(names)
+        role_claims = deepcopy(roles)
         for key, observation, row, decision in prepared:
+            role_claims[key].add(observation['category'])
             for token in _names(observation):
                 claims[token].add(key)
         # Prefer a full name when a batch also contains a paper-local alias for
         # the same new structure (e.g. a figure label and a substance table).
         prepared.sort(key=lambda item: not item[1]['global_name'])
         for key, observation, row, decision in prepared:
+            if len(role_claims[key]) > 1:
+                decision.update(status='conflict', reason='Solvent/salt category conflicts with lookup or batch roles')
+                continue
             if any(len(claims[token]) > 1 for token in _names(observation)):
                 decision.update(status='conflict', reason='Name/alias refers to different standardized structures')
                 continue
@@ -300,6 +304,88 @@ def register_extracted(output, *, table=None, write=None):
             return {'status': 'disabled'}
         write = True
     return update_registry(collect_candidates(output), table=table, write=write)
+
+
+EMPIRICAL_DENSITY_SOURCE = 'empirical:10.1021/acs.iecr.6b03809'
+EMPIRICAL_DENSITY_REFERENCE = (EMPIRICAL_DENSITY_SOURCE +
+    '; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py')
+
+
+def remember_density(name, smiles, category, value, reference, *, temperature_c=None, table=None):
+    """Append a missing identity or fill absent density fields under the registry lock.
+
+    Preserve all alias rows and curated values. A PubChem result may replace an
+    explicitly marked empirical estimate. No model/network calls happen here.
+    """
+    import io
+    import math
+    key = standardized_smiles(smiles)
+    if not key or category not in ('solvent', 'salt') or not name or not math.isfinite(value) or value <= 0:
+        return False
+    if reference.startswith(EMPIRICAL_DENSITY_SOURCE) and category != 'solvent':
+        return False
+    table = Path(table) if table is not None else table_path()
+    table.parent.mkdir(parents=True, exist_ok=True)
+    with table.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        original = table.read_bytes() if table.exists() else b''
+        if original:
+            reader = csv.DictReader(io.StringIO(original.decode('utf-8-sig'), newline=''))
+            headers, rows = reader.fieldnames, list(reader)
+            if not headers or not set(HEADERS[:4]).issubset(headers):
+                raise ValueError('Chemical CSV is missing identity columns')
+        else:
+            headers, rows = list(HEADERS), []
+        matches = [row for row in rows if standardized_smiles(row.get('smiles')) == key]
+        existing_roles = {r.get('category') for r in matches if r.get('category') in ('solvent','salt')}
+        if existing_roles and existing_roles != {category}:
+            return False
+        # A matching name with a different structure must not become ambiguous.
+        if any(name_key(name) in {name_key(r.get('name')), name_key(r.get('abbr'))}
+               and standardized_smiles(r.get('smiles')) != key for r in rows):
+            return False
+        def has_density(row):
+            try:
+                return math.isfinite(float(row.get('density_g_mL'))) and float(row['density_g_mL']) > 0
+            except (TypeError, ValueError):
+                return False
+        # An existing measured/curated value always wins, even on an alias row.
+        if any(has_density(r) and not str(r.get('ref_density', '')).startswith(EMPIRICAL_DENSITY_SOURCE)
+               for r in matches):
+            return False
+        measured = not reference.startswith(EMPIRICAL_DENSITY_SOURCE)
+        eligible = [r for r in matches if not has_density(r) or
+                    (measured and str(r.get('ref_density', '')).startswith(EMPIRICAL_DENSITY_SOURCE))]
+        if matches and not eligible:
+            return False
+        if not matches:
+            # The caller supplies a verified structure; retain its reported name.
+            row = {h: '' for h in headers}
+            row.update(name=name, abbr=name if classify_name(name) == ABBREVIATION else '',
+                       category=category, smiles=key)
+            rows.append(row)
+            eligible = [row]
+        for field in HEADERS[4:]:
+            if field not in headers:
+                headers.append(field)
+        # Fill the first blank row; upgrade every saved prediction when PubChem
+        # supplies a measured value, without deleting or merging any aliases.
+        targets = eligible if measured else eligible[:1]
+        for row in targets:
+            row.update(density_g_mL=format(value, '.8g'),
+                       temperature_C='' if temperature_c is None else format(temperature_c, 'g'),
+                       ref_density=reference)
+        stream = io.StringIO(newline='')
+        writer = csv.DictWriter(stream, fieldnames=headers,
+                                lineterminator='\r\n' if b'\r\n' in original else '\n')
+        writer.writeheader()
+        writer.writerows(rows)
+        if original:
+            backup = table.with_suffix(table.suffix + '.pre-registry.bak')
+            if not backup.exists():
+                backup.write_bytes(original)
+        _atomic_write(table, stream.getvalue())
+        return True
 
 
 def main():

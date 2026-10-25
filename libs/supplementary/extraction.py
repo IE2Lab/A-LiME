@@ -13,7 +13,7 @@ from pathlib import Path
 from .manifest import checksum, locked, reusable, save
 from .models import normalize_doi, now
 
-VERSION = 3
+VERSION = 4
 
 
 def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
@@ -24,6 +24,7 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
     path = Path(summary['manifest_path']).resolve()
     directory = path.parent
     config = {k: options.get(k) for k in ('sources', 'table_method', 'digitization_method', 'vlm_model', 'use_vlm_filter')}
+    config['formulation_context'] = (options.get('formulation_context') or {}).get('fingerprint')
     config['text_backend'] = os.getenv('A_LIME_LLM_BACKEND', 'openai-compatible')
     config['text_model'] = os.getenv('A_LIME_LLM_MODEL', '')
     # Endpoint/command changes invalidate reuse, without storing their contents.

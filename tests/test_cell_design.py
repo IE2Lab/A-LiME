@@ -301,7 +301,8 @@ class TestGraph:
         series = data["graph_digitization"]["Figure2"]["series"][0]
         series["data_points"] = [{"x": 1, "y": 200}, {"x": 2, "y": 9000}]
         g = build_paper_graph(data)
-        flagged = [s for s in g.subjects(ALIME.reviewStatus, Literal("flagged"))]
+        flagged = [s for s in g.subjects(ALIME.reviewStatus, Literal("flagged"))
+                   if (s, RDF.type, ALIME.DataSeries) in g]
         assert len(flagged) == 1
         assert any("plausible range" in str(w) for w in g.objects(flagged[0], ALIME.warning))
 
@@ -311,7 +312,8 @@ class TestGraph:
         series = data["graph_digitization"]["Figure2"]["series"][0]
         series["data_points"] = [{"x": 1, "y": 20}, {"x": 500, "y": 200}]
         g = build_paper_graph(data)
-        flagged = list(g.subjects(ALIME.reviewStatus, Literal("flagged")))
+        flagged = [s for s in g.subjects(ALIME.reviewStatus, Literal("flagged"))
+                   if (s, RDF.type, ALIME.DataSeries) in g]
         assert len(flagged) == 1 and "10x the initial" in str(g.value(flagged[0], ALIME.warning))
 
 

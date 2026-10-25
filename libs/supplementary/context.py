@@ -13,7 +13,7 @@ import re
 from .manifest import locked, reusable, save
 from .models import normalize_doi
 
-VERSION = 2
+VERSION = 3
 RELEVANT = re.compile(r'solv|salt|electrolyt|densit|abbreviat|denot|means|stands for|carbonate|ether|sulfon|phosphate|temperature|room temp|current|capacity|n\s*/\s*p|loading|thickness|cell|conductiv|viscos|structure', re.I)
 PROMPT = '''Extract supporting chemistry and experimental facts from these SI passages.
 Return JSON {"facts": [...]}. Each fact has:
@@ -193,6 +193,7 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
                     passages.append(passage); budget -= len(passage['text'])
             except Exception as exc:
                 context['diagnostics'].append({'asset_id': asset['id'], 'error': type(exc).__name__})
+        llm = None
         if passages:
             from libs.llm import parse_llm_json
             try:
@@ -215,11 +216,15 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
                         context['diagnostics'].append({'stage': 'facts', 'error': type(exc).__name__})
             except Exception as exc:
                 context['diagnostics'].append({'stage': 'context_model', 'error': type(exc).__name__})
+        from libs.formulations import scan_formulations
+        context['formulation_context'] = scan_formulations(
+            passages, doi=doi, llm=llm)
+        context['diagnostics'].extend({'stage':'formulations', **d} for d in context['formulation_context']['diagnostics'])
         context['status'] = 'partial' if context['diagnostics'] else 'complete'
         # A partial scan can gain facts on retry without changing input bytes.
         # Downstream extraction must invalidate in that case too.
         context['fingerprint'] = hashlib.sha256(json.dumps(
-            [fingerprint, context['facts'], context['status'], context['diagnostics']], sort_keys=True).encode()).hexdigest()
+            [fingerprint, context['facts'], context['formulation_context']['fingerprint'], context['status'], context['diagnostics']], sort_keys=True).encode()).hexdigest()
         save(cache, context)
         return context
 

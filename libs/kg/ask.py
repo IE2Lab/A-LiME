@@ -53,7 +53,27 @@ def schema_summary() -> str:
         values = sorted(str(n) for c in g.subjects(SKOS.inScheme, scheme) for n in g.objects(c, SKOS.notation))
         lines.append(f"  {prefix}: {', '.join(values)}")
     lines.append("EXAMPLE QUERY:")
-    lines.append(CANNED_QUERIES["retention"].strip())
+    lines.append(CANNED_QUERIES["observations"].strip())
+    lines.append("UNIFIED OBSERVATION VIEW: Prefer alime:Observation for questions spanning figures, tables, text, "
+                 "manuscripts and supplementary information. Each observation has inPaper, sourceResult, "
+                 "sourceDocument, observationSubject (when known), measuresProperty, value, optional unitLabel, "
+                 "canonicalValue/canonicalUnit, underProtocol, sourceLocator (JSON), and derivation (JSON). "
+                 "observationKind is reported, digitized_point, or derived_summary. Numeric curve points carry x, "
+                 "againstQuantity and optional xUnit. Categorical points carry xCategory/xIndex. "
+                 "Use canonicalValue/canonicalUnit for numeric comparisons; missing canonical units remain unknown. "
+                 "Filter the observationKind and coordinate/interval appropriate to the question: curve points and "
+                 "derived means/retentions are not independent experiments and must not be pooled blindly. "
+                 "Derived retention is a percentage (100 * final_y / initial_y), not the legacy series ratio. "
+                 "Never count observations as experiments. observationSubject identifies an extracted sample "
+                 "description, not verified experimental identity. possibleDuplicateOf and possibleConflictWith "
+                 "are candidates with equal extracted context, including unknown context, not confirmed matches. "
+                 "No automatic deduplication occurs. sourceDocument dcterms:type identifies manuscript versus SI "
+                 "roles, alime:sourceFile locates the source, and sourceLocator identifies figure/panel/row/point. "
+                 "Return DOI, sourceDocument, sourceLocator, kind, units and reviewStatus with results. "
+                 "Respect isThisWork and citedReference; absent ownership means unknown. "
+                 "A temperature marked valueSource default is assumed; digitized_axis comes from the plotted x-axis. "
+                 "If Observation nodes are absent, the saved JSON needs an offline --merge backfill; do not infer "
+                 "that no measurements exist. Legacy series queries remain supported.")
     lines.append("NOTES: Papers are <https://doi.org/...>; dcterms:identifier holds the DOI string. "
                  "Every cell hangs off its paper via ?paper alime:hasCell ?cell (use this to reach the paper; "
                  "cells extracted from text have no series, so alime:testedCell alone would miss them). "
@@ -74,8 +94,8 @@ def schema_summary() -> str:
                  "How the tested cell was built: ?result alime:hasCellDesign ?d . with ?d alime:cellFormat "
                  "(cellformat: concepts), alime:cellConfiguration (cellconfig: concepts), and the quantities "
                  "alime:anodeThickness (um), alime:cathodeLoading, alime:npRatio, alime:electrolyteAmount. "
-                 "A quantity carrying alime:valueSource was not stated for that result: paper_text (from the "
-                 "experimental section), inferred, or default (temperature assumed 25 C). "
+                 "A quantity carrying alime:valueSource records provenance: paper_text (from the "
+                 "experimental section), inferred, default (temperature assumed 25 C), supplementary, or digitized_axis. "
                  "When ranking results, return the cell design and temperature columns so that only "
                  "comparable cells are compared. "
                  "Do not use owl or shapes terms; the prefixes above are already declared.")

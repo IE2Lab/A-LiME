@@ -13,7 +13,14 @@ fallback, consulted in order:
    "no density on record", so a miss is not re-queried);
 4. PubChem's "Density" section (PUG View), whose free-text entries are
    parsed by :func:`parse_density_text` and reduced to the value closest to
-   25 °C by :func:`choose_density`.
+   25 °C by :func:`choose_density`;
+5. For solvent-role organic molecules only, the SI additive-volume model in
+   ``ie6b03809_si_002.py`` (DOI: 10.1021/acs.iecr.6b03809). Saved predictions
+   keep this last priority, even when they are read back from the CSV.
+
+PubChem results and predictions fill missing CSV densities or append unseen
+structures. Curated densities and alias rows are preserved. Empirical values
+are labeled explicitly and are never used for salts.
 
 Electrolyte (solution) densities are not looked up here: a paper either
 reports one (:func:`parse_reported_density`) or ``molar.py`` approximates it.
@@ -23,6 +30,8 @@ from __future__ import annotations
 
 import csv
 import json
+import math
+import logging
 import re
 import os
 import statistics
@@ -31,6 +40,10 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from SMILES.registry import EMPIRICAL_DENSITY_SOURCE, EMPIRICAL_DENSITY_REFERENCE
+
+logger = logging.getLogger(__name__)
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 DEFAULT_TABLE = _DATA_DIR / "solvent_salt_list.csv"
@@ -153,14 +166,21 @@ class DensityLookup:
     """``lookup(name, smiles) -> (g/mL or None, source)`` with caching.
 
     ``online=False`` never touches the network (tests, offline runs); the
-    table and the cache still answer.
+    table, cache and optional local solvent estimator still answer.
     """
 
     def __init__(self, overrides: dict[str, float] | None = None, *,
                  table_path: Path | str | None = DEFAULT_TABLE,
                  cache_path: Path | str | None = DEFAULT_CACHE,
-                 online: bool = True, target_c: float = REFERENCE_TEMPERATURE_C):
+                 online: bool = True, target_c: float = REFERENCE_TEMPERATURE_C,
+                 empirical: bool = True, write_back: bool | None = None):
         self.online = online
+        self.empirical = empirical
+        self.write_back = (os.getenv('A_LIME_UPDATE_CHEMICAL_REGISTRY', '1').lower()
+                           not in ('0', 'false', 'off')) if write_back is None else write_back
+        if table_path == DEFAULT_TABLE:
+            table_path = os.getenv('A_LIME_CHEMICAL_TABLE') or table_path
+        self.table_path = Path(table_path) if table_path else None
         self.target_c = target_c
         self.cache_path = Path(cache_path) if cache_path else None
         self._overrides_by_name = {}
@@ -170,7 +190,8 @@ class DensityLookup:
             if key:
                 self._overrides_by_key[key] = float(value)
             self._overrides_by_name[_norm_name(label)] = float(value)
-        self._table_by_name, self._table_by_key = self._load_table(table_path)
+        self._table_stamp = None
+        self._refresh_table()
         self._cache = self._load_cache()
         self._last_request = 0.0
         # The flow extracts papers on parallel threads that share one lookup.
@@ -185,14 +206,14 @@ class DensityLookup:
         name or abbreviation that two rows give different densities (DEE:
         diethyl ether vs 1,2-diethoxyethane) is ambiguous and not used.
         """
-        by_name, by_key = {}, {}
+        by_name, by_key, predicted_names, predicted_keys = {}, {}, {}, {}
         if not path or not Path(path).exists():
-            return by_name, by_key
+            return by_name, by_key, predicted_names, predicted_keys
         ambiguous = set()
         with open(path, newline="", encoding="utf-8") as fh:
             table_rows = list(csv.DictReader(fh))
-        # Consolidation keeps alternate names in the registry sidecar. Preserve
-        # name-only density lookups as well as lookups by molecular structure.
+        # Include additional aliases and rows archived by older registry versions
+        # so name-only density lookups keep working alongside structure lookup.
         from SMILES.registry import density_alias_rows
         table_rows += list(density_alias_rows(path, table_rows))
         for raw in table_rows:
@@ -201,7 +222,16 @@ class DensityLookup:
                 value = float(row["density_g_ml"])
             except (KeyError, TypeError, ValueError):
                 continue
-            if value != value:  # NaN
+            if not math.isfinite(value) or value <= 0:
+                continue
+            if str(row.get('ref_density') or '').startswith(EMPIRICAL_DENSITY_SOURCE):
+                entry = (value, EMPIRICAL_DENSITY_SOURCE)
+                for label in (row.get('name'), row.get('abbr')):
+                    if _norm_name(label):
+                        predicted_names.setdefault(_norm_name(label), entry)
+                key = _inchikey((row.get('smiles') or '').strip())
+                if key:
+                    predicted_keys.setdefault(key, entry)
                 continue
             entry = (value, f"table:{(row.get('source') or '').strip() or Path(path).name}")
             for label in (row.get("name"), row.get("abbr")):
@@ -216,7 +246,28 @@ class DensityLookup:
                 by_key.setdefault(key, entry)
         for norm in ambiguous:
             del by_name[norm]
-        return by_name, by_key
+        return by_name, by_key, predicted_names, predicted_keys
+
+    def _refresh_table(self):
+        from SMILES.local_lookup import _file_stamp
+        from SMILES.registry import identities_path
+        stamp = ((_file_stamp(self.table_path), _file_stamp(identities_path(self.table_path)))
+                 if self.table_path else None)
+        if stamp != self._table_stamp or not hasattr(self, '_table_by_name'):
+            (self._table_by_name, self._table_by_key,
+             self._predicted_names, self._predicted_keys) = self._load_table(self.table_path)
+            self._table_stamp = stamp
+
+    def _remember(self, name, smiles, category, value, reference, temperature_c=None):
+        if not self.write_back or self.table_path is None or category not in ('solvent', 'salt'):
+            return
+        from SMILES.registry import remember_density
+        try:
+            remember_density(name, smiles, category, value, reference,
+                             temperature_c=temperature_c, table=self.table_path)
+            self._refresh_table()
+        except (OSError, ValueError) as exc:
+            logger.warning('Could not save density for %s to %s: %s', name, self.table_path, exc)
 
     def _load_cache(self) -> dict:
         if self.cache_path and self.cache_path.exists():
@@ -239,11 +290,15 @@ class DensityLookup:
         except OSError:
             pass
 
-    def lookup(self, name: str | None, smiles: str | None = None) -> tuple[float | None, str | None]:
+    def lookup(self, name: str | None, smiles: str | None = None, *,
+               category: str | None = None) -> tuple[float | None, str | None]:
+        """Look up a pure component; empirical estimates require category='solvent'."""
         with self._lock:
-            return self._lookup(name, smiles)
+            self._refresh_table()
+            category = {'solvents': 'solvent', 'salts': 'salt'}.get(category, category)
+            return self._lookup(name, smiles, category)
 
-    def _lookup(self, name, smiles):
+    def _lookup(self, name, smiles, category):
         key = _inchikey(smiles)
         norm = _norm_name(name)
         if key and key in self._overrides_by_key:
@@ -257,23 +312,36 @@ class DensityLookup:
         cache_key = key or (f"name:{norm}" if norm else None)
         if cache_key is None:
             return None, None
-        if cache_key in self._cache:
-            hit = self._cache[cache_key]
-            # Re-read the stored texts so parser fixes reach cached entries.
+        hit = self._cache.get(cache_key)
+        chosen = None
+        if hit is not None:
+            # Re-read cached texts so parser fixes reach earlier PubChem results.
             chosen = choose_density(hit.get("texts") or [], self.target_c)
-            if chosen is None:
-                return None, None
-            return chosen[0], f"pubchem:{hit.get('cid')}"
-        if not self.online:
-            return None, None
-        hit = self._fetch_pubchem(name, smiles)
-        if hit is None:  # network trouble: do not cache, retry next run
-            return None, None
-        self._cache[cache_key] = hit
-        self._save_cache()
-        if hit.get("density") is None:
-            return None, None
-        return hit["density"], f"pubchem:{hit.get('cid')}"
+        elif self.online:
+            hit = self._fetch_pubchem(name, smiles)
+            if hit is not None:  # Do not cache network failures.
+                self._cache[cache_key] = hit
+                self._save_cache()
+                if hit.get('density') is not None:
+                    chosen = hit['density'], hit.get('temperature_c')
+        if chosen is not None:
+            value, temperature = chosen
+            cid = hit.get('cid')
+            reference = f'PubChem CID {cid}; {PUG_VIEW_URL.format(cid=cid)}'
+            self._remember(name, smiles, category, value, reference, temperature)
+            return value, f'pubchem:{cid}'
+        # Pure-component liquid estimation must never be applied to salts,
+        # fillers, additives of unknown role, or a whole electrolyte solution.
+        if category == 'solvent' and self.empirical:
+            predicted = self._predicted_keys.get(key) or self._predicted_names.get(norm)
+            if predicted:
+                return predicted
+            from libs.unit.ie6b03809_si_002 import predict_density
+            value = predict_density(smiles)
+            if value is not None and _PLAUSIBLE[0] <= value <= _PLAUSIBLE[1]:
+                self._remember(name, smiles, category, value, EMPIRICAL_DENSITY_REFERENCE)
+                return value, EMPIRICAL_DENSITY_SOURCE
+        return None, None
 
     # PubChem ---------------------------------------------------------------
 

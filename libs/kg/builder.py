@@ -64,6 +64,10 @@ from libs.figure.component_names import CONDITION_PARSERS, normalize_component
 from libs.figure.property_names import normalize_property_fom, normalize_x_quantity
 from libs.figure.property_units import canonical_measurement, normalize_property_unit
 from libs.kg.metrics import numeric_points, series_metrics
+from libs.kg.observations import (
+    add_ambiguous_categories, add_curve_observations, add_measurement_observation, refresh_observations,
+    write_observations,
+)
 from libs.kg.ontology import (
     ALIME, CELLCONFIG, CELLFORMAT, CHEM, COMPONENT_CLASSES, ELECTROLYTE_CLASSES,
     ELECTROLYTE_PROPERTIES, FORM, MOL_FRACTION_UNIT, PROP, PUBCHEM, XQ, bind_prefixes,
@@ -159,6 +163,17 @@ class PaperGraphBuilder:
 
     def build(self) -> Graph:
         g = self.g
+        self.document = URIRef(self.scope["document"])
+        context = self.extracted.get("source_document") or {}
+        g.add((self.document, RDF.type, PROV.Entity))
+        g.add((self.document, DCTERMS.isPartOf, self.paper))
+        g.add((self.document, DCTERMS.type, Literal(context.get("role") or "manuscript")))
+        source_file = context.get("path") or str((self.paper_dir or Path(".")) / "extracted_data.json")
+        g.add((self.document, ALIME.sourceFile, Literal(source_file)))
+        if self.paper_dir is not None:
+            g.add((self.document, ALIME.extractedDataFile, Literal(str(self.paper_dir / "extracted_data.json"))))
+        if context.get("sha256"):
+            g.add((self.document, DCTERMS.identifier, Literal(context["sha256"])))
         g.add((self.paper, RDF.type, ALIME.Paper))
         g.add((self.paper, DCTERMS.identifier, Literal(self.identifier)))
         title = self.extracted.get("title")
@@ -187,15 +202,15 @@ class PaperGraphBuilder:
         except Exception as e:
             self.warnings.append(f"text_extraction: could not be interpreted ({e})")
 
-        for record_set in self.extracted.get("table_extraction") or []:
+        for index, record_set in enumerate(self.extracted.get("table_extraction") or []):
             source = record_set.get("source") if isinstance(record_set, dict) else None
             label = (source or {}).get("label", "a table") if isinstance(source, dict) else "a table"
             try:
-                self._add_record_set(record_set)
+                self._add_record_set(record_set, f"/table_extraction/{index}")
             except Exception as e:
                 self.warnings.append(f"{label}: could not be interpreted ({e})")
         try:
-            self._add_record_set(self.extracted.get("text_measurements"))
+            self._add_record_set(self.extracted.get("text_measurements"), "/text_measurements")
         except Exception as e:
             self.warnings.append(f"text_measurements: could not be interpreted ({e})")
 
@@ -246,6 +261,7 @@ class PaperGraphBuilder:
 
         for warning in self.warnings:
             g.add((self.paper, ALIME.warning, Literal(warning)))
+        refresh_observations(g)
         return g
 
     def _add_dates(self) -> None:
@@ -304,9 +320,13 @@ class PaperGraphBuilder:
         for label, panel in panels.items():
             self._add_panel(fig, number, label, panel)
         data_file = self._data_file(number)
+        locator = {"json_pointer": "/graph_digitization/" + str(key).replace("~", "~0").replace("/", "~1"),
+                   "figure": entry.get("original_label") or str(key),
+                   "page": entry.get("page"), "image": entry.get("source"),
+                   "normalized_layout": normalized is not entry}
         for index, series in enumerate(normalized.get("series") or []):
             if isinstance(series, dict):
-                self._add_series(fig, number, index, series, panels, run, data_file)
+                self._add_series(fig, number, index, series, panels, run, data_file, locator)
 
     def _extraction_run(self, method, model, schema_version) -> URIRef:
         run = extraction_iri(self.scope, method, model)
@@ -418,7 +438,7 @@ class PaperGraphBuilder:
         if xq:
             g.add((node, ALIME.againstQuantity, concept_iri(XQ, xq)))
 
-    def _add_series(self, fig, number, index, series, panels, run, data_file) -> None:
+    def _add_series(self, fig, number, index, series, panels, run, data_file, locator) -> None:
         if series.get("sample_ref"):
             # Model/sample references are local to this figure, never corpus IDs.
             series = {**series, "sample_ref": f"{fig}/sample/{quote(str(series['sample_ref']), safe='')}"}
@@ -501,7 +521,27 @@ class PaperGraphBuilder:
             from libs.records.figures import categorical_series_record
             row = categorical_series_record(series, panel or {}, index)
             if row:
-                self._add_row(row, None, number, run, "figure", series_node=node, figure_node=fig)
+                self._add_row(row, None, number, run, "figure", series_node=node, figure_node=fig,
+                              locator={**locator, "panel": panel_label, "series_index": index,
+                                       "json_pointer": (locator['json_pointer'] if locator['normalized_layout']
+                                                        else f"{locator['json_pointer']}/series/{index}")})
+            else:
+                axis = "y2" if series.get("y_axis") == "right" else "y"
+                add_ambiguous_categories(
+                    g, node, self.paper, self.document, series.get("data_points"),
+                    normalize_property_unit((panel or {}).get(f"{axis}_unit")),
+                    {**locator, "panel": panel_label, "series_index": index,
+                     "json_pointer": (locator['json_pointer'] if locator['normalized_layout']
+                                      else f"{locator['json_pointer']}/series/{index}")})
+        else:
+            axis = "y2" if series.get("y_axis") == "right" else "y"
+            add_curve_observations(
+                g, node, self.paper, self.document, series.get("data_points"), fom, xq,
+                normalize_property_unit((panel or {}).get(f"{axis}_unit")),
+                normalize_property_unit((panel or {}).get("x_unit")),
+                {**locator, "panel": panel_label, "series_index": index,
+                 "json_pointer": (locator['json_pointer'] if locator['normalized_layout']
+                                  else f"{locator['json_pointer']}/series/{index}")})
 
     # ── Cells ───────────────────────────────────────────────────────────
 
@@ -733,7 +773,7 @@ class PaperGraphBuilder:
 
     # ── Measurement records (tables and in-text statements) ─────────────
 
-    def _add_record_set(self, record_set) -> None:
+    def _add_record_set(self, record_set, json_pointer) -> None:
         """One table's (or the text harvest's) records -> Measurement nodes.
 
         Cell rows share the figure cell path. Pure substances and standalone
@@ -773,12 +813,14 @@ class PaperGraphBuilder:
             target = table if table is not None else self.paper
             g.add((target, ALIME.warning, Literal(str(warning))))
 
-        for row in rows:
+        for index, row in enumerate(rows):
             if isinstance(row, dict):
-                self._add_row(row, table, number, run, extraction_source)
+                self._add_row(row, table, number, run, extraction_source,
+                              locator={**source, "row_index": row.get("row_index"),
+                                       "json_pointer": f"{json_pointer}/rows/{index}"})
 
     def _add_row(self, row, table, table_number, run, extraction_source,
-                 series_node=None, figure_node=None) -> None:
+                 series_node=None, figure_node=None, locator=None) -> None:
         g = self.g
         row_index = row.get("row_index")
         row_index = row_index if isinstance(row_index, int) else 0
@@ -895,6 +937,14 @@ class PaperGraphBuilder:
             for warning in warnings:
                 g.add((node, ALIME.warning, Literal(str(warning))))
             g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
+            source_locator = {**(locator or {}), "measurement_index": index}
+            if series_node is not None:
+                source_locator["point_index"] = measurement.get("point_index", index)
+                if not source_locator.get("normalized_layout"):
+                    source_locator["json_pointer"] += f"/data_points/{source_locator['point_index']}"
+            else:
+                source_locator["json_pointer"] = f"{source_locator.get('json_pointer', '')}/measurements/{index}"
+            add_measurement_observation(g, node, self.paper, self.document, source_locator)
 
     # ── Legacy text extraction ──────────────────────────────────────────
 
@@ -1056,6 +1106,7 @@ def write_paper_graph(extracted: dict, paper_dir, include_points: bool = False,
     graph = build_paper_graph(extracted, paper_dir, include_points=include_points)
     path = paper_dir / KG_FILENAME
     graph.serialize(destination=str(path), format="turtle")
+    write_observations(graph, paper_dir / "observations.jsonl")
     if jsonld:
         graph.serialize(destination=str(path.with_suffix(".jsonld")), format="json-ld", indent=2)
     return path, len(graph)

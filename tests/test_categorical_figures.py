@@ -99,7 +99,12 @@ def test_graph_keeps_ten_values_five_samples_and_default_provenance_without_nume
     measurements = list(graph.subjects(RDF.type, ALIME.Measurement))
     assert len(measurements) == 10
     assert len(list(graph.subjects(RDF.type, ALIME.Cell))) == 5
-    assert len(list(graph.subjects(ALIME.measuresProperty, PROP.ionic_conductivity))) == 11  # panel + 5 series + 5 values
+    # The legacy nodes remain intact; the analysis view adds five evidence
+    # observations for conductivity without adding another Measurement.
+    nodes = set(graph.subjects(ALIME.measuresProperty, PROP.ionic_conductivity))
+    observations = set(graph.subjects(RDF.type, ALIME.Observation))
+    assert len(nodes - observations) == 11  # panel + 5 series + 5 values
+    assert len(nodes & observations) == 5
     assert not list(graph.triples((None, ALIME.x, None)))
     assert not list(graph.triples((None, ALIME.xMin, None)))
     assert len(list(graph.subjects(RDF.type, ALIME.DataPoint))) == 10

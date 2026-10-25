@@ -606,7 +606,7 @@ DFDMC,Carbonic acid bis(fluoromethyl) ester,solvent,O=C(OCF)OCF,,,
 ,,solvent,CNC(=O)C(F)(F)F,,,
 ,,solvent,CCS(=O)(=O)F,,,
 ,,solvent,CCOCC(F)(F)F,,,
-,,solvent,COC,1.617,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB8765901_EN.htm
+,,solvent,COC,0.735,-25,https://en.wikipedia.org/wiki/Dimethyl_ether
 ,,solvent,CC1COC(C)O1,0.93,25,https://www.tcichemicals.com/US/en/p/D5748
 ,,solvent,CCCCS(=O)(=O)CCCC,,,
 ,,solvent,COCCOCCOCCOC(=O)OCCOCCOCCOC,,,
@@ -911,3 +911,4 @@ LiDIPA,Lithium diisopropylamide,salt,[Li+].CC(C)[N-]C(C)C,,,
 ,Lithium dicyclohexylamide,salt,[Li+].C1CCC([N-]C2CCCCC2)CC1,,,
 ,Lithium diethylamide,salt,[Li+].CC[N-]CC,,,
 ,Lithium dimethylamide,salt,[Li+].C[N-]C,,,
+KFSI,Potassium bis(fluorosulfonyl)imide,salt,O=S(=O)(F)[N-]S(=O)(=O)F.[K+],,,

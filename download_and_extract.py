@@ -340,6 +340,7 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                   sources=parse_sources(sources), table_method=table_method)
         acquired = False
         summary, context = None, None
+        outcome = None
         def prepare_supplements(*_):
             nonlocal acquired, summary, context
             if acquired:
@@ -368,7 +369,9 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             prepare_supplements()
             return run_supplementary_extraction(
                 {**(paper_context or {}), "doi": doi}, api_keys, supplementary,
-                supplementary_options, {**extraction_options, **({"supplementary_context": context} if context else {})},
+                supplementary_options, {**extraction_options, **({"supplementary_context": context} if context else {}),
+                    **({"formulation_context": outcome['formulation_context']}
+                       if outcome and outcome.get('formulation_context') else {})},
                 acquired_summary=summary, already_acquired=True)
         try:
             outcome = _extract_one(
@@ -557,7 +560,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              openai_api_key=None, use_vlm_filter=True,
                              digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
-                             sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None):
+                             sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None,
+                             formulation_context=None):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -577,7 +581,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     def _result(status, title=None, output_path=None, kg_path=None, kg_triples=None):
         return {"doi": doi, "provider": provider, "status": status,
                 "title": title, "output_path": output_path,
-                "kg_path": kg_path, "kg_triples": kg_triples}
+                "kg_path": kg_path, "kg_triples": kg_triples,
+                **({"formulation_context": formulation_scan} if formulation_scan.get("definitions") else {})}
 
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
@@ -593,6 +598,14 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     # extractor and later complete the results that do not restate them.
     design_scan = scan_paper(pp)
     pp.cell_design_statements = cell_design_statements(design_scan)
+
+    from libs.formulations import scan_formulations, apply_formulations
+    from libs.formulations import prompt_context as formulation_prompt
+    formulation_scan = scan_formulations(
+        pp.texts, doi=doi, llm=text_llm,
+        asset_id='main' if provider != 'supplementary' else f'si:{Path(content_path).name}',
+        inherited=[formulation_context, (supplementary_context or {}).get('formulation_context')])
+    pp.formulation_context_text = formulation_prompt(formulation_scan)
 
     # Composition sentences and the experimental section ground every
     # extractor in the article body; both are deterministic and free.
@@ -677,6 +690,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         "sources": list(sources),
         "text_extraction": text_result,
         "graph_digitization": graph_digitization,
+        "formulation_context": formulation_scan,
     }
     if "tables" in sources:
         final_output["table_extraction"] = table_extraction
@@ -698,6 +712,10 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 {'stage': 'metadata', 'error': type(exc).__name__})
             report_issue('supplementary_context_failed', 'SI metadata enrichment was incomplete',
                          doi=doi, details={'error': type(exc).__name__})
+
+    # Resolve formulation labels before downstream identity repair/registration.
+    # Curated role conflicts are quarantined rather than converted into salts.
+    final_output['formulation_resolution'] = apply_formulations(final_output, formulation_scan, validate_roles=False)
 
     # Paper-level cell design, inferred configurations and the 25 °C default
     # for every result that does not state its own. Each filled value is
@@ -746,6 +764,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         print(f"   Warning: SMILES repair step failed: {e}")
         report_issue("smiles_repair_failed", f"SMILES repair step failed for {doi}: {e}",
                      details={"error": str(e)})
+
+    # Give SMILES repair a chance before quarantining unresolved roles. This
+    # second pass validates the reconstructed recipes without replacing them.
+    final_output['formulation_resolution'].update(
+        apply_formulations(final_output, formulation_scan))
 
     # Register resolved identities only after structure/name repair. The CSV
     # update compares standardized structures and preserves source evidence.
@@ -807,7 +830,8 @@ def _composition_context(pp):
     separately and handed to every extractor explicitly. Composition
     statements go first so they survive a prompt's context cap.
     """
-    parts = []
+    context = getattr(pp, 'formulation_context_text', '')
+    parts = [context] if isinstance(context, str) and context else []
     statements = getattr(pp, "electrolyte_statements", None)
     if isinstance(statements, list) and statements:
         parts.append(
@@ -953,12 +977,13 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
 def _merge_experimental(pp, rm, openai_api_key, text_llm):
     """Step 6: mine the experimental section and merge it into the figure summaries."""
     print(f"[6/6] Extracting experimental details and merging ...")
-    if pp.experimental_texts is None and not getattr(pp, 'supplementary_context_text', ''):
+    if pp.experimental_texts is None and not getattr(pp, 'supplementary_context_text', '') and not getattr(pp, 'formulation_context_text', ''):
         print("-> No experimental sections detected. Returning basic summaries.")
         return rm.caption_result_summary
 
     em = All_ExperimentalMiner(
-        [*(pp.experimental_texts or []), *([pp.supplementary_context_text] if getattr(pp, "supplementary_context_text", "") else [])],
+        [*(pp.experimental_texts or []), *([pp.supplementary_context_text] if getattr(pp, "supplementary_context_text", "") else []),
+         *([pp.formulation_context_text] if isinstance(getattr(pp, 'formulation_context_text', None),str) and pp.formulation_context_text else [])],
         rm.caption_result_summary,
         openai_api_key=openai_api_key,
         llm=text_llm,

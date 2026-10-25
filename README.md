@@ -593,6 +593,27 @@ from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
 from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
+#### Paper-local electrolyte shorthand
+
+The pipeline scans manuscript and SI passages for explicit formulation
+labels before extracting measurements. A label such as `1 M E1` is expanded
+only when the source defines its complete recipe: the concentration belongs
+to the conducting salt, while volume ratios belong to the solvents. Conventional
+`denoted as` definitions are parsed deterministically; other conventions can
+use the configured text model, with quotation, ingredient and quantity checks.
+Definitions remain scoped to the DOI and main-manuscript definitions are also
+passed to SI extraction. No paper-local formulation is added as a chemical alias.
+
+`formulation_context` stores the definitions and evidence. Applied corrections
+retain the previous recipe in `electrolyte_resolution`. Conflicting definitions,
+unverified abbreviated chemical names, and solvent/salt assignments contradicting
+the lookup table are preserved under `electrolyte_validation` for review rather
+than exported as incorrectly categorized ingredients. Mole fractions are withheld
+for those incomplete recipes. The chemical registry independently rejects role
+conflicts so a bad extracted role cannot become learned lookup metadata.
+Existing extractions need to be reprocessed to gain these corrections; SI cache
+keys include the inherited formulation context.
+
 #### Updating the lookup CSVs
 
 Extraction now **automatically registers resolved solvent and salt identities** in
@@ -612,9 +633,11 @@ neutralization, or tautomer/stereochemistry collapse is applied. See the
 Complete salts can be stored as `category=salt`, alongside the cation/anion rows
 used to assemble salt names. A shared ion alone is not a duplicate of a full salt.
 
-The CSV contains one row per standardized structure. Existing duplicate rows
-consolidate into the first row; alternate names, original rows, and extraction
-source/DOI/CAS/CID evidence survive in `data/solvent_salt_list.identities.json`.
+Existing CSV rows are preserved in order, including aliases such as LiFSI and
+LiFSA that share a standardized structure and may have their own density fields.
+Only previously unseen structures are appended; repeated candidates within a
+batch or later runs do not add duplicate rows. Additional names and extraction
+source/DOI/CAS/CID evidence are stored in `data/solvent_salt_list.identities.json`.
 The lookup reads that file too, including ion aliases needed to resolve salts.
 New full names are globally reusable. Paper-specific names such as `C1-2Cl` are
 DOI-scoped. An otherwise unnamed new chemical gets a paper-qualified CSV name;
@@ -632,7 +655,7 @@ For existing extractions, preview and then apply the same offline process:
 ```bash
 python -m SMILES.registry path/to/extracted_data.json
 python -m SMILES.registry path/to/extracted_data.json --write
-# Consolidate existing duplicates without adding extracted candidates:
+# Validate the current table without adding extracted candidates or removing rows:
 python -m SMILES.registry --write
 ```
 
@@ -641,13 +664,13 @@ command. `A_LIME_CHEMICAL_TABLE` selects the registry used by the pipeline and
 SMILES lookup. Set `A_LIME_UPDATE_CHEMICAL_REGISTRY=0` to disable automatic
 registration during extraction; explicit `--write` remains available.
 
-Registration adds identities, leaving new rows' physical-property columns blank.
-It never overwrites a curated density with an arbitrary newly reported density.
-The CSV columns `density_g_mL`, `temperature_C`, and `ref_density` describe one
-curated lookup value. All extracted property values and their conditions remain
-in measurement records. Consolidation preserves the first row's curated values
-and archives every removed row, including any differing density information,
-in the identities JSON. The electrode alias updater below remains independent.
+Registration adds identities, initially leaving new physical-property columns
+blank. Density lookup can then fill those blanks or append an unseen identity
+from PubChem or the solvent-only empirical fallback described below. Existing
+alias rows and curated densities are preserved; only explicitly marked empirical
+estimates may be upgraded to PubChem results. All extracted property values and
+their conditions remain in measurement records. The electrode alias updater
+below remains independent.
 
 #### Electrode composition and preparation (`libs/figure/electrodes.py`)
 
@@ -769,9 +792,33 @@ The experimental miner's parallel lists get a parallel `mol_fraction` list in
 missing: no amount, no SMILES, unknown density), `unresolved` or
 `inconsistent`. Filter on it before comparing papers.
 
-Molecular weights come from SMILES (salts per formula unit). Pure-solvent
-densities come from `data/solvent_densities.csv`, then PubChem (cached in
-`data/density_cache.json`). A molarity also needs the electrolyte density: the
+Molecular weights come from SMILES (salts per formula unit). Pure-component
+density priority is: reported paper/SI density, `data/solvent_salt_list.csv`,
+PubChem (including answers cached in `data/density_cache.json`), then the
+solvent-only empirical additive-volume model supplied in
+`libs/unit/ie6b03809_si_002.py` ([Mathieu and Bouteloup,
+DOI: 10.1021/acs.iecr.6b03809](https://doi.org/10.1021/acs.iecr.6b03809)).
+The predictor requires an explicitly identified solvent role, a single neutral
+carbon-containing molecule, and supported atom/ring parameters. It is never used
+for salts, ions, mixtures or whole electrolyte solutions. Its g/cc output is
+numerically identical to g/mL. Importing the supplied script is safe; its original
+command-line interface remains available.
+
+PubChem densities and empirical estimates are written to the CSV when their
+structure is missing or its density is blank. No duplicate structures are added,
+and existing alias rows are retained. `ref_density` includes the PubChem CID and
+URL or explicitly names the empirical method, SI script and DOI. Empirical
+predictions have no invented measurement temperature, remain labeled as
+estimates in conversion assumptions, and stay below PubChem even after being
+saved in the table. A later PubChem measurement can replace a saved prediction.
+Writes use the same registry lock/atomic replacement and backup as registration.
+`A_LIME_CHEMICAL_TABLE` selects the table;
+`A_LIME_UPDATE_CHEMICAL_REGISTRY=0` disables automatic CSV density writes too.
+For programmatic previews, use `DensityLookup(write_back=False)`;
+`DensityLookup(empirical=False)` disables prediction. Offline mode can still use
+the local predictor and earlier PubChem cache entries without network access.
+
+A molarity also needs the electrolyte density: the
 paper's value when reported, otherwise the density of the solvent present in
 the largest volume. That approximation overstates the salt share of
 concentrated electrolytes; such results carry a warning, and when the salt
@@ -818,9 +865,9 @@ across papers** and questions like "every lithium-metal cell that used LiTFSI
 in DME with capacity retention above 80 %" become a single SPARQL query
 instead of a script over hundreds of JSON files. It is built offline from the
 JSON (no model call, no network), so the JSON stays the source of truth and the
-graph can always be rebuilt. Disable it with `--no-knowledge-graph`; inline
-the raw data points with `--kg-points` (they are otherwise summarised, see
-below).
+graph can always be rebuilt. Disable it and the observation export with
+`--no-knowledge-graph`. The unified observation view includes digitized points;
+`--kg-points` additionally writes the legacy `alime:DataPoint` representation.
 
 ```bash
 python build_knowledge_graph.py            # backfill every paper already on disk
@@ -923,6 +970,27 @@ The usual prefixes (`alime:`, `chem:`, `prop:`, `xq:`, `form:`, `res:`,
 `unit:`, `prov:`, `dcterms:`, `skos:`) are pre-declared for `--query`. The
 scheduled flow rebuilds `data/alime_kg.ttl` after every run that extracted
 something, and records each paper's graph path and size in `data/alime.db`.
+
+#### Unified observation view
+
+Figures, tables, text and attached SI now share an `alime:Observation` analysis
+view. It retains each reported scalar and digitized point with its subject,
+units, conditions, source location and review status. Curve retention/efficiency
+summaries record their derivations; possible duplicates and conflicts remain
+separate evidence linked for review.
+
+```bash
+python build_knowledge_graph.py --merge    # offline backfill from saved JSON
+python build_knowledge_graph.py --query observation_coverage
+python build_knowledge_graph.py --query observations
+python build_knowledge_graph.py --export observations --out data/observations.csv
+```
+
+Graph writes also update each paper's `observations.jsonl`; corpus merges write
+`data/alime_kg_observations.jsonl`. New papers can be added continuously. An
+observation identifies evidence, not an independent experiment; experiment IDs
+remain unknown until curated. See [unified observations](docs/unified_observations.md)
+for the schema, candidate matching, review filtering and cross-source queries.
 
 #### Asking in plain language
 

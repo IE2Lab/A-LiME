@@ -95,7 +95,7 @@ shp:QuantityShape a sh:NodeShape ;
             [ sh:property [ sh:path alime:asStated ; sh:minCount 1 ] ] ) ;
     sh:message "A quantity needs a value, a min/max range, or at least the text as stated." ;
     sh:property [ sh:path alime:valueSource ; sh:maxCount 1 ;
-                  sh:in ( "paper_text" "inferred" "default" ) ] .
+                  sh:in ( "paper_text" "inferred" "default" "supplementary" "digitized_axis" ) ] .
 
 shp:TableShape a sh:NodeShape ;
     sh:targetClass alime:Table ;
@@ -125,3 +125,22 @@ shp:MeasurementShape a sh:NodeShape ;
 shp:ExtractionRunShape a sh:NodeShape ;
     sh:targetClass alime:ExtractionRun ;
     sh:property [ sh:path alime:method ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shp:ObservationShape a sh:NodeShape ;
+    sh:targetClass alime:Observation ;
+    sh:property [ sh:path alime:inPaper ; sh:minCount 1 ; sh:maxCount 1 ; sh:class alime:Paper ] ;
+    sh:property [ sh:path alime:sourceDocument ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path alime:sourceResult ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path alime:observationSubject ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path alime:observationKind ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "reported" "digitized_point" "derived_summary" ) ] ;
+    sh:property [ sh:path alime:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path alime:measuresProperty ; sh:minCount 1 ; sh:maxCount 1 ; sh:class skos:Concept ] ;
+    sh:property [ sh:path alime:sourceLocator ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path alime:derivation ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path alime:reviewStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "accepted" "rejected" "flagged" "unreviewed" ) ] ;
+    sh:property [ sh:path alime:underProtocol ; sh:maxCount 1 ; sh:class alime:TestProtocol ] ;
+    sh:property [ sh:path alime:canonicalValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path alime:possibleDuplicateOf ; sh:class alime:Observation ] ;
+    sh:property [ sh:path alime:possibleConflictWith ; sh:class alime:Observation ] .

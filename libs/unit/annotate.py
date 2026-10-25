@@ -54,7 +54,7 @@ def iter_electrolytes(node):
         if "Li_salt" in node:
             yield "experimental", node
         electrolyte = node.get("electrolyte")
-        if isinstance(electrolyte, dict) and any(electrolyte.get(c) for c in CATEGORIES):
+        if isinstance(electrolyte, dict) and (any(electrolyte.get(c) for c in CATEGORIES) or node.get('electrolyte_validation')):
             yield "categories", node
         for key, value in node.items():
             if key == "unresolved_sample_metadata":
@@ -107,11 +107,11 @@ class _ReportedDensities:
                     source = density.get("source", "reported") if isinstance(density, dict) else "reported"
                     self.values.setdefault(str(item.get("name", "")).casefold(), []).append((value, source))
 
-    def lookup(self, name, smiles=None):
+    def lookup(self, name, smiles=None, *, category=None):
         values = self.values.get(str(name).casefold(), [])
         if values and len({v[0] for v in values}) == 1:
             return values[0]
-        return self.fallback.lookup(name, smiles)
+        return self.fallback.lookup(name, smiles, category=category)
 
 
 def annotate_molar_composition(final_output, *, densities: DensityLookup | None = None,
@@ -125,6 +125,19 @@ def annotate_molar_composition(final_output, *, densities: DensityLookup | None 
     counts: collections.Counter = collections.Counter()
     converted: dict[str, MolarComposition] = {}
     for schema, holder in list(iter_electrolytes(final_output)):
+        if (holder.get('electrolyte_validation') or {}).get('status') == 'needs_review':
+            if schema == 'categories':
+                for category in CATEGORIES:
+                    for item in holder['electrolyte'].get(category) or []:
+                        if isinstance(item, dict):
+                            item['mol_fraction'] = None
+            else:
+                for block_name in _EXPERIMENTAL_BLOCKS.values():
+                    block = holder.get(block_name)
+                    if isinstance(block, dict):
+                        block['mol_fraction'] = [None] * len(block.get('material') or [])
+            counts['unresolved'] += 1
+            continue
         if schema == "categories":
             electrolyte = holder["electrolyte"]
             reported = holder.get("electrolyte_density") or electrolyte.get("density")

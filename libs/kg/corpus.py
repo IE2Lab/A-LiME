@@ -113,6 +113,8 @@ def load_corpus(paths=None, root=PROJECT_ROOT, include_ontology=True) -> Graph:
     graph = build_ontology_graph() if include_ontology else bind_prefixes(Graph())
     for path in (paths if paths is not None else find_paper_graphs(root)):
         graph.parse(str(path), format="turtle")
+    from libs.kg.observations import refresh_observations
+    refresh_observations(graph)
     return graph
 
 
@@ -146,6 +148,8 @@ def apply_reviews(graph: Graph, reviews: dict) -> int:
         graph.remove((node, ALIME.reviewStatus, None))
         graph.remove((node, ALIME.reviewNote, None))
         graph.add((node, ALIME.reviewStatus, Literal(decision["status"])))
+        if (node, RDF.type, ALIME.Observation) in graph:
+            graph.set((node, ALIME.observationReviewOverride, Literal(True)))
         if decision.get("note"):
             graph.add((node, ALIME.reviewNote, Literal(str(decision["note"]))))
         applied += 1
@@ -292,11 +296,18 @@ def build_corpus(root=PROJECT_ROOT, path=None, paths=None, store_dir=None,
     """
     paths = list(paths if paths is not None else find_paper_graphs(root))
     graph = load_corpus(paths, root=root)
-    applied = apply_reviews(graph, _stored_reviews() if reviews is None else reviews)
+    decisions = _stored_reviews() if reviews is None else reviews
+    applied = apply_reviews(graph, decisions)
+    from libs.kg.observations import refresh_observations, write_observations
+    refresh_observations(graph, reviews=decisions)
     manifest = write_snapshot(graph, paths, snapshot_dir, root) if snapshot else None
     written = write_corpus(graph, path)
     summary = {"path": str(written), "papers": len(paths), "triples": len(graph),
                "reviews_applied": applied}
+    observation_path = written.with_name(written.stem + "_observations.jsonl")
+    observation_summary = write_observations(graph, observation_path)
+    summary["observations"] = observation_summary["observations"]
+    summary["observations_path"] = str(observation_path)
     if manifest is not None:
         summary["snapshot"] = manifest["snapshot_id"]
         summary["snapshot_path"] = manifest["path"]
@@ -388,6 +399,31 @@ def format_table(rows: list[dict]) -> str:
 
 # Ready-made questions, runnable with ``build_knowledge_graph.py --query <name>``.
 CANNED_QUERIES = {
+    "observations": """
+        SELECT ?doi ?observation ?property ?value ?unit ?kind ?source ?document ?locator WHERE {
+          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:measuresProperty/skos:notation ?property ;
+            alime:value ?value ; alime:observationKind ?kind ; alime:extractionSource ?source ;
+            alime:sourceDocument ?document ; alime:sourceLocator ?locator .
+          ?paper dcterms:identifier ?doi .
+          OPTIONAL { ?observation alime:unitLabel ?unit }
+          FILTER NOT EXISTS { ?observation alime:reviewStatus ?status . FILTER(?status IN ("flagged", "rejected")) }
+          FILTER NOT EXISTS { ?paper alime:reviewStatus "rejected" }
+        } ORDER BY ?doi ?observation
+    """,
+    "observation_coverage": """
+        SELECT ?doi ?documentRole ?source ?kind ?status (COUNT(DISTINCT ?observation) AS ?count) WHERE {
+          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:observationKind ?kind ;
+            alime:extractionSource ?source ; alime:reviewStatus ?status ; alime:sourceDocument ?document .
+          ?paper dcterms:identifier ?doi . ?document dcterms:type ?documentRole .
+        } GROUP BY ?doi ?documentRole ?source ?kind ?status ORDER BY ?doi ?documentRole ?source ?kind ?status
+    """,
+    "observation_candidates": """
+        SELECT ?doi ?observation ?relation ?other WHERE {
+          ?observation a alime:Observation ; alime:inPaper/dcterms:identifier ?doi ; ?relation ?other .
+          VALUES ?relation { alime:possibleDuplicateOf alime:possibleConflictWith }
+          FILTER(STR(?observation) < STR(?other))
+        } ORDER BY ?doi ?observation ?other
+    """,
     "papers": """
         SELECT ?paper ?title (COUNT(DISTINCT ?series) AS ?series_count) WHERE {
           ?paper a alime:Paper ; alime:hasFigure/alime:hasSeries ?series .

@@ -351,4 +351,7 @@ def get_prompt(property_str):
     if prompt and property_str in {"cathode", "cathode_not_mentioned", "anode", "anode_not_mentioned"}:
         from libs.figure.electrodes import ELECTRODE_RULES
         prompt += "\nAdd the following metadata fields to each electrode record.\n" + ELECTRODE_RULES
+    if prompt and property_str in {'cell', 'electrolyte', 'electrolyte_not_mentioned'}:
+        from libs.formulations import FORMULATION_RULES
+        prompt += '\n' + FORMULATION_RULES
     return prompt

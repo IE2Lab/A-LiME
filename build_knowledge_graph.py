@@ -23,6 +23,8 @@ it; ``--merge`` combines them (plus the ontology) into ``data/alime_kg.ttl``.
     python build_knowledge_graph.py --merge --store data/alime_kg.oxigraph   # also load a persistent store
     python build_knowledge_graph.py --export graphml --out kg.graphml        # Gephi / Cytoscape
     python build_knowledge_graph.py --export neo4j --out neo4j_import/       # nodes.csv + edges.csv
+    python build_knowledge_graph.py --export observations --out data/observations.csv
+    python build_knowledge_graph.py --query observation_coverage
     python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI?"   # LLM -> SPARQL
     python build_knowledge_graph.py --ask "..." --llm-backend ollama --llm-model llama3.1
                                                        # (otherwise the backend comes from .env)
@@ -48,6 +50,7 @@ from libs.kg import (  # noqa: E402
     CANNED_QUERIES, ask, build_corpus, build_from_file, build_ontology_graph, fetch_emmo,
     find_extracted_json, format_table, local_emmo_files, open_corpus, query,
     resolve_emmo_mapping, resolve_store_dir, validate_graph, write_graphml, write_neo4j_csv,
+    write_observations,
 )
 from libs.kg.corpus import diff_snapshots, list_snapshots  # noqa: E402
 
@@ -100,8 +103,13 @@ def run_validation(corpus_path=None, store_dir=None, show: int = 30) -> tuple[st
     return "\n".join(lines), report["conforms"]
 
 
-def run_export(kind: str, out, corpus_path=None, store_dir=None) -> str:
+def run_export(kind: str, out, corpus_path=None, store_dir=None, usable_only=False) -> str:
     graph = open_corpus(corpus_path, root=PROJECT_ROOT, store_dir=store_dir)
+    if kind == "observations":
+        summary = write_observations(graph, out, usable_only=usable_only)
+        return (f"Observations: {summary['observations']} -> {summary['path']}"
+                + ("\nNo observations found. Rebuild saved JSON offline with --merge to backfill the view."
+                   if summary['observations'] == 0 else ""))
     if kind == "graphml":
         return f"GraphML written to {write_graphml(graph, out)}"
     summary = write_neo4j_csv(graph, out)
@@ -172,9 +180,13 @@ def parse_args(argv=None):
                              "--export read from it when it exists. Needs 'oxrdflib'.")
     parser.add_argument("--validate", action="store_true",
                         help="Run the SHACL shapes (ontology/alime-shapes.ttl) over the corpus. Needs 'pyshacl'.")
-    parser.add_argument("--export", choices=["graphml", "neo4j"], default=None,
-                        help="Export the corpus for browsing: one GraphML file, or Neo4j nodes/edges CSV.")
-    parser.add_argument("--out", default=None, help="Output file (graphml) or directory (neo4j) for --export.")
+    parser.add_argument("--export", choices=["graphml", "neo4j", "observations"], default=None,
+                        help="Export GraphML, Neo4j CSV, or unified observations (.jsonl/.csv).")
+    parser.add_argument("--usable-only", action="store_true",
+                        help="For observation exports, exclude flagged/rejected observations and rejected papers. "
+                             "Unreviewed evidence and possible duplicates remain included.")
+    parser.add_argument("--out", default=None,
+                        help="Output .graphml, .jsonl or .csv file, or Neo4j directory, for --export.")
     parser.add_argument("--ask", metavar="QUESTION", default=None,
                         help="Plain-language question; the configured text LLM writes the SPARQL, "
                              "which is printed with the rows so it can be checked.")
@@ -207,6 +219,8 @@ def parse_args(argv=None):
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    if args.usable_only and args.export != "observations":
+        raise SystemExit("--usable-only requires --export observations")
 
     if args.list_queries:
         for name, sparql in CANNED_QUERIES.items():
@@ -250,8 +264,8 @@ def main(argv=None) -> int:
         return 0
     if args.export:
         if not args.out:
-            raise SystemExit("--export needs --out (a .graphml file, or a directory for neo4j).")
-        print(run_export(args.export, args.out, args.corpus, store_dir))
+            raise SystemExit("--export needs --out (.graphml, .jsonl, .csv, or a directory for neo4j).")
+        print(run_export(args.export, args.out, args.corpus, store_dir, args.usable_only))
         return 0
     if args.validate and not (args.paths or args.merge):
         text, conforms = run_validation(args.corpus, store_dir)
@@ -274,6 +288,7 @@ def main(argv=None) -> int:
                                snapshot=args.snapshot)
         print(f"Corpus: {summary['papers']} paper(s), {summary['triples']} triples -> {summary['path']}"
               + (f" (+ store {summary['store']})" if "store" in summary else ""))
+        print(f"Observations: {summary['observations']} -> {summary['observations_path']}")
         if summary.get("reviews_applied"):
             print(f"Review decisions applied: {summary['reviews_applied']}")
         if summary.get("snapshot"):

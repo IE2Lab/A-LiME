@@ -320,6 +320,10 @@ def convert_electrolyte(electrolyte: dict, *, densities: DensityLookup | None = 
         blend, rho_e = rho_e, (None if inconsistent else _mixture_density(amounts, rho_e))
     result.electrolyte_density, result.electrolyte_density_source = rho_e, source
     _finish(result, active, amounts, inconsistent, rho_e, source, blend)
+    for comp in components:
+        if comp.density_source and comp.density_source.startswith('empirical:'):
+            result.assumptions.append(
+                f'{comp.name}: liquid density {comp.density:.6g} g/mL estimated by {comp.density_source}')
     return result
 
 
@@ -429,7 +433,7 @@ def _resolve_weights(components, result, smiles_resolver):
 
 def _own_density(comp: Component, densities: DensityLookup, why: str) -> float:
     if comp.density is None:
-        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles)
+        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles, category=comp.category)
     if comp.density is None:
         raise _Missing(comp, f"density of {comp.name} unknown (needed for {why})")
     return comp.density
@@ -438,7 +442,7 @@ def _own_density(comp: Component, densities: DensityLookup, why: str) -> float:
 def _known_density(comp: Component, densities: DensityLookup) -> float | None:
     """Like :func:`_own_density`, but a miss is an answer, not a gap."""
     if comp.density is None:
-        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles)
+        comp.density, comp.density_source = densities.lookup(comp.name, comp.smiles, category=comp.category)
     return comp.density
 
 
