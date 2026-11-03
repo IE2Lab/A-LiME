@@ -3,6 +3,8 @@
 
 .venv
 
+.vscode/settings.json
+
 .ipynb_checkpoints
 
 elsevier_LMB_xml/*
