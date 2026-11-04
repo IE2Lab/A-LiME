@@ -94,6 +94,7 @@ import numpy as np
 from libs.figure.component_names import parse_quantity
 from libs.unit.density import DensityLookup, parse_reported_density
 from libs.unit.units import RATIO_KINDS, RATIO_OF_FRACTION, UnitSpec, classify_unit
+from libs.unit.repair_state import effective_unit, valid_repair
 
 CATEGORIES = ("solvents", "salts", "additives", "fillers")
 _QUANTITY_FIELD = {"solvents": "amount", "salts": "concentration", "additives": "amount",
@@ -216,6 +217,8 @@ def collect_components(electrolyte: dict) -> list[Component]:
             if raw is None:
                 raw = item.get("concentration" if category != "salts" else "amount")
             value, unit = parse_quantity(raw, item.get("unit"))
+            if valid_repair(item):
+                unit = effective_unit(item)
             components.append(Component(category=category, name=item["name"].strip(),
                                         value=value, unit=unit, index=index,
                                         smiles=item.get("SMILES") or item.get("smiles")))
@@ -252,10 +255,16 @@ def from_experimental(entry: dict) -> tuple[dict, float | None]:
     for category, key in (("salts", "Li_salt"), ("solvents", "solvent")):
         block = entry.get(key) or {}
         for index, item in enumerate(electrolyte[category]):
-            for field in ("SMILES", "density"):
+            for field in ("SMILES", "density", "mol_fraction"):
                 values = block.get(field) or []
                 if isinstance(values, list) and index < len(values):
                     item[field] = values[index]
+            repair = (block.get('unit_repairs') or {}).get(str(index))
+            if repair:
+                item['unit_repair'] = repair
+            inspection = (block.get('unit_inspections') or {}).get(str(index))
+            if inspection:
+                item['unit_inspection'] = inspection
     return electrolyte, parse_reported_density(entry.get("density"))
 
 

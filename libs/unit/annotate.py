@@ -27,6 +27,7 @@ import threading
 
 from libs.unit.density import DensityLookup, parse_reported_density
 from libs.unit.molar import CATEGORIES, MolarComposition, convert_electrolyte, convert_experimental, from_experimental
+from libs.unit.repair_state import AUDIT_KEYS, effective_unit
 
 # Blocks of the experimental schema, keyed by the category they convert to.
 _EXPERIMENTAL_BLOCKS = {"salts": "Li_salt", "solvents": "solvent"}
@@ -57,7 +58,7 @@ def iter_electrolytes(node):
         if isinstance(electrolyte, dict) and (any(electrolyte.get(c) for c in CATEGORIES) or node.get('electrolyte_validation')):
             yield "categories", node
         for key, value in node.items():
-            if key == "unresolved_sample_metadata":
+            if key in AUDIT_KEYS:
                 continue  # archived alternatives are not a physical mixture
             if key != "electrolyte" or (isinstance(value, dict) and "Li_salt" in value):
                 yield from iter_electrolytes(value)
@@ -87,7 +88,7 @@ def _signature(electrolyte: dict) -> str:
     """What conversion reads, so identical electrolytes are converted once
     (a figure's series usually all repeat the shared electrolyte)."""
     fields = ("name", "amount", "concentration", "unit", "SMILES", "smiles", "density")
-    return json.dumps({cat: [{k: i.get(k) for k in fields} if isinstance(i, dict) else repr(i)
+    return json.dumps({cat: [({**{k: i.get(k) for k in fields}, 'unit': effective_unit(i)}) if isinstance(i, dict) else repr(i)
                              for i in electrolyte.get(cat) or []] for cat in CATEGORIES},
                       sort_keys=True, default=str)
 

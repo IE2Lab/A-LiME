@@ -34,6 +34,7 @@ would be wrong.
 from __future__ import annotations
 
 import logging
+import os
 import re
 from copy import deepcopy
 from typing import Any
@@ -164,7 +165,19 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         "conditions": conditions,
     }
     measurement["warnings"] = value_warnings + validate_measurement(measurement)
-    for key in ("method", "value_origin", "origin_evidence", "unit_source"):
+    if (os.getenv('A_LIME_UNIT_REPAIR', 'off') != 'off' and not raw.get('unit_repair')) or raw.get('quantity_as_extracted'):
+        from libs.unit.repair_state import preserve_quantity
+        measurement['quantity_as_extracted'] = preserve_quantity(raw, 'value')
+    if raw.get('unit_repair'):
+        from libs.unit.repair_state import valid_repair, effective_unit
+        measurement['unit_repair'] = deepcopy(raw['unit_repair'])
+        if valid_repair(measurement):
+            effective = {**measurement, 'unit': effective_unit(measurement)}
+            measurement['canonical_value'], measurement['canonical_unit'] = canonical_measurement(
+                property_fom, value, effective['unit'])
+            effective.update(canonical_value=measurement['canonical_value'], canonical_unit=measurement['canonical_unit'])
+            measurement['warnings'] = value_warnings + validate_measurement(effective)
+    for key in ("method", "value_origin", "origin_evidence", "unit_source", "unit_inspection"):
         if raw.get(key) is not None:
             measurement[key] = deepcopy(raw[key])
     return measurement

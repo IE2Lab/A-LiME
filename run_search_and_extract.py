@@ -368,6 +368,8 @@ if __name__ == "__main__":
     add_arguments(parser)
     from libs.repair.pipeline import add_arguments as add_repair_arguments, apply_options as apply_repair_options
     add_repair_arguments(parser)
+    from libs.repair.units.pipeline import add_arguments as add_unit_repair_arguments, apply_options as apply_unit_repair_options
+    add_unit_repair_arguments(parser)
     # CLI flags override the search configuration without changing defaults
     # for programmatic callers.
     if str(SEARCH_DIR) not in sys.path:
@@ -378,6 +380,7 @@ if __name__ == "__main__":
                         supplementary_root=supplement_config.get("root", "data/supplementary"))
     args = parser.parse_args()
     apply_repair_options(args.repair, args.repair_model)
+    apply_unit_repair_options(args.repair_units, args.repair_units_model, args.repair_units_max_calls)
     supplement_options = options_from(args)
     if not args.supplementary_policy:
         supplement_options["policy"] = supplement_config.get("policy", {})

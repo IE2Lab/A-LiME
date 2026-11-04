@@ -795,6 +795,17 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                      f"Mole-fraction conversion failed for {doi}: {e}",
                      details={"error": str(e)})
 
+    # The optional unit agent only interprets source evidence. All numerical
+    # work still uses the converters above; this hook also serves SI files.
+    from libs.repair.units.pipeline import repair_extracted_units
+    try:
+        unit_repairs = repair_extracted_units(final_output, doi=doi, content_path=content_path,
+                                             paper_dir=paper_image_dir)
+        if unit_repairs:
+            print(f"-> Unit repair: {unit_repairs['counts']}")
+    except Exception as exc:
+        report_issue('unit_repair_failed', f'Unit repair failed: {type(exc).__name__}', doi=doi)
+
     print("\n================= EXTRACTED A-LiME DATA =================\n")
     print(json.dumps(final_output, indent=4, ensure_ascii=False))
     print("\n=========================================================\n")
@@ -1282,6 +1293,8 @@ def parse_args():
 
     from libs.repair.pipeline import add_arguments as add_repair_arguments
     add_repair_arguments(parser)
+    from libs.repair.units.pipeline import add_arguments as add_unit_repair_arguments
+    add_unit_repair_arguments(parser)
 
     kg_group = parser.add_argument_group("Knowledge graph")
     kg_group.add_argument(
@@ -1339,6 +1352,8 @@ if __name__ == "__main__":
         os.environ["A_LIME_LLM_BASE_URL"] = args.llm_base_url
     from libs.repair.pipeline import apply_options as apply_repair_options
     apply_repair_options(args.repair, args.repair_model)
+    from libs.repair.units.pipeline import apply_options as apply_unit_repair_options
+    apply_unit_repair_options(args.repair_units, args.repair_units_model, args.repair_units_max_calls)
 
     OPENAI_API_KEY = args.openai_api_key or os.getenv("OPENAI_API_KEY")
 

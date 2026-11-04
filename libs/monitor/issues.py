@@ -45,6 +45,13 @@ class IssueKind:
 
 # ── Registry — add new failure types here ────────────────────────────────
 ISSUE_KINDS: dict[str, IssueKind] = {
+    'unit_repaired': IssueKind('unit_repaired', 'Unit interpretation verified from source',
+                              default_severity='info', important=False,
+                              hint='Original quantities are preserved; deterministic converters use the verified effective unit.'),
+    'unit_repair_needs_review': IssueKind('unit_repair_needs_review', 'Unit interpretation needs review',
+                              hint='See candidate-specific unit_repair diagnostics and evidence in extracted_data.json.'),
+    'unit_repair_failed': IssueKind('unit_repair_failed', 'Unit repair step failed',
+                              hint='The optional unit-repair step failed; inspect the saved extraction and diagnostics.'),
     "smiles_lookup_failed": IssueKind(
         key="smiles_lookup_failed",
         label="SMILES conversion failed",

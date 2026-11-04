@@ -117,6 +117,22 @@ def build_digest(issues: list[dict], paper_counts: dict[str, int] | None = None,
         elif name:
             smiles_failures[name] += 1
 
+    # Supersede only an earlier warning for this exact candidate in this
+    # paper. A later failure remains actionable; the issue log is unchanged.
+    unit_status = {}
+    for index, issue in enumerate(issues):
+        details = issue.get('details') or {}
+        candidate_id = details.get('candidate_id') if isinstance(details, dict) else None
+        if candidate_id and issue['kind'] in {'unit_repaired', 'unit_repair_needs_review'}:
+            unit_status[(issue.get('doi'), candidate_id)] = (index, issue['kind'])
+    superseded_units = set()
+    for index, issue in enumerate(issues):
+        details = issue.get('details') or {}
+        candidate_id = details.get('candidate_id') if isinstance(details, dict) else None
+        latest = unit_status.get((issue.get('doi'), candidate_id))
+        if issue['kind'] == 'unit_repair_needs_review' and latest and latest[1] == 'unit_repaired' and latest[0] > index:
+            superseded_units.add(id(issue))
+
     lines: list[str] = []
     if run_id is not None:
         lines.append(f"Run id: {run_id}")
@@ -163,6 +179,12 @@ def build_digest(issues: list[dict], paper_counts: dict[str, int] | None = None,
                 lines.append(f"    - {name} ({n})")
             if len(smiles_failures) > 25:
                 lines.append(f"    ... and {len(smiles_failures) - 25} more")
+        elif kind == 'unit_repair_needs_review':
+            active = [i for i in items if id(i) not in superseded_units]
+            if len(active) < len(items):
+                lines.append(f"  {len(items) - len(active)} repaired later for the matching candidate; {len(active)} unresolved occurrence(s)")
+            for message in _sample_messages(active):
+                lines.append(f"  - {message}")
         else:
             for message in _sample_messages(items):
                 lines.append(f"  - {message}")

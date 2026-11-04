@@ -430,7 +430,10 @@ def alime_flow(only_oa: bool = True,
                supplementary: str = "off",
                supplementary_options: dict | None = None,
                repair: str | None = None,
-               repair_model: str | None = None) -> dict:
+               repair_model: str | None = None,
+               repair_units: str | None = None,
+               repair_units_model: str | None = None,
+               repair_units_max_calls: int | None = None) -> dict:
     """
     One periodic pass: search → skip known DOIs → extract new ones → report.
 
@@ -485,10 +488,18 @@ def alime_flow(only_oa: bool = True,
         (default ``off``). See ``libs/repair/pipeline.py``.
     repair_model : str or None
         Model for ``repair="llm"``; defaults to the text model.
+    repair_units : str or None
+        Independent source-grounded unit repair: off (default), rules, or llm.
+    repair_units_model : str or None
+        Optional unit-repair text model override.
+    repair_units_max_calls : int or None
+        Maximum unit-repair model calls per document (default 12).
     """
     logger = get_run_logger()
     from libs.repair.pipeline import apply_options as apply_repair_options
     repair = apply_repair_options(repair, repair_model)
+    from libs.repair.units.pipeline import apply_options as apply_unit_repair_options
+    apply_unit_repair_options(repair_units, repair_units_model, repair_units_max_calls)
 
     sources = parse_sources(sources if sources is not None
                             else os.getenv("A_LIME_SOURCES"))
@@ -630,6 +641,8 @@ def _parse_args(argv=None):
     add_arguments(parser)
     from libs.repair.pipeline import add_arguments as add_repair_arguments
     add_repair_arguments(parser)
+    from libs.repair.units.pipeline import add_arguments as add_unit_repair_arguments
+    add_unit_repair_arguments(parser)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true",
                       help="Run the flow immediately and exit (default).")
@@ -756,6 +769,9 @@ def _flow_options(args) -> dict:
            if args.supplementary != "off" else {}),
         **({"repair": args.repair} if args.repair else {}),
         **({"repair_model": args.repair_model} if args.repair_model else {}),
+        **({'repair_units': args.repair_units} if args.repair_units is not None else {}),
+        **({'repair_units_model': args.repair_units_model} if args.repair_units_model is not None else {}),
+        **({'repair_units_max_calls': args.repair_units_max_calls} if args.repair_units_max_calls is not None else {}),
     )
 
 

@@ -37,7 +37,8 @@ _COPY = (ALIME.underProtocol, ALIME.hasCellDesign, ALIME.qualifier,
          ALIME.propertyAsStated, ALIME.statement, ALIME.rowLabel, ALIME.rowIndex,
          ALIME.fromTable, ALIME.fromFigure, ALIME.fromSeries, ALIME.xCategory,
          ALIME.xIndex, ALIME.unitSource, ALIME.valueOrigin, ALIME.originEvidence,
-         ALIME.measurementMethod, ALIME.warning)
+         ALIME.measurementMethod, ALIME.warning, ALIME.effectiveUnitLabel,
+         ALIME.unitRepairEvidence, ALIME.unitRepairStatus)
 
 
 def _number(value):
@@ -89,7 +90,8 @@ def _base(g, result, suffix, paper, document, subject, prop, value, unit,
     g.add((node, ALIME.value, Literal(value, datatype=XSD.decimal)))
     if unit is not None:
         g.add((node, ALIME.unitLabel, Literal(unit)))
-    canonical, canonical_unit = _canonical(prop, value, unit)
+    effective = _text(g, result, ALIME.effectiveUnitLabel)
+    canonical, canonical_unit = _canonical(prop, value, effective if effective is not None else unit)
     if canonical is not None:
         g.add((node, ALIME.canonicalValue, Literal(canonical, datatype=XSD.decimal)))
         g.add((node, ALIME.canonicalUnit, Literal(canonical_unit)))
@@ -247,7 +249,8 @@ def _quantity(g, node):
         value = _number(g.value(node, pred))
         if value is not None:
             result[key] = value
-    for pred, key in ((ALIME.unitLabel, "unit"), (ALIME.valueSource, "source"), (ALIME.asStated, "as_stated")):
+    for pred, key in ((ALIME.unitLabel, "unit"), (ALIME.valueSource, "source"), (ALIME.asStated, "as_stated"),
+                      (ALIME.effectiveUnitLabel, 'effective_unit'), (ALIME.unitRepairEvidence, 'unit_repair_evidence')):
         value = _text(g, node, pred)
         if value is not None:
             result[key] = value
@@ -409,6 +412,9 @@ def observation_rows(g, *, usable_only=False):
             "possible_duplicates": sorted(str(o) for o in g.objects(node, ALIME.possibleDuplicateOf)),
             "possible_conflicts": sorted(str(o) for o in g.objects(node, ALIME.possibleConflictWith)),
         })
+        if _text(g, node, ALIME.unitRepairStatus):
+            rows[-1].update(effective_unit=_text(g, node, ALIME.effectiveUnitLabel),
+                            unit_repair=json.loads(_text(g, node, ALIME.unitRepairEvidence) or '{}'))
     return rows
 
 

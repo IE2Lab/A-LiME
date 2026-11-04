@@ -829,6 +829,81 @@ volume = solvent volume". The knowledge graph carries each fraction as
 without modifying them; `libs/unit/molar.py` documents the method and every
 convention.
 
+#### Optional source-grounded unit repair
+
+`--repair-units rules|llm` adds unit inspection and repair during the original
+extraction run, after SI/identity/formulation enrichment and before final JSON
+and graph export. It is independently controlled from `--repair` (SMILES), and
+defaults to `off`. The same hook runs for main manuscripts and extracted SI.
+
+```bash
+uv run python download_and_extract.py --doi 10.1002/adma.202515906 \
+  --llm-backend ollama --llm-model qwen3.8:27b \
+  --digitization-method vlm --vlm-model ollama/qwen3.8:27b \
+  --repair llm --repair-units llm
+```
+
+The rules mode recovers explicitly scoped units from source sentences and
+structured XML/DOCX table headers. The LLM mode adds bounded evidence search for
+remaining candidates. Both use the same deterministic verifier and existing
+converters. Missing/unknown units, bare percentages, inferred ratio bases, and
+explicit source disagreements are inspected, including recipes whose original
+conversion succeeded using assumptions. Valid units need no model calls.
+
+The model cannot invent units, calculate fractions, choose a density model, or
+repair missing SMILES/densities. Quotes must bind the sample, chemical/property,
+and unchanged numeric amount. Conflicting main/SI statements, unsupported
+percentage denominators, ambiguous sample scope, image-only table headers,
+axis changes and header multipliers remain for review. Conditions and missing
+axis units are inspected but automatic condition/curve changes are deferred.
+
+Original `value`, `amount`, `concentration`, and `unit` fields remain intact.
+Accepted entries carry `unit_repair.effective_unit`, the original input hash and
+source evidence; mole fractions and canonical values are recomputed through
+the existing conversion functions. Legacy parallel-list blocks use indexed
+`unit_repairs`. The top-level `unit_repair` report distinguishes accepted input
+repairs from downstream conversion status. A verified unit may still leave a
+recipe unresolved because another dependency is missing. KG quantities and
+observations retain original units and expose `alime:effectiveUnitLabel` and
+`alime:unitRepairEvidence`. Source changes invalidate cached interpretations.
+Outstanding per-record `unit_inspection` results remain flagged in the graph;
+the issue digest marks earlier warnings superseded only for the matching
+candidate and DOI.
+Historical files without raw-unit provenance cannot always distinguish an old
+default from an explicitly extracted unit; re-extraction with repair enabled
+captures that distinction. A `not_needed` unit report does not certify that
+densities, chemical identities, or the rest of the extraction are complete.
+
+`--repair-units-model` overrides the configured text model only for this stage.
+`--repair-units-max-calls` caps model calls per document (default 12, up to three
+steps per candidate). Environment equivalents are `A_LIME_UNIT_REPAIR`,
+`A_LIME_UNIT_REPAIR_MODEL`, and `A_LIME_UNIT_REPAIR_MAX_CALLS`. The search CLI and
+Prefect flow expose the same options; flow parameters use underscores.
+
+Existing results can be inspected separately without repeating extraction:
+
+```bash
+# Dry run: write a report; leave extraction files and lookup tables intact.
+uv run python -m libs.repair.units path/to/extracted_data.json --repair-units rules
+
+# Apply verified repairs, back up originals, update JSON/KG/observations together.
+uv run python -m libs.repair.units path/to/extracted_data.json --repair-units llm --write
+
+# Remove unit interpretations and recalculate from the original extracted units.
+uv run python -m libs.repair.units path/to/extracted_data.json --rollback --write
+```
+
+The standalone command reads `.env`; `--doi` can select an existing main output,
+and `--report` chooses the report path. Its density lookup is offline with CSV
+write-back disabled. Selecting a parent also processes its authoritative SI
+files and synchronizes embedded copies and manifest checksums. Writes are
+staged, backed up as `*.before-unit-repair`, locked and replaced atomically per
+file; errors during replacement restore files already changed. The merged
+corpus is not rebuilt automatically. Existing point exports are preserved and
+an existing JSON-LD graph is refreshed alongside Turtle. Keep repair opt-in while evaluating its
+precision on your papers; passing validation does not guarantee every source
+error or omission was detected.
+
 ### OCR digitization (`--digitization-method ocr`, MatGD)
 
 ```json

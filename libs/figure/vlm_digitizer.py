@@ -31,6 +31,7 @@ import base64
 from copy import deepcopy
 import json
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -554,7 +555,14 @@ def _normalize_item(item, category: str) -> dict | None:
     if value is None and embedded_value is not None:
         value, unit = embedded_value, embedded_unit or unit
     entry = {"name": name, field: value, "unit": unit}
-    for key in ("SMILES", "pubchem_cid", "mol_fraction"):
+    from libs.unit.repair_state import preserve_quantity
+    if (os.getenv('A_LIME_UNIT_REPAIR', 'off') != 'off' and not item.get('unit_repair')) or item.get('quantity_as_extracted'):
+        entry['quantity_as_extracted'] = preserve_quantity({**item, field: raw_quantity}, field)
+        if raw_quantity is None and embedded_value is not None:
+            entry['quantity_as_extracted'] = {'value': embedded_value, 'unit': embedded_unit}
+    if item.get('unit_repair'):
+        entry['unit_repair'] = deepcopy(item['unit_repair'])
+    for key in ("SMILES", "pubchem_cid", "mol_fraction", "unit_inspection"):
         if key in item:
             entry[key] = item[key]
     return entry
@@ -580,6 +588,8 @@ def _distribute_ratio(solvents: list[dict]) -> None:
         except ValueError:
             return
         solvent["unit"] = unit
+        if holder.get('quantity_as_extracted'):
+            solvent['quantity_as_extracted'] = deepcopy(holder['quantity_as_extracted'])
 
 
 def _apply_single_solvent_rule(electrolyte: dict) -> None:

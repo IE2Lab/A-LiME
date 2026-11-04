@@ -10,6 +10,7 @@ collapsed whitespace) so a quote copied from a search snippet matches.
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 import unicodedata
@@ -50,6 +51,9 @@ def name_pattern(name: str) -> re.Pattern:
 class Passage:
     source: str   # "main", "captions", "si:<asset id>", "si_alias"
     text: str
+    location: str | None = None
+    sha256: str | None = None
+    path: str | None = None
 
 
 @dataclass
@@ -91,10 +95,10 @@ class PaperCorpus:
         corpus._load_supplementary(root)
         return corpus
 
-    def _add(self, source: str, text: str) -> None:
+    def _add(self, source: str, text: str, location=None, sha256=None, path=None) -> None:
         text = normalize_text(text)
         if text:
-            self.passages.append(Passage(source, text))
+            self.passages.append(Passage(source, text, location, sha256, str(path) if path else None))
 
     def _load_outputs(self) -> None:
         path = self.paper_dir / "extracted_data.json"
@@ -136,26 +140,34 @@ class PaperCorpus:
             self.notes.append(f"main text not found at {content}")
             return
         try:
+            digest = hashlib.sha256(content.read_bytes()).hexdigest()
             if content.suffix.lower() == ".xml":
-                self._add("main", _xml_text(content))
+                self._add("main", _xml_text(content), 'xml', digest, content)
+            elif content.suffix.lower() == '.docx':
+                from libs.supplementary.documents import read_docx
+                for i, block in enumerate(read_docx(content), 1):
+                    self._add('main', block.get('text') or '', f'block:{i}', digest, content)
             else:
-                for page in _pdf_pages(content):
-                    self._add("main", page)
+                for i, page in enumerate(_pdf_pages(content), 1):
+                    self._add("main", page, f'page:{i}', digest, content)
         except Exception as exc:
             self.notes.append(f"could not read {content.name}: {exc}")
 
     def _load_captions(self) -> None:
         path = self.paper_dir / "captions.json"
         try:
-            captions = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            captions = json.loads(raw)
         except (OSError, json.JSONDecodeError):
             return
+        digest = hashlib.sha256(raw).hexdigest()
         values = captions.values() if isinstance(captions, dict) else captions
-        for caption in values:
+        for index, caption in enumerate(values):
             if isinstance(caption, str):
-                self._add("captions", caption)
+                self._add("captions", caption, f'caption:{index}', digest, path)
             elif isinstance(caption, dict):
-                self._add("captions", str(caption.get("caption") or caption.get("text") or ""))
+                self._add("captions", str(caption.get("caption") or caption.get("text") or ""),
+                          f'caption:{index}', digest, path)
 
     def _load_supplementary(self, root: Path) -> None:
         try:
@@ -173,13 +185,17 @@ class PaperCorpus:
             path = manifest_path.parent / asset["path"]
             source = f"si:{asset.get('id')}"
             try:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                if asset.get('sha256') and digest != asset['sha256']:
+                    self.notes.append(f"SI asset {asset.get('id')} checksum changed")
+                    continue
                 if asset.get("format") == "docx":
                     from libs.supplementary.documents import read_docx
-                    for block in read_docx(path):
-                        self._add(source, block.get("text") or "")
+                    for i, block in enumerate(read_docx(path), 1):
+                        self._add(source, block.get("text") or "", f'block:{i}', digest, path)
                 elif asset.get("format") == "pdf":
-                    for page in _pdf_pages(path, limit=200):
-                        self._add(source, page)
+                    for i, page in enumerate(_pdf_pages(path, limit=200), 1):
+                        self._add(source, page, f'page:{i}', digest, path)
             except Exception as exc:
                 self.notes.append(f"could not read SI asset {asset.get('id')}: {exc}")
 

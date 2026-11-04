@@ -519,6 +519,18 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1021/jacs.6c20703": {
+  "poly(ethylene glycol)": {
+   "evidence": {
+    "quote": "poly(ethylene glycol) PEG 20.0 44.1 37.0 0.65 0.46 0.58",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-11-03T18:14:36+05:30"
+  }
+ },
  "10.1038/s41467-025-63303-7": {
   "1,1,1,2,2-Pentafluoro-3-(2-methoxyethoxy)propane": {
    "evidence": {

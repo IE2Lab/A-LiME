@@ -228,6 +228,14 @@ class PaperGraphBuilder:
             g.add((node, ALIME.valueSource, Literal("supplementary")))
             g.add((node, DCTERMS.description, Literal(json.dumps(fact, ensure_ascii=False))))
 
+        for result in (self.extracted.get('unit_repair') or {}).get('results', []):
+            node = URIRef(self.scope[f"unit-repair/{result['id']}"])
+            g.add((node, RDF.type, PROV.Entity))
+            g.add((node, DCTERMS.isPartOf, self.document))
+            g.add((node, ALIME.unitRepairStatus, Literal(result['status'])))
+            g.add((node, ALIME.sourceLocator, Literal(json.dumps({'json_pointer': result['path']}))))
+            g.add((node, ALIME.unitRepairEvidence, Literal(json.dumps(result, sort_keys=True, ensure_ascii=False))))
+
         # Separate document scopes prevent Figure 1 / Table 1 / text row 0
         # in different SI files from colliding, while the paper IRI stays DOI-based.
         for document in self.extracted.get("supplementary_extraction") or []:
@@ -666,6 +674,7 @@ class PaperGraphBuilder:
                 if value is not None:
                     amount = URIRef(f"{comp}/amount")
                     self._quantity(amount, value, item.get("unit"))
+                    self._unit_repair(amount, item)
                     g.add((comp, ALIME.amount, amount))
                 # The same amount in the one unit every electrolyte shares.
                 if _number(item.get("mol_fraction")) is not None:
@@ -696,6 +705,19 @@ class PaperGraphBuilder:
         return chem
 
     # ── Quantities and protocols ────────────────────────────────────────
+
+    def _unit_repair(self, node, item):
+        from libs.unit.repair_state import valid_repair, effective_unit
+        inspection = item.get('unit_inspection') or {}
+        if inspection.get('status') not in (None, 'repaired', 'not_needed'):
+            self.g.add((node, ALIME.warning, Literal('Unit interpretation requires review: ' +
+                ', '.join(inspection.get('diagnostics') or [inspection['status']]))))
+            self.g.add((node, ALIME.unitRepairStatus, Literal(inspection['status'])))
+        if valid_repair(item):
+            self.g.add((node, ALIME.effectiveUnitLabel, Literal(effective_unit(item))))
+            self.g.add((node, ALIME.unitRepairStatus, Literal('repaired')))
+            self.g.add((node, ALIME.unitRepairEvidence,
+                        Literal(json.dumps(item['unit_repair'], sort_keys=True, ensure_ascii=False))))
 
     def _quantity(self, node, value, unit, source=None) -> None:
         g = self.g
@@ -891,6 +913,7 @@ class PaperGraphBuilder:
                 if iri is not None:
                     g.add((node, ALIME.unit, iri))
             canonical = _number(measurement.get("canonical_value"))
+            self._unit_repair(node, measurement)
             if canonical is not None:
                 g.add((node, ALIME.canonicalValue, Literal(canonical, datatype=XSD.decimal)))
                 if measurement.get("canonical_unit") is not None:
@@ -936,7 +959,7 @@ class PaperGraphBuilder:
             warnings = measurement.get("warnings") or []
             for warning in warnings:
                 g.add((node, ALIME.warning, Literal(str(warning))))
-            g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
+            g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings or g.value(node, ALIME.warning) else "unreviewed")))
             source_locator = {**(locator or {}), "measurement_index": index}
             if series_node is not None:
                 source_locator["point_index"] = measurement.get("point_index", index)

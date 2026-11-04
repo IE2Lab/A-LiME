@@ -242,8 +242,9 @@ def cell_hash(cell: dict) -> str:
         elif isinstance(value, dict) and value.get("name"):
             component_keys[role] = component_identity(value)
     electrolyte_keys = {}
+    from libs.unit.repair_state import effective_unit
     for cat, items in sorted((cell.get("electrolyte") or {}).items()):
-        entries = [(i.get("name"), i.get("amount", i.get("concentration")), i.get("unit"))
+        entries = [(i.get("name"), i.get("amount", i.get("concentration")), effective_unit(i))
                    for i in (items or []) if isinstance(i, dict)]
         if entries:
             electrolyte_keys[cat] = entries
@@ -365,6 +366,9 @@ _DATATYPE_PROPERTIES = [
     ("casNumber", "Chemical", XSD.string), ("subjectType", None, XSD.string),
     ("measurementMethod", None, XSD.string),
     ("unitSource", None, XSD.string),
+    ("effectiveUnitLabel", None, XSD.string),
+    ("unitRepairEvidence", None, XSD.string),
+    ("unitRepairStatus", None, XSD.string),
     ("valueOrigin", None, XSD.string),
     ("originEvidence", None, XSD.string),
     ("composition", "CellComponent", XSD.string),
