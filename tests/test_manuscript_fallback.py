@@ -14,6 +14,7 @@ DOIS = [('wiley', '10.1002/test'), ('elsevier', '10.1016/test'),
 URL = 'https://repository.example/paper.pdf'
 # conftest disables live lookups. Keep the real function for HTTP-mocked tests.
 lookup_openalex = manuscript.openalex_pdf_urls
+lookup_landing_pages = manuscript.landing_page_pdf_urls
 
 
 @pytest.mark.parametrize('provider,doi', DOIS)
@@ -225,3 +226,125 @@ def test_download_only_cli_passes_fallback_options(tmp_path, monkeypatch, capsys
     download_pdf.main(['--doi', '10.1002/test', '--output-dir', str(tmp_path)])
     assert download.call_args.args[0] == '10.1002/test'
     assert json.loads(capsys.readouterr().out)['provider'] == 'openalex'
+
+
+NATURE_DOI = '10.1038/s41467-026-70570-5'
+NATURE_PDF = 'https://www.nature.com/articles/s41467-026-70570-5.pdf'
+LANDING = f'https://doi.org/{NATURE_DOI}'
+
+
+def test_landing_page_pdf_is_used_when_openalex_has_no_pdf_link(monkeypatch):
+    monkeypatch.setattr(manuscript, 'landing_page_pdf_urls', lambda doi: iter([NATURE_PDF]))
+    oa = Mock(return_value='pdf')
+    assert manuscript.acquire_manuscript(NATURE_DOI, {}, provider='springer',
+        publisher_download=Mock(), openalex_download=oa) == ('openalex', 'pdf')
+    oa.assert_called_once_with([NATURE_PDF])
+
+
+def test_landing_page_is_tried_after_listed_copies_fail(monkeypatch):
+    monkeypatch.setattr(manuscript, 'openalex_pdf_urls', lambda doi: [URL])
+    monkeypatch.setattr(manuscript, 'landing_page_pdf_urls', lambda doi: iter([URL, NATURE_PDF]))
+    oa = Mock(side_effect=[requests.HTTPError('403'), 'pdf'])
+    assert manuscript.acquire_manuscript(NATURE_DOI, {}, provider='springer',
+        publisher_download=Mock(), openalex_download=oa) == ('openalex', 'pdf')
+    assert [call.args[0] for call in oa.call_args_list] == [[URL], [NATURE_PDF]]
+
+
+def test_landing_page_is_not_needed_when_a_listed_copy_works(monkeypatch):
+    monkeypatch.setattr(manuscript, 'openalex_pdf_urls', lambda doi: [URL])
+    landing = Mock(side_effect=AssertionError('unnecessary landing page request'))
+    monkeypatch.setattr(manuscript, 'landing_page_pdf_urls', landing)
+    manuscript.acquire_manuscript(NATURE_DOI, {}, provider='springer',
+        publisher_download=Mock(), openalex_download=Mock(return_value='pdf'))
+    landing.assert_not_called()
+
+
+class LandingTransport:
+    """Stands in for the supplementary Transport: pages by URL, robots by rule."""
+
+    def __init__(self, pages, disallowed=()):
+        self.pages, self.disallowed, self.reads, self.closed = pages, disallowed, [], False
+
+    def read(self, url):
+        self.reads.append(url)
+        page = self.pages[url]
+        if isinstance(page, Exception):
+            raise page
+        return page.encode(), {'final_url': url}
+
+    def _check_robots(self, url):
+        if url in self.disallowed:
+            raise manuscript.AcquisitionError('blocked', 'Disallowed by robots policy')
+
+    def close(self):
+        self.closed = True
+
+
+def landing_setup(monkeypatch, work, pages, disallowed=()):
+    transport = LandingTransport(pages, disallowed)
+    monkeypatch.setattr(manuscript, '_openalex_work', lambda doi: work)
+    monkeypatch.setattr(manuscript, 'Transport', lambda policy, root: transport)
+    monkeypatch.setattr(manuscript, 'validate_url', lambda url: None)
+    return transport
+
+
+OA_WORK = {'primary_location': {'is_oa': True, 'landing_page_url': LANDING}}
+PAGE = (f'<meta name="citation_doi" content="{NATURE_DOI}">'
+        f'<meta content="{NATURE_PDF}" name="citation_pdf_url">')
+
+
+def test_landing_page_declares_pdf(monkeypatch):
+    transport = landing_setup(monkeypatch, OA_WORK, {LANDING: PAGE})
+    assert list(lookup_landing_pages(NATURE_DOI)) == [NATURE_PDF]
+    assert transport.closed
+
+
+def test_closed_locations_are_never_visited(monkeypatch):
+    # Green OA: the publisher's paywalled page must not be mined for a PDF link.
+    repository = 'https://repository.example/record'
+    work = {'primary_location': {'is_oa': False, 'landing_page_url': LANDING},
+            'locations': [{'is_oa': False, 'landing_page_url': LANDING},
+                          {'is_oa': True, 'landing_page_url': repository}]}
+    transport = landing_setup(monkeypatch, work,
+                              {repository: f'<meta name="citation_pdf_url" content="{URL}">'})
+    assert list(lookup_landing_pages(NATURE_DOI)) == [URL]
+    assert transport.reads == [repository]
+
+
+def test_closed_work_makes_no_page_requests(monkeypatch):
+    transport = landing_setup(monkeypatch, {'primary_location': {'is_oa': False, 'landing_page_url': LANDING}}, {})
+    assert list(lookup_landing_pages(NATURE_DOI)) == []
+    assert transport.reads == []
+
+
+def test_robots_disallowed_pdf_is_not_offered(monkeypatch):
+    landing_setup(monkeypatch, OA_WORK, {LANDING: PAGE}, disallowed={NATURE_PDF})
+    assert list(lookup_landing_pages(NATURE_DOI)) == []
+
+
+def test_page_for_another_doi_is_ignored(monkeypatch):
+    page = PAGE.replace(NATURE_DOI, '10.1038/other', 1)
+    landing_setup(monkeypatch, OA_WORK, {LANDING: page})
+    assert list(lookup_landing_pages(NATURE_DOI)) == []
+
+
+def test_relative_pdf_link_resolves_against_the_page(monkeypatch):
+    page = '<meta name="citation_pdf_url" content="/paper.pdf">'
+    landing_setup(monkeypatch, {'primary_location': {'is_oa': True, 'landing_page_url': 'https://journal.example/a/1'}},
+                  {'https://journal.example/a/1': page})
+    assert list(lookup_landing_pages(NATURE_DOI)) == ['https://journal.example/paper.pdf']
+
+
+def test_blocked_page_is_a_permanent_miss(monkeypatch):
+    landing_setup(monkeypatch, OA_WORK, {LANDING: manuscript.AcquisitionError('blocked', 'HTTP 403')})
+    assert list(lookup_landing_pages(NATURE_DOI)) == []
+
+
+def test_transient_page_failure_reaches_retry_layer(monkeypatch):
+    error = manuscript.AcquisitionError('failed', 'Network transfer failed', retryable=True)
+    landing_setup(monkeypatch, OA_WORK, {LANDING: error})
+    monkeypatch.setattr(manuscript, 'landing_page_pdf_urls', lookup_landing_pages)
+    with pytest.raises(manuscript.AcquisitionError) as caught:
+        manuscript.acquire_manuscript(NATURE_DOI, {}, provider='springer',
+            publisher_download=Mock(), openalex_download=Mock())
+    assert caught.value is error

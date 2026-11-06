@@ -598,6 +598,28 @@
    "verified_at": "2026-10-20T22:37:45+05:30"
   }
  },
+ "10.1038/s41467-026-70570-5": {
+  "BEMP": {
+   "evidence": {
+    "quote": "the classic electrolyte46 of 1.0 M lithium hexafluorophosphate (LiPF6) in an ethylene carbonate (EC)-methyl propionate (MP)-ethyl methyl carbonate (EMC) mixture (1:3:1, vol) (denoted as BEMP electrolyte, 2.91 mS cm-1)",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-11-06T15:09:21+05:30"
+  },
+  "FA": {
+   "evidence": {
+    "quote": "1.5 M lithium bis(- fluorosulfonyl)imide (LiFSI) in an acetonitrile (AN)-DCM mixture (1:4, vol) (denoted as FA-DCM electrolyte)",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-11-06T15:09:21+05:30"
+  }
+ },
  "10.1039_d6cc01108j": {
   "3FTHF": {
    "evidence": {

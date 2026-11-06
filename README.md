@@ -41,6 +41,8 @@ responses, and download failures fall back to OpenAlex: the DOI is looked up
 and available OA PDF copies are tried in turn. `OPENALEX_API_KEY` and
 `OPENALEX_EMAIL` can be set in the environment for the lookup. Known OA links
 from search results are reused first and refreshed through OpenAlex if they fail.
+If no listed copy works, the landing pages of locations OpenAlex marks open
+access are read for a `citation_pdf_url` link, subject to `robots.txt`.
 This policy is shared by `download_and_extract.py`, `download_pdf.py`,
 `run_search_and_extract.py`, and `flows/alime_flow.py`.
 

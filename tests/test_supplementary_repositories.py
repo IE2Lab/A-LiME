@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock
 import zipfile
 
+import pymupdf
 import pytest
 
 from libs.supplementary import collect, Policy
@@ -158,6 +159,133 @@ def test_europepmc_not_reached_when_publisher_page_succeeds(tmp_path, pmc):
     transport = Open()
     result = collect(WILEY_DOI, mode="discover", root=tmp_path, transport=transport)
     assert result["discovery_status"] == "complete"
+    assert not any(url.startswith(europepmc.API) for url in transport.reads)
+
+
+NATURE_DOI = "10.1038/s41467-026-70570-5"
+NATURE_PMCID = "PMC13133129"
+ESM = f"https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-026-70570-5/MediaObjects/41467_2026_70570_MOESM{{}}_ESM.{{}}"
+NATURE_PAGE = f"""<html><head><meta name="citation_doi" content="{NATURE_DOI}"></head><body>
+<section data-title="Supplementary information"><h2>Supplementary information</h2>
+<a data-track-label="supplementary information" href="{ESM.format(1, 'pdf')}">Supplementary Information</a>
+<a data-track-label="source data" href="{ESM.format(2, 'xlsx')}">Source data</a>
+</section></body></html>"""
+# Trimmed from the real Europe PMC fullTextXML: captions sit inside <media>.
+NATURE_XML = f"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>
+<article-id pub-id-type="doi">{NATURE_DOI}</article-id></article-meta></front><back>
+<supplementary-material id="MOESM1"><media xlink:href="41467_2026_70570_MOESM1_ESM.pdf">
+<caption><p>Supplementary Information</p></caption></media></supplementary-material>
+<supplementary-material id="MOESM7"><media xlink:href="41467_2026_70570_MOESM7_ESM.pdf">
+<caption><p>Transparent Peer Review file</p></caption></media></supplementary-material>
+</back></article>""".encode()
+
+
+def nature_bundle():
+    with pymupdf.open() as document:
+        document.new_page()
+        pdf = document.tobytes()
+    body = io.BytesIO()
+    with zipfile.ZipFile(body, "w") as archive:
+        archive.writestr("41467_2026_70570_MOESM1_ESM.pdf", pdf)
+        archive.writestr("41467_2026_70570_MOESM7_ESM.pdf", pdf)
+    return body.getvalue()
+
+
+class RobotsWalledNature(PmcTransport):
+    """The article page is open; every file on its host is refused by robots.txt."""
+
+    def __init__(self, pmc_available=True):
+        super().__init__(hits=[{"doi": NATURE_DOI, "pmcid": NATURE_PMCID}] if pmc_available else [],
+                         xml=NATURE_XML, bundle=nature_bundle())
+
+    def read(self, url, **kwargs):
+        self.reads.append(url)
+        if url.startswith(europepmc.API):
+            return self.xml, {"final_url": url}
+        return NATURE_PAGE.encode(), {"final_url": f"https://www.nature.com/articles/{NATURE_DOI.split('/')[1]}"}
+
+    def download(self, url, *args, **kwargs):
+        if "static-content.springer.com" in url:
+            self.downloads.append(url)
+            raise AcquisitionError("blocked", "Disallowed by robots policy")
+        return super().download(url, *args, **kwargs)
+
+
+def publisher_assets(result):
+    return {a["publisher_id"]: a for a in manifest_at(result)["assets"] if a["urls"] and not a.get("bundle")}
+
+
+def test_robots_blocked_files_recover_through_europepmc(tmp_path, pmc):
+    transport = RobotsWalledNature()
+    result = collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assets = publisher_assets(result)
+    blocked = assets["41467_2026_70570_MOESM1_ESM.pdf"]
+    assert blocked["status"] == "superseded" and not blocked["eligible"]
+    held = next(a for a in manifest_at(result)["assets"] if a["id"] == blocked["superseded_by"])
+    assert held["status"] == "downloaded" and held["eligible"] and held["format"] == "pdf"
+    # PMC holds no copy of the source data under that name: it stays visibly missing.
+    assert assets["41467_2026_70570_MOESM2_ESM.xlsx"]["status"] == "blocked"
+    assert result["counts"]["blocked"] == 1
+
+
+def test_policy_excludes_peer_review_file_captioned_on_its_media(tmp_path, pmc):
+    result = collect(NATURE_DOI, root=tmp_path, transport=RobotsWalledNature())
+    member = next(a for a in manifest_at(result)["assets"]
+                  if a["publisher_id"] == f"europepmc:{NATURE_PMCID}:41467_2026_70570_MOESM7_ESM.pdf")
+    assert member["labels"] == ["Transparent Peer Review file"]
+    assert member["status"] == "skipped_policy" and not member["eligible"]
+
+
+def test_blocked_status_from_an_earlier_run_still_recovers(tmp_path, pmc):
+    # The saved state of papers acquired before this route existed.
+    outside_pmc = RobotsWalledNature(pmc_available=False)
+    first = collect(NATURE_DOI, root=tmp_path, transport=outside_pmc)
+    assert first["counts"]["blocked"] == 2
+    path = Path(first["manifest_path"])
+    manifest = json.loads(path.read_text())
+    del manifest["pmc_recovery"]
+    path.write_text(json.dumps(manifest))
+    result = collect(NATURE_DOI, root=tmp_path, transport=RobotsWalledNature())
+    assert result["counts"]["blocked"] == 1 and result["counts"]["downloaded"] == 2
+
+
+def test_recovery_is_not_repeated_for_a_paper_outside_pmc(tmp_path, pmc):
+    transport = RobotsWalledNature(pmc_available=False)
+    collect(NATURE_DOI, root=tmp_path, transport=transport)
+    searches = sum(url.startswith(europepmc.API + "/search") for url in transport.reads)
+    assert searches == 1
+    collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assert sum(url.startswith(europepmc.API + "/search") for url in transport.reads) == searches
+    collect(NATURE_DOI, root=tmp_path, transport=transport, retry_failed=True)
+    assert sum(url.startswith(europepmc.API + "/search") for url in transport.reads) == searches + 1
+
+
+def test_recovered_file_is_not_requested_from_the_publisher_again(tmp_path, pmc):
+    transport = RobotsWalledNature()
+    collect(NATURE_DOI, root=tmp_path, transport=transport)
+    collect(NATURE_DOI, root=tmp_path, transport=transport, retry_failed=True)
+    requests_for_si = [url for url in transport.downloads if "MOESM1" in url]
+    assert len(requests_for_si) == 1
+
+
+def test_no_recovery_when_publisher_files_download(tmp_path, pmc):
+    class Open(RobotsWalledNature):
+        def download(self, url, directory, asset_id, limit, attempts, **kwargs):
+            self.downloads.append(url)
+            directory.mkdir(parents=True, exist_ok=True)
+            path = directory / f"{asset_id}__file.pdf"
+            path.write_bytes(b"%PDF-1.4 " + asset_id.encode())
+            return {"path": "assets/" + path.name, "sha256": checksum(path), "bytes": path.stat().st_size,
+                    "format": "pdf", "validation": "passed"}
+    transport = Open()
+    result = collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assert result["counts"]["blocked"] == 0
+    assert not any(url.startswith(europepmc.API) for url in transport.reads)
+
+
+def test_discover_mode_never_recovers(tmp_path, pmc):
+    transport = RobotsWalledNature()
+    collect(NATURE_DOI, mode="discover", root=tmp_path, transport=transport)
     assert not any(url.startswith(europepmc.API) for url in transport.reads)
 
 

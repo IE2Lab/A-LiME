@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone, timedelta
 import hashlib
+from itertools import islice
 import json
 import logging
 import os
@@ -10,7 +11,7 @@ import re
 import tempfile
 import uuid
 import zipfile
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from .adapters import parse_html, VERSION
 from .download import Transport
@@ -256,6 +257,57 @@ def _expand_bundle(manifest, parent, directory, policy, used):
     return used
 
 
+def _recover_blocked(manifest, transport, doi, policy, force):
+    """Add the PMC bundle when a publisher refuses files it lists; True if added.
+
+    Discovery stops at the publisher page, so PMC is only reached from here when
+    that page lists attachments the site then refuses (e.g. a robots.txt rule on
+    its file host). The outcome is remembered so papers outside PMC do not query
+    it on every run.
+    """
+    if not any(a["status"] == "blocked" and a.get("eligible") for a in manifest["assets"]):
+        return False
+    if not force and not _due(manifest.get("pmc_recovery", {}).get("next_attempt_at")):
+        return False
+    from .adapters import europepmc
+    result = europepmc.discover(doi, transport)
+    known = len(manifest["assets"])
+    for candidate in result["assets"]:
+        _merge_candidate(manifest, candidate, {"version": "publishedVersion"})
+    transient = any(e["status"] in {"failed", "blocked"} for e in result["observations"])
+    interval = 3600 if transient else policy.refresh_days * 86400
+    manifest["pmc_recovery"] = {"status": result["status"], "at": now(), "pages": result["observations"],
+                                "next_attempt_at": (datetime.now(timezone.utc) + timedelta(seconds=interval)).isoformat()}
+    return len(manifest["assets"]) > known
+
+
+def _with_recovery(manifest, recover):
+    """Every asset, including any appended meanwhile, then what ``recover`` adds."""
+    # Lists iterate live, so members unpacked from a bundle are visited too.
+    yield from manifest["assets"]
+    start = len(manifest["assets"])
+    if recover():
+        yield from islice(manifest["assets"], start, None)
+
+
+def _retire_recovered(manifest):
+    """Mark blocked assets whose same-named file arrived through a bundle.
+
+    Without this they would still count as missing, and SI extraction would
+    report the paper incomplete. Files with no matching name stay blocked.
+    """
+    recovered = {PurePosixPath(a["original_filename"]).name.casefold(): a["id"] for a in manifest["assets"]
+                 if a.get("bundle_parent") and a["status"] == "downloaded" and a.get("original_filename")}
+    for asset in manifest["assets"]:
+        if asset["status"] != "blocked":
+            continue
+        names = (unquote(urlsplit(url).path).rsplit("/", 1)[-1].casefold() for url in asset["urls"])
+        child = next((recovered[name] for name in names if name in recovered), None)
+        if child:
+            asset.update(status="superseded", superseded_by=child, eligible=False,
+                         retryable=False, next_attempt_at=None)
+
+
 def summarize(manifest, path):
     assets = manifest["assets"]
     counts = {name: sum(a["status"] == name for a in assets) for name in
@@ -325,7 +377,11 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
             # crash; a per-paper budget must not reset on every invocation.
             used = sum(p.stat().st_size for p in (directory / "assets").glob("*")
                        if p.is_file() and not p.name.endswith(".part"))
-            for asset in manifest["assets"]:
+            recover = lambda: mode == "download" and _recover_blocked(
+                manifest, transport, doi, policy, retry_failed or refresh_discovery)
+            for asset in _with_recovery(manifest, recover):
+                if asset.get("superseded_by"):
+                    continue  # Its file is held as an unpacked bundle member.
                 asset["eligible"] = asset["role"] in policy.roles and (not asset.get("format_hint") or asset["format_hint"] in policy.formats)
                 if not asset["eligible"]:
                     if asset["status"] != "downloaded":
@@ -390,6 +446,7 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
                 asset["attempts"].append(attempt)
                 manifest["updated_at"] = now()
                 save(path, manifest)
+            _retire_recovered(manifest)
             save(path, manifest)
             return summarize(manifest, path)
     finally:

@@ -179,6 +179,27 @@
   "temperature_c": null,
   "texts": []
  },
+ "RIQRGMUSBYGDBL-UHFFFAOYSA-N": {
+  "cid": 86240,
+  "density": 1.58,
+  "temperature_c": 25.0,
+  "texts": [
+   "Liquid density: 1.58 kg/L (13.2 lb/gal)",
+   "1.58 @25 °C"
+  ]
+ },
+ "RJUFJBKOKNCXHH-UHFFFAOYSA-N": {
+  "cid": 11124,
+  "density": 0.915,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.937 at 39 °F (NTP, 1992) - Less dense than water; will float",
+   "0.915 @ 20 °C/4 °C",
+   "/Bulk density/ (wt/gal)=7.58 lb",
+   "Relative density (water = 1): 0.92",
+   "0.912-0.918"
+  ]
+ },
  "RRQYJINTUHWNHW-UHFFFAOYSA-N": {
   "cid": 8179,
   "density": 0.907,

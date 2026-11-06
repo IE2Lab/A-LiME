@@ -31,6 +31,10 @@ def find_pmcid(doi, results):
     return None
 
 
+def _caption(element):
+    return " ".join(" ".join(element.xpath("./*[local-name()='label' or local-name()='caption']//text()")).split())
+
+
 def parse_fulltext(doi, body):
     """Supplementary file names and labels from PMC JATS of the parent DOI."""
     try:
@@ -47,11 +51,12 @@ def parse_fulltext(doi, body):
         return None
     members = {}
     for material in root.xpath(".//*[local-name()='supplementary-material' or local-name()='inline-supplementary-material']"):
-        label = " ".join(" ".join(material.xpath("./*[local-name()='label' or local-name()='caption']//text()")).split())
+        label = _caption(material)
         for node in material.xpath("descendant-or-self::*[@xlink:href]", namespaces={"xlink": XLINK[1:-1]}):
             name = PurePosixPath(node.get(XLINK + "href")).name
             if name and "://" not in node.get(XLINK + "href"):
-                members.setdefault(name, label or material.get(XLINK + "title") or "Supplementary Information")
+                # Deposits caption either the material (Wiley) or its media (Springer Nature).
+                members.setdefault(name, _caption(node) or label or material.get(XLINK + "title") or "Supplementary Information")
     return [{"name": name, "label": label} for name, label in members.items()]
 
 

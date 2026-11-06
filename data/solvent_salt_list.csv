@@ -26,7 +26,7 @@ BTFEC,"bis(2,2,2-trifluoroethyl) carbonate",solvent,O=C(OCC(F)(F)F)OCC(F)(F)F,1.
 VC,Vinylene carbonate,solvent,O=c1occo1,1.35,25,
 BL,Butyrolactone,solvent,O=C1CCCO1,1.1296,25,
 MA,Methyl acetate,solvent,COC(C)=O,,,
-MP,Methyl propionate,solvent,CCC(=O)OC,,,
+MP,Methyl propionate,solvent,CCC(=O)OC,0.915,20,PubChem CID 11124; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/11124/JSON?heading=Density
 EA,Ethyl acetate,solvent,CCOC(C)=O,0.902,25,
 EDFA,Ethyl difluoroacetate,solvent,CCOC(=O)C(F)F,,,
 M4FP,"methyl 2,3,3,3-tetrafluoro propionate",solvent,COC(=O)C(F)C(F)(F)F,,,
@@ -111,7 +111,7 @@ TFMC,(Trifluoromethyl)cyclohexane,solvent,FC(F)(F)C1CCCCC1,,,
 CPC,Cyclopentyl chloride,solvent,ClC1CCCC1,,,
 HFCP,"1,1,2,2,3,3,4-Heptafluorocyclopentane",solvent,FC1CC(F)(F)C(F)(F)C1(F)F,1.58,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB4712619_EN.htm
 HTC,1H-tridecafluorohexane,solvent,FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1.6843,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB5303407.htm
-HFC,"2H,3H-decafluoropentane",solvent,FC(C(F)C(F)(F)C(F)(F)F)C(F)(F)F,,,
+HFC,"2H,3H-decafluoropentane",solvent,FC(C(F)C(F)(F)C(F)(F)F)C(F)(F)F,1.58,25,PubChem CID 86240; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/86240/JSON?heading=Density
 OFBE,"1H,4H-octafluorobutane",solvent,FC(F)C(F)(F)C(F)(F)C(F)F,,,
 PFB,"1,1,1,3,3-pentafluorobutane",solvent,CC(F)(F)CC(F)(F)F,,,
 DFP,"1,3-difluoropropane",solvent,FCCCF,,,
