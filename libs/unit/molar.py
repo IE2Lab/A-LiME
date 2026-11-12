@@ -20,6 +20,7 @@ every stated amount is a *linear* equation in those unknowns::
     5 vol% FEC           n_FEC·M_FEC/ρ_FEC − 0.05 · (liquid volume)
     EO:Li = 20           n_EO − 20 · n_Li
     267 mg LiFSI         n_LiFSI·M_LiFSI − 0.267 · s       (s: scale, only with absolute amounts)
+    204 g/100 mL solvent n_NaFSI·M_NaFSI − 2.04 · Σ_solvents n_j·M_j/ρ_j   (``basis: "solvent"``)
 
 A composition is only defined up to scale, so the system is homogeneous and
 its SVD null space holds every composition consistent with the paper:
@@ -64,6 +65,14 @@ gives the salt its own volume, leaving only the (smaller) non-ideal volume
 change on dissolution. Results with more than 20 wt% dissolved salt carry a
 warning when ρ_e rests on a solvent density.
 
+Solvent-basis amounts
+---------------------
+A component may carry ``"basis": "solvent"`` (or name it in the unit, "g/100
+mL solvent"): its M, g/L or g/100 g is then per amount of *solvent*, the way
+solubilities are usually tabulated. Those rows use only the solvents' own
+masses and densities, so they never need ρ_e. ``"basis": "solution"`` reads
+g/100 g as a mass fraction. A g/g amount with no basis is left unresolved.
+
 Conventions
 -----------
 * Percent and fraction units on solvents describe the solvent blend
@@ -93,7 +102,9 @@ import numpy as np
 
 from libs.figure.component_names import parse_quantity
 from libs.unit.density import DensityLookup, parse_reported_density
-from libs.unit.units import RATIO_KINDS, RATIO_OF_FRACTION, UnitSpec, classify_unit
+from libs.unit.units import (
+    BASES, RATIO_KINDS, RATIO_OF_FRACTION, UnitSpec, classify_unit, on_basis, split_basis,
+)
 from libs.unit.repair_state import effective_unit, valid_repair
 
 CATEGORIES = ("solvents", "salts", "additives", "fillers")
@@ -118,6 +129,7 @@ class Component:
     unit: str | None
     smiles: str | None = None
     index: int | None = None         # position in its category's list in the source
+    basis: str | None = None         # "solvent" | "solution": what a concentration is per
     mw: float | None = None
     density: float | None = None
     density_source: str | None = None
@@ -219,8 +231,10 @@ def collect_components(electrolyte: dict) -> list[Component]:
             value, unit = parse_quantity(raw, item.get("unit"))
             if valid_repair(item):
                 unit = effective_unit(item)
+            basis = item.get("basis")
             components.append(Component(category=category, name=item["name"].strip(),
                                         value=value, unit=unit, index=index,
+                                        basis=basis if basis in BASES else None,
                                         smiles=item.get("SMILES") or item.get("smiles")))
     return components
 
@@ -365,6 +379,13 @@ def _read_units(components, result, assume_equal_solvent_volumes):
             c.issue = f"amount {c.value!r} could not be read as a number"
             continue
         spec = classify_unit(c.unit)
+        if spec is None:
+            # "g/100 mL solvent": the trailing word is the basis, not the unit.
+            bare, named = split_basis(c.unit)
+            spec = classify_unit(bare) if named else None
+            if spec is not None and c.basis is None:
+                c.basis = named
+        spec = on_basis(spec, c.basis)
         if number is None:
             if c.category == "solvents":
                 c.role = "free"  # "the rest": pinned by other rows
@@ -381,6 +402,10 @@ def _read_units(components, result, assume_equal_solvent_volumes):
             result.assumptions.append(f"{c.name}: no unit, read as {spec.kind.replace('_', ' ')}")
         if spec is None:
             c.issue = f"unit {c.unit!r} not understood" if c.unit else "no unit reported"
+            continue
+        if spec.kind == "mass_per_mass":
+            c.issue = (f"{c.unit!r} does not say whether it is per mass of solvent or of "
+                       "solution")
             continue
         if spec.kind == "percent":
             kind = "volume_fraction" if c.category == "solvents" else "mass_fraction"
@@ -607,6 +632,18 @@ def _build_rows(active, densities, rho_e, model, source=None):
             if not solvents:
                 raise _Missing(c, "molality given but no solvent")
             equation(moles(c), x / 1000.0, total(mass, solvents))
+        elif kind in ("moles_per_solvent_volume", "mass_per_solvent_volume",
+                      "mass_per_solvent_mass"):
+            others = [s for s in solvents if s is not c]
+            if not others:
+                raise _Missing(c, "amount is per amount of solvent but no solvent is listed")
+            if kind == "mass_per_solvent_mass":
+                equation(mass(c), x, total(mass, others))
+            else:
+                per_volume = on_behalf_of(c, lambda: total(
+                    lambda s: volume(s, f"the solvent volume behind {c.name}"), others))
+                equation(moles(c) if kind == "moles_per_solvent_volume" else mass(c),
+                         x / 1000.0, per_volume)
         elif kind == "amount":
             absolute.append((moles(c), x))
         elif kind == "mass":

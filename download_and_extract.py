@@ -39,8 +39,8 @@ from libs.structure import backfill_structure_smiles
 from libs.repair.pipeline import repair_extracted_output
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
-from libs.unit import annotate_molar_composition
-from libs.text.statements import harvest, mine_statements
+from libs.unit import annotate_molar_composition, annotate_solubility
+from libs.text.statements import harvest, merge_record_sets, mine_statements
 
 
 # Data sources the pipeline can read. "figures" is the historical pipeline
@@ -677,6 +677,16 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
             openai_api_key=openai_api_key, context_text=composition_context,
         )
 
+    # Solubility shown as a photograph (a clear vial at 2 M, a sediment at
+    # 3 M) is read through its caption. A deterministic caption gate decides
+    # whether any model is called at all; see libs/solubility/photos.py.
+    photo_records = _extract_photo_solubility(
+        doi, pp, paper_image_dir, llm=text_llm, openai_api_key=openai_api_key,
+        vlm_model=vlm_model, context_text=composition_context)
+    if photo_records:
+        text_measurements = (merge_record_sets(text_measurements, photo_records)
+                             if text_measurements else photo_records)
+
     # ── Combine every source into the final output ──
     final_output = {
         "doi": doi,
@@ -694,7 +704,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     }
     if "tables" in sources:
         final_output["table_extraction"] = table_extraction
-    if "text" in sources:
+    if "text" in sources or text_measurements:
         final_output["text_measurements"] = text_measurements
 
     # A cell-less measurement (conductivity of the bare electrolyte) takes
@@ -793,6 +803,19 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         print(f"   Warning: mole-fraction conversion failed: {e}")
         report_issue("mol_fraction_failed",
                      f"Mole-fraction conversion failed for {doi}: {e}",
+                     details={"error": str(e)})
+
+    # Every solubility also as the solute's mole fraction at saturation,
+    # beside the value and unit as printed. Same inputs as the step above.
+    try:
+        solubility = annotate_solubility(final_output)
+        if solubility:
+            print("-> Solubility as mole fraction: " + ", ".join(
+                f"{count} {status}" for status, count in solubility.most_common()))
+    except Exception as e:
+        print(f"   Warning: solubility conversion failed: {e}")
+        report_issue("solubility_conversion_failed",
+                     f"Solubility conversion failed for {doi}: {e}",
                      details={"error": str(e)})
 
     # The optional unit agent only interprets source evidence. All numerical
@@ -1096,6 +1119,35 @@ def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=Non
     out_dir = paper_image_dir / "tables"
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / "text_statements_records.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2, ensure_ascii=False)
+    return result
+
+
+def _extract_photo_solubility(doi, pp, paper_image_dir, llm=None, openai_api_key=None,
+                              vlm_model=None, context_text=""):
+    """Solubility bounds from vial photographs, via their captions. Never fatal."""
+    from libs.solubility.photos import mine_photo_solubility, photo_mode
+    if photo_mode() == "off":
+        return None
+    try:
+        result = mine_photo_solubility(
+            paper_image_dir, pp.texts, llm=llm, openai_api_key=openai_api_key,
+            vlm_model=vlm_model, context_text=context_text, doi=doi)
+    except Exception as e:
+        print(f"   Warning: solubility-photo step failed: {e}")
+        report_issue("solubility_photo_failed",
+                     f"Solubility-photo step failed for {doi}: {e}",
+                     details={"error": str(e)})
+        return None
+    if result is None:
+        return None
+    spent = result["source"]["photo_solubility"]
+    print(f"[photos] {len(result['rows'])} solubility bound(s) from the caption(s) of "
+          f"Figure {', '.join(spent['figures_considered'])} "
+          f"({spent['text_calls']} text call, {spent['vision_calls']} vision call(s)).")
+    out_dir = paper_image_dir / "tables"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "solubility_photo_records.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     return result
 

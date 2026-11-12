@@ -84,11 +84,12 @@ def main(argv=None):
                   f"{evidence['recognition_confidence']:.2f})")
         if args.write and summary["resolved"]:
             from download_and_extract import _write_knowledge_graph
-            from libs.unit import annotate_molar_composition
+            from libs.unit import annotate_molar_composition, annotate_solubility
 
             final_output["figure_structures"] = summary
             # New SMILES mean new molecular weights: refresh the mole fractions.
             annotate_molar_composition(final_output)
+            annotate_solubility(final_output)
             data_path.write_text(json.dumps(final_output, indent=4, ensure_ascii=False),
                                  encoding="utf-8")
             print(f"-> updated {data_path}")

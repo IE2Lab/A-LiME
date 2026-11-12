@@ -180,6 +180,17 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
     for key in ("method", "value_origin", "origin_evidence", "unit_source", "unit_inspection"):
         if raw.get(key) is not None:
             measurement[key] = deepcopy(raw[key])
+    if property_fom == "solubility":
+        # What dissolved, and whether the amount is per solvent or per
+        # solution: libs.unit.solubility needs both for the mole fraction.
+        solute = _clean_value(raw.get("solute"))
+        measurement["solute"] = solute.strip() if isinstance(solute, str) and solute.strip() else None
+        basis = _clean_value(raw.get("basis"))
+        basis = basis.strip().lower() if isinstance(basis, str) else None
+        measurement["basis"] = basis if basis in ("solvent", "solution") else None
+        for key in ("observation", "panel"):
+            if isinstance(raw.get(key), str) and raw[key].strip():
+                measurement[key] = raw[key].strip()
     return measurement
 
 

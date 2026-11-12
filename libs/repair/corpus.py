@@ -41,6 +41,14 @@ def _squash(text: str) -> str:
     return re.sub(r"[\s\-\u00ad]+", "", normalize_text(text)).casefold()
 
 
+def evidence_quotes(fact: dict) -> list[str]:
+    """The quotes of a fact's ``evidence``, which is one record or a list of them."""
+    evidence = fact.get("evidence") or []
+    if isinstance(evidence, dict):
+        evidence = [evidence]
+    return [e["quote"] for e in evidence if isinstance(e, dict) and e.get("quote")]
+
+
 def name_pattern(name: str) -> re.Pattern:
     """``name`` as a whole token: not glued to other letters or digits."""
     body = re.escape(normalize_text(name)).replace(r"\ ", r"\s*")
@@ -116,8 +124,7 @@ class PaperCorpus:
             if fact.get("kind") != "alias":
                 continue
             self.alias_facts.append(fact)
-            quotes = [e.get("quote") for e in fact.get("evidence") or [] if isinstance(e, dict)]
-            for quote in filter(None, quotes):
+            for quote in evidence_quotes(fact):
                 self._add("si_alias", quote)
 
     def _load_main_text(self, root: Path) -> None:
@@ -287,4 +294,4 @@ def _pdf_pages(path: Path, limit: int = 60) -> list[str]:
         return [clean_pdf_text(page.get_text()) for i, page in enumerate(doc) if i < limit]
 
 
-__all__ = ["Passage", "PaperCorpus", "name_pattern", "normalize_text"]
+__all__ = ["Passage", "PaperCorpus", "evidence_quotes", "name_pattern", "normalize_text"]

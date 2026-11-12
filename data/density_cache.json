@@ -1,6 +1,18 @@
 {
+ "BAJRVYFABMRJEO-UHFFFAOYSA-N": {
+  "cid": 12106456,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "BVKZGUZCCUSVTD-UHFFFAOYSA-L": {
   "cid": 19660,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "DMFBPGIDUUNBRU-UHFFFAOYSA-N": {
+  "cid": 11851070,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -76,6 +88,14 @@
   "temperature_c": null,
   "texts": []
  },
+ "KGJZTOFHXCFQIV-UHFFFAOYSA-N": {
+  "cid": 4343483,
+  "density": 2.47,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.47 @25 °C"
+  ]
+ },
  "KGPPDNUWZNWPSI-UHFFFAOYSA-N": {
   "cid": 9528,
   "density": null,
@@ -96,6 +116,17 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "KWGKDLIKAYFUFQ-UHFFFAOYSA-M": {
+  "cid": 433294,
+  "density": 2.069,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.068 at 77 °F (NTP, 1992) - Denser than water; will sink",
+   "2.07 g/cu cm",
+   "Relative density (water = 1): 2.1",
+   "2.07 @25 °C"
+  ]
  },
  "LSPKYLAFTPBWIL-UHFFFAOYSA-N": {
   "cid": 302428,
@@ -275,6 +306,18 @@
   "temperature_c": null,
   "texts": []
  },
+ "VSCWAEJMTAWNJL-UHFFFAOYSA-K": {
+  "cid": 24012,
+  "density": 2.44,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.44 at 77 °F (USCG, 1999) - Denser than water; will sink",
+   "1.28 (USCG, 1999) - Denser than water; will sink",
+   "2.48",
+   "2.44 g/cm³",
+   "2.44 @25 °C"
+  ]
+ },
  "WEVYAHXRMPXWCK-UHFFFAOYSA-N": {
   "cid": 6342,
   "density": 0.7865,
@@ -341,5 +384,22 @@
    "0.99",
    "0.986 @ 20°C"
   ]
+ },
+ "YOQDYZUWIQVZSF-UHFFFAOYSA-N": {
+  "cid": 4311764,
+  "density": 1.07,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.074 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.074 g/cu cm (anhydrous material)",
+   "1.07 g/cm³",
+   "1.07 @25 °C"
+  ]
+ },
+ "ZUHZGEOKBKGPSW-UHFFFAOYSA-N": {
+  "cid": 8925,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  }
 }

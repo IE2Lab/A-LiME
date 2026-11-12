@@ -60,6 +60,22 @@ _CUE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# A solubility is stated in a concentration unit, which is deliberately not a
+# trigger unit (every "1 M LiPF6" recipe would qualify). It needs both a
+# phrase that is about solubility and a concentration beside it.
+_SOLUBILITY_CUE_RE = re.compile(
+    r"solubilit(?:y|ies)|saturat(?:ion|ed)\s+(?:concentration|limit)|"
+    r"\b(?:in)?soluble\s+(?:up\s+to|at|only)|\bdissolv\w*\s+(?:up\s+to|only)|"
+    r"(?:not|n[’']t|hardly|barely|incompletely|only\s+partially)\s+(?:be\s+)?"
+    r"(?:fully\s+|completely\s+)?dissolv",
+    re.IGNORECASE,
+)
+_CONCENTRATION_RE = re.compile(
+    r"\d(?:[.,]\d+)?\s*(?:M\b|m\b|mM\b|mol\s*(?:/|per)?\s*(?:L|l|dm|kg)|"
+    r"g\s*(?:/|per)?\s*(?:100\s*)?(?:mL|ml|g|L)\b|g\s*L|mg\s*(?:/|per)?\s*mL|"
+    r"wt\.?\s*%|mol\.?\s*%)"
+)
+
 _NUMBER = (
     r"[<>≈~∼≥≤]?\s*\d+(?:[.,]\d+)?"
     r"(?:\s*[×x✕]\s*10\s*[\^]?\s*[-−–+]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+"
@@ -113,7 +129,8 @@ def statement_score(sentence: str) -> int:
     """How strongly a sentence looks like it reports a measurement.
 
     One point per distinct property unit found next to a number, plus one for
-    a percentage or a dimensionless value sitting beside a property cue.
+    a percentage or a dimensionless value sitting beside a property cue, plus
+    one for a concentration in a sentence about solubility.
     Zero means the sentence is not a candidate.
     """
     units = {
@@ -126,6 +143,8 @@ def statement_score(sentence: str) -> int:
             score += 1
         elif re.search(r"\bof\s+0?\.\d+", sentence):      # "a transference number of 0.56"
             score += 1
+    if _SOLUBILITY_CUE_RE.search(sentence) and _CONCENTRATION_RE.search(sentence):
+        score += 1
     return score
 
 
@@ -268,4 +287,14 @@ def _merge(left: dict, right: dict) -> dict:
     return left
 
 
-__all__ = ["TRIGGER_UNITS", "harvest", "mine_statements", "statement_score"]
+def merge_record_sets(left: dict, right: dict) -> dict:
+    """Append ``right``'s rows to ``left`` (e.g. caption-derived records to the
+    in-text ones), keeping any provenance only ``right`` carries."""
+    merged = _merge(left, right)
+    for key, value in (right.get("source") or {}).items():
+        merged["source"].setdefault(key, value)
+    return merged
+
+
+__all__ = ["TRIGGER_UNITS", "harvest", "merge_record_sets", "mine_statements", "split_sentences",
+           "statement_score"]

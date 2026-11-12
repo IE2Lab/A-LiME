@@ -124,6 +124,13 @@ text (including any "Electrolyte composition statements" block).
 - Shared metadata must apply to every sample, not merely every plotted curve.
 - Numeric axes (temperature, concentration, cycle number, etc.) retain numeric x.
 
+**Solubility plots** (property_fom "solubility"): list the dissolved salt \
+under "salts" with concentration null (the y value is its concentration) \
+and every solvent under "solvents". When the x-axis is the share of one \
+solvent in a two-solvent blend ("Molar % of DME in solvent"), use \
+x_quantity "composition", leave both solvent amounts null and copy the \
+x-axis label exactly: each point's blend is computed from it.
+
 **Battery chemistry** — "battery_chemistry" is a list of strings chosen \
 ONLY from this vocabulary (use "other" if none fits; never invent a name):
 {chemistry_vocab}

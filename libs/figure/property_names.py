@@ -63,8 +63,13 @@ PROPERTY_FOMS = (
     "glass_transition_temperature", "decomposition_temperature",
     "density", "vapor_pressure", "dielectric_constant", "donor_number",
     "molecular_weight", "crystallinity", "porosity", "electrolyte_uptake",
-    "activation_energy", "tensile_strength", "elongation_at_break",
+    "activation_energy", "tensile_strength", # "elongation_at_break",
     "youngs_modulus",
+    # How much of a salt (or a liquid) dissolves in a solvent or electrolyte:
+    # a saturation concentration, or a bound from "dissolves at 2 M / leaves
+    # a precipitate at 3 M". See libs/unit/solubility.py for the mole-fraction
+    # form every such value is also stored in.
+    "solubility",
     "other",
 )
 
@@ -132,6 +137,8 @@ _Y_LABEL_PHRASES = [
     ("transferencenumber", "transference_number"), ("transportnumber", "transference_number"),
     ("diffusioncoefficient", "diffusion_coefficient"), ("diffusivity", "diffusion_coefficient"),
     ("viscosity", "viscosity"),
+    ("solubility", "solubility"), ("solubilitylimit", "solubility"),
+    ("saturationconcentration", "solubility"), ("saturatedconcentration", "solubility"),
     ("opencircuitvoltage", "open_circuit_voltage"), ("ocv", "open_circuit_voltage"),
     ("stabilitywindow", "electrochemical_stability_window"), ("esw", "electrochemical_stability_window"),
     ("overpotential", "overpotential"), ("polarization", "overpotential"), ("polarisation", "overpotential"),

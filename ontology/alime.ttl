@@ -112,6 +112,10 @@ alime:cRate a owl:ObjectProperty ;
     rdfs:domain alime:TestProtocol ;
     rdfs:range alime:Quantity .
 
+alime:canonicalDerivation a owl:DatatypeProperty ;
+    rdfs:label "canonicalDerivation" ;
+    rdfs:range xsd:string .
+
 alime:canonicalUnit a owl:DatatypeProperty ;
     rdfs:label "canonicalUnit" ;
     rdfs:range xsd:string .
@@ -251,6 +255,10 @@ alime:describesFigure a owl:ObjectProperty ;
 alime:description a owl:DatatypeProperty ;
     rdfs:label "description" ;
     rdfs:domain alime:Panel ;
+    rdfs:range xsd:string .
+
+alime:effectiveUnitLabel a owl:DatatypeProperty ;
+    rdfs:label "effectiveUnitLabel" ;
     rdfs:range xsd:string .
 
 alime:electrodeConflict a owl:DatatypeProperty ;
@@ -690,6 +698,14 @@ alime:unit a owl:ObjectProperty ;
 
 alime:unitLabel a owl:DatatypeProperty ;
     rdfs:label "unitLabel" ;
+    rdfs:range xsd:string .
+
+alime:unitRepairEvidence a owl:DatatypeProperty ;
+    rdfs:label "unitRepairEvidence" ;
+    rdfs:range xsd:string .
+
+alime:unitRepairStatus a owl:DatatypeProperty ;
+    rdfs:label "unitRepairStatus" ;
     rdfs:range xsd:string .
 
 alime:unitSource a owl:DatatypeProperty ;
@@ -1316,6 +1332,11 @@ prop:self_discharge a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "self_discharge" ;
     skos:prefLabel "self discharge"@en .
+
+prop:solubility a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "solubility" ;
+    skos:prefLabel "solubility"@en .
 
 prop:specific_capacitance a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;

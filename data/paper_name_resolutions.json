@@ -598,6 +598,18 @@
    "verified_at": "2026-10-20T22:37:45+05:30"
   }
  },
+ "10.1038/s41467-026-68903-5": {
+  "APC": {
+   "evidence": {
+    "quote": "the electrolyte based on an allphenyl-complex (APC) solution mediated by an anion receptor of tris(pentafluorophenyl)borane (TPFPB)",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-11-11T18:39:13+05:30"
+  }
+ },
  "10.1038/s41467-026-70570-5": {
   "BEMP": {
    "evidence": {
@@ -618,6 +630,46 @@
    "method": "agent",
    "status": "non_molecular",
    "verified_at": "2026-11-06T15:09:21+05:30"
+  }
+ },
+ "10.1038/s41598-020-64085-2": {
+  "Ph3COMgCl": {
+   "evidence": {
+    "quote": "Triphenylmethoxymagnesium chloride (Ph3COMgCl)",
+    "source": "si_alias"
+   },
+   "full_name": "Triphenylmethoxymagnesium chloride",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "[Cl][Mg][O]C(c1ccccc1)(c1ccccc1)c1ccccc1",
+   "status": "resolved",
+   "verified_at": "2026-11-11T13:30:59+05:30"
+  },
+  "Ph3SiOMgCl": {
+   "evidence": {
+    "quote": "Triphenylsiloxymagnesium chloride (Ph3SiOMgCl)",
+    "source": "si_alias"
+   },
+   "full_name": "Triphenylsiloxymagnesium chloride",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "[Cl][Mg][O][Si](c1ccccc1)(c1ccccc1)c1ccccc1",
+   "status": "resolved",
+   "verified_at": "2026-11-11T13:30:59+05:30"
+  }
+ },
+ "10.1039/d5dd00516g": {
+  "ACN": {
+   "evidence": {
+    "quote": "to the system previously built in our research group), gains good performance against benchmark data, and collects new solubility results of sodium bis(fluorosulfonyl)imide (NaFSI) salt in pure and mixed solvents of acetonitrile (ACN), 1,2-dimethoxyethane (DME), and ethyl methyl carbonate (EMC) under tracked room temperature of 25.4 ± 0.2 °C.",
+    "source": "main"
+   },
+   "full_name": "acetonitrile",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "CC#N",
+   "status": "resolved",
+   "verified_at": "2026-11-12T17:55:38+05:30"
   }
  },
  "10.1039_d6cc01108j": {

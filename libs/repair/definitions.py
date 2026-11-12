@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .corpus import PaperCorpus, name_pattern
+from .corpus import PaperCorpus, evidence_quotes, name_pattern
 
 _LEAD_WORDS = {"the", "a", "an", "of", "and", "with", "in", "using", "containing", "named", "called",
                "as", "or", "by", "from", "to", "for", "on", "is", "was", "were", "pure", "neat",
@@ -181,7 +181,7 @@ def find_definitions(name: str, corpus: PaperCorpus) -> list[Definition]:
     for fact in corpus.alias_facts:
         if str(fact.get("target", "")).strip().lower() != short.lower() or not fact.get("value"):
             continue
-        quote = next((e.get("quote") for e in fact.get("evidence") or [] if e.get("quote")), "")
+        quote = next(iter(evidence_quotes(fact)), "")
         found.append(Definition(str(fact["value"]).strip(), quote, "si_alias", "si_alias"))
 
     unique, seen = [], set()

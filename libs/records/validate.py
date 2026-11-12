@@ -75,7 +75,7 @@ _UNIT_EXPECTED = frozenset({
     "specific_capacitance", "energy_density", "power_density",
     "diffusion_coefficient", "viscosity", "thermal_conductivity",
     "density", "vapor_pressure", "molecular_weight", "activation_energy",
-    "donor_number", "tensile_strength", "youngs_modulus",
+    "donor_number", "tensile_strength", "youngs_modulus", "solubility",
 })
 
 

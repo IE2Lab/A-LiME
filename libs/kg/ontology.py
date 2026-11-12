@@ -407,6 +407,7 @@ _DATATYPE_PROPERTIES = [
     ("valueAsStated", None, XSD.string),
     ("canonicalValue", None, XSD.decimal),
     ("canonicalUnit", None, XSD.string),
+    ("canonicalDerivation", None, XSD.string),
     ("citedReference", None, XSD.string),
     ("isThisWork", None, XSD.boolean),
     ("statement", None, XSD.string),

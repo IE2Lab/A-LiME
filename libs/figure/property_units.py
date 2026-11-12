@@ -94,6 +94,9 @@ _UNIT_SPELLINGS = {
     "eV": ["ev"],
     "nm": ["nm"], "µm": ["µm", "um"], "mm": ["mm"], "cm": ["cm"],
     "%": ["%", "percent"],
+    # solubility reported directly as a share of the moles
+    "mole fraction": ["mole fraction", "molefraction", "molfraction", "molarfraction"],
+    "mol%": ["mol%", "mole%", "molar%", "molpercent", "molepercent"],
     "": ["", "-", "dimensionless", "none", "unitless", "a.u.", "au", "arb.units", "arbitraryunits"],
 }
 
@@ -149,6 +152,12 @@ CANONICAL_UNITS = {
     "crystallinity": "%", "porosity": "%", "electrolyte_uptake": "%",
     "activation_energy": "eV", "tensile_strength": "MPa",
     "elongation_at_break": "%", "youngs_modulus": "MPa",
+    # "solubility" is deliberately absent. Its comparable form is the
+    # solute's mole fraction, which M, m, g/100 mL or wt% only give once the
+    # solute, the solvent and their SMILES are known; libs.unit.solubility
+    # fills canonical_value/canonical_unit then. Listing it here would also
+    # make every "5 M" look like an unsupported unit to the unit-repair
+    # agent and spend model calls on it.
 }
 
 # canonical unit -> {other unit: factor, or (factor, offset)}. The offset

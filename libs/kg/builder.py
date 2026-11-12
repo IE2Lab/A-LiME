@@ -503,6 +503,10 @@ class PaperGraphBuilder:
             g.add((node, ALIME[name], _lit(value)))
         warnings = _series_warnings(fom, metrics, panel, series.get("y_axis"))
         warnings += list(series.get("sample_warnings") or [])
+        derivation = _canonical_derivation(series.get("solubility"))
+        if derivation:
+            g.add((node, ALIME.canonicalDerivation, Literal(derivation)))
+            warnings += [str(w) for w in series["solubility"].get("warnings") or []]
         for warning in warnings:
             g.add((node, ALIME.warning, Literal(warning)))
         g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings else "unreviewed")))
@@ -913,6 +917,9 @@ class PaperGraphBuilder:
                 if iri is not None:
                     g.add((node, ALIME.unit, iri))
             canonical = _number(measurement.get("canonical_value"))
+            derivation = _canonical_derivation(measurement.get("solubility"))
+            if derivation:
+                g.add((node, ALIME.canonicalDerivation, Literal(derivation)))
             self._unit_repair(node, measurement)
             if canonical is not None:
                 g.add((node, ALIME.canonicalValue, Literal(canonical, datatype=XSD.decimal)))
@@ -961,6 +968,9 @@ class PaperGraphBuilder:
                 g.add((node, ALIME.warning, Literal(str(warning))))
             g.add((node, ALIME.reviewStatus, Literal("flagged" if warnings or g.value(node, ALIME.warning) else "unreviewed")))
             source_locator = {**(locator or {}), "measurement_index": index}
+            if isinstance(row.get("figure_evidence"), dict):
+                # A value read from a photograph's caption: where the picture is.
+                source_locator["figure_evidence"] = row["figure_evidence"]
             if series_node is not None:
                 source_locator["point_index"] = measurement.get("point_index", index)
                 if not source_locator.get("normalized_layout"):
@@ -1065,6 +1075,23 @@ def _range_warnings(prop, metrics, panel, y_axis) -> list[str]:
     return [f"{prop} values span {low_value:g}–{high_value:g} {canonical_unit or ''}".rstrip()
             + f", outside the plausible range {low:g}–{high:g}; check the axis reading "
               "and the unit."]
+
+
+_DERIVATION_KEYS = ("status", "solute", "basis", "basis_source", "method",
+                    "electrolyte_density", "electrolyte_density_source", "assumptions", "issue")
+
+
+def _canonical_derivation(block) -> str | None:
+    """How a composition-dependent canonical value was reached, as compact JSON.
+
+    Today that is a solubility converted to the solute's mole fraction
+    (``libs.unit.solubility``): what dissolved, per solvent or per solution,
+    and whether a solution density had to be estimated.
+    """
+    if not isinstance(block, dict):
+        return None
+    kept = {key: block[key] for key in _DERIVATION_KEYS if block.get(key) not in (None, [], "")}
+    return json.dumps(kept, sort_keys=True, ensure_ascii=False) if kept else None
 
 
 def _measurement_label(row_label, fom, measurement) -> Literal:

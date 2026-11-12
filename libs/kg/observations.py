@@ -41,6 +41,9 @@ _COPY = (ALIME.underProtocol, ALIME.hasCellDesign, ALIME.qualifier,
          ALIME.unitRepairEvidence, ALIME.unitRepairStatus)
 
 
+_CONVERTED_TOL = 0.02  # relative agreement of two model-converted canonical values
+
+
 def _number(value):
     try:
         return float(value) if value is not None and not isinstance(value, bool) and math.isfinite(float(value)) else None
@@ -119,9 +122,32 @@ def add_measurement_observation(g, result, paper, document, locator):
     node = _base(g, result, "reported", paper, document, subject, prop, value,
                  _text(g, result, ALIME.unitLabel),
                  "digitized_point" if _text(g, result, ALIME.extractionSource) == "figure" else "reported",
-                 locator, {"operation": "reported_value", "input": str(result)})
+                 locator, _with_canonical(g, result, {"operation": "reported_value", "input": str(result)}))
+    if g.value(node, ALIME.canonicalValue) is None:
+        # A canonical form that needed more than the unit (a solubility as a
+        # mole fraction needs the solute and solvent) was computed upstream.
+        _set_canonical(g, node, g.value(result, ALIME.canonicalValue), _text(g, result, ALIME.canonicalUnit))
     for value in g.objects(result, ALIME.subjectType):
         g.add((node, ALIME.subjectType, value))
+
+
+def _with_canonical(g, result, derivation):
+    """Add how the result's canonical value was derived, when it says so."""
+    detail = _text(g, result, ALIME.canonicalDerivation)
+    if detail:
+        try:
+            derivation = {**derivation, "canonical": json.loads(detail)}
+        except ValueError:
+            pass
+    return derivation
+
+
+def _set_canonical(g, node, value, unit):
+    value = _number(value)
+    if value is None or unit is None:
+        return
+    g.add((node, ALIME.canonicalValue, Literal(value, datatype=XSD.decimal)))
+    g.add((node, ALIME.canonicalUnit, Literal(unit)))
 
 
 def add_ambiguous_categories(g, result, paper, document, points, unit, locator):
@@ -203,7 +229,10 @@ def add_curve_observations(g, result, paper, document, points, properties,
             point_locator["json_pointer"] = f"{locator['json_pointer']}/data_points/{index}"
         node = _base(g, result, f"point/{index}", paper, document, subject, prop, y, unit,
                      "digitized_point", point_locator,
-                     {"operation": "digitized_point", "input": str(result), "point_index": index})
+                     _with_canonical(g, result, {"operation": "digitized_point", "input": str(result),
+                                                 "point_index": index}))
+        if isinstance(raw, dict) and g.value(node, ALIME.canonicalValue) is None:
+            _set_canonical(g, node, raw.get("canonical_y"), raw.get("canonical_unit"))
         g.add((node, ALIME.x, Literal(x, datatype=XSD.decimal)))
         if x_quantity:
             g.add((node, ALIME.againstQuantity, XQ[x_quantity]))
@@ -326,7 +355,13 @@ def refresh_observations(g, reviews=None):
         for (left, left_result, a), (right, right_result, b) in combinations(group, 2):
             if left_result == right_result:
                 continue
-            pred = ALIME.possibleDuplicateOf if math.isclose(a, b, rel_tol=1e-9, abs_tol=0) else ALIME.possibleConflictWith
+            # A canonical value reached through a composition model (a
+            # solubility in M and in g/100 mL, both as mole fractions) is the
+            # same number only to within that model, not to nine digits.
+            modelled = (g.value(left_result, ALIME.canonicalDerivation) is not None
+                        and g.value(right_result, ALIME.canonicalDerivation) is not None)
+            same = math.isclose(a, b, rel_tol=_CONVERTED_TOL if modelled else 1e-9, abs_tol=0)
+            pred = ALIME.possibleDuplicateOf if same else ALIME.possibleConflictWith
             g.add((left, pred, right))
             g.add((right, pred, left))
 

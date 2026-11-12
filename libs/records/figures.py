@@ -36,6 +36,11 @@ def categorical_series_record(series, panel, row_index=0):
         measurement.update(x_category=point.get("x_category"), x_index=point.get("x_index"),
                            sample_ref=series.get("sample_ref"), point_index=point_index,
                            value_source="digitized")
+        if measurement["canonical_value"] is None and point.get("canonical_y") is not None:
+            # A bar of a solubility chart, already converted to a mole fraction.
+            measurement.update(canonical_value=point["canonical_y"],
+                               canonical_unit=point.get("canonical_unit"),
+                               solubility=deepcopy(series.get("solubility")))
         measurement["warnings"] += list(series.get("sample_warnings") or [])
         row["measurements"].append(measurement)
     return row if row["measurements"] else None
