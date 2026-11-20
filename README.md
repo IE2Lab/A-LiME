@@ -208,9 +208,21 @@ python download_and_extract.py --pdf paper1.pdf paper2.pdf \
     --llm-backend ollama --llm-model qwen3.8:27b \
     --digitization-method vlm --vlm-model ollama/qwen3.8:27b
 
-# label a single PDF's output with its DOI instead of the file stem
+# use a local manuscript and automatically download/extract its SI
 python download_and_extract.py --pdf paper1.pdf --doi 10.1000/abc.123
+
+# supply SI saved manually, without online SI requests
+python download_and_extract.py --pdf paper1.pdf --doi 10.1000/abc.123 \
+    --si supporting.pdf extra-methods.docx --sources all
 ```
+
+With `--pdf --doi`, SI defaults to `--supplementary extract`, just as for a
+DOI-only run; use `--supplementary off` to disable it or `download` to store
+SI without mining it. Without a DOI, local PDF runs leave SI off. A DOI is
+required for `--si` to associate the files with their parent paper, and it
+can only accompany a single main PDF. `--si` also works with DOI-only runs.
+Local SI files are validated, copied into the SI store, and reused on later
+runs; their originals are untouched. Previously acquired SI remains available.
 
 `--provider` and `--oa-url` do not apply with `--pdf`; the output records
 `"provider": "local"`. Text is read from the PDF itself, so section headings

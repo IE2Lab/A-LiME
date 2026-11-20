@@ -11,6 +11,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "CBTGNLZUIZHUHY-UHFFFAOYSA-N": {
+  "cid": 136594,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "DMFBPGIDUUNBRU-UHFFFAOYSA-N": {
   "cid": 11851070,
   "density": null,
@@ -28,6 +34,20 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "GOBGVVAHHOUMDK-UHFFFAOYSA-N": {
+  "cid": 78988,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "HEDRZPFGACZZDS-MICDWDOJSA-N": {
+  "cid": 71583,
+  "density": 1.5004,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.5004 @25 °C"
+  ]
  },
  "HHVIBTZHLRERCL-UHFFFAOYSA-N": {
   "cid": 6213,
@@ -82,6 +102,12 @@
    "1.065 @ 17°C"
   ]
  },
+ "IIHIJFJSXPDTNO-UHFFFAOYSA-N": {
+  "cid": 78365,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "JBTWLSYIZRCDFO-UHFFFAOYSA-N": {
   "cid": 522046,
   "density": null,
@@ -126,6 +152,20 @@
    "2.07 g/cu cm",
    "Relative density (water = 1): 2.1",
    "2.07 @25 °C"
+  ]
+ },
+ "KXKVLQRXCPHEJC-UHFFFAOYSA-N": {
+  "cid": 6584,
+  "density": 0.92438,
+  "temperature_c": 25.0,
+  "texts": [
+   "0.927 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.9342 g/cu cm at 20 °C",
+   "Relative density (water = 1): 0.93",
+   "0.927-0.932",
+   "0.93",
+   "0.92438 @25 °C",
+   "0.93"
   ]
  },
  "LSPKYLAFTPBWIL-UHFFFAOYSA-N": {
@@ -174,6 +214,12 @@
    "0.7519"
   ]
  },
+ "OEPRBXUJOQLYID-UHFFFAOYSA-N": {
+  "cid": 11603,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "OIFBSDVPJOWBCH-UHFFFAOYSA-N": {
   "cid": 7766,
   "density": 0.9752,
@@ -200,6 +246,12 @@
  },
  "OPKBVGRGQOWBKG-UHFFFAOYSA-N": {
   "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "PKAHQJNJPDVTDP-UHFFFAOYSA-N": {
+  "cid": 76122,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -288,6 +340,20 @@
    "0.9451 @25 °C"
   ]
  },
+ "SCYULBFZEHDVBN-UHFFFAOYSA-N": {
+  "cid": 6365,
+  "density": 1.168,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.174 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.175 at 20 °C/4 °C; 1.1680 at 25 °C/4 °C",
+   "Liquid thermal conductivity at 35 °F: 0.804 BTU-in/hr-sq ft-deg F; saturated vapor density 0.07032 lb/cu ft at 20 °C",
+   "Relative density (water = 1): 1.2",
+   "1.18",
+   "1.757 @ 20°C",
+   "1.18"
+  ]
+ },
  "SKTCDJAMAYNROS-UHFFFAOYSA-N": {
   "cid": 138539,
   "density": null,
@@ -345,6 +411,12 @@
  },
  "WUSJSHYTSDMTBT-UHFFFAOYSA-N": {
   "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "WZLFPVPRZGTCKP-UHFFFAOYSA-N": {
+  "cid": 67884,
   "density": null,
   "temperature_c": null,
   "texts": []

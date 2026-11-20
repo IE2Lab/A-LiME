@@ -632,6 +632,141 @@
    "verified_at": "2026-11-06T15:09:21+05:30"
   }
  },
+ "10.1038/s41557-024-01585-y": {
+  "1-FPE": {
+   "evidence": {
+    "quote": "3-Difluorobenzene (13-FB) -6.49 1.48 128.49 1.20 1, 4-Difluorobenzene (14-FB) -6.55 1.38 128.42 1.15 1, 2, 3- Trifluorobenzene (123- FB) -6.78 1.55 133.03 1.10 1, 2, 4- Trifluorobenzene (124- FB) -7.03 1.53 132.98 1.10 1-Fluoropentane (1-FPE) -7.54 0.55 142.65 1.10 Fluorocyclohexane (FCH) -7.78 0.46 147.67 1.05",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1-Fluoropentane",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "CCCCCF",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "12-FB": {
+   "evidence": {
+    "quote": "Negative inducer ΔEBTP/inducer |Emax|/|Emin| Molecular volume (Å3) BTP/inducer solubility (mol/L) Fluorobenzene (FB) -7.48 0.97 124.03 1.25 1, 2-Difluorobenzene (12-FB) -6.09 1.06 128.50 1.20 1, 3-Difluorobenzene (13-FB) -6.49 1.48 128.49 1.20 1, 4-Difluorobenzene (14-FB) -6.55 1.38 128.42 1.15 1, 2, 3- Trifluorobenzene (123-",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1, 2-Difluorobenzene",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "Fc1ccccc1F",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "13-FB": {
+   "evidence": {
+    "quote": "Negative inducer ΔEBTP/inducer |Emax|/|Emin| Molecular volume (Å3) BTP/inducer solubility (mol/L) Fluorobenzene (FB) -7.48 0.97 124.03 1.25 1, 2-Difluorobenzene (12-FB) -6.09 1.06 128.50 1.20 1, 3-Difluorobenzene (13-FB) -6.49 1.48 128.49 1.20 1, 4-Difluorobenzene (14-FB) -6.55 1.38 128.42 1.15 1, 2, 3- Trifluorobenzene (123- FB) -6.78 1.55 133.03 1.10 1, 2, 4- Trifluorobenzene",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1, 3-Difluorobenzene",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "Fc1cccc(F)c1",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "14-FB": {
+   "evidence": {
+    "quote": "|Emax|/|Emin| Molecular volume (Å3) BTP/inducer solubility (mol/L) Fluorobenzene (FB) -7.48 0.97 124.03 1.25 1, 2-Difluorobenzene (12-FB) -6.09 1.06 128.50 1.20 1, 3-Difluorobenzene (13-FB) -6.49 1.48 128.49 1.20 1, 4-Difluorobenzene (14-FB) -6.55 1.38 128.42 1.15 1, 2, 3- Trifluorobenzene (123- FB) -6.78 1.55 133.03 1.10 1, 2, 4- Trifluorobenzene (124- FB) -7.03 1.53 132.98 1.10 1-Fluoropentane (1",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1, 4-Difluorobenzene",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "Fc1ccc(F)cc1",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "5FB": {
+   "evidence": {
+    "quote": "1 M LiFSI in BTP/5FB, 1 M LiFSI in BTP/5DCE and a base electrolyte (BE) of 1 M LiPF6 in EC/DMC",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-11-12T19:35:05+05:30"
+  },
+  "BTE": {
+   "evidence": {
+    "quote": "Component LiFSI Solubility (mol/L) Ionic conductivity (S/cm) 1,3-bis(trimethylsilyloxy)propane (BTP) < 0.001 < 1×10-10 1,2-bis(trimethylsilyloxy)ethane (BTE) < 0.001 < 1×10-10 Fluorobenzene (FB) < 0.001 < 1×10-9 Dichloroethane (DCE) < 0.001 < 1×10-9",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1,2-bis(trimethylsilyloxy)ethane",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "C[Si](C)(C)OCCO[Si](C)(C)C",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "BTP": {
+   "evidence": {
+    "quote": "For example, 1,2-bis(trimethylsilyloxy)ethane (BTE) and 1,3-bis(trimethylsilyloxy)propane (BTP) (denoted as recessive solvents) exhibit no capability to dissociate Li salts unless blended with a specific fluorinated benzene or halide alkane compound (anot",
+    "source": "main"
+   },
+   "full_name": "1,3-bis(trimethylsilyloxy)propane",
+   "method": "definition",
+   "pubchem_cid": 140303,
+   "resolver": "pubchem:140303",
+   "smiles": "C[Si](C)(C)OCCCO[Si](C)(C)C",
+   "status": "resolved",
+   "verified_at": "2026-11-12T19:35:05+05:30"
+  },
+  "CFD": {
+   "evidence": {
+    "quote": "Positive inducer ΔEBTP/inducer |Emax|/|Emin| Molecular volume (Å3) BTP/inducer solubility (mol/L) Chloroform-d (CFD) -7.94 4.72 110.09 1.15 Dichloromethane (DCME) -7.98 2.22 88.19 1.25 1, 2- Dichloroethane (DCE) -6.54 2.15 111.99 1.20 1, 3-Dichloropropane (DCPE) -9.87 2.22 13",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "Chloroform-d",
+   "method": "definition",
+   "pubchem_cid": 71583,
+   "resolver": "pubchem:71583",
+   "smiles": "[2H]C(Cl)(Cl)Cl",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "DCME": {
+   "evidence": {
+    "quote": "Positive inducer ΔEBTP/inducer |Emax|/|Emin| Molecular volume (Å3) BTP/inducer solubility (mol/L) Chloroform-d (CFD) -7.94 4.72 110.09 1.15 Dichloromethane (DCME) -7.98 2.22 88.19 1.25 1, 2- Dichloroethane (DCE) -6.54 2.15 111.99 1.20 1, 3-Dichloropropane (DCPE) -9.87 2.22 135.67 1.10 1, 1, 2, 2-Tetrachloroethane (TCEE)",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "Dichloromethane",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "ClCCl",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "DCPE": {
+   "evidence": {
+    "quote": "1, 3-Dichloropropane (DCPE)",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "1, 3-Dichloropropane",
+   "method": "agent",
+   "resolver": "local",
+   "smiles": "ClCCCCl",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  },
+  "FCH": {
+   "evidence": {
+    "quote": "1, 4-Difluorobenzene (14-FB) -6.55 1.38 128.42 1.15 1, 2, 3- Trifluorobenzene (123- FB) -6.78 1.55 133.03 1.10 1, 2, 4- Trifluorobenzene (124- FB) -7.03 1.53 132.98 1.10 1-Fluoropentane (1-FPE) -7.54 0.55 142.65 1.10 Fluorocyclohexane (FCH) -7.78 0.46 147.67 1.05",
+    "source": "si:f769cb6078c847f0"
+   },
+   "full_name": "Fluorocyclohexane",
+   "method": "definition",
+   "pubchem_cid": 78988,
+   "resolver": "pubchem:78988",
+   "smiles": "FC1CCCCC1",
+   "status": "resolved",
+   "verified_at": "2026-11-12T21:19:39+05:30"
+  }
+ },
  "10.1038/s41598-020-64085-2": {
   "Ph3COMgCl": {
    "evidence": {

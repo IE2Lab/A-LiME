@@ -338,11 +338,13 @@ def load_manifest(path, doi):
 
 def collect(paper, *, mode="download", root="data/supplementary", policy=None,
             refresh_discovery=False, retry_failed=False, refresh_downloads=False, transport=None,
-            cached_xml_dir="elsevier_LMB_xml", api_keys=None):
+            cached_xml_dir="elsevier_LMB_xml", api_keys=None, local_files=None):
     """Collect one paper, independently of main-paper or database status.
 
     A supplied transport implements read/download/close and is useful for offline
     tests. Existing valid assets are reused unless refresh_downloads is requested.
+    Explicit ``local_files`` are validated and imported without online SI requests;
+    previously acquired assets remain available to extraction as well.
     """
     if mode not in MODES:
         raise ValueError(f"Unknown supplementary mode: {mode}")
@@ -354,6 +356,13 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
     directory = paper_directory(root, doi)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "manifest.json"
+    if local_files:
+        from .manual import import_files
+        imported = import_files(doi, local_files, root=root, policy=policy)
+        with locked(directory / ".lock"):
+            result = summarize(load_manifest(path, doi), path)
+        result["local_import"] = imported["files"]
+        return result
     own_transport = transport is None
     transport = transport or Transport(policy, root, api_keys=api_keys)
     try:
@@ -467,6 +476,8 @@ def collect_optional(paper, mode="off", options=None):
     # Hand-imported SI settles a paper no automatic route can reach.
     if (result.get("discovery_status") not in {"complete", "none_found"} and not result.get("manual")) or result.get("refresh_failed") or any(
         result.get("counts", {}).get(s, 0) for s in ("failed", "blocked", "invalid_content", "not_found", "too_large")
+    ) or any(
+        item["status"] not in {"imported", "already_present"} for item in result.get("local_import", [])
     ):
         try:
             from libs.monitor import report_issue

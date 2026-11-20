@@ -25,7 +25,7 @@ FEC,Fluoroethylene carbonate,solvent,O=C1OCC(F)O1,1.485,25,
 BTFEC,"bis(2,2,2-trifluoroethyl) carbonate",solvent,O=C(OCC(F)(F)F)OCC(F)(F)F,1.51,25,
 VC,Vinylene carbonate,solvent,O=c1occo1,1.35,25,
 BL,Butyrolactone,solvent,O=C1CCCO1,1.1296,25,
-MA,Methyl acetate,solvent,COC(C)=O,,,
+MA,Methyl acetate,solvent,COC(C)=O,0.92438,25,PubChem CID 6584; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/6584/JSON?heading=Density
 MP,Methyl propionate,solvent,CCC(=O)OC,0.915,20,PubChem CID 11124; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/11124/JSON?heading=Density
 EA,Ethyl acetate,solvent,CCOC(C)=O,0.902,25,
 EDFA,Ethyl difluoroacetate,solvent,CCOC(=O)C(F)F,,,
@@ -113,9 +113,9 @@ HFCP,"1,1,2,2,3,3,4-Heptafluorocyclopentane",solvent,FC1CC(F)(F)C(F)(F)C1(F)F,1.
 HTC,1H-tridecafluorohexane,solvent,FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1.6843,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB5303407.htm
 HFC,"2H,3H-decafluoropentane",solvent,FC(C(F)C(F)(F)C(F)(F)F)C(F)(F)F,1.58,25,PubChem CID 86240; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/86240/JSON?heading=Density
 OFBE,"1H,4H-octafluorobutane",solvent,FC(F)C(F)(F)C(F)(F)C(F)F,,,
-PFB,"1,1,1,3,3-pentafluorobutane",solvent,CC(F)(F)CC(F)(F)F,,,
+PFB,"1,1,1,3,3-pentafluorobutane",solvent,CC(F)(F)CC(F)(F)F,1.2598395,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 DFP,"1,3-difluoropropane",solvent,FCCCF,,,
-FP,1-Fluoropentane,solvent,CCCCCF,,,
+FP,1-Fluoropentane,solvent,CCCCCF,0.79376578,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 FBZTF,2-Fluorobenzotrifluoride,solvent,Fc1ccccc1C(F)(F)F,,,
 FB13,"1,3-Difluorobenzene",solvent,Fc1cccc(F)c1,1.163,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB9853566_EN.htm
 HXE,Hexane,solvent,CCCCCC,,,
@@ -930,3 +930,9 @@ KFSA,Potassium bis(fluorosulfonyl)amide,salt,O=S(=O)(F)[N-]S(=O)(=O)F.[K+],2.16,
 ,AlCl3,salt,[Al+3].[Cl-].[Cl-].[Cl-],2.44,25,PubChem CID 24012; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24012/JSON?heading=Density
 ,NaBF4,salt,F[B-](F)(F)F.[Na+],2.47,25,PubChem CID 4343483; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/4343483/JSON?heading=Density
 ,NaBH4,salt,[BH4-].[Na+],1.07,25,PubChem CID 4311764; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/4311764/JSON?heading=Density
+FCH,FCH,solvent,FC1CCCCC1,0.91285414,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
+CFD,CFD,solvent,[2H]C(Cl)(Cl)Cl,1.5004,25,PubChem CID 71583; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/71583/JSON?heading=Density
+,Dichloroethane,solvent,CC(Cl)Cl,1.168,25,PubChem CID 6365; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/6365/JSON?heading=Density
+,methyl cyclopropanecarboxylate,solvent,COC(=O)C1CC1,1.0084914,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
+,methyl cyclobutanecarboxylate,solvent,COC(=O)C1CCC1,0.98521402,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
+,methyl cyclopentanecarboxylate,solvent,COC(=O)C1CCCC1,0.97870963,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py

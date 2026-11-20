@@ -329,9 +329,11 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 vlm_model="openai/gpt-4o",
                                 build_kg=True, kg_points=False,
                                 sources=DEFAULT_SOURCES, table_method="auto",
-                                supplementary="off", supplementary_options=None, paper_context=None):
+                                supplementary="off", supplementary_options=None, paper_context=None,
+                                *, local_pdf=None):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
+    ``local_pdf`` supplies the main manuscript while retaining the SI workflow.
     Returns the status dict described in ``_extract_one``.
     """
     with run_context(doi=doi):
@@ -351,6 +353,9 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             options.setdefault("api_keys", api_keys)
             summary = collect_optional({**(paper_context or {}), "doi": doi},
                                        "download" if supplementary == "extract" else supplementary, options)
+            for item in (summary or {}).get("local_import", []):
+                print(f"[SI import] {item['file']}: {item['status']}"
+                      + (f" ({item['error']})" if item.get("error") else ""))
             if supplementary == "extract":
                 from libs.supplementary.context import build_context
                 try:
@@ -374,14 +379,15 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                        if outcome and outcome.get('formulation_context') else {})},
                 acquired_summary=summary, already_acquired=True)
         try:
-            outcome = _extract_one(
-                doi, api_keys, openai_api_key=openai_api_key, provider=provider,
-                oa_url=oa_url, use_vlm_filter=use_vlm_filter,
-                digitization_method=digitization_method, vlm_model=vlm_model,
+            main_options = dict(
+                **extraction_options,
                 build_kg=build_kg if supplementary != "extract" else False, kg_points=kg_points,
-                sources=sources, table_method=table_method,
                 **({"before_extraction": prepare_supplements} if supplementary != "off" else {}),
             )
+            if local_pdf is None:
+                outcome = _extract_one(doi, api_keys, provider=provider, oa_url=oa_url, **main_options)
+            else:
+                outcome = _extract_local_pdf(local_pdf, doi, **main_options)
         except Exception as exc:
             summary, _ = supplements()
             if summary is not None:
@@ -398,9 +404,10 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                 if documents and outcome.get("status") == "no_target_figures" and not outcome.get("output_path"):
                     from libs.supplementary.manifest import save
                     chosen = outcome.get("provider")
-                    if chosen not in {"elsevier", "wiley", "springer", "openalex"}:
+                    if chosen not in {"elsevier", "wiley", "springer", "openalex", "local"}:
                         raise ValueError("Unknown main output provider")
-                    directory = Path(f"{chosen}_LMB_image") / doi.replace("/", "_")
+                    root = LOCAL_IMAGE_DIR if chosen == "local" else Path(f"{chosen}_LMB_image")
+                    directory = root / doi.replace("/", "_")
                     directory.mkdir(parents=True, exist_ok=True)
                     path = directory / "extracted_data.json"
                     save(path, {"doi": doi, "provider": chosen, "title": outcome.get("title"),
@@ -1180,14 +1187,19 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                              use_vlm_filter=True, digitization_method="ocr",
                              vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
-                             sources=DEFAULT_SOURCES, table_method="auto"):
+                             sources=DEFAULT_SOURCES, table_method="auto",
+                             supplementary="off", supplementary_options=None, api_keys=None):
     """Run the extraction pipeline on PDF files that are already on disk.
 
-    Nothing is downloaded: figures and captions are pulled from each PDF
+    The main manuscript is not downloaded: figures and captions are pulled from each PDF
     exactly as for the Wiley/OpenAlex paths, then the same text mining and
     digitization steps run. Outputs go to ``local_LMB_image/<name>/``, where
     ``<name>`` is ``doi`` (if given, only allowed with a single PDF) or the
     PDF's file stem.
+
+    With a DOI, supplementary acquisition/extraction can be enabled just as
+    for downloaded manuscripts. Python callers opt in with ``supplementary``;
+    the CLI defaults to ``extract`` when a DOI is provided.
 
     Returns one status dict per PDF (see ``_extract_one``); a missing file
     yields status ``pdf_not_found`` and a PDF whose figures could not be
@@ -1196,16 +1208,19 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
     pdf_paths = [Path(p) for p in pdf_paths]
     if doi and len(pdf_paths) != 1:
         raise ValueError("A DOI can only be given together with exactly one --pdf file.")
+    if supplementary != "off" and not doi:
+        raise ValueError("A DOI is required for supplementary information alongside a local PDF.")
     results = []
     for pdf_path in pdf_paths:
         identifier = doi or pdf_path.stem
         with run_context(doi=identifier):
-            results.append(_extract_local_pdf(
-                pdf_path, identifier,
+            results.append(run_download_and_extraction(
+                identifier, api_keys or {}, local_pdf=pdf_path,
                 openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                 digitization_method=digitization_method, vlm_model=vlm_model,
                 build_kg=build_kg, kg_points=kg_points,
                 sources=sources, table_method=table_method,
+                supplementary=supplementary, supplementary_options=supplementary_options,
             ))
     return results
 
@@ -1214,7 +1229,7 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
                        use_vlm_filter=True, digitization_method="ocr",
                        vlm_model="openai/gpt-4o",
                        build_kg=True, kg_points=False,
-                       sources=DEFAULT_SOURCES, table_method="auto"):
+                       sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None):
     provider = "local"
 
     def _result(status, title=None, output_path=None):
@@ -1241,12 +1256,14 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
                      details={"pdf_path": str(pdf_path), "error": str(e)})
         return _result("prepare_failed")
 
+    supplementary_context = before_extraction(identifier, provider, str(pdf_path), paper_image_dir) if before_extraction else None
     return _run_extraction_pipeline(
         identifier, provider, str(pdf_path), paper_image_dir,
         openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
         digitization_method=digitization_method, vlm_model=vlm_model,
         build_kg=build_kg, kg_points=kg_points,
         sources=sources, table_method=table_method,
+        **({"supplementary_context": supplementary_context} if supplementary_context else {}),
     )
 
 
@@ -1271,7 +1288,14 @@ def parse_args():
         help="Path(s) to PDF file(s) already on disk. Skips the download and runs "
              "figure/caption extraction plus the full pipeline on each file; results go to "
              "local_LMB_image/<file stem>/. A DOI may be given alongside a single --pdf to "
-             "label its output. --provider and --oa-url are not used with --pdf.",
+             "label its output and download/extract SI. Without a DOI, SI is off. "
+             "--provider and --oa-url are not used with --pdf.",
+    )
+    parser.add_argument(
+        "--si", nargs="+", action="extend", metavar="PATH",
+        help="Local SI file(s) to import and use instead of online SI acquisition. "
+             "Requires a DOI; works with --pdf or a downloaded manuscript. "
+             "PDF and DOCX SI can be mined; other supported formats are stored only.",
     )
     parser.add_argument(
         "--provider", choices=["elsevier", "springer", "wiley", "openalex"], default=None,
@@ -1369,10 +1393,18 @@ def parse_args():
 
     args.doi = args.doi_opt or args.doi
     if args.supplementary is None:
-        args.supplementary = "off" if args.pdf else "extract"
+        args.supplementary = "off" if args.pdf and not args.doi else "extract"
+    if args.si:
+        if not args.doi:
+            parser.error("--si requires a DOI (positional or --doi) to identify the parent paper.")
+        if args.supplementary not in {"download", "extract"}:
+            parser.error("--si requires --supplementary download or extract.")
+        missing = [p for p in args.si if not Path(p).is_file()]
+        if missing:
+            parser.error("SI file(s) not found: " + ", ".join(missing))
     if args.pdf:
-        if args.supplementary != "off":
-            parser.error("Use python -m libs.supplementary for collection alongside local PDFs.")
+        if args.supplementary != "off" and not args.doi:
+            parser.error("--supplementary requires --doi alongside --pdf.")
         if args.doi and len(args.pdf) != 1:
             parser.error("A DOI can only be combined with exactly one --pdf file.")
         if args.provider or args.oa_url:
@@ -1417,6 +1449,11 @@ if __name__ == "__main__":
         'springer': os.getenv("SPRINGER_API_KEY"),
     }
 
+    from libs.supplementary.__main__ import options_from
+    supplementary_options = options_from(args)
+    if args.si:
+        supplementary_options["local_files"] = args.si
+
     if args.pdf:
         run_local_pdf_extraction(
             args.pdf, OPENAI_API_KEY, doi=args.doi,
@@ -1425,9 +1462,10 @@ if __name__ == "__main__":
             vlm_model=args.vlm_model,
             build_kg=args.build_kg, kg_points=args.kg_points,
             sources=args.sources, table_method=args.table_method,
+            supplementary=args.supplementary, supplementary_options=supplementary_options,
+            api_keys=API_KEYS,
         )
     else:
-        from libs.supplementary.__main__ import options_from
         run_download_and_extraction(
             args.doi, API_KEYS, OPENAI_API_KEY,
             provider=args.provider,
@@ -1437,5 +1475,5 @@ if __name__ == "__main__":
             vlm_model=args.vlm_model,
             build_kg=args.build_kg, kg_points=args.kg_points,
             sources=args.sources, table_method=args.table_method,
-            supplementary=args.supplementary, supplementary_options=options_from(args),
+            supplementary=args.supplementary, supplementary_options=supplementary_options,
         )

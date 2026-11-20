@@ -109,7 +109,24 @@ select `all` to also mine tables and text. Extra SI documents incur extra model
 work on the first run. The SI context scan reads relevant text and table passages
 even in figure-only mode; `--sources all` enables full table and prose measurement
 extraction as well. The standalone `python -m libs.supplementary` remains an
-acquisition-only tool. Local `--pdf` runs retain their existing behavior.
+acquisition-only tool. Local `--pdf` runs with a DOI also default to `extract`;
+without a DOI they leave SI off. The DOI must identify a single main PDF.
+
+To use SI you saved manually, pass `--si PATH [PATH ...]` to
+`download_and_extract.py`, with either a downloaded or local main manuscript:
+
+```bash
+python download_and_extract.py --pdf paper.pdf --doi 10.1002/adma.74635 \
+    --si supporting.pdf methods.docx --sources all
+```
+
+`--si` requires a DOI and `--supplementary extract` (the default) or `download`.
+It validates and copies files through the existing manual-import workflow,
+skips online SI discovery/downloads, and retains previously acquired SI.
+Import failures are printed and recorded in the supplementary summary without
+aborting main-paper extraction. PDF and DOCX SI are mined; other accepted formats
+are stored and reported as unsupported for extraction. Use `download` to only
+import the files. Without `--si`, online SI acquisition runs as usual.
 
 Programmatic helper functions retain their backward-compatible `off` default;
 callers can pass `supplementary="extract"` and
