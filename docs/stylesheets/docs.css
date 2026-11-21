@@ -1,0 +1,33 @@
+.wy-side-scroll {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+.wy-side-nav-search {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.wy-menu-vertical {
+  overflow-y: auto;
+}
+
+.wy-side-nav-search,
+.wy-nav-top {
+  background-color: #195650;
+}
+
+.wy-menu-vertical p.caption {
+  color: #8fd6c6;
+}
+
+.wy-nav-content {
+  max-width: 68rem;
+}
+
+.rst-content .section table.docutils td {
+  white-space: normal;
+  min-width: 7em;
+}

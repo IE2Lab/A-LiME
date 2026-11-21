@@ -12,7 +12,7 @@ Two issues in the Wiley data extraction workflow:
 
 ### 1. Replaced pdfminer with PyMuPDF for image extraction
 
-**File**: [wiley_download.py](file:///Users/riteshk/codes/A-LiME/crawling/wiley_download.py#L68-L180)
+**File**: [wiley_download.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/wiley_download.py)
 
 - Switched from `pdfminer.layout.LTImage` raw bitmap extraction to `fitz.Page.get_images()` + `doc.extract_image()` which correctly retrieves composed figure images
 - Added multi-layer filtering:
@@ -27,7 +27,7 @@ Two issues in the Wiley data extraction workflow:
 
 ### 2. Created CLIP-based figure relevance classifier
 
-**File**: [figure_classifier.py](file:///Users/riteshk/codes/A-LiME/libs/figure/figure_classifier.py) (new)
+**File**: [figure_classifier.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/figure/figure_classifier.py) (new)
 
 - Uses `openai/clip-vit-base-patch32` via HuggingFace `transformers` zero-shot image classification
 - Binary classification: *"scientific graph/chart"* vs *"icon/logo/badge/photo"*
@@ -37,7 +37,7 @@ Two issues in the Wiley data extraction workflow:
 
 ### 3. Integrated VLM filter into pipeline
 
-**File**: [download_and_extract.py](file:///Users/riteshk/codes/A-LiME/download_and_extract.py#L282-L296)
+**File**: [download_and_extract.py](https://github.com/IE2Lab/A-LiME/blob/main/download_and_extract.py)
 
 - Added `use_vlm_filter=True` parameter to `run_download_and_extraction()`
 - Each candidate figure is pre-screened by CLIP before being sent to MatGD
@@ -45,7 +45,7 @@ Two issues in the Wiley data extraction workflow:
 
 ### 4. Updated dependencies
 
-**File**: [requirements.txt](file:///Users/riteshk/codes/A-LiME/requirements.txt)
+**File**: [requirements.txt](https://github.com/IE2Lab/A-LiME/blob/main/requirements.txt)
 
 Added: `PyMuPDF>=1.24.0`, `transformers>=4.40.0`, `torch>=2.0.0`
 

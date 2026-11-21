@@ -13,7 +13,7 @@
   [![License](https://img.shields.io/badge/license-MIT-f5c518?style=for-the-badge)](LICENSE)
   [![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml)
 
-  [Installation](#installation) · [Usage](#usage) · [Pipeline](#pipeline-overview) · [Output](#output-format) · [Limitations](#known-limitations)
+  [Documentation](https://ie2lab.github.io/A-LiME/) · [Installation](#installation) · [Usage](#usage) · [Pipeline](#pipeline-overview) · [Output](#output-format) · [Limitations](#known-limitations)
 </div>
 
 ---
@@ -1148,3 +1148,16 @@ literal properties as attributes, one typed edge per relationship.
 - **Tables spanning two pages**: a PDF table region is located on one page. A table continuing onto the next page is extracted only as far as the page break, and the record set carries a warning saying so.
 - **PDF table detection**: a table is found by its `Table n` caption anchor and walked by block height and column, so tables typeset inside one column of a two-column page, side-by-side tables, wrapped cells and grouped sub-rows are all handled. A table with no caption label at all is missed. XML sources are unaffected — they carry the table as markup.
 - **Attribution in reviews**: whether a value belongs to the paper or to a citation is decided by the model from the reference column and the superscript markers. `alime:isThisWork` is absent when it could not be determined, and the SHACL shapes report that as a warning rather than guessing.
+
+## Building the documentation
+
+Edit the Markdown in `docs/` and add new pages to the navigation in
+`mkdocs.yml`. To preview the site from the repository root, run these commands
+in a Python virtual environment.
+
+```bash
+python -m pip install -r requirements-docs.txt
+python -m mkdocs serve
+```
+
+Run `python -m mkdocs build --strict` for the same check used by CI.

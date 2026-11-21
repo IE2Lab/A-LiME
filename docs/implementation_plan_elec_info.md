@@ -10,7 +10,7 @@ No breaking changes. The final output JSON from `digitize_figure_vlm` will conta
 ## Proposed Changes
 
 ### 1. `libs/figure/vlm_digitizer.py`
-#### [MODIFY] `vlm_digitizer.py`(file:///Users/riteshk/codes/A-LiME/libs/figure/vlm_digitizer.py)
+#### [MODIFY] [`vlm_digitizer.py`](https://github.com/IE2Lab/A-LiME/blob/main/libs/figure/vlm_digitizer.py)
 - Update `_EXTRACTION_PROMPT` to instruct the VLM to extract:
   - **Cycling Conditions**: C-rate, voltage range, temperature.
   - **Electrolyte Details**: Solvents (names, amounts), Salts (names, concentrations), Additives (names, amounts).
@@ -22,7 +22,7 @@ No breaking changes. The final output JSON from `digitize_figure_vlm` will conta
   - Add `metadata` to the final returned result.
 
 ### 2. `SMILES/get_smiles.py`
-#### [MODIFY] `get_smiles.py`(file:///Users/riteshk/codes/A-LiME/SMILES/get_smiles.py)
+#### [MODIFY] [`get_smiles.py`](https://github.com/IE2Lab/A-LiME/blob/main/SMILES/get_smiles.py)
 - Currently, `get_exception_smiles_dict()` uses a hardcoded relative path `open('SMILES/smiles_dict.json')`, which will fail if the script is run from another directory (or if imported into `vlm_digitizer.py` and run from elsewhere).
 - Update the path resolution to use `os.path.dirname(__file__)` to ensure it can always locate `smiles_dict.json` regardless of the current working directory.
 

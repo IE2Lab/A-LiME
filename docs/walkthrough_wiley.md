@@ -10,18 +10,18 @@ Expanded A-LiME from Elsevier-only to support **three publishers**: Elsevier, Wi
 
 | File | Purpose |
 |---|---|
-| [provider_detect.py](file:///Users/riteshk/codes/A-LiME/crawling/provider_detect.py) | DOI prefix → publisher detection with CrossRef fallback |
-| [springer_download.py](file:///Users/riteshk/codes/A-LiME/crawling/springer_download.py) | Springer Nature JATS XML download + figure image extraction |
-| [wiley_download.py](file:///Users/riteshk/codes/A-LiME/crawling/wiley_download.py) | Wiley PDF download + embedded image/caption extraction via pdfminer |
+| [provider_detect.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/provider_detect.py) | DOI prefix → publisher detection with CrossRef fallback |
+| [springer_download.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/springer_download.py) | Springer Nature JATS XML download + figure image extraction |
+| [wiley_download.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/wiley_download.py) | Wiley PDF download + embedded image/caption extraction via pdfminer |
 
 ### Modified Files (4)
 
 | File | Changes |
 |---|---|
-| [Preprocess.py](file:///Users/riteshk/codes/A-LiME/libs/Preprocess.py) | Added `provider` and `image_base_dir` parameters; routes to `GeneralXmlReader` for Springer JATS XML |
-| [__init__.py](file:///Users/riteshk/codes/A-LiME/libs/reader/__init__.py) | Added `Provider_xml_readers` mapping dict |
-| [download_and_extract.py](file:///Users/riteshk/codes/A-LiME/download_and_extract.py) | Full refactor: auto-detects provider, delegates to provider-specific download helpers, unified pipeline |
-| [README.md](file:///Users/riteshk/codes/A-LiME/README.md) | Documented multi-publisher support, new env vars, limitations |
+| [Preprocess.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/Preprocess.py) | Added `provider` and `image_base_dir` parameters; routes to `GeneralXmlReader` for Springer JATS XML |
+| [__init__.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/reader/__init__.py) | Added `Provider_xml_readers` mapping dict |
+| [download_and_extract.py](https://github.com/IE2Lab/A-LiME/blob/main/download_and_extract.py) | Full refactor: auto-detects provider, delegates to provider-specific download helpers, unified pipeline |
+| [README.md](https://github.com/IE2Lab/A-LiME/blob/main/README.md) | Documented multi-publisher support, new env vars, limitations |
 
 ## Architecture
 
@@ -44,7 +44,7 @@ flowchart TD
 
 1. **Auto-detection over explicit flags** — The pipeline detects the publisher from the DOI prefix (e.g. `10.1016` → Elsevier). Falls back to CrossRef API for unknown prefixes.
 
-2. **Existing `GeneralXmlReader` reused** — The codebase already had a JATS XML reader (`GeneralXmlReader` in [xml.py](file:///Users/riteshk/codes/A-LiME/libs/reader/xml.py#L82)) that handles Springer Nature articles. No new reader code was needed.
+2. **Existing `GeneralXmlReader` reused** — The codebase already had a JATS XML reader (`GeneralXmlReader` in [xml.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/reader/xml.py)) that handles Springer Nature articles. No new reader code was needed.
 
 3. **Wiley PDF extraction** — Since Wiley only provides PDFs via TDM, figure extraction uses `pdfminer.six` (already a dependency) to extract embedded images and regex-based caption matching.
 
@@ -64,8 +64,8 @@ All imports and provider detection tested successfully:
 
 ## Next Steps
 
-To run the full pipeline on a non-Elsevier paper, edit `SAMPLE_DOI` in [download_and_extract.py](file:///Users/riteshk/codes/A-LiME/download_and_extract.py) and run:
+To run the pipeline on a Wiley paper, pass its DOI on the command line.
 
 ```bash
-python download_and_extract.py
+uv run python download_and_extract.py --doi 10.1002/adma.202515906
 ```

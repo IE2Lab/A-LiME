@@ -12,35 +12,45 @@ Currently the entire pipeline — download, XML parsing, figure extraction, prep
 | **Existing reader** | `ElsevierXmlReader` | None | `GeneralXmlReader` (already exists but unused in pipeline) |
 | **API keys** | `ELSEVIER_API_KEY` | `TDM_API_KEY` | `SPRINGER_API_KEY` |
 
-> [!IMPORTANT]
+> **Important**
+>
 > **Wiley only provides PDFs** — there is no structured XML or separate image API. This means figure extraction for Wiley papers requires PDF-based figure/caption extraction (e.g., via `pdfminer` + heuristic parsing or an LLM-assisted approach), which is inherently less reliable than the XML-based pipelines for Elsevier and Springer.
 
 ## Open Questions
 
-> [!IMPORTANT]
+> **Important**
+>
 > **Q1: Wiley figure extraction strategy** — Since Wiley only provides PDFs, how should we extract figures?
+>
 > - **Option A**: Use `pdfminer.six` to extract embedded images from the PDF, then use an LLM to match captions to figures. This is partially automated but may miss figures or produce low-quality extractions.
 > - **Option B**: Skip figure/graph digitization for Wiley papers entirely and only extract text (via PDF reader). The text-mining pipeline (CaptionMiner, ResultMiner, ExperimentalMiner) can still work from PDF-extracted text.
 > - **Option C**: Use PyMuPDF (`fitz`) for higher-fidelity image extraction from PDFs (would require adding a new dependency).
 > 
 > My recommendation is **Option A** (pdfminer + LLM caption matching) since `pdfminer.six` is already a dependency, with a graceful fallback that still runs text mining even if figure extraction fails. What do you prefer?
 
-> [!IMPORTANT]
+> **Important**
+>
 > **Q2: DOI-based vs. search-based entry point** — The current `download_and_extract.py` takes a single DOI. Should the new multi-publisher entry point:
+>
 > - **Option A**: Accept a DOI and auto-detect the publisher (recommended — simplest UX change)?
+>
 > - **Option B**: Accept a DOI + explicit publisher flag?
+>
 > - **Option C**: Also add search-based workflows (Springer keyword search → DOI list → batch processing)?
 
-> [!IMPORTANT]  
+> **Important**
+>
 > **Q3: Output directory structure** — Currently outputs go to `elsevier_LMB_xml/` and `elsevier_LMB_image/`. Should we:
+>
 > - **Option A**: Use publisher-specific directories (`wiley_LMB_pdf/`, `springer_LMB_xml/`, etc.)?
+>
 > - **Option B**: Use a single unified directory (`papers_xml/`, `papers_image/`) with provider metadata in the output JSON?
 
 ## Proposed Changes
 
 ### 1. Provider Detection Utility
 
-#### [NEW] [provider_detect.py](file:///Users/riteshk/codes/A-LiME/crawling/provider_detect.py)
+#### [NEW] [provider_detect.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/provider_detect.py)
 
 A utility that takes a DOI and determines the publisher by resolving the DOI prefix or querying CrossRef:
 
@@ -50,6 +60,7 @@ def detect_provider(doi: str) -> str:
 ```
 
 DOI prefixes are a reliable heuristic:
+
 - `10.1016/` → Elsevier
 - `10.1002/`, `10.1111/` → Wiley
 - `10.1007/`, `10.1038/` → Springer Nature
@@ -60,7 +71,7 @@ Falls back to CrossRef API for ambiguous prefixes.
 
 ### 2. Wiley Download Module
 
-#### [NEW] [wiley_download.py](file:///Users/riteshk/codes/A-LiME/crawling/wiley_download.py)
+#### [NEW] [wiley_download.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/wiley_download.py)
 
 Wraps the existing `wiley_tdm.TDMClient` to download PDFs, then extracts text and figures from the PDF:
 
@@ -73,7 +84,7 @@ Wraps the existing `wiley_tdm.TDMClient` to download PDFs, then extracts text an
 
 ### 3. Springer Nature Download Module
 
-#### [NEW] [springer_download.py](file:///Users/riteshk/codes/A-LiME/crawling/springer_download.py)
+#### [NEW] [springer_download.py](https://github.com/IE2Lab/A-LiME/blob/main/crawling/springer_download.py)
 
 Wraps `springernature_api_client` for XML retrieval:
 
@@ -85,7 +96,7 @@ Wraps `springernature_api_client` for XML retrieval:
 
 ### 4. Springer Nature XML Reader
 
-#### [MODIFY] [xml.py](file:///Users/riteshk/codes/A-LiME/libs/reader/xml.py)
+#### [MODIFY] [xml.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/reader/xml.py)
 
 The existing `GeneralXmlReader` class already handles JATS XML (used by Springer Nature). It already parses `<p>`, `<title>`, `<sec>` tags and extracts metadata. **No code changes needed** — we just need to route Springer papers to this reader.
 
@@ -93,7 +104,7 @@ The existing `GeneralXmlReader` class already handles JATS XML (used by Springer
 
 ### 5. Wiley PDF Reader
 
-#### [MODIFY] [pdf.py](file:///Users/riteshk/codes/A-LiME/libs/reader/pdf.py)
+#### [MODIFY] [pdf.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/reader/pdf.py)
 
 The existing `CDEPdfReader` already parses PDFs using ChemDataExtractor. **No changes needed** — Wiley papers will use this reader.
 
@@ -101,13 +112,15 @@ The existing `CDEPdfReader` already parses PDFs using ChemDataExtractor. **No ch
 
 ### 6. Preprocessing Refactoring
 
-#### [MODIFY] [Preprocess.py](file:///Users/riteshk/codes/A-LiME/libs/Preprocess.py)
+#### [MODIFY] [Preprocess.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/Preprocess.py)
 
 Currently hardcoded to:
+
 1. Only use `ElsevierXmlReader` for XML files (line 36)
 2. Look for images in `./elsevier_LMB_image/` (line 17)
 
 Changes:
+
 - Accept an optional `provider` parameter to select the correct reader
 - Accept an optional `image_base_dir` parameter instead of hardcoding `elsevier_LMB_image`
 - For XML: route to `ElsevierXmlReader` or `GeneralXmlReader` based on provider
@@ -125,7 +138,7 @@ class Preprocessing:
 
 ### 7. Unified Entry Point
 
-#### [MODIFY] [download_and_extract.py](file:///Users/riteshk/codes/A-LiME/download_and_extract.py)
+#### [MODIFY] [download_and_extract.py](https://github.com/IE2Lab/A-LiME/blob/main/download_and_extract.py)
 
 Refactor `run_download_and_extraction()` to be provider-aware:
 
@@ -143,7 +156,7 @@ The `if __name__ == '__main__'` block loads the relevant API key based on the de
 
 ### 8. Reader Registry Update
 
-#### [MODIFY] [__init__.py](file:///Users/riteshk/codes/A-LiME/libs/reader/__init__.py)
+#### [MODIFY] [__init__.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/reader/__init__.py)
 
 Update exports and the `Default_readers` dict to include the `GeneralXmlReader` mapping.
 
@@ -151,18 +164,19 @@ Update exports and the `Default_readers` dict to include the `GeneralXmlReader` 
 
 ### 9. Environment & Documentation
 
-#### [MODIFY] [.env](file:///Users/riteshk/codes/A-LiME/.env)
+#### [MODIFY] [.env](https://github.com/IE2Lab/A-LiME/blob/main/.env.example)
 
 Already contains `TDM_API_KEY` and `SPRINGER_API_KEY` — no changes needed.
 
-#### [MODIFY] [README.md](file:///Users/riteshk/codes/A-LiME/README.md)
+#### [MODIFY] [README.md](https://github.com/IE2Lab/A-LiME/blob/main/README.md)
 
 Update to document:
+
 - New provider support (Wiley, Springer Nature)
 - New environment variables
 - Updated usage examples with DOIs from different publishers
 
-#### [MODIFY] [requirements.txt](file:///Users/riteshk/codes/A-LiME/requirements.txt)
+#### [MODIFY] [requirements.txt](https://github.com/IE2Lab/A-LiME/blob/main/requirements.txt)
 
 Already includes `wiley-tdm` and `springernature-api-client` — no changes needed.
 

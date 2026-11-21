@@ -2,6 +2,7 @@
 .env_olm
 
 .venv
+/site/
 
 .vscode/settings.json
 

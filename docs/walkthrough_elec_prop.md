@@ -1,15 +1,15 @@
-# Walkthrough of Changes
+# Extracting electrolyte properties
 
 We have expanded the A-LiME pipeline to include the extraction, digitization, and merging of electrolyte physical/chemical properties: **ionic conductivity**, **viscosity**, and **density** (along with their measurement units and temperatures).
 
 ## Changes Made
 
 ### Caption Extraction
-- Modified [prompt.py](file:///Users/riteshk/codes/A-LiME/libs/caption/prompt.py) (`PROMPT_CAPTION`) to identify figure numbers and graph labels representing physical/chemical properties of the electrolyte, solvents, or salts (such as ionic conductivity vs temperature/concentration, viscosity, or density) in addition to cycling performance.
+- Modified [prompt.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/caption/prompt.py) (`PROMPT_CAPTION`) to identify figure numbers and graph labels representing physical/chemical properties of the electrolyte, solvents, or salts (such as ionic conductivity vs temperature/concentration, viscosity, or density) in addition to cycling performance.
 
 ### Experimental Parameter Extraction
-- Modified [prompt.py](file:///Users/riteshk/codes/A-LiME/libs/experimental/prompt.py) (`PROMPT_SUB_CATEGORIZE`) to ensure paragraphs discussing ionic conductivity, viscosity, and density of electrolytes are classified under the `electrolyte` category.
-- Modified `PROMPT_ELECTROLYTE` and `PROMPT_ELECTROLYTE_NOT_MENTIONED` in [prompt.py](file:///Users/riteshk/codes/A-LiME/libs/experimental/prompt.py) to:
+- Modified [prompt.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/experimental/prompt.py) (`PROMPT_SUB_CATEGORIZE`) to ensure paragraphs discussing ionic conductivity, viscosity, and density of electrolytes are classified under the `electrolyte` category.
+- Modified `PROMPT_ELECTROLYTE` and `PROMPT_ELECTROLYTE_NOT_MENTIONED` in [prompt.py](https://github.com/IE2Lab/A-LiME/blob/main/libs/experimental/prompt.py) to:
   1. Add fields `ionic_conductivity`, `viscosity`, and `density` to the electrolyte schema.
   2. Map these to their value, unit, and temperature structure (e.g. `{"value": float, "unit": str, "temperature": {"value": float, "unit": str}}`).
   3. Include guidance on converting "room temperature" to 25 °C.
@@ -20,7 +20,7 @@ We have expanded the A-LiME pipeline to include the extraction, digitization, an
 ## Verification Results
 
 ### Scratch Prompt Test
-We created a scratch script [test_electrolyte_extraction.py](file:///Users/riteshk/.gemini/antigravity-ide/brain/939302cb-50e3-42dc-bfad-947a450b65b8/scratch/test_electrolyte_extraction.py) to run the updated `PROMPT_ELECTROLYTE_NOT_MENTIONED` with `gpt-4` on a sample paragraph containing complex electrolyte properties.
+We created a scratch script `test_electrolyte_extraction.py` to run the updated `PROMPT_ELECTROLYTE_NOT_MENTIONED` with `gpt-4` on a sample paragraph containing complex electrolyte properties.
 
 **Sample Paragraph:**
 > *"The liquid electrolyte was prepared by dissolving 1.2 M LiFSI in a mixture of dimethoxyethane (DME) and fluoroethylene carbonate (FEC) (volume ratio of 3:1). This electrolyte formulation exhibited an ionic conductivity of 9.2 mS cm-1 at 25 °C. Its viscosity was measured as 4.1 mPa s at room temperature, and it had a density of 1.15 g cm-3."*
