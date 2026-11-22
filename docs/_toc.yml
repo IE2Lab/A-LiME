@@ -1,0 +1,41 @@
+format: jb-book
+root: index
+parts:
+- caption: User guides
+  chapters:
+  - file: supplementary_materials
+    title: Collect supplementary materials
+  - file: supplementary_validation
+    title: Check supplementary coverage
+  - file: solubility
+    title: Interpret solubility records
+  - file: unified_observations
+    title: Query unified observations
+  - file: automation
+    title: Schedule extraction runs
+- caption: Pipeline walkthroughs
+  chapters:
+  - file: walkthrough_wiley
+    title: Publisher detection and downloads
+  - file: walkthrough_vlm
+    title: PDF figures and relevance filtering
+  - file: walkthrough_elec_prop
+    title: Electrolyte property extraction
+- caption: Implementation plans
+  chapters:
+  - file: implementation_plan_wiley
+    title: Publisher support
+  - file: implementation_plan_supplementary_materials
+    title: Supplementary materials
+  - file: implementation_plan_vlm
+    title: Figure extraction and filtering
+  - file: implementation_plan_elec_prop
+    title: Electrolyte properties
+  - file: implementation_plan_elec_info
+    title: Per-figure metadata (superseded)
+  - file: implementation_plan_tables
+    title: Tables and in-text values
+  - file: implementation_plan_unit_repair
+    title: Unit repair
+  - file: implementation_plan_knowledge_graph
+    title: Knowledge graph export

@@ -1,2 +1,8 @@
-mkdocs==1.6.1
-pymdown-extensions==11.0.2
+Sphinx==7.4.7
+sphinx-book-theme==1.1.4
+myst-parser==3.0.1
+markdown-it-py==3.0.0
+sphinx-external-toc==1.1.0
+sphinxcontrib-mermaid==2.1.1
+nbformat==5.11.1
+sphinx-autobuild==2024.10.3

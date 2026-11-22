@@ -23,13 +23,13 @@ jobs:
         run: python -m pip install -r requirements-docs.txt
 
       - name: Build documentation
-        run: python -m mkdocs build --strict
+        run: sphinx-build -W --keep-going -b dirhtml -d site/doctrees docs site/html
 
       - name: Upload site
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site/
+          path: site/html/
 
   deploy:
     if: github.event_name == 'push'

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="Documentation/docs/logo/logo2.png" alt="IE² Lab logo" width="120">
+  <img src="docs/img/a-lime-logo.png" alt="A-LiME logo" width="120">
 
   # A-LiME
 
@@ -418,38 +418,6 @@ For example, a cell record retains the existing composition fields:
 }
 ```
 
-Points worth knowing:
-
-- **The cell description is the same structure a figure series uses**, and is
-  normalised by the same functions. A table row and a digitized curve that
-  describe the same electrolyte therefore hash to the same `alime:Cell` and
-  **merge in the knowledge graph** instead of becoming two unrelated cells.
-- **`canonical_value` / `canonical_unit`** restate the value in the one unit
-  that property is normally reported in (S/cm for conductivity, mAh/g for
-  capacity), so mS/cm and S/cm are comparable without re-reading the unit.
-  The reported `value` / `unit` are never overwritten.
-- **`cited_reference` / `is_this_work`**: a review's comparison table reports
-  *other groups'* results, and so does a superscript marker on a value
-  (`78²¹` is 78 from reference 21). Those measurements are recorded with the
-  citation and are **not** attributed to the paper being read. A citation can
-  sit on the whole row or on a single value.
-- **`qualifier`** marks a value that is a bound or a baseline rather than the
-  headline number: `>250` is `250` with qualifier `minimum`, and
-  `1 × 10⁻⁵ (Initial: 10⁻⁶)` yields two measurements, the second `initial`.
-- **`value_as_stated` outranks the model's arithmetic.** Models do slip an
-  exponent (`7.2 × 10⁻⁵` reported as `7.2e-06`). When the printed cell
-  carries its own exponent it is re-parsed and wins, with a warning; a cell
-  with no exponent (`2.1` under a `×10⁻⁴` header) is left to the model.
-- **Fillers** — the ceramic phase of a composite polymer electrolyte (LLZO in
-  PEO) — are a fourth electrolyte category, `electrolyte.fillers`, with the
-  content as `amount` + `unit`. That content is what such studies vary, so
-  `PEO/LLZO, 20 wt%` and `PEO/LLZO, 50 wt%` are distinct cells, each with its
-  own conductivity. The figure path accepts the same category.
-- **`warnings`** flag values outside a plausible range for their property —
-  a polymer electrolyte at 1.12 S/cm is a dropped exponent, not a discovery.
-  Nothing is corrected or dropped; the warning reaches `alime:warning`.
-
-
 ### VLM digitization (`--digitization-method vlm`, `schema_version` 8)
 
 Each figure entry is **per series**: every curve carries the battery
@@ -607,6 +575,34 @@ from their cation and anion rows, e.g. `LiPF6`, `EMIMBF4`, `Zn(TFSI)2`), then
 from PubChem (a PubChem hit whose elements contradict a formula-like name, such as `HF` returning hafnium, is rejected); it is `null` when neither knows the name. Each figure also writes
 `digitized_Figure<N>/Figure<N>_vlm.json` with the same content.
 
+### OCR digitization (`--digitization-method ocr`, MatGD)
+
+```json
+"Figure3": {
+  "target_panels": ["b"],
+  "source": "Figure3.png",
+  "x_axis": {"label": "Cycle Number", "unit": null, "scale": "linear", "...": ""},
+  "y_axis": {"label": "Specific Capacity", "unit": "mAh/g", "...": ""},
+  "series": [
+    {
+      "label": "blue_markers",
+      "color": [50, 100, 200],
+      "points": [[1.0, 150.2], [2.0, 148.5]],
+      "pixel_points": [[120, 300], [135, 305]],
+      "confidence": 0.95
+    }
+  ],
+  "warnings": [],
+  "csv_files": ["Figure3_series_0.csv"],
+  "debug_image": "Figure3_debug.png"
+}
+```
+
+Each OCR-digitized figure also produces per-series CSV files
+(`x, y, pixel_x, pixel_y, label, color_r, color_g, color_b, confidence`), a
+debug overlay PNG, and a JSON summary. The OCR path extracts no electrolyte
+or condition metadata.
+
 #### Paper-local electrolyte shorthand
 
 The pipeline scans manuscript and SI passages for explicit formulation
@@ -751,7 +747,7 @@ LLM backend, which may be remote. Without `--write`, extracted results and the
 composition CSV are unchanged. SI files must match the parent DOI and their
 manifest checksums. Facts not recovered from local sources remain `null`.
 
-#### SMILES from structure drawings (`libs/structure/`, mol2sm)
+#### SMILES from structure drawings (`libs/structure/`, `mol2sm`)
 
 Names still without SMILES after that lookup are usually paper-specific
 acronyms (`F4MEP`, `TTE`, `Pip13FSI`) whose structure is drawn in one of the
@@ -918,34 +914,6 @@ an existing JSON-LD graph is refreshed alongside Turtle. Keep repair opt-in whil
 precision on your papers; passing validation does not guarantee every source
 error or omission was detected.
 
-### OCR digitization (`--digitization-method ocr`, MatGD)
-
-```json
-"Figure3": {
-  "target_panels": ["b"],
-  "source": "Figure3.png",
-  "x_axis": {"label": "Cycle Number", "unit": null, "scale": "linear", "...": ""},
-  "y_axis": {"label": "Specific Capacity", "unit": "mAh/g", "...": ""},
-  "series": [
-    {
-      "label": "blue_markers",
-      "color": [50, 100, 200],
-      "points": [[1.0, 150.2], [2.0, 148.5]],
-      "pixel_points": [[120, 300], [135, 305]],
-      "confidence": 0.95
-    }
-  ],
-  "warnings": [],
-  "csv_files": ["Figure3_series_0.csv"],
-  "debug_image": "Figure3_debug.png"
-}
-```
-
-Each OCR-digitized figure also produces per-series CSV files
-(`x, y, pixel_x, pixel_y, label, color_r, color_g, color_b, confidence`), a
-debug overlay PNG, and a JSON summary. The OCR path extracts no electrolyte
-or condition metadata.
-
 ### Knowledge graph (`knowledge_graph.ttl`)
 
 Every extraction also writes `knowledge_graph.ttl` next to `extracted_data.json`:
@@ -1046,41 +1014,6 @@ SELECT ?cell ?v ?unit WHERE {
 }
 ```
 
-# Lithium-metal cells with LiTFSI, sorted by capacity retention
-SELECT ?doi ?label ?retention WHERE {
-  ?series alime:testedCell ?cell ; alime:retention ?retention ; rdfs:label ?label .
-  ?cell alime:batteryChemistry chem:lithium-metal ;
-        alime:hasElectrolyte/alime:hasSalt/alime:chemical/rdfs:label "LiTFSI" .
-  ?paper alime:hasFigure/alime:hasSeries ?series ; dcterms:identifier ?doi .
-} ORDER BY DESC(?retention)
-```
-
-The usual prefixes (`alime:`, `chem:`, `prop:`, `xq:`, `form:`, `res:`,
-`unit:`, `prov:`, `dcterms:`, `skos:`) are pre-declared for `--query`. The
-scheduled flow rebuilds `data/alime_kg.ttl` after every run that extracted
-something, and records each paper's graph path and size in `data/alime.db`.
-
-#### Unified observation view
-
-Figures, tables, text and attached SI now share an `alime:Observation` analysis
-view. It retains each reported scalar and digitized point with its subject,
-units, conditions, source location and review status. Curve retention/efficiency
-summaries record their derivations; possible duplicates and conflicts remain
-separate evidence linked for review.
-
-```bash
-python build_knowledge_graph.py --merge    # offline backfill from saved JSON
-python build_knowledge_graph.py --query observation_coverage
-python build_knowledge_graph.py --query observations
-python build_knowledge_graph.py --export observations --out data/observations.csv
-```
-
-Graph writes also update each paper's `observations.jsonl`; corpus merges write
-`data/alime_kg_observations.jsonl`. New papers can be added continuously. An
-observation identifies evidence, not an independent experiment; experiment IDs
-remain unknown until curated. See [unified observations](docs/unified_observations.md)
-for the schema, candidate matching, review filtering and cross-source queries.
-
 #### Asking in plain language
 
 ```bash
@@ -1138,26 +1071,22 @@ the corpus in an on-disk Oxigraph database that `--query`, `--ask`,
 (not the ontology) into a property graph: one node per resource with its
 literal properties as attributes, one typed edge per relationship.
 
-## Known Limitations
-
-- **Multi-panel figures**: Publishers serve composite figures (e.g., Figure 3 with panels a–d). MatGD processes the full image; sub-panel cropping is not yet implemented.
-- **OCR accuracy**: Axis tick labels may be misread on low-resolution images or unusual fonts.
-- ~~**Log scales**: Not currently supported by MatGD.~~
-- **Wiley figure extraction**: Since Wiley only provides PDFs, figure extraction relies on embedded image extraction from pdfminer.six, which may miss some figures or produce lower quality compared to XML-based pipelines.
-- **Springer image availability**: Some Springer Nature articles may not include downloadable graphic URLs in their TDM XML, limiting figure extraction.
-- **Tables spanning two pages**: a PDF table region is located on one page. A table continuing onto the next page is extracted only as far as the page break, and the record set carries a warning saying so.
-- **PDF table detection**: a table is found by its `Table n` caption anchor and walked by block height and column, so tables typeset inside one column of a two-column page, side-by-side tables, wrapped cells and grouped sub-rows are all handled. A table with no caption label at all is missed. XML sources are unaffected — they carry the table as markup.
-- **Attribution in reviews**: whether a value belongs to the paper or to a citation is decided by the model from the reference column and the superscript markers. `alime:isThisWork` is absent when it could not be determined, and the SHACL shapes report that as a warning rather than guessing.
-
 ## Building the documentation
 
-Edit the Markdown in `docs/` and add new pages to the navigation in
-`mkdocs.yml`. To preview the site from the repository root, run these commands
-in a Python virtual environment.
+Edit the Markdown articles in `docs/` and list new pages in `docs/_toc.yml`.
+From the repository root, run the following in a Python virtual environment.
 
 ```bash
 python -m pip install -r requirements-docs.txt
-python -m mkdocs serve
+sphinx-autobuild -b dirhtml -d site/doctrees docs site/html
 ```
 
-Run `python -m mkdocs build --strict` for the same check used by CI.
+Open the local URL printed by the server. Changes to the documentation trigger
+a rebuild. Each article’s download menu includes its Markdown source, an
+editable Jupyter notebook, and a PDF option that opens the browser’s print dialog.
+
+To run the strict build used by CI:
+
+```bash
+sphinx-build -W --keep-going -b dirhtml -d site/doctrees docs site/html
+```

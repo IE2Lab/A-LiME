@@ -118,7 +118,7 @@ never claims more certainty than the extractor had.
 
 ### Worked example (the README Figure 7 series, abbreviated)
 
-```turtle
+```text
 <https://doi.org/10.xxxx/abc> a alime:Paper ; dcterms:title "..." ; alime:hasFigure res:paper/10.xxxx_abc/figure/7 .
 
 res:paper/10.xxxx_abc/figure/7/series/0 a alime:DataSeries ;
@@ -262,7 +262,7 @@ and the JSON stays the source of truth.
   ```sparql
   SELECT ?doi ?salt ?retention WHERE {
     ?series alime:testedCell ?cell ; alime:retention ?retention .
-    ?cell alime:batteryChemistry alime:chemistry/lithium-metal ;
+    ?cell alime:batteryChemistry <https://ie2lab.github.io/A-LiME/ns/vocab/chemistry/lithium-metal> ;
           alime:hasElectrolyte/alime:hasSalt/alime:chemical ?chem .
     ?chem rdfs:label ?salt .
     ?paper alime:hasFigure/alime:hasSeries ?series ; dcterms:identifier ?doi .
