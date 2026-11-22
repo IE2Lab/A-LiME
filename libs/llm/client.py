@@ -158,10 +158,12 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     """Build the configured text LLM.
 
     Environment variables:
-    - ``A_LIME_LLM_BACKEND``: ``openai-compatible`` (default), ``ollama``, or
-      ``command``.
+    - ``A_LIME_LLM_BACKEND``: ``openai-compatible`` (default), ``ollama``,
+      ``command``, or ``claude-code`` (headless ``claude -p``; no API key,
+      billed to the CLI's sign-in — see ``libs.llm.claude_code``).
     - ``A_LIME_LLM_MODEL``: text extraction model, default ``gpt-4``
-      (``llama3.1`` when the backend is ``ollama``).
+      (``llama3.1`` when the backend is ``ollama``). Ignored by ``claude-code``,
+      which uses ``A_LIME_CLAUDE_MODEL`` or else the CLI's default model.
     - ``A_LIME_LLM_BASE_URL``: optional API base URL (OpenAI-compatible URL,
       or the Ollama server URL — default ``http://localhost:11434``).
     - ``A_LIME_LLM_API_KEY``: API key for the configured backend.
@@ -195,10 +197,20 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
         timeout = int(_env("A_LIME_LLM_TIMEOUT", "300"))
         return CommandLLM(command=command, timeout=timeout)
 
+    if backend == "claude-code":
+        from .claude_code import ClaudeCodeLLM
+
+        return ClaudeCodeLLM(
+            # Not A_LIME_LLM_MODEL: .env files commonly hold another backend's
+            # model there (e.g. an Ollama tag), which the CLI would reject.
+            model=_env("A_LIME_CLAUDE_MODEL"),
+            timeout=int(_env("A_LIME_LLM_TIMEOUT", "1800")),
+        )
+
     if backend not in {"openai", "openai-compatible", "langchain"}:
         raise ValueError(
             "Unsupported A_LIME_LLM_BACKEND. "
-            "Use 'openai-compatible', 'ollama', or 'command'."
+            "Use 'openai-compatible', 'ollama', 'command', or 'claude-code'."
         )
 
     # Imported lazily so the ollama/command backends work without langchain.

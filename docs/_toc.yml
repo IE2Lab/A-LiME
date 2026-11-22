@@ -13,6 +13,8 @@ parts:
     title: Query unified observations
   - file: automation
     title: Schedule extraction runs
+  - file: mcp
+    title: Use from Claude Code (MCP)
 - caption: Pipeline walkthroughs
   chapters:
   - file: walkthrough_wiley

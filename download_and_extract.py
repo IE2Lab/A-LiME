@@ -1262,7 +1262,7 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
     )
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Run the A-LiME extraction pipeline on a paper, either by DOI "
                     "(downloaded from the publisher) or from PDF file(s) already on disk.",
@@ -1306,10 +1306,12 @@ def parse_args():
 
     llm_group = parser.add_argument_group("LLM backend (text mining)")
     llm_group.add_argument(
-        "--llm-backend", choices=["openai-compatible", "ollama", "command"], default=None,
+        "--llm-backend", choices=["openai-compatible", "ollama", "command", "claude-code"],
+        default=None,
         help="Text-extraction LLM backend. Defaults to the A_LIME_LLM_BACKEND env var, "
              "or 'openai-compatible' if that is also unset. Use 'ollama' to run fully "
-             "against a local Ollama model.",
+             "against a local Ollama model, or 'claude-code' to use the signed-in Claude "
+             "Code CLI (no API key; pair with --vlm-model claude-code).",
     )
     llm_group.add_argument(
         "--llm-model", default=None,
@@ -1341,7 +1343,8 @@ def parse_args():
         "--vlm-model", default="openai/gpt-4o",
         help="litellm-compatible model id used when --digitization-method vlm, e.g. "
              "'openai/gpt-4o', 'gemini/gemini-2.0-flash', or a local Ollama vision model "
-             "such as 'ollama/llama3.2-vision'.",
+             "such as 'ollama/llama3.2-vision'. 'claude-code' (or 'claude-code/sonnet') "
+             "uses the signed-in Claude Code CLI instead of an API key.",
     )
 
     source_group = parser.add_argument_group("Data sources")
@@ -1379,7 +1382,7 @@ def parse_args():
         help="Also inline every digitized (x, y) point into the knowledge graph.",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         args.sources = parse_sources(args.sources)
@@ -1414,11 +1417,16 @@ def parse_args():
     return args
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    """Command-line entry point; returns one status dict per paper processed.
+
+    See ``_extract_one`` for the dict. ``mcp_server.py`` runs this in a
+    subprocess so the CLI's argument checks also guard MCP tool calls.
+    """
     # Load environment variables from .env file
     load_dotenv()
 
-    args = parse_args()
+    args = parse_args(argv)
 
     # CLI flags for the LLM backend take precedence over whatever is already
     # set in the environment/.env file, so `--llm-backend ollama` works
@@ -1427,6 +1435,8 @@ if __name__ == "__main__":
         os.environ["A_LIME_LLM_BACKEND"] = args.llm_backend
     if args.llm_model:
         os.environ["A_LIME_LLM_MODEL"] = args.llm_model
+        if (os.getenv("A_LIME_LLM_BACKEND") or "").lower() == "claude-code":
+            os.environ["A_LIME_CLAUDE_MODEL"] = args.llm_model
     if args.llm_base_url:
         os.environ["A_LIME_LLM_BASE_URL"] = args.llm_base_url
     from libs.repair.pipeline import apply_options as apply_repair_options
@@ -1450,7 +1460,7 @@ if __name__ == "__main__":
         supplementary_options["local_files"] = args.si
 
     if args.pdf:
-        run_local_pdf_extraction(
+        return run_local_pdf_extraction(
             args.pdf, OPENAI_API_KEY, doi=args.doi,
             use_vlm_filter=args.use_vlm_filter,
             digitization_method=args.digitization_method,
@@ -1460,15 +1470,18 @@ if __name__ == "__main__":
             supplementary=args.supplementary, supplementary_options=supplementary_options,
             api_keys=API_KEYS,
         )
-    else:
-        run_download_and_extraction(
-            args.doi, API_KEYS, OPENAI_API_KEY,
-            provider=args.provider,
-            oa_url=args.oa_url,
-            use_vlm_filter=args.use_vlm_filter,
-            digitization_method=args.digitization_method,
-            vlm_model=args.vlm_model,
-            build_kg=args.build_kg, kg_points=args.kg_points,
-            sources=args.sources, table_method=args.table_method,
-            supplementary=args.supplementary, supplementary_options=supplementary_options,
-        )
+    return [run_download_and_extraction(
+        args.doi, API_KEYS, OPENAI_API_KEY,
+        provider=args.provider,
+        oa_url=args.oa_url,
+        use_vlm_filter=args.use_vlm_filter,
+        digitization_method=args.digitization_method,
+        vlm_model=args.vlm_model,
+        build_kg=args.build_kg, kg_points=args.kg_points,
+        sources=args.sources, table_method=args.table_method,
+        supplementary=args.supplementary, supplementary_options=supplementary_options,
+    )]
+
+
+if __name__ == "__main__":
+    main()

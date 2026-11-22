@@ -24,6 +24,7 @@
 - **LLM-powered extraction** — Identify cycling figures and mine battery materials, cell metadata, and experimental conditions.
 - **Graph/table digitization** — Recover numerical series from plots and tables with OpenCV, OCR, and vision models.
 - **Automation-ready** — Run one paper, process searches in bulk, or schedule resilient Prefect workflows.
+- **Agent-ready** — An MCP server lets Claude Code and other agents run extractions on request, with no separate LLM key.
 - **Knowledge graph** — Every paper's materials, cells, electrolytes, test protocols and performance land in an ontology-backed RDF graph you can query across papers with SPARQL.
 - **Autonomous data correction** - 
 
@@ -339,6 +340,21 @@ cron would silently never fire.
 
 See [docs/automation.md](docs/automation.md) for the full setup, how the dedup
 database works, and how to add new failure types to the reporting agent.
+
+### From Claude Code or another agent (MCP)
+
+`mcp_server.py` lets an agent run the pipeline when you ask it to, e.g.
+*"extract the cycling data from ~/papers/foo.pdf"*. It needs no LLM API key:
+model calls go through the signed-in Claude Code CLI.
+
+```bash
+claude mcp add --scope user a-lime -- \
+    uv run --directory /path/to/A-LiME python mcp_server.py
+```
+
+Inside this repository, `.mcp.json` already registers it. The same backend
+also works from the CLI with `--llm-backend claude-code --vlm-model
+claude-code`. See [docs/mcp.md](docs/mcp.md) for the tools and settings.
 
 ## Output Format
 

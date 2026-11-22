@@ -56,3 +56,6 @@ prefect>=3.0,<4.0
 # Note: pytesseract requires the Tesseract binary:
 #   macOS: brew install tesseract
 #   Ubuntu: sudo apt install tesseract-ocr
+
+# MCP server (mcp_server.py)
+mcp>=1.9,<2

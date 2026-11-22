@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "a-lime": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "python", "mcp_server.py"],
+      "env": {
+        "A_LIME_MCP_BACKEND": "claude-code"
+      }
+    }
+  }
+}

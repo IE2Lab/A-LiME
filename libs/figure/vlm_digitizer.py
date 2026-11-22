@@ -446,8 +446,23 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
     """One image + prompt to a vision model; the raw text back, or ``None``.
 
     ``vlm_model`` is expected to have been through ``normalize_vlm_model``.
+    ``claude-code`` (or ``claude-code/<model>``) sends the image through the
+    local Claude Code CLI instead of an API, so no key is needed.
     """
-    if vlm_model.startswith(("ollama/", "ollama_chat/")):
+    from libs.llm.claude_code import complete as claude_code_complete
+    from libs.llm.claude_code import is_claude_code_vlm, model_from_vlm_id
+
+    if is_claude_code_vlm(vlm_model):
+        try:
+            raw_text = claude_code_complete(
+                prompt_text, image_b64=b64_image, mime_type=mime_type,
+                model=model_from_vlm_id(vlm_model),
+                timeout=int(os.getenv("A_LIME_VLM_TIMEOUT") or 1800),
+            ).strip()
+        except Exception as e:
+            logger.error("VLM call failed for %s: %s", label, e)
+            return None
+    elif vlm_model.startswith(("ollama/", "ollama_chat/")):
         # Ollama is called natively rather than through litellm: litellm's
         # ollama_chat provider does not preserve our named `think` level.
         # Going direct also means a local-only run does not need litellm.
@@ -1249,7 +1264,7 @@ def normalize_vlm_model(vlm_model: str) -> str:
     """
     import os
 
-    if "/" in vlm_model:
+    if "/" in vlm_model or vlm_model == "claude-code":
         return vlm_model
 
     backend_is_ollama = (os.getenv("A_LIME_LLM_BACKEND") or "").lower() == "ollama"
