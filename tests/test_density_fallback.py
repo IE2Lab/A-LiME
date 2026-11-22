@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from SMILES.registry import EMPIRICAL_DENSITY_SOURCE, HEADERS, remember_density
+from libs.SMILES.registry import EMPIRICAL_DENSITY_SOURCE, HEADERS, remember_density
 from libs.unit import DensityLookup, annotate_molar_composition, convert_electrolyte
 from libs.unit.density import _inchikey
 from libs.unit.ie6b03809_si_002 import predict_density

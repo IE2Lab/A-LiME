@@ -215,9 +215,9 @@ flowchart TD
 ### Automated Tests
 ```bash
 # Test provider detection
-python -c "from crawling.provider_detect import detect_provider; print(detect_provider('10.1016/j.est.2023.108706'))"  # → elsevier
-python -c "from crawling.provider_detect import detect_provider; print(detect_provider('10.1002/batt.202300080'))"   # → wiley
-python -c "from crawling.provider_detect import detect_provider; print(detect_provider('10.1007/s10008-020-04517-x'))" # → springer
+python -c "from libs.crawling.provider_detect import detect_provider; print(detect_provider('10.1016/j.est.2023.108706'))"  # → elsevier
+python -c "from libs.crawling.provider_detect import detect_provider; print(detect_provider('10.1002/batt.202300080'))"   # → wiley
+python -c "from libs.crawling.provider_detect import detect_provider; print(detect_provider('10.1007/s10008-020-04517-x'))" # → springer
 ```
 
 ### Manual Verification

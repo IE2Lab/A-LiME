@@ -501,7 +501,7 @@ def test_original_extraction_repairs_before_json_and_kg_save(tmp_path, monkeypat
     import download_and_extract as pipeline
     import libs.formulations as formulations
     import libs.figure.electrodes as electrodes
-    import SMILES.registry as registry
+    import libs.SMILES.registry as registry
     monkeypatch.setenv('A_LIME_UNIT_REPAIR', 'rules')
     source = tmp_path / 'paper.xml'
     sentence = 'E1 has ionic conductivity of 1.2 mS/cm.'

@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
-from SMILES.name_class import ABBREVIATION, FULL_NAME, classify_name, formula_counts
+from libs.SMILES.name_class import ABBREVIATION, FULL_NAME, classify_name, formula_counts
 
 OPSIN_URL = "https://www.ebi.ac.uk/opsin/ws/{name}.smi"
 
@@ -113,7 +113,7 @@ def _pubchem(name: str, attempts: int = 3) -> tuple[str | None, int | None, str]
     OPSIN reading is not accepted in its place. Definite answers are cached.
     """
     import time
-    from SMILES.get_smiles import Get_smiles
+    from libs.SMILES.get_smiles import Get_smiles
     if name in _pubchem_cache:
         return _pubchem_cache[name]
     for attempt in range(attempts):
@@ -148,8 +148,8 @@ def resolve_name(name: str, *, use_opsin: bool = True) -> Resolution | None:
     """
     if not isinstance(name, str) or not name.strip():
         return None
-    from SMILES.local_lookup import lookup_local_smiles
-    from SMILES.name_class import pubchem_query
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    from libs.SMILES.name_class import pubchem_query
 
     local = canonical(lookup_local_smiles(name))
     if local:

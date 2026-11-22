@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<full-text-retrieval-response xmlns="http://www.elsevier.com/xml/svapi/article/dtd" xmlns:ce="http://www.elsevier.com/xml/common/dtd" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xocs="http://www.elsevier.com/xml/xocs/dtd" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/">
+  <coredata>
+    <prism:doi>10.1016/j.esci.2026.100644</prism:doi>
+  </coredata>
+  <xocs:attachments>
+    <xocs:attachment>
+      <xocs:attachment-eid>1-s2.0-S2667141726001151-gr1.jpg</xocs:attachment-eid>
+      <xocs:ucs-locator>https://s3-eu-west-1.amazonaws.com/prod-ucs-content-store-eu-west/content/pii:S2667141726001151/gr1/DOWNSAMPLED/image/jpeg/4ea42d98e345e0cbb92cc63264a09142/gr1.jpg</xocs:ucs-locator>
+      <xocs:file-basename>gr1</xocs:file-basename>
+      <xocs:filename>gr1.jpg</xocs:filename>
+      <xocs:extension>jpg</xocs:extension>
+      <xocs:filesize>238073</xocs:filesize>
+      <xocs:pixel-height>743</xocs:pixel-height>
+      <xocs:pixel-width>802</xocs:pixel-width>
+      <xocs:attachment-type>IMAGE-DOWNSAMPLED</xocs:attachment-type>
+    </xocs:attachment>
+    <xocs:attachment>
+      <xocs:attachment-eid>1-s2.0-S2667141726001151-mmc1.docx</xocs:attachment-eid>
+      <xocs:ucs-locator>https://s3-eu-west-1.amazonaws.com/prod-ucs-content-store-eu-west/content/pii:S2667141726001151/mmc1/MAIN/application/vnd.openxmlformats-officedocument.wordprocessingml.document/da9d5e12269fa7cdbb9ea3d681af33ed/mmc1.docx</xocs:ucs-locator>
+      <xocs:file-basename>mmc1</xocs:file-basename>
+      <xocs:filename>mmc1.docx</xocs:filename>
+      <xocs:extension>docx</xocs:extension>
+      <xocs:filesize>7384345</xocs:filesize>
+      <xocs:attachment-type>APPLICATION</xocs:attachment-type>
+    </xocs:attachment>
+  </xocs:attachments>
+  <ce:e-component id="ec1">
+    <ce:link locator="mmc1" xlink:type="simple" xlink:role="http://data.elsevier.com/vocabulary/ElsevierContentTypes/46.1" xlink:href="pii:S2667141726001151/mmc1"/>
+  </ce:e-component>
+</full-text-retrieval-response>

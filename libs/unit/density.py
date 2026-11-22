@@ -41,7 +41,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from SMILES.registry import EMPIRICAL_DENSITY_SOURCE, EMPIRICAL_DENSITY_REFERENCE
+from libs.SMILES.registry import EMPIRICAL_DENSITY_SOURCE, EMPIRICAL_DENSITY_REFERENCE
 
 logger = logging.getLogger(__name__)
 
@@ -214,7 +214,7 @@ class DensityLookup:
             table_rows = list(csv.DictReader(fh))
         # Include additional aliases and rows archived by older registry versions
         # so name-only density lookups keep working alongside structure lookup.
-        from SMILES.registry import density_alias_rows
+        from libs.SMILES.registry import density_alias_rows
         table_rows += list(density_alias_rows(path, table_rows))
         for raw in table_rows:
             row = {(k or "").strip().lower(): v for k, v in raw.items()}
@@ -249,8 +249,8 @@ class DensityLookup:
         return by_name, by_key, predicted_names, predicted_keys
 
     def _refresh_table(self):
-        from SMILES.local_lookup import _file_stamp
-        from SMILES.registry import identities_path
+        from libs.SMILES.local_lookup import _file_stamp
+        from libs.SMILES.registry import identities_path
         stamp = ((_file_stamp(self.table_path), _file_stamp(identities_path(self.table_path)))
                  if self.table_path else None)
         if stamp != self._table_stamp or not hasattr(self, '_table_by_name'):
@@ -261,7 +261,7 @@ class DensityLookup:
     def _remember(self, name, smiles, category, value, reference, temperature_c=None):
         if not self.write_back or self.table_path is None or category not in ('solvent', 'salt'):
             return
-        from SMILES.registry import remember_density
+        from libs.SMILES.registry import remember_density
         try:
             remember_density(name, smiles, category, value, reference,
                              temperature_c=temperature_c, table=self.table_path)
@@ -353,7 +353,7 @@ class DensityLookup:
 
     def _cid(self, name, smiles) -> int | None:
         import pubchempy as pcp
-        from SMILES.name_class import pubchem_allowed
+        from libs.SMILES.name_class import pubchem_allowed
         for identifier, namespace in ((smiles, "smiles"), (name, "name")):
             if not identifier:
                 continue

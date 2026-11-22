@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from SMILES import name_class as nc
-from SMILES.local_lookup import lookup_local_smiles
+from libs.SMILES import name_class as nc
+from libs.SMILES.local_lookup import lookup_local_smiles
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +21,7 @@ def _isolated_resolutions(monkeypatch, tmp_path):
     monkeypatch.setenv("A_LIME_MONITOR", "off")
     # These tests intentionally repair an unknown G2. Keep that premise stable
     # as real extraction runs learn new names in the persistent registry.
-    from SMILES.registry import DEFAULT_TABLE
+    from libs.SMILES.registry import DEFAULT_TABLE
     with DEFAULT_TABLE.open(newline="") as stream:
         reader = csv.DictReader(stream)
         headers, rows = reader.fieldnames, list(reader)
@@ -55,7 +55,7 @@ class FakePubChem:
 @pytest.fixture
 def pubchem(monkeypatch):
     fake = FakePubChem()
-    import SMILES.get_smiles as gs
+    import libs.SMILES.get_smiles as gs
     monkeypatch.setattr(gs.pcp, "get_compounds", fake.get_compounds)
     monkeypatch.setattr(gs.pcp.Compound, "from_cid", staticmethod(fake.compound))
     return fake
@@ -99,14 +99,14 @@ class TestClassifyName:
 
 class TestPubChemGate:
     def test_abbreviation_is_never_sent_to_pubchem(self, pubchem):
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
         helper = Get_smiles(["TFETHF"], report=False, doi="")
         assert helper.smiles_dict["TFETHF"] is None
         assert pubchem.queries == []
         assert helper.failures[0]["name_class"] == nc.ABBREVIATION
 
     def test_full_name_is_searched_without_trailing_acronym(self, pubchem):
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
         pubchem.hits["2-methoxyethyl ether"] = [(8150, "C6H14O3", "COCCOCCOC")]
         helper = Get_smiles(["2-methoxyethyl ether (G2)"], report=False, doi="")
         assert helper.smiles_dict["2-methoxyethyl ether (G2)"] == "COCCOCCOC"
@@ -114,21 +114,21 @@ class TestPubChemGate:
         assert pubchem.queries == ["2-methoxyethyl ether"]
 
     def test_formula_skips_a_hydrate_and_takes_the_exact_match(self, pubchem):
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
         pubchem.hits["CuSO4"] = [(1, "CuH10O9S", "x"), (2, "CuO4S", "[Cu+2].[O-]S(=O)(=O)[O-]")]
         helper = Get_smiles(["CuSO4"], report=False, doi="")
         assert helper.smiles_dict["CuSO4"] == "[Cu+2].[O-]S(=O)(=O)[O-]"
 
     def test_formula_with_no_exact_match_fails(self, pubchem):
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
         pubchem.hits["Fe2(SO4)3"] = [(167265, "Fe2H2O13S3", "O.x")]
         helper = Get_smiles(["Fe2(SO4)3"], report=False, doi="")
         assert helper.smiles_dict["Fe2(SO4)3"] is None
         assert "composition differs" in helper.failures[0]["reason"]
 
     def test_paper_resolution_applies_only_to_its_paper(self, pubchem):
-        from SMILES import paper_resolutions
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES import paper_resolutions
+        from libs.SMILES.get_smiles import Get_smiles
         paper_resolutions.save({"10.1/A": {"G2": {"status": "resolved", "smiles": "COCCOCCOC"},
                                            "PVDF": {"status": "non_molecular", "kind": "polymer"}}})
         here = Get_smiles(["G2", "PVDF"], report=False, doi="10.1/a")
@@ -309,7 +309,7 @@ class TestRepairAgent:
     def test_accepted_results_are_stored_per_paper(self, resolver):
         from libs.repair.agent import repair_name
         from libs.repair.runner import save_accepted
-        from SMILES import paper_resolutions
+        from libs.SMILES import paper_resolutions
         result = repair_name("G2", corpus_of(self.TEXT))
         save_accepted([result])
         stored = paper_resolutions.lookup("10.1/TEST", "G2")
@@ -391,7 +391,7 @@ def test_soft_hyphen_does_not_hide_a_definition(resolver):
 
 def test_apply_report_stores_only_accepted(tmp_path, monkeypatch):
     from libs.repair.__main__ import main
-    from SMILES import paper_resolutions
+    from libs.SMILES import paper_resolutions
     report = tmp_path / "r.json"
     report.write_text(json.dumps({"results": [
         {"doi": "10.1/x", "name": "G2", "outcome": "resolved", "method": "definition", "smiles": "COCCOCCOC"},
@@ -428,7 +428,7 @@ class TestPipelineStep:
 
     def test_rules_mode_stamps_and_stores(self, resolver, paper_text):
         from libs.repair.pipeline import repair_extracted_output
-        from SMILES import paper_resolutions
+        from libs.SMILES import paper_resolutions
         output = _output_with("G2", "TFETHF")
         counts = repair_extracted_output(output, doi="10.1/pipe", content_path=paper_text, mode="rules")
         assert counts == {"resolved": 1, "unresolved": 1}

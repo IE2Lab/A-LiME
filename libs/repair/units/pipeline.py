@@ -53,7 +53,7 @@ def cache_config():
              root / 'figure/property_units.py', root / 'figure/component_names.py',
              root / 'figure/vlm_digitizer.py', root / 'records/schema.py',
              root / 'records/validate.py', root / 'repair/corpus.py', root / 'table/extract.py']
-    from SMILES.registry import DEFAULT_TABLE
+    from libs.SMILES.registry import DEFAULT_TABLE
     table = Path(os.getenv('A_LIME_CHEMICAL_TABLE') or DEFAULT_TABLE)
     files.extend([table, table.with_suffix('.identities.json'), root.parent / 'data/density_cache.json'])
     return {'version': VERSION, 'mode': mode(), 'model': os.getenv('A_LIME_UNIT_REPAIR_MODEL') or os.getenv('A_LIME_LLM_MODEL'),

@@ -53,3 +53,7 @@ package = false
 
 [tool.uv.sources]
 matgd = { path = "MatGD-main", editable = true }
+
+[tool.pytest.ini_options]
+# mol2sm has its own package, Python version, and CI suite.
+testpaths = ["tests", "libs/search-paper", "MatGD-main/tests"]

@@ -18,7 +18,9 @@ import math
 import re
 from pathlib import Path
 
-_CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "solvent_salt_list.csv"
+from libs.SMILES.name_class import ELEMENTS
+
+_CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "solvent_salt_list.csv"
 
 # Strip leading concentration qualifiers, e.g. "1 M LiPF6", "1.5m LiFSI".
 _CONC_PREFIX = re.compile(r"^\s*\d+(?:\.\d+)?\s*[mM]\s+")
@@ -41,6 +43,8 @@ def _index_row(table, row):
         return
     if abbr:
         table["abbr"].setdefault(abbr.lower(), (smiles, category))
+        if abbr in ELEMENTS:
+            table["abbr"].setdefault(abbr, (smiles, category))
     if name:
         table["name"].setdefault(_norm_name(name), (smiles, category))
     if category == "cation":
@@ -69,8 +73,8 @@ def _file_stamp(path):
 def _load_table() -> dict:
     """Read CSV and aliases again when either changes, including in other workers."""
     import os
-    from SMILES.registry import identities_path, read_identities
-    from SMILES.standardize import standardized_smiles
+    from libs.SMILES.registry import identities_path, read_identities
+    from libs.SMILES.standardize import standardized_smiles
     global _cache, _cache_stamp
     path = Path(os.getenv("A_LIME_CHEMICAL_TABLE") or _CSV_PATH)
     sidecar = identities_path(path)
@@ -189,12 +193,13 @@ def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
     cleaned = _CONC_PREFIX.sub("", name).strip()
 
     if doi:
-        from SMILES.paper_resolutions import normalize_doi
+        from libs.SMILES.paper_resolutions import normalize_doi
         hit = table["paper_names"].get((normalize_doi(doi), _norm_name(cleaned)))
         if hit:
             return hit
 
-    hit = table["abbr"].get(cleaned.lower())
+    # An element symbol can differ from a compound abbreviation only by case (Hf/HF).
+    hit = table["abbr"].get(cleaned if cleaned in ELEMENTS else cleaned.lower())
     if hit:
         return hit[0]
 

@@ -81,7 +81,7 @@ def _repair_llm():
 
 
 def paper_resolutions_lookup(doi, name):
-    from SMILES import paper_resolutions
+    from libs.SMILES import paper_resolutions
     return paper_resolutions.lookup(doi, name)
 
 
@@ -146,7 +146,7 @@ def repair_extracted_output(final_output: dict, *, doi: str, content_path=None, 
     else:
         llm = llm if mode == "llm" else None
 
-    from SMILES import paper_resolutions
+    from libs.SMILES import paper_resolutions
 
     from .agent import RepairResult
     results, fresh = [], []

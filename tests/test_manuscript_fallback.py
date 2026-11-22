@@ -6,7 +6,7 @@ from unittest.mock import Mock
 import pytest
 import requests
 
-from crawling import manuscript
+from libs.crawling import manuscript
 from download_pdf import download_manuscript
 
 DOIS = [('wiley', '10.1002/test'), ('elsevier', '10.1016/test'),
@@ -190,9 +190,9 @@ def test_flow_no_copy_is_permanent_but_network_errors_retry():
 
 @pytest.mark.parametrize('provider,doi', DOIS)
 def test_download_only_tdm_error_uses_openalex(provider, doi, tmp_path, monkeypatch):
-    targets = {'wiley': 'crawling.wiley_download.wiley_pdf_download',
-               'elsevier': 'crawling.elsevier_download.elsevier_text_download',
-               'springer': 'crawling.springer_download.springer_text_download'}
+    targets = {'wiley': 'libs.crawling.wiley_download.wiley_pdf_download',
+               'elsevier': 'libs.crawling.elsevier_download.elsevier_text_download',
+               'springer': 'libs.crawling.springer_download.springer_text_download'}
     tdm = Mock(side_effect=RuntimeError('TDM unavailable'))
     monkeypatch.setattr(targets[provider], tdm)
     monkeypatch.setattr(manuscript, 'openalex_pdf_urls', lambda doi: [URL])

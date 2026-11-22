@@ -19,11 +19,11 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from SMILES.name_class import ABBREVIATION, classify_name
-from SMILES.paper_resolutions import normalize_doi, lookup as paper_lookup
-from SMILES.standardize import STANDARDIZATION, standardized_smiles
+from libs.SMILES.name_class import ABBREVIATION, classify_name
+from libs.SMILES.paper_resolutions import normalize_doi, lookup as paper_lookup
+from libs.SMILES.standardize import STANDARDIZATION, standardized_smiles
 
-DEFAULT_TABLE = Path(__file__).resolve().parent.parent / 'data/solvent_salt_list.csv'
+DEFAULT_TABLE = Path(__file__).resolve().parents[2] / 'data/solvent_salt_list.csv'
 HEADERS = ['abbr', 'name', 'category', 'smiles', 'density_g_mL', 'temperature_C', 'ref_density']
 TRUSTED_SOURCES = {'pubchem', 'local', 'exception', 'paper_resolution', 'repair', 'figure_structure'}
 

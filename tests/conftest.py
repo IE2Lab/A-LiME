@@ -42,5 +42,5 @@ def _no_europepmc_fallback(monkeypatch):
 @pytest.fixture(autouse=True)
 def _offline_manuscript_locations(monkeypatch):
     """Never query live OpenAlex from extraction tests; fallback tests override this."""
-    monkeypatch.setattr("crawling.manuscript.openalex_pdf_urls", lambda doi: [])
-    monkeypatch.setattr("crawling.manuscript.landing_page_pdf_urls", lambda doi: [])
+    monkeypatch.setattr("libs.crawling.manuscript.openalex_pdf_urls", lambda doi: [])
+    monkeypatch.setattr("libs.crawling.manuscript.landing_page_pdf_urls", lambda doi: [])

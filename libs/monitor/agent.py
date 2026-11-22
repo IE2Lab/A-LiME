@@ -10,7 +10,7 @@ It works in two layers:
 1. A deterministic digest (always produced): issues grouped by kind, affected
    DOIs, and the aggregated chemical names that failed SMILES conversion — the
    directly actionable list, since those are the names to add to
-   ``SMILES/smiles_dict.json``.
+   ``libs/SMILES/smiles_dict.json``.
 2. An LLM triage paragraph (best effort): the digest is handed to the text LLM
    already configured for the project (``libs.llm.build_text_llm``, so OpenAI or
    a local Ollama model — whatever ``A_LIME_LLM_*`` points at) which judges

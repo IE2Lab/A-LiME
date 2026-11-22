@@ -11,8 +11,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from crawling.manuscript import acquire_manuscript, fetch_pdf
-from crawling.provider_detect import detect_provider
+from libs.crawling.manuscript import acquire_manuscript, fetch_pdf
+from libs.crawling.provider_detect import detect_provider
 
 
 def download_manuscript(doi, api_keys, *, provider=None, oa_url=None, output_dir="downloads"):
@@ -27,17 +27,17 @@ def download_manuscript(doi, api_keys, *, provider=None, oa_url=None, output_dir
 
     def publisher_download(chosen, key):
         if chosen == "wiley":
-            from crawling.wiley_download import wiley_pdf_download
+            from libs.crawling.wiley_download import wiley_pdf_download
             return Path(wiley_pdf_download(key, doi, directory))
         path = directory / (doi.replace("/", "_") + ".xml")
         if chosen == "elsevier":
-            from crawling.elsevier_download import elsevier_text_download
+            from libs.crawling.elsevier_download import elsevier_text_download
             text = elsevier_text_download(key, doi, output=str(path))
             if not any(marker in text for marker in ("<ce:sections", "<xocs:rawtext", "<ce:para")):
                 path.unlink(missing_ok=True)
                 raise ValueError("Elsevier returned metadata without manuscript full text")
         else:
-            from crawling.springer_download import springer_text_download
+            from libs.crawling.springer_download import springer_text_download
             springer_text_download(key, doi, output=str(path))
         return path
 

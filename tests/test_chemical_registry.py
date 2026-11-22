@@ -7,10 +7,10 @@ import subprocess
 import sys
 
 import pytest
-from SMILES import local_lookup
-from SMILES.registry import (HEADERS, collect_candidates, identities_path,
+from libs.SMILES import local_lookup
+from libs.SMILES.registry import (HEADERS, collect_candidates, identities_path,
                              register_extracted, update_registry)
-from SMILES.standardize import standardized_smiles as standard
+from libs.SMILES.standardize import standardized_smiles as standard
 
 
 def csv_table(tmp_path, rows=()):
@@ -207,7 +207,7 @@ def test_collection_and_automatic_registration_cover_figures_tables_text(tmp_pat
 
 def test_concurrent_workers_never_duplicate_one_identity(tmp_path):
     table=csv_table(tmp_path)
-    code='from SMILES.registry import update_registry; import sys,json; update_registry(json.loads(sys.argv[2]),table=sys.argv[1],write=True)'
+    code='from libs.SMILES.registry import update_registry; import sys,json; update_registry(json.loads(sys.argv[2]),table=sys.argv[1],write=True)'
     processes=[subprocess.Popen([sys.executable,'-c',code,str(table),json.dumps([candidate(name,smiles)])])
                for name,smiles in [('ethanol','CCO'),('ethyl alcohol','OCC'),('ethanol','CCO')]]
     assert [p.wait(timeout=30) for p in processes]==[0,0,0]
@@ -216,7 +216,7 @@ def test_concurrent_workers_never_duplicate_one_identity(tmp_path):
 
 
 def test_pubchem_stereo_form_preferred_over_connectivity():
-    from SMILES.get_smiles import _first_smiles
+    from libs.SMILES.get_smiles import _first_smiles
     from types import SimpleNamespace
     c=SimpleNamespace(smiles='F[C@](Cl)(Br)I',connectivity_smiles='FC(Cl)(Br)I')
     assert _first_smiles(c)==c.smiles

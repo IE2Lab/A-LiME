@@ -59,7 +59,7 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         hint="Chemical name could not be resolved to a structure via PubChem. "
              "Usually a non-standard or abbreviated name (e.g. 'FEC', "
              "'1M LiPF6 in EC/DEC'); consider adding it to "
-             "SMILES/smiles_dict.json as an exception mapping.",
+             "libs/SMILES/smiles_dict.json as an exception mapping.",
     ),
     "smiles_lookup_unavailable": IssueKind(
         key="smiles_lookup_unavailable",
@@ -103,7 +103,7 @@ ISSUE_KINDS: dict[str, IssueKind] = {
         hint="The repair step found a structure for a name but a check failed: sources "
              "disagree, the charges do not balance, a hydrate formula does not match, or "
              "only part of the paper's name converts. Nothing was stored; confirm the "
-             "structure and add it to data/solvent_salt_list.csv or SMILES/smiles_dict.json.",
+             "structure and add it to data/solvent_salt_list.csv or libs/SMILES/smiles_dict.json.",
     ),
     "structure_recognition_failed": IssueKind(
         key="structure_recognition_failed",

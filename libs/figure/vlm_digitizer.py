@@ -1205,7 +1205,7 @@ def _annotate_smiles(result: dict, image_name: str) -> None:
     if not names:
         return
     try:
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
 
         helper = Get_smiles(names)
         cids = getattr(helper, "cid_dict", {}) or {}

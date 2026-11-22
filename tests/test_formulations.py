@@ -8,7 +8,7 @@ import pytest
 
 from libs.formulations import scan_formulations, apply_formulations, prompt_context
 from libs.unit import DensityLookup, annotate_molar_composition
-from SMILES.registry import HEADERS, update_registry, identities_path, remember_density
+from libs.SMILES.registry import HEADERS, update_registry, identities_path, remember_density
 
 DOI = '10.test/recipes'
 TEXT = ('We developed an electrolyte consisting of 1 M KFSI in TMP/TFTS (3:7 by volume), '

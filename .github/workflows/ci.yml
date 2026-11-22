@@ -49,5 +49,19 @@ jobs:
         continue-on-error: true
         run: uv run --with pylint pylint MatGD-main/matgd MatGD-main/tests
 
-
-# ... rest of workflow
+  mol2sm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mol2sm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: mol2sm/pyproject.toml
+      - name: Run mol2sm tests
+        run: |
+          uv venv --python 3.12
+          uv pip install -e '.[dev]'
+          .venv/bin/python -m pytest -q

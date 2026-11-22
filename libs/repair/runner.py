@@ -84,7 +84,7 @@ def repair_failures(failures: dict[str, list[str]], store=None, llm=None, max_st
 
 
 def save_accepted(results: list[RepairResult]) -> Path | None:
-    from SMILES import paper_resolutions
+    from libs.SMILES import paper_resolutions
     updates: dict[str, dict] = defaultdict(dict)
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
     for result in results:

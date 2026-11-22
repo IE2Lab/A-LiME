@@ -16,8 +16,8 @@ import contextlib
 from pathlib import Path
 from dotenv import load_dotenv
 
-from crawling.provider_detect import detect_provider
-from crawling.manuscript import pdf_urls
+from libs.crawling.provider_detect import detect_provider
+from libs.crawling.manuscript import pdf_urls
 from download_and_extract import parse_sources, run_download_and_extraction
 from libs.monitor import get_store, report_issue, run_context
 

@@ -213,7 +213,7 @@ class Preprocessing:
         e.g. "4 M EMIMBF4/AN achieved the highest ..." (no "electrolyte" word).
         """
         try:
-            from SMILES.local_lookup import lookup_local_smiles
+            from libs.SMILES.local_lookup import lookup_local_smiles
         except Exception:
             return False
         for token in Preprocessing._TOKEN_RE.findall(sentence):

@@ -72,7 +72,7 @@ class TestRetryGuard:
             assert _retry_unless_permanent(None, None, self._state(exc)) is False
 
     def test_entitlement_and_tdm_access_denied_are_not_retried(self):
-        from crawling.wiley_download import WileyDownloadError
+        from libs.crawling.wiley_download import WileyDownloadError
         from download_and_extract import EntitlementError
         from flows.alime_flow import _retry_unless_permanent
 

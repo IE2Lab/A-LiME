@@ -13,7 +13,7 @@
   [![License](https://img.shields.io/badge/license-MIT-f5c518?style=for-the-badge)](LICENSE)
   [![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/IE2Lab/A-LiME/actions/workflows/ci.yml)
 
-  [Documentation](https://ie2lab.github.io/A-LiME/) · [Installation](#installation) · [Usage](#usage) · [Pipeline](#pipeline-overview) · [Output](#output-format) · [Limitations](#known-limitations)
+  [Documentation](https://ie2lab.github.io/A-LiME/) · [Installation](#installation) · [Usage](#usage) · [Pipeline](#pipeline-overview) · [Output](#output-format)
 </div>
 
 ---

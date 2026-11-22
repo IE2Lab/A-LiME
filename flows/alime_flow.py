@@ -55,8 +55,8 @@ from dotenv import load_dotenv  # noqa: E402
 from prefect import flow, get_run_logger, task  # noqa: E402
 from prefect.task_runners import ThreadPoolTaskRunner  # noqa: E402
 
-from crawling.manuscript import NoOpenAccessPDF  # noqa: E402
-from crawling.wiley_download import WileyDownloadError  # noqa: E402
+from libs.crawling.manuscript import NoOpenAccessPDF  # noqa: E402
+from libs.crawling.wiley_download import WileyDownloadError  # noqa: E402
 from download_and_extract import EntitlementError  # noqa: E402
 from libs.kg import build_corpus, resolve_store_dir  # noqa: E402
 from libs.monitor import Store, report_issue, run_context  # noqa: E402

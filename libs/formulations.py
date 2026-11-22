@@ -182,8 +182,8 @@ def prompt_context(context):
 
 
 def _role_index(table=None):
-    from SMILES.registry import table_path
-    from SMILES.standardize import standardized_smiles
+    from libs.SMILES.registry import table_path
+    from libs.SMILES.standardize import standardized_smiles
     names, structures = defaultdict(set), defaultdict(set)
     path = table if table is not None else table_path()
     try:
@@ -211,9 +211,9 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
     """
     from libs.unit.annotate import iter_electrolytes
     from libs.unit.molar import from_experimental
-    from SMILES.local_lookup import lookup_local_smiles
-    from SMILES.name_class import ABBREVIATION, classify_name
-    from SMILES.standardize import standardized_smiles
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    from libs.SMILES.name_class import ABBREVIATION, classify_name
+    from libs.SMILES.standardize import standardized_smiles
     context = context or output.get('formulation_context') or {}
     definitions = context.get('definitions', []) if _key(context.get('doi')) == _key(output.get('doi')) else []
     by_label = defaultdict(list)

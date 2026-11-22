@@ -93,9 +93,9 @@ class SearchProviderTests(unittest.TestCase):
         response.raise_for_status.return_value = None
         mock_get.return_value = response
 
-        with patch.object(oa_pipeline, "ROWS_PER_TOPIC", 10), patch.object(
-            oa_pipeline, "JOURNALS", None
-        ), patch.object(oa_pipeline, "OPENALEX_SEARCH_FIELDS", "all"):
+        with patch.multiple(oa_pipeline, ROWS_PER_TOPIC=10, JOURNALS=None,
+                            OPENALEX_SEARCH_FIELDS="all", SEARCH_MODE="backfill",
+                            START_YEAR=2020, END_YEAR=2026):
             results = oa_pipeline.search_papers("batteries", provider="openalex")
 
         self.assertEqual(len(results), 1)

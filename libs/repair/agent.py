@@ -32,7 +32,7 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 
-from SMILES.name_class import (ABBREVIATION, EMPTY, FORMULA, FULL_NAME, classify_name, formula_counts,
+from libs.SMILES.name_class import (ABBREVIATION, EMPTY, FORMULA, FULL_NAME, classify_name, formula_counts,
                                pubchem_query)
 
 from .corpus import PaperCorpus, _squash, name_pattern, normalize_text
@@ -226,7 +226,7 @@ def repair_name(name: str, corpus: PaperCorpus, llm=None, *, depth: int = 0, doi
         return result
 
     # 1. Current lookup, without this paper's stored resolutions.
-    from SMILES.get_smiles import Get_smiles
+    from libs.SMILES.get_smiles import Get_smiles
     helper = Get_smiles([name], report=False, doi="")
     now = canonical(helper.smiles_dict.get(name))
     if now:

@@ -299,7 +299,7 @@ def apply_context(output, context, *, resolve_name=None):
         return
     output['supplementary_context'] = deepcopy(context)
     if resolve_name is None:
-        from SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles
         resolve_name = lambda name: Get_smiles([name], report=False).smiles_dict.get(name)
     resolved = {}
     for item in electrolyte_items({k: output.get(k) for k in ('graph_digitization', 'table_extraction', 'text_measurements')}):

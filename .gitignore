@@ -24,11 +24,9 @@ libs/experimental/__pycache__/*
 libs/reader/__pycache__/*
 libs/merge/__pycache__/*
 libs/result/__pycache__/*
-crawling/**/__pycache__/*
 flows/**/__pycache__/*
 MatGD-main/**/__pycache__/*
 MatGD-main/matgd.egg-info/*
-SMILES/__pycache__/*
 
 __pycache__/*
 __pycache__
@@ -82,7 +80,11 @@ benchmarks/source_data/data/*
 # Supplementary attachment payloads, manifests and acquisition locks.
 data/supplementary/
 tests/fixtures/*
-# Keep the small reviewed Elsevier metadata fixture, not downloaded payloads.
+# Keep the offline publisher test fixtures.
 !tests/fixtures/supplementary/
 tests/fixtures/supplementary/*
+!tests/fixtures/supplementary/nature.html
+!tests/fixtures/supplementary/nature_live/
+tests/fixtures/supplementary/nature_live/*
+tests/fixtures/supplementary/nature_live/*.html
 !tests/fixtures/supplementary/elsevier_live/

@@ -12,7 +12,7 @@ except Exception:  # monitoring is optional — never block a SMILES lookup
         pass
 
 try:
-    from SMILES.local_lookup import lookup_local_smiles
+    from libs.SMILES.local_lookup import lookup_local_smiles
 except Exception:  # local table is optional — fall through to PubChem
     def lookup_local_smiles(name, doi=None):
         return None
@@ -23,8 +23,8 @@ except Exception:
     def current_doi():
         return None
 
-from SMILES import paper_resolutions
-from SMILES.name_class import (ABBREVIATION, FORMULA, classify_name, composition_matches,
+from libs.SMILES import paper_resolutions
+from libs.SMILES.name_class import (ABBREVIATION, FORMULA, classify_name, composition_matches,
                                pubchem_query)
 
 # PubChem deprecated CanonicalSMILES/IsomericSMILES in favour of

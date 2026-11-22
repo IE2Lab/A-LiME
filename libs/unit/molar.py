@@ -200,7 +200,7 @@ def _atom_count(smiles: str, symbol: str) -> int:
 
 def _local_smiles(name: str) -> str | None:
     try:
-        from SMILES.local_lookup import lookup_local_smiles
+        from libs.SMILES.local_lookup import lookup_local_smiles
     except Exception:
         return None
     return lookup_local_smiles(name)

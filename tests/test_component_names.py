@@ -113,23 +113,24 @@ class TestPubChemFormulaGuard:
     """PubChem's name search is fuzzy; a formula-like query must match by elements."""
 
     def test_hf_is_not_hafnium(self):
-        from SMILES.get_smiles import formula_consistent
+        from libs.SMILES.get_smiles import formula_consistent
         assert formula_consistent("HF", "Hf") is False
 
     @pytest.mark.parametrize("name,formula", [
         ("LiPF6", "F6LiP"), ("NaClO4", "ClNaO4"), ("H2O", "H2O"), ("Zn(TFSI)2", "C4F12N2O8S4Zn"),
     ])
     def test_consistent_formulas_pass(self, name, formula):
-        from SMILES.get_smiles import formula_consistent
+        from libs.SMILES.get_smiles import formula_consistent
         assert formula_consistent(name, formula)
 
     def test_acronyms_are_not_checked(self):
-        from SMILES.get_smiles import formula_consistent
+        from libs.SMILES.get_smiles import formula_consistent
         assert formula_consistent("DMC", "C3H6O3") and formula_consistent("FEC", "C3H3FO3")
 
     def test_local_table_wins_for_hf_and_fluoride_salts(self):
-        from SMILES.local_lookup import lookup_local_smiles
+        from libs.SMILES.local_lookup import lookup_local_smiles
         assert lookup_local_smiles("HF") == "F"
+        assert lookup_local_smiles("Hf") != "F"
         assert lookup_local_smiles("EMIF") == "CCn1cc[n+](C)c1.[F-]"
 
 

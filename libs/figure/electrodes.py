@@ -17,7 +17,7 @@ import re
 import tempfile
 import os
 
-from SMILES.name_class import ELEMENTS, FORMULA, classify_name, formula_counts
+from libs.SMILES.name_class import ELEMENTS, FORMULA, classify_name, formula_counts
 
 DEFAULT_TABLE = Path(__file__).resolve().parents[2] / "data/cathode_anode_list.csv"
 TEXT_FIELDS = ("composition", "crystal_system", "space_group", "phase", "coating",

@@ -279,7 +279,7 @@ each run the agent (`libs/monitor/agent.py`) reads them and produces a report in
 1. A deterministic digest, always produced: failures grouped by kind, the papers
    affected, and — for SMILES specifically — the aggregated chemical names that
    failed, with counts. That list is directly actionable: those are the names to
-   add to `SMILES/smiles_dict.json`.
+   add to `libs/SMILES/smiles_dict.json`.
 2. An LLM triage paragraph, best effort: the digest goes to whichever text model
    `A_LIME_LLM_*` already points at (OpenAI or a local Ollama model), which
    judges severity and suggests next steps. If no model is reachable the digest

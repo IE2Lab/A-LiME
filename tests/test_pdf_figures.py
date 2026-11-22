@@ -8,7 +8,7 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from crawling.wiley_download import (
+from libs.crawling.wiley_download import (
     _CAPTION_START_RE, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
 )
 from libs.reader.pdf_glyphs import clean_pdf_text, glyph_overrides

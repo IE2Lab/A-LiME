@@ -166,7 +166,7 @@ class TestAnnotateSmiles:
                                     "LiPF6": "[Li+].F[P-](F)(F)(F)(F)F", "EC": "O=C1OCCO1", "DMC": "COC(=O)OC"}
                 self.none_smiles_list = ["EMIF·2.3HF"]
 
-        with patch("SMILES.get_smiles.Get_smiles", FakeGetSmiles):
+        with patch("libs.SMILES.get_smiles.Get_smiles", FakeGetSmiles):
             V._annotate_smiles(r, "Figure7.png")
 
         assert seen["names"] == ["PC", "KOH", "LiPF6", "EC", "DMC", "EMIF·2.3HF"]

@@ -112,8 +112,8 @@ def sample_preprocessing_output():
 def sample_caption_miner_output():
     """Mock CaptionMiner class output."""
     miner = MagicMock()
-    miner.cycle_figure_index = [(1, 'panel_a'), (2, 'panel_b')]
     miner.index = [(1, 'panel_a'), (2, 'panel_b')]
+    miner.cycle_figure_index = miner.index
     return miner
 
 
@@ -971,8 +971,8 @@ class TestRunDownloadAndExtraction:
         # Don't provide elsevier key
         incomplete_keys = {'wiley': 'key', 'springer': 'key'}
         
-        from crawling.manuscript import NoOpenAccessPDF
-        with patch('crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
+        from libs.crawling.manuscript import NoOpenAccessPDF
+        with patch('libs.crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
             with pytest.raises(NoOpenAccessPDF):
                 run_download_and_extraction(doi, incomplete_keys)
         lookup.assert_called_once_with(doi)
@@ -1260,15 +1260,18 @@ class TestVLMFiltering:
         mock_build_llm.return_value = MagicMock()
         
         # First is plot, second is icon, third is photo
+        sample_caption_miner_output.index.append((3, 'panel_c'))
         mock_vlm_filter.side_effect = [True, False, False]
         
-        with patch('download_and_extract.digitize_figure', return_value={'series': []}):
-            run_download_and_extraction(
-                doi,
-                api_keys,
-                openai_api_key='test_key',
-                use_vlm_filter=True,
-            )
+        mock_digitize.return_value = {'series': []}
+        run_download_and_extraction(
+            doi,
+            api_keys,
+            openai_api_key='test_key',
+            use_vlm_filter=True,
+        )
+        mock_digitize.assert_called_once()
+        assert mock_digitize.call_args.kwargs['image_path'].name == 'Figure1.png'
         
         captured = capsys.readouterr()
         # Should skip 2 images
@@ -1417,7 +1420,7 @@ class TestEdgeCasesAndErrorHandling:
         mock_detect.return_value = 'elsevier'
         mock_download.side_effect = Exception("API Error: 403 Forbidden")
         
-        with patch('crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
+        with patch('libs.crawling.manuscript.openalex_pdf_urls', return_value=[]) as lookup:
             with pytest.raises(Exception, match="API Error: 403 Forbidden"):
                 run_download_and_extraction(doi, api_keys)
         lookup.assert_called_once_with(doi)

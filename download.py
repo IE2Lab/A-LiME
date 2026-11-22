@@ -1,6 +1,6 @@
 import os 
 import json
-from crawling.func import download_image_from_xml
+from libs.crawling.func import download_image_from_xml
 from pathlib import Path
 import re
 

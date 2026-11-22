@@ -8,13 +8,13 @@ import requests
 from dotenv import load_dotenv
 
 # Import existing crawler and miner modules from A-LiME
-from crawling.elsevier_download import elsevier_text_download, elsevier_image_download, get_figure_info
-from crawling.provider_detect import detect_provider
-from crawling.manuscript import acquire_manuscript, fetch_pdf as _fetch_pdf
-from crawling.springer_download import (
+from libs.crawling.elsevier_download import elsevier_text_download, elsevier_image_download, get_figure_info
+from libs.crawling.provider_detect import detect_provider
+from libs.crawling.manuscript import acquire_manuscript, fetch_pdf as _fetch_pdf
+from libs.crawling.springer_download import (
     springer_text_download, get_springer_figure_info, springer_image_download,
 )
-from crawling.wiley_download import (
+from libs.crawling.wiley_download import (
     wiley_pdf_download, extract_figures_from_pdf, get_wiley_figure_info,
     extract_captions_from_pdf,
 )
@@ -126,7 +126,7 @@ def _download_elsevier(doi, api_key, xml_dir, image_dir):
     for figure in figures:
         ref = figure['locator']
         label = figure['label']
-        caption_text = figure['caption']
+        captions.append({'label': label, 'caption': figure['caption']})
 
         # Resolve file format suffix
         mimetype = 'gif'
@@ -167,11 +167,6 @@ def _download_elsevier(doi, api_key, xml_dir, image_dir):
                     temp_img_path.unlink()  # Clean up temp format file
                 except Exception as e:
                     print(f"   Warning: Failed converting {ref} to PNG: {e}")
-
-        captions.append({
-            'label': label,
-            'caption': caption_text
-        })
 
     # Save captions.json required by the Preprocessing class
     with open(paper_image_dir / 'captions.json', 'w') as f:
@@ -790,7 +785,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     # Register resolved identities only after structure/name repair. The CSV
     # update compares standardized structures and preserves source evidence.
     try:
-        from SMILES.registry import register_extracted
+        from libs.SMILES.registry import register_extracted
         final_output["chemical_registry_update"] = register_extracted(final_output)
     except Exception as e:
         print(f"   Warning: chemical registry update failed: {e}")
