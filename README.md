@@ -23,6 +23,7 @@
 - **Multi-publisher ingestion** — Download and parse papers from Elsevier, Springer Nature, and Wiley.
 - **LLM-powered extraction** — Identify cycling figures and mine battery materials, cell metadata, and experimental conditions.
 - **Graph/table digitization** — Recover numerical series from plots and tables with OpenCV, OCR, and vision models.
+- **Source Data benchmark** — Evaluate digitized cycling curves against the authors’ workbook values, with per-property precision, recall, and F1. [Benchmark methods and reports](benchmarks/source_data/README.md)
 - **Automation-ready** — Run one paper, process searches in bulk, or schedule resilient Prefect workflows.
 - **Agent-ready** — An MCP server lets Claude Code and other agents run extractions on request, with no separate LLM key.
 - **Knowledge graph** — Every paper's materials, cells, electrolytes, test protocols and performance land in an ontology-backed RDF graph you can query across papers with SPARQL.

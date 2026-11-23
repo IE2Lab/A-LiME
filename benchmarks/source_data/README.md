@@ -14,6 +14,43 @@ not measure: electrolyte composition and cell-component metadata (the
 workbooks do not state them) — those still need a manual audit or the
 text-vs-figure consistency check.
 
+## Per-property evaluation
+
+Following Appendix B.1 and Table B4 of Mohanty *et al.*, the report gives
+precision, recall, and F1 for each evaluated property, followed by a
+micro-average computed from pooled TP, FP, and FN counts. ElectroChemLLM
+compares standardized claims with manual annotations. A-LiME evaluates one
+digitized cycling curve against one workbook series, so the two studies'
+scores have different denominators. [ElectroChemLLM, Appendix B.1, pp. 30–31](https://arxiv.org/pdf/2611.00638v1#page=30)
+
+The five rows use the Source Data parser's labels for charge capacity,
+discharge capacity, specific capacity, Coulombic efficiency, and capacity
+retention. The parser also assigns a generic “Capacity” header to
+`specific_capacity`, so that row can include absolute capacity. The scorer
+compares values on the plotted scale. Composition, electrode identity, and
+other fields without workbook annotations are outside this benchmark.
+
+For each existing panel-level curve pairing, a **property TP** requires both
+the correct property label and a curve that meets the configured error and
+coverage thresholds. A wrong label contributes one FP to the reported
+property and one FN to the reference property. A missing curve contributes
+one FN, including when a scored paper has no predictions in any reference
+panel. Each prediction contributes to one row. For a dual-axis prediction,
+the scorer uses the declared property in the assigned curve family. If that
+family has no single declared property, the prediction counts as an FP in
+an `unresolved` row.
+
+F1 is `2TP / (2TP + FP + FN)`. A dash means a zero denominator. For
+example, a property with reference curves and zero predictions has undefined
+precision, 0% recall, and 0% F1. The JSON report exposes the counts and rates
+under `by_property` and `property_micro`. The existing curve-family table
+also gives credit for a correct numerical curve paired within the broader
+capacity family. Only papers with an output for the selected route enter
+the run. Predictions are assessed in panels with workbook ground truth.
+
+Published runs are available for the [Qwen digitizer](results/ollama_qwen3.8_27b/summary.md)
+and the [full pipeline](results/pipeline/summary.md).
+
 ## Run
 
 ```bash
@@ -95,11 +132,10 @@ but skipped, since the pipeline never sees supplementary images.
   figure not predicted, panel not predicted, dual-axis collapsed, rejected
   as implausible (a candidate existed but was too far off), or no
   prediction of that kind.
-- A predicted series carrying two y-quantities (`property_fom` with both
-  capacity and efficiency, the digitizer's habit on dual-axis panels) is
-  scored as its capacity curve and counted under
-  `pred_series_multi_fom` — the efficiency curve it swallowed shows up as a
-  miss.
+- A predicted series carrying capacity and efficiency is counted under
+  `pred_series_multi_fom`. The scorer assigns it to efficiency if all its
+  y values are above 60 and at most 102, and to capacity otherwise. A
+  second reference curve needs a separate prediction to earn credit.
 
 ## Adding a publisher
 

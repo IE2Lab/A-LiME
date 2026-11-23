@@ -1,7 +1,18 @@
 {
  "papers": 1,
  "figures_with_gt": 2,
+ "figures_without_image": null,
+ "gt_series_no_image": null,
  "figures_predicted": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "no_prediction_of_that_kind": 0,
+  "cause_unrecorded": 22
+ },
+ "pred_series_other_quantity": null,
  "panels_with_gt": 7,
  "panels_with_a_match": 0,
  "gt_series": 22,
@@ -9,10 +20,83 @@
  "matched": 0,
  "series_recall": 0.0,
  "series_precision": null,
- "series_f1": null,
+ "series_f1": 0.0,
+ "tolerance_pct": 5.0,
+ "min_coverage": 0.8,
+ "strict": {
+  "tp": 0,
+  "fp": 0,
+  "fn": 22,
+  "precision": null,
+  "recall": 0.0,
+  "f1": 0.0,
+  "accuracy": 0.0,
+  "accuracy_among_matched": null
+ },
+ "by_property": {
+  "capacity_retention": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  },
+  "charge_capacity": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "coulombic_efficiency": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 9,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "discharge_capacity": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 11,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "specific_capacity": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  }
+ },
+ "property_micro": {
+  "tp": 0,
+  "fp": 0,
+  "fn": 22,
+  "precision": null,
+  "recall": 0.0,
+  "f1": 0.0
+ },
  "pred_series_multi_fom": 0,
+ "pred_fragments_merged": null,
  "all": {
   "n": 0,
+  "strict": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 22,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0,
+   "accuracy": 0.0,
+   "accuracy_among_matched": null
+  },
   "point_mape_median": null,
   "point_mape_mean": null,
   "nmae_median": null,
@@ -28,6 +112,16 @@
  "by_quantity": {
   "capacity": {
    "n": 0,
+   "strict": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 13,
+    "precision": null,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.0,
+    "accuracy_among_matched": null
+   },
    "point_mape_median": null,
    "point_mape_mean": null,
    "nmae_median": null,
@@ -42,6 +136,16 @@
   },
   "efficiency": {
    "n": 0,
+   "strict": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 9,
+    "precision": null,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.0,
+    "accuracy_among_matched": null
+   },
    "point_mape_median": null,
    "point_mape_mean": null,
    "nmae_median": null,
@@ -56,6 +160,16 @@
   },
   "retention": {
    "n": 0,
+   "strict": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "accuracy": null,
+    "accuracy_among_matched": null
+   },
    "point_mape_median": null,
    "point_mape_mean": null,
    "nmae_median": null,

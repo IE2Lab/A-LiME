@@ -31,6 +31,7 @@ import json
 import logging
 import math
 import re
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from statistics import mean, median
@@ -319,6 +320,7 @@ def merge_fragments(preds: list[PredSeries]) -> list[PredSeries]:
             m.points = sorted(m.points + [pt for pt in p.points if pt[0] not in seen])
             m.fragments += 1
             m.multi_fom = m.multi_fom or p.multi_fom
+            m.property_fom = list(dict.fromkeys(m.property_fom + p.property_fom))
         else:
             merged[key] = PredSeries(**{**vars(p), "points": list(p.points)})
             order.append(key)
@@ -364,9 +366,12 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
     reasons: dict[str, int] = {r: 0 for r in MISS_REASONS}
     for (figure, panel), panel_gts in sorted(gt_by_panel.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
         fig_preds = pred_by_fig.get(figure, [])
-        single_panel = len({k for k in gt_by_panel if k[0] == figure}) == 1
+        gt_panels = {key[1] for key in gt_by_panel if key[0] == figure}
+        # A workbook block without a panel letter can use otherwise unassigned
+        # curves. A prediction in a named reference panel belongs to that panel.
         panel_preds = [p for p in fig_preds
-                       if p.panel == panel or (panel is None) or (single_panel and p.panel in (None, "main"))]
+                       if p.panel == panel or (panel is None and p.panel not in gt_panels)
+                       or (len(gt_panels) == 1 and p.panel in (None, "main"))]
         matches, miss_gt, miss_pred, rejected = match_panel_detailed(panel_gts, panel_preds)
         n_gt += len(panel_gts)
         n_pred_in_gt_panels += len(panel_preds)
@@ -426,6 +431,15 @@ def is_correct(match: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
     return match["nmae"] <= tolerance_pct / 100
 
 
+def _metrics(tp: int, n_gt: int, n_pred: int) -> dict:
+    return {
+        "tp": tp, "fp": n_pred - tp, "fn": n_gt - tp,
+        "precision": tp / n_pred if n_pred else None,
+        "recall": tp / n_gt if n_gt else None,
+        "f1": 2 * tp / (n_gt + n_pred) if n_gt + n_pred else None,
+    }
+
+
 def strict_counts(matches: list[dict], n_gt: int, n_pred: int,
                   tolerance_pct: float, min_coverage: float) -> dict:
     """Record-level TP/FP/FN in the sense of Gou et al. (2024): a curve is a
@@ -434,15 +448,35 @@ def strict_counts(matches: list[dict], n_gt: int, n_pred: int,
     negative. ``accuracy`` is TP over every curve involved (ground truth ∪
     predicted), i.e. the fraction of the union that came out right."""
     tp = sum(1 for m in matches if is_correct(m, tolerance_pct, min_coverage))
-    fp, fn = n_pred - tp, n_gt - tp
-    precision = tp / n_pred if n_pred else None
-    recall = tp / n_gt if n_gt else None
-    f1 = (2 * precision * recall / (precision + recall)
-          if precision is not None and recall is not None and (precision + recall) else None)
-    union = tp + fp + fn
-    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1,
+    union = n_gt + n_pred - tp
+    return {**_metrics(tp, n_gt, n_pred),
             "accuracy": tp / union if union else None,
             "accuracy_among_matched": tp / len(matches) if matches else None}
+
+
+def _predicted_property(pred: dict, family: str) -> str:
+    """Credit at most one declared property of the family assigned to the curve."""
+    candidates = {f for f in pred.get("property_fom") or [] if quantity_class(f) == family}
+    return candidates.pop() if len(candidates) == 1 else "unresolved"
+
+
+def _property_metrics(panels: list[dict], tolerance_pct: float, min_coverage: float) -> tuple[dict, dict]:
+    gt, pred, tp = Counter(), Counter(), Counter()
+    for panel in panels:
+        gt.update(u["quantity"] for u in panel["unmatched_gt"])
+        pred.update(_predicted_property(u, u["quantity"]) for u in panel["unmatched_pred"])
+        for m in panel["matches"]:
+            actual = m["gt"]["quantity"]
+            reported = _predicted_property(m["pred"], m["quantity_class"])
+            gt[actual] += 1
+            pred[reported] += 1
+            if actual == reported and is_correct(m, tolerance_pct, min_coverage):
+                tp[actual] += 1
+    properties = sorted(SCORED_QUANTITIES)
+    if pred["unresolved"]:
+        properties.append("unresolved")
+    return ({q: _metrics(tp[q], gt[q], pred[q]) for q in properties},
+            _metrics(sum(tp.values()), sum(gt.values()), sum(pred.values())))
 
 
 def _q(values, fn):
@@ -489,26 +523,35 @@ def summarize(papers: list[dict], tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
             "points_per_series_median": _q([m["n_pred"] for m in ms], median),
         }
 
-    recall = n_match / n_gt if n_gt else None
-    precision = n_match / n_pred if n_pred else None
+    def total_if_recorded(key, measure=sum):
+        if all(key in p for p in papers):
+            return measure([p[key] for p in papers])
+        return None
+
+    detection = _metrics(n_match, n_gt, n_pred)
+    by_property, property_micro = _property_metrics(panels, tolerance_pct, min_coverage)
     reasons = {r: sum(p.get("miss_reasons", {}).get(r, 0) for p in papers) for r in MISS_REASONS}
+    unclassified = n_gt - n_match - sum(reasons.values())
+    if unclassified > 0:
+        reasons["cause_unrecorded"] = unclassified
     return {
         "papers": len(papers),
         "figures_with_gt": sum(len(p["figures_with_gt"]) for p in papers),
-        "figures_without_image": sum(len(p.get("figures_without_image", [])) for p in papers),
-        "gt_series_no_image": sum(p.get("n_gt_series_no_image", 0) for p in papers),
+        "figures_without_image": total_if_recorded("figures_without_image", lambda groups: sum(map(len, groups))),
+        "gt_series_no_image": total_if_recorded("n_gt_series_no_image"),
         "figures_predicted": sum(len(p["figures_predicted"]) for p in papers),
         "miss_reasons": reasons,
-        "pred_series_other_quantity": sum(p.get("n_pred_other_quantity", 0) for p in papers),
+        "pred_series_other_quantity": total_if_recorded("n_pred_other_quantity"),
         "panels_with_gt": len(panels),
         "panels_with_a_match": sum(1 for panel in panels if panel["n_matched"]),
         "gt_series": n_gt, "pred_series_in_gt_panels": n_pred, "matched": n_match,
-        "series_recall": recall, "series_precision": precision,
-        "series_f1": (2 * precision * recall / (precision + recall) if precision and recall else None),
+        "series_recall": detection["recall"], "series_precision": detection["precision"],
+        "series_f1": detection["f1"],
         "tolerance_pct": tolerance_pct, "min_coverage": min_coverage,
         "strict": strict_counts(matches, n_gt, n_pred, tolerance_pct, min_coverage),
+        "by_property": by_property, "property_micro": property_micro,
         "pred_series_multi_fom": sum(p["n_pred_multi_fom"] for p in papers),
-        "pred_fragments_merged": sum(p.get("n_pred_fragments_merged", 0) for p in papers),
+        "pred_fragments_merged": total_if_recorded("n_pred_fragments_merged"),
         "all": block(matches),
         "by_quantity": {q: block([m for m in matches if m["quantity_class"] == q], gt_by_class[q], pred_by_class[q])
                         for q in ("capacity", "efficiency", "retention")},
@@ -523,6 +566,24 @@ def _fmt(v, pct=False, digits=1, suffix=""):
     if pct:
         return f"{v * 100:.0f}%"
     return f"{v:.{digits}f}{suffix}"
+
+
+def _property_table(summary: dict) -> list[str]:
+    lines = [
+        "### Per-property extraction",
+        "",
+        "Each true positive has the correct property label and passes the strict curve criteria. "
+        "The micro-average pools curve counts across properties.",
+        "",
+        "| Property | Ground truth | Predicted | TP | FP | FN | Precision | Recall | F1 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for prop, row in [*summary["by_property"].items(), ("micro-average", summary["property_micro"])]:
+        tp, fp, fn = row["tp"], row["fp"], row["fn"]
+        rates = [f"{row[k]:.1%}" if row[k] is not None else "–" for k in ("precision", "recall", "f1")]
+        name = prop.replace("_", " ").capitalize()
+        lines.append(f"| {name} | {tp + fn} | {tp + fp} | {tp} | {fp} | {fn} | " + " | ".join(rates) + " |")
+    return lines
 
 
 def render_summary(summary: dict, title: str = "") -> str:
@@ -543,12 +604,16 @@ def render_summary(summary: dict, title: str = "") -> str:
         f"accuracy {_fmt(st['accuracy'], True)} (correct ÷ ground truth ∪ predicted); "
         f"{_fmt(st['accuracy_among_matched'], True)} of matched curves are correct",
         f"- predicted series carrying two y-quantities (dual axis collapsed): {s['pred_series_multi_fom']}; "
-        f"same-label fragments merged before matching: {s['pred_fragments_merged']}; "
-        f"non-cycling series ignored: {s.get('pred_series_other_quantity', 0)}",
+        f"same-label fragments merged before matching: {_fmt(s['pred_fragments_merged'], digits=0)}; "
+        f"non-cycling series ignored: {_fmt(s['pred_series_other_quantity'], digits=0)}",
         "- misses by cause: " + ", ".join(
             f"{k.replace('_', ' ')} {v}" for k, v in s.get("miss_reasons", {}).items()),
-        (f"- not benchmarkable (no figure image on disk): {s.get('figures_without_image', 0)} figure(s), "
-         f"{s.get('gt_series_no_image', 0)} curve(s) — excluded from the numbers above"),
+        (f"- not benchmarkable (no figure image on disk): {_fmt(s['figures_without_image'], digits=0)} figure(s), "
+         f"{_fmt(s['gt_series_no_image'], digits=0)} curve(s) — excluded from the numbers above"),
+        "",
+        *_property_table(s),
+        "",
+        "### Curve-family results",
         "",
         "| quantity | GT | predicted | matched | correct (TP) | strict precision | strict recall | strict F1 | accuracy |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -582,7 +647,8 @@ def render_paper(result: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
     n_ok = sum(1 for m in matches if is_correct(m, tolerance_pct, min_coverage))
     lines = [f"### {result['doi']}  —  {result['n_matched']}/{result['n_gt_series']} curves matched, "
              f"{n_ok} correct, {len(result['figures_predicted'])}/{len(result['figures_with_gt'])} figures predicted"]
-    lines.append("| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |")
+    lines.append("")
+    lines.append("| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |")
     lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for panel in result["panels"]:
         for m in panel["matches"]:
@@ -595,7 +661,7 @@ def render_paper(result: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
                 f"{_fmt(m['initial_gt'])}→{_fmt(m['initial_pred'])} | {_fmt(m['final_gt'])}→{_fmt(m['final_pred'])} | "
                 f"{_fmt(m['retention_err_pp'])} | {_fmt(m['x_coverage'], True)} | {m['n_pred']} |")
         for u in panel["unmatched_gt"]:
-            why = u.get("reason", "").replace("_", " ")
+            why = u.get("reason", "cause unrecorded").replace("_", " ")
             lines.append(f"| {panel['figure']} | {panel['panel'] or '–'} | {u['label'] or '–'} | "
                          f"{quantity_class(u['quantity'])} | **missing** ({why}) | | | | | | | | |")
         for u in panel["unmatched_pred"]:

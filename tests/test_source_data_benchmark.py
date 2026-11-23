@@ -279,13 +279,47 @@ class TestStrictMetrics:
         assert summary["by_quantity"]["capacity"]["strict"]["tp"] == 1
         assert summary["by_quantity"]["capacity"]["strict"]["recall"] == 0.5
         assert summary["by_quantity"]["efficiency"]["strict"] == {
-            "tp": 0, "fp": 1, "fn": 1, "precision": 0.0, "recall": 0.0, "f1": None,
+            "tp": 0, "fp": 1, "fn": 1, "precision": 0.0, "recall": 0.0, "f1": 0.0,
             "accuracy": 0.0, "accuracy_among_matched": 0.0}
         text = S.render_summary(summary)
         assert "strict (correct within 5% MAPE" in text and "accuracy 20%" in text
         # A looser tolerance flips curve B without re-matching; the CE fragment still fails coverage.
         loose = S.summarize([S.score_paper(gts, preds)], tolerance_pct=15, min_coverage=0.8)
         assert loose["strict"]["tp"] == 2
+        assert summary["by_property"]["discharge_capacity"]["tp"] == 1
+        assert loose["by_property"]["discharge_capacity"]["tp"] == 2
+        assert loose["by_property"]["coulombic_efficiency"]["tp"] == 0
+
+    def test_property_metrics_pool_counts_and_charge_mislabel_to_both_properties(self):
+        xs = [1, 100]
+        gts = [_gt("A", "discharge_capacity", xs, [150, 150]),
+               _gt("B", "charge_capacity", xs, [200, 200]),
+               _gt("A", "coulombic_efficiency", xs, [99, 99])]
+        preds = [_pred("A", ["discharge_capacity", "coulombic_efficiency"], xs, [150, 150]),
+                 _pred("B", ["specific_capacity"], xs, [200, 200]),
+                 _pred("C", ["capacity_retention"], xs, [80, 80])]
+        second = S.score_paper([_gt("D", "discharge_capacity", xs, [160, 160])], [])
+        summary = S.summarize([S.score_paper(gts, preds), second])
+        rows = summary["by_property"]
+        assert summary["strict"]["tp"] == 2
+        assert rows["discharge_capacity"]["tp"] == rows["discharge_capacity"]["fn"] == 1
+        assert rows["charge_capacity"]["fn"] == rows["specific_capacity"]["fp"] == 1
+        assert rows["charge_capacity"]["precision"] is None and rows["charge_capacity"]["f1"] == 0
+        assert rows["coulombic_efficiency"]["fn"] == rows["capacity_retention"]["fp"] == 1
+        assert summary["property_micro"] == dict(tp=1, fp=2, fn=3, precision=1/3, recall=1/4, f1=2/7)
+        assert "| Micro-average | 4 | 3 | 1 | 2 | 3 | 33.3% | 25.0% | 28.6% |" in S.render_summary(summary)
+
+    def test_ambiguous_and_undeclared_properties_stay_in_precision_denominator(self):
+        xs = [1, 100]
+        gts = [_gt("A", "discharge_capacity", xs, [150, 150]),
+               _gt("B", "coulombic_efficiency", xs, [99, 99])]
+        preds = [_pred("A", ["charge_capacity", "discharge_capacity"], xs, [150, 150]),
+                 _pred("B", [], xs, [99, 99])]
+        summary = S.summarize([S.score_paper(gts, preds)])
+        assert summary["by_property"]["unresolved"]["fp"] == 2
+        assert summary["by_property"]["charge_capacity"]["f1"] is None
+        assert summary["property_micro"] == dict(tp=0, fp=2, fn=2, precision=0, recall=0, f1=0)
+        assert S.summarize([])["property_micro"]["f1"] is None
 
 
 class TestScorePaper:
@@ -323,6 +357,14 @@ class TestScorePaper:
         # Without the restriction figure 5 is a plain miss.
         r = S.score_paper(gts, preds)
         assert r["n_gt_series"] == 2 and r["miss_reasons"]["figure_not_predicted"] == 1
+
+    def test_unlettered_workbook_block_cannot_reuse_a_named_panels_prediction(self):
+        xs = [1, 100]
+        gts = [_gt("A", "discharge_capacity", xs, [150, 150], panel=panel) for panel in (None, "a")]
+        preds = [_pred("A", ["discharge_capacity"], xs, [150, 150], panel="a")]
+        summary = S.summarize([S.score_paper(gts, preds)])
+        assert summary["by_property"]["discharge_capacity"] == dict(
+            tp=1, fp=0, fn=1, precision=1.0, recall=0.5, f1=2/3)
 
     def test_non_cycling_predictions_do_not_count_as_spurious(self):
         gts = [_gt("A", "discharge_capacity", range(1, 11), [150] * 10, figure=4, panel=None)]

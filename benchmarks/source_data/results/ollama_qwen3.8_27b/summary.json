@@ -32,6 +32,56 @@
   "accuracy": 0.12844036697247707,
   "accuracy_among_matched": 0.4158415841584158
  },
+ "by_property": {
+  "capacity_retention": {
+   "tp": 3,
+   "fp": 17,
+   "fn": 11,
+   "precision": 0.15,
+   "recall": 0.21428571428571427,
+   "f1": 0.17647058823529413
+  },
+  "charge_capacity": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "coulombic_efficiency": {
+   "tp": 3,
+   "fp": 9,
+   "fn": 70,
+   "precision": 0.25,
+   "recall": 0.0410958904109589,
+   "f1": 0.07058823529411765
+  },
+  "discharge_capacity": {
+   "tp": 7,
+   "fp": 25,
+   "fn": 25,
+   "precision": 0.21875,
+   "recall": 0.21875,
+   "f1": 0.21875
+  },
+  "specific_capacity": {
+   "tp": 18,
+   "fp": 53,
+   "fn": 92,
+   "precision": 0.2535211267605634,
+   "recall": 0.16363636363636364,
+   "f1": 0.19889502762430938
+  }
+ },
+ "property_micro": {
+  "tp": 31,
+  "fp": 104,
+  "fn": 203,
+  "precision": 0.22962962962962963,
+  "recall": 0.13247863247863248,
+  "f1": 0.16802168021680217
+ },
  "pred_series_multi_fom": 84,
  "pred_fragments_merged": 16,
  "all": {
@@ -67,7 +117,7 @@
     "fn": 111,
     "precision": 0.34951456310679613,
     "recall": 0.24489795918367346,
-    "f1": 0.28800000000000003,
+    "f1": 0.288,
     "accuracy": 0.16822429906542055,
     "accuracy_among_matched": 0.4090909090909091
    },
@@ -115,7 +165,7 @@
     "fn": 11,
     "precision": 0.15,
     "recall": 0.21428571428571427,
-    "f1": 0.1764705882352941,
+    "f1": 0.17647058823529413,
     "accuracy": 0.0967741935483871,
     "accuracy_among_matched": 0.5
    },

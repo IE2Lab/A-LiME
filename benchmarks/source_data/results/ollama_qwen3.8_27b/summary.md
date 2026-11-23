@@ -8,6 +8,21 @@
 - misses by cause: figure not predicted 21, panel not predicted 17, dual axis collapsed 42, rejected implausible 49, no prediction of that kind 4
 - not benchmarkable (no figure image on disk): 4 figure(s), 64 curve(s) — excluded from the numbers above
 
+### Per-property extraction
+
+Each true positive has the correct property label and passes the strict curve criteria. The micro-average pools curve counts across properties.
+
+| Property | Ground truth | Predicted | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Capacity retention | 14 | 20 | 3 | 17 | 11 | 15.0% | 21.4% | 17.6% |
+| Charge capacity | 5 | 0 | 0 | 0 | 5 | – | 0.0% | 0.0% |
+| Coulombic efficiency | 73 | 12 | 3 | 9 | 70 | 25.0% | 4.1% | 7.1% |
+| Discharge capacity | 32 | 32 | 7 | 25 | 25 | 21.9% | 21.9% | 21.9% |
+| Specific capacity | 110 | 71 | 18 | 53 | 92 | 25.4% | 16.4% | 19.9% |
+| Micro-average | 234 | 135 | 31 | 104 | 203 | 23.0% | 13.2% | 16.8% |
+
+### Curve-family results
+
 | quantity | GT | predicted | matched | correct (TP) | strict precision | strict recall | strict F1 | accuracy |
 |---|---|---|---|---|---|---|---|---|
 | all | 234 | 135 | 101 | 42 | 31% | 18% | 23% | 13% |
@@ -27,7 +42,8 @@ Value errors over matched curves:
 
 
 ### 10.1038/s41467-023-40394-8  —  10/22 curves matched, 7 correct, 2/2 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | d | GF-PPZ-16 | capacity | Charge (×8) | ✓ | 2.4% | 0.008 | 151.6→152.0 | 154.7→158.0 | 1.9 | 98% | 40 |
 | 4 | d | GF-PPZ-16 | capacity | Discharge (×8) | ✓ | 3.4% | 0.020 | 150.6→152.0 | 155.1→158.0 | 1.0 | 98% | 40 |
@@ -56,7 +72,8 @@ Value errors over matched curves:
 | 6 | b | – | efficiency | **missing** (dual axis collapsed) | | | | | | | | |
 
 ### 10.1038/s41467-026-71876-0  —  16/31 curves matched, 7 correct, 3/3 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2 | – | Capacity (mAh/g) | capacity | Discharge ⚠dual | ✗ | 12.1% | 0.136 | 228.3→205.6 | 125.7→99.9 | 6.5 | 98% | 5 |
 | 2 | – | Capacity (mAh/g) | capacity | Charge ⚠dual | ✓ | 0.3% | 0.005 | 205.6→205.0 | 125.1→205.0 | 39.2 | 100% | 4 |
@@ -110,7 +127,8 @@ Value errors over matched curves:
 | 6 | – | – | efficiency | **missing** (dual axis collapsed) | | | | | | | | |
 
 ### 10.1038/s41467-026-72527-0  —  3/15 curves matched, 0 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | g | PVDF | capacity | PVDF | ✗ | 9.3% | 0.052 | 174.1→180.0 | 171.6→180.0 | 1.5 | 91% | 11 |
 | 4 | g | PVDF-BTO | capacity | PVDF+BTO | ✗ | 8.4% | 0.069 | 182.8→180.0 | 176.3→180.0 | 3.6 | 91% | 11 |
@@ -129,7 +147,8 @@ Value errors over matched curves:
 | 4 | i | PVDF-BCTZ | efficiency | **missing** (panel not predicted) | | | | | | | | |
 
 ### 10.1038/s41467-026-72634-y  —  0/14 curves matched, 0 correct, 0/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 3 | b | – | efficiency | **missing** (figure not predicted) | | | | | | | | |
 | 3 | b | – | efficiency | **missing** (figure not predicted) | | | | | | | | |
@@ -147,13 +166,15 @@ Value errors over matched curves:
 | 3 | h | – | efficiency | **missing** (figure not predicted) | | | | | | | | |
 
 ### 10.1038/s41467-026-72839-1  —  0/2 curves matched, 0 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | c | – | capacity | **missing** (panel not predicted) | | | | | | | | |
 | 4 | r | – | capacity | **missing** (panel not predicted) | | | | | | | | |
 
 ### 10.1038/s41467-026-72848-0  —  7/7 curves matched, 4 correct, 2/2 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2 | a | Discharge Capacity | capacity | CCC | ✓ | 4.1% | 0.008 | 100.7→102.0 | 14.7→15.0 | 0.2 | 100% | 6 |
 | 2 | a | Discharge Capacity | capacity | RPIC | ✓ | 0.4% | 0.001 | 102.8→102.0 | 78.1→78.0 | 0.5 | 100% | 6 |
@@ -167,7 +188,8 @@ Value errors over matched curves:
 | 6 | g | Discharge capacity | capacity | RPIC ⚠dual | ✓ | 2.6% | 0.122 | 3.5→3.5 | 2.9→2.8 | 3.1 | 89% | 8 |
 
 ### 10.1038/s41467-026-73012-4  —  5/15 curves matched, 1 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | a | Discharge capacity (mAh g-1) | capacity | LPSC ⚠dual | ✗ | 32.5% | 0.139 | 196.0→160.0 | 44.0→35.0 | 0.6 | 100% | 10 |
 | 5 | a | Discharge capacity (mAh g-1) | capacity | LPSCF ⚠dual | ✗ | 16.7% | 0.083 | 195.1→160.0 | 51.0→70.0 | 17.6 | 100% | 10 |
@@ -188,7 +210,8 @@ Value errors over matched curves:
 | 5 | d | – | efficiency | LPSCF-LiF (spurious) | | | | | | | | |
 
 ### 10.1038/s41467-026-74049-1  —  8/15 curves matched, 3 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | – | Specific capacity | capacity | Li-In-S|LPSC|LCO ⚠dual | ✗ | 9.9% | 0.051 | 121.8→130.0 | 106.9→120.9 | 5.2 | 100% | 2 |
 | 5 | – | Specific capacity | capacity | Li|LPSC|NCM811 ⚠dual | ✓ | 2.1% | 0.005 | 93.9→90.0 | 56.2→55.0 | 1.3 | 95% | 2 |
@@ -207,7 +230,8 @@ Value errors over matched curves:
 | 5 | – | – | efficiency | **missing** (dual axis collapsed) | | | | | | | | |
 
 ### 10.1038/s41467-026-74051-7  —  5/11 curves matched, 4 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 3 | – | Capacity / mAh | capacity | 0.5 C, 25 °C ⚠dual | ✓ | 0.0% | 0.000 | 8.4→8.5 | 8.5→8.5 | 1.2 | 98% | 2 |
 | 3 | – | Coulombic efficiency / % | efficiency | 0.3 C, -40 °C ⚠dual | ✗ | 33.6% | 0.460 | 96.8→65.0 | 99.2→65.0 | 2.5 | 100% | 2 |
@@ -222,7 +246,8 @@ Value errors over matched curves:
 | 3 | – | – | capacity | **missing** (rejected implausible) | | | | | | | | |
 
 ### 10.1038/s41467-026-74094-w  —  7/15 curves matched, 0 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | – | Specific capacity | capacity | PVC ⚠dual | ✗ | 11.6% | 0.045 | 165.8→185.0 | 164.7→145.0 | 21.0 | 100% | 9 |
 | 5 | – | Specific capacity | capacity | PVC ⚠dual | ✗ | 7.0% | 0.025 | 159.3→167.4 | 150.9→167.4 | 5.3 | 6% | 8 |
@@ -241,7 +266,8 @@ Value errors over matched curves:
 | 5 | – | cycle1 | capacity | **missing** (rejected implausible) | | | | | | | | |
 
 ### 10.1038/s41467-026-74573-0  —  9/27 curves matched, 0 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | a | Specific Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP ⚠dual | ✗ | 33.0% | 0.285 | 156.1→205.0 | 113.8→152.0 | 1.2 | 93% | 5 |
 | 5 | a | Specific Capacity (mAh g-1) | capacity | PEO@LATP ⚠dual | ✗ | 49.6% | 0.462 | 159.9→205.0 | 144.8→10.0 | 85.7 | 11% | 3 |
@@ -272,14 +298,16 @@ Value errors over matched curves:
 | 5 | f | – | efficiency | **missing** (dual axis collapsed) | | | | | | | | |
 
 ### 10.1038/s41467-026-76058-6  —  3/3 curves matched, 2 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | a | Capacity (Ah) | capacity | 13.5 Ah cell, 0.3 C / 0.5 C ⚠dual | ✗ | 8.4% | 0.380 | 12.9→13.5 | 10.6→11.5 | 2.7 | 100% | 2 |
 | 4 | b | Capacity (Ah) | capacity | 27 Ah module, 0.3 C / 0.5 C ⚠dual | ✓ | 2.4% | 0.092 | 26.8→27.0 | 21.1→22.0 | 2.5 | 100% | 2 |
 | 4 | c | Capacity (Ah) | capacity | 27 Ah module without FPMC, 0.3 C / 0.5 C ⚠dual | ✓ | 2.5% | 0.229 | 27.0→27.0 | 24.4→25.0 | 2.4 | 100% | 2 |
 
 ### 10.1038/s41467-026-76060-y  —  0/6 curves matched, 0 correct, 0/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 6 | – | – | capacity | **missing** (figure not predicted) | | | | | | | | |
 | 6 | – | – | capacity | **missing** (figure not predicted) | | | | | | | | |
@@ -289,7 +317,8 @@ Value errors over matched curves:
 | 6 | – | – | capacity | **missing** (figure not predicted) | | | | | | | | |
 
 ### 10.1038/s41467-026-76381-y  —  13/21 curves matched, 10 correct, 2/2 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | – | mA·h/g | capacity | PDOL-PE/LATP | ✓ | 0.9% | 0.008 | 201.9→200.0 | 164.5→166.0 | 1.5 | 99% | 2 |
 | 5 | – | mA·h/g | capacity | PDOL-PLMT | ✓ | 1.1% | 0.010 | 201.3→200.0 | 182.7→180.0 | 0.8 | 99% | 2 |
@@ -319,7 +348,8 @@ Value errors over matched curves:
 | 6 | – | – | efficiency | PDOL-PLMT (spurious) | | | | | | | | |
 
 ### 10.1038/s41467-026-76505-4  —  7/15 curves matched, 0 correct, 2/2 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | – | – | capacity | **missing** (rejected implausible) | | | | | | | | |
 | 4 | – | – | efficiency | **missing** (dual axis collapsed) | | | | | | | | |
@@ -340,7 +370,8 @@ Value errors over matched curves:
 | 5 | – | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
 
 ### 10.1038/s41467-026-76535-y  —  2/6 curves matched, 2 correct, 1/1 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | c | Capacity Retention(%)-CCCV cell1 | retention | CC-CV charging | ✓ | 0.5% | 0.019 | 100.0→100.0 | 80.6→80.0 | 0.6 | 100% | 3 |
 | 4 | c | Capacity Retention(%)-Smart cell3 | retention | Smart charging | ✓ | 2.0% | 0.068 | 100.0→100.0 | 80.3→80.0 | 0.3 | 99% | 8 |
@@ -350,7 +381,8 @@ Value errors over matched curves:
 | 4 | c | – | retention | **missing** (rejected implausible) | | | | | | | | |
 
 ### 10.1038/s41467-026-76953-y  —  6/9 curves matched, 2 correct, 1/2 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | d | Specific Capacity (mAh g-1) | capacity | S/LSPS0.45 | ✓ | 3.4% | 0.035 | 1148.6→1423.5 | 1272.1→1272.1 | 21.4 | 100% | 7 |
 | 4 | d | Specific Capacity (mAh g-1) | capacity | S/LPSC | ✗ | 38.6% | 0.167 | 914.4→1320.6 | 287.3→700.0 | 21.6 | 83% | 6 |
@@ -363,13 +395,16 @@ Value errors over matched curves:
 | 5 | l | – | capacity | **missing** (figure not predicted) | | | | | | | | |
 
 ### 10.1038/s41467-026-77095-x  —  0/0 curves matched, 0 correct, 0/0 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ### 10.1038/s41467-026-77650-6  —  0/0 curves matched, 0 correct, 0/0 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ### 10.1038/s41467-026-77667-x  —  0/0 curves matched, 0 correct, 0/0 figures predicted
-| fig | panel | GT label | quantity | prediction | ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
