@@ -79,6 +79,8 @@ Set these in the `env` block of the MCP config, or in `.env`:
 | `A_LIME_CLAUDE_BIN` | auto | Path to `claude`. Otherwise the server looks on `PATH`, then `~/.claude/local/claude`, then the binary bundled with the VS Code extension. |
 | `A_LIME_MCP_MAX_JOBS` | `1` | Number of jobs that run at once. |
 | `A_LIME_MCP_JOBS_DIR` | `mcp_jobs/` | Where each job's `job.json`, `log.txt` and `result.json` are kept. |
+| `A_LIME_VLM_MAX_POINTS` | `60` | Most points asked for per digitized series; longer series are sampled evenly. `0` removes the limit. |
+| `A_LIME_PANEL_CROP` | `on` | Crop each flagged panel out of its figure and read it in a call of its own. Needs Tesseract to find the panel letters; panels it cannot find are read from the whole figure. `off` disables it. |
 | `A_LIME_LLM_TIMEOUT`, `A_LIME_VLM_TIMEOUT` | `1800` | Seconds allowed per text or vision call. |
 
 The CLI accepts the same backend directly:

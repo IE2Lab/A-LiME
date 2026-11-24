@@ -491,7 +491,7 @@ def _job_outputs(job: Job) -> list[dict]:
     result = read_result(job) or {}
     papers = []
     for status in result.get("results") or []:
-        entry = {k: status.get(k) for k in ("doi", "provider", "status", "title", "output_path")
+        entry = {k: status.get(k) for k in ("doi", "provider", "status", "title", "output_path", "warnings")
                  if status.get(k) is not None}
         output = status.get("output_path")
         if output and Path(REPO_ROOT, output).is_file():

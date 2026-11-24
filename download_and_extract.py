@@ -25,7 +25,7 @@ from libs.result.Result_miner import ResultMiner
 from libs.experimental.Experimental_miner import All_ExperimentalMiner
 from libs.merge.Cell_merge import Merge
 from libs.figure.graph_digitizer import digitize_figure
-from libs.figure.vlm_digitizer import digitize_figure_vlm
+from libs.figure.vlm_digitizer import digitize_figure_vlm, parse_panel_labels
 from libs.figure.component_names import reconcile_paper_chemistry
 from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
@@ -510,7 +510,8 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         ``{"doi", "provider", "status", "title", "output_path", "kg_path",
         "kg_triples"}``. The provider identifies the successful download route.
         Acquisition failures raise after OpenAlex fallback is exhausted.
-        Extraction returns statuses such as ``extracted`` or ``no_target_figures``;
+        Extraction returns statuses such as ``extracted``, ``no_target_figures`` or
+        ``caption_mining_failed``; ``warnings`` lists any source that was lost;
         an invalid explicit provider returns ``unsupported_provider``.
     """
     # Publisher TDM first; missing keys and failed downloads use OpenAlex.
@@ -579,11 +580,13 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
     sources = tuple(sources or DEFAULT_SOURCES)
+    warnings = []
 
     def _result(status, title=None, output_path=None, kg_path=None, kg_triples=None):
         return {"doi": doi, "provider": provider, "status": status,
                 "title": title, "output_path": output_path,
                 "kg_path": kg_path, "kg_triples": kg_triples,
+                **({"warnings": list(warnings)} if warnings else {}),
                 **({"formulation_context": formulation_scan} if formulation_scan.get("definitions") else {})}
 
     # 3. Preprocessing (provider-aware reader selection)
@@ -626,7 +629,23 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     if "figures" in sources:
         print(f"[4/6] Running CaptionMiner and ResultMiner ...")
         cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
-        if cm.cycle_figure_index is None or not cm.index:
+        caption_error = getattr(cm, "error", None)
+        if isinstance(caption_error, str):
+            # No answer is not the answer "no figures": the paper stays
+            # eligible for another attempt and the result says what is missing.
+            warnings.append(f"Figures were not extracted: CaptionMiner failed ({caption_error})")
+            print(f"CaptionMiner: failed, figures were not extracted ({caption_error})")
+            report_issue(
+                "caption_mining_failed",
+                f"CaptionMiner gave no usable answer for {doi}",
+                details={"provider": provider, "n_captions": len(pp.caption or []),
+                         "error": caption_error},
+            )
+            if len(sources) == 1 and not supplementary_context:
+                return _result("caption_mining_failed", title=pp.metadata.get("title"))
+            print("-> Continuing with the remaining sources: "
+                  f"{', '.join(s for s in sources if s != 'figures')}.")
+        elif cm.cycle_figure_index is None or not cm.index:
             print("CaptionMiner: No target figures/graphs were found to mine in this paper.")
             report_issue(
                 "no_target_figures",
@@ -704,6 +723,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         "graph_digitization": graph_digitization,
         "formulation_context": formulation_scan,
     }
+    if warnings:
+        final_output["warnings"] = list(warnings)
     if "tables" in sources:
         final_output["table_extraction"] = table_extraction
     if "text" in sources or text_measurements:
@@ -917,7 +938,14 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
 
     graph_digitization = {}
     skipped_vlm = 0
+    # One pass per figure, however many of its panels were flagged.
+    panels_by_figure = {}
     for figure_num, graph_label in cm.index:
+        labels = panels_by_figure.setdefault(figure_num, [])
+        if graph_label not in labels:
+            labels.append(graph_label)
+    for figure_num, graph_labels in panels_by_figure.items():
+        target = ", ".join(graph_labels)
         fig_filename = f"Figure{figure_num}.png"
         fig_path = paper_image_dir / fig_filename
         if not fig_path.exists():
@@ -937,7 +965,7 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
         digitize_out_dir = paper_image_dir / f"digitized_Figure{figure_num}"
         digitize_out_dir.mkdir(exist_ok=True, parents=True)
 
-        print(f"   Digitizing {fig_filename} (target panel: {graph_label}) ...")
+        print(f"   Digitizing {fig_filename} (target panel: {target}) ...")
 
         # ── Branch: OCR-based (MatGD) vs VLM-based digitization ──
         if digitization_method == "vlm":
@@ -971,6 +999,8 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
                 vlm_model=vlm_model,
                 caption_text=caption_text,
                 context_text="\n\n".join(context_parts),
+                target_panels=parse_panel_labels(graph_labels),
+                max_points=int(os.getenv("A_LIME_VLM_MAX_POINTS") or 60) or None,
             )
         else:
             dig_result = digitize_figure(
@@ -984,21 +1014,18 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
             n_series = len(dig_result.get("series", []))
             n_warnings = len(dig_result.get("warnings", []))
             print(f"   -> Extracted {n_series} data series ({n_warnings} warnings).")
-            key = f"Figure{figure_num}"
-            if key not in graph_digitization:
-                graph_digitization[key] = {
-                    "target_panels": [],
-                    "source": fig_filename,
-                    **dig_result,
-                }
-            graph_digitization[key]["target_panels"].append(graph_label)
+            graph_digitization[f"Figure{figure_num}"] = {
+                "target_panels": graph_labels,
+                "source": fig_filename,
+                **dig_result,
+            }
         else:
             print(f"   -> Digitization failed for {fig_filename} ({method_label}).")
             report_issue(
                 "digitization_failed",
                 f"{fig_filename} in {doi} produced no data series ({method_label})",
                 details={"figure": fig_filename, "method": digitization_method,
-                         "target_panel": graph_label},
+                         "target_panel": target},
             )
 
     if skipped_vlm > 0:

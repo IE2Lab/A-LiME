@@ -937,3 +937,4 @@ CFD,CFD,solvent,[2H]C(Cl)(Cl)Cl,1.5004,25,PubChem CID 71583; https://pubchem.ncb
 ,methyl cyclopropanecarboxylate,solvent,COC(=O)C1CC1,1.0084914,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 ,methyl cyclobutanecarboxylate,solvent,COC(=O)C1CCC1,0.98521402,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 ,methyl cyclopentanecarboxylate,solvent,COC(=O)C1CCCC1,0.97870963,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
+,fluorosulfuric acid,solvent,O=S(=O)(O)F,1.726,25,PubChem CID 24603; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24603/JSON?heading=Density

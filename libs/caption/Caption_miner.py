@@ -1,8 +1,23 @@
 from langchain.prompts import PromptTemplate
-from libs.llm import build_text_llm, parse_llm_json
+from libs.llm import build_text_llm, parse_last_llm_json
 from .prompt import PROMPT_CAPTION, PROMPT_FIGURE
 
+# Added to the prompt when the first reply could not be read.
+RETRY_NOTE = """
+
+Your previous reply could not be parsed. Reply with one JSON array and nothing
+else: no explanation, no reconsidering in the reply, no second array.
+"""
+
+
 class CaptionMiner:
+    """Picks the figure panels worth digitizing from a paper's captions.
+
+    ``error`` is ``None`` when the model's answer was read, including when it
+    answered that no panel qualifies; otherwise it says why there is no answer.
+    Callers must not report the latter as "the paper has no target figures".
+    """
+
     def __init__(self, captions, openai_api_key=None, llm=None):
         self.captions = captions
         self.openai_api_key = openai_api_key
@@ -15,18 +30,25 @@ class CaptionMiner:
             self.cycle_figure_index = self.index
 
     def get_cycle_figure_index(self):
+        self.error = None
         try:
-            prompt = PromptTemplate.from_template(PROMPT_CAPTION)
-            output = self.llm.predict(prompt.format(captions=self.captions))
-            index_list = parse_llm_json(output, default=None)
-            if index_list is None:
-                print(f"Error in CaptionMiner: response was not JSON. "
-                      f"First 300 chars: {str(output)[:300]!r}")
-                return []
-            return self._normalize_index(index_list)
+            prompt = PromptTemplate.from_template(PROMPT_CAPTION).format(captions=self.captions)
+            for attempt_prompt in (prompt, prompt + RETRY_NOTE):
+                output = self.llm.predict(attempt_prompt)
+                index_list = parse_last_llm_json(
+                    output, accept=lambda value: isinstance(value, list) and all(
+                        isinstance(item, (list, dict)) for item in value))
+                if index_list is not None:
+                    index = self._normalize_index(index_list)
+                    if index or not index_list:
+                        self.error = None
+                        return index
+                self.error = f"response was not usable JSON. First 300 chars: {str(output)[:300]!r}"
+                print(f"Error in CaptionMiner: {self.error}")
         except Exception as e:
-            print(f"Error in CaptionMiner: {e}")
-            return []
+            self.error = str(e) or type(e).__name__
+            print(f"Error in CaptionMiner: {self.error}")
+        return []
 
     def _normalize_index(self, index_list):
         """Coerce whatever the LLM returned into a clean list of

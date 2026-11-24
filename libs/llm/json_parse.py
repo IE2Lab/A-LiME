@@ -74,6 +74,79 @@ def parse_llm_json(raw, default=None):
     return default
 
 
+def parse_last_llm_json(raw, accept, default=None):
+    """Return the final answer of a reply in which the model corrected itself.
+
+    Some models answer, reconsider in prose and then answer again, although
+    only JSON was asked for. ``parse_llm_json`` cannot load such a reply: the
+    outermost span covers both answers and the prose between them. Here the
+    reply is scanned for complete JSON values instead, and the last one that
+    ``accept`` approves and that starts its own line is the answer.
+
+    A value quoted inside a sentence ("I dropped [[...]]") is not an answer,
+    so one that comes after the last answer makes the reply ambiguous, as does
+    an answer cut off mid-way: both give ``default`` rather than a guess. A
+    reply whose only acceptable value is inline ("Answer: [[...]]") is fine.
+
+    Only for callers that expect a single answer. Where a reply may hold
+    several values that all count, taking the last one would lose data.
+    """
+    value = parse_llm_json(raw, default=None)
+    if value is not None:
+        return value if accept(value) else default
+    if not isinstance(raw, str):
+        return default
+
+    text = _THINK_RE.sub("", raw)
+    found = []  # (starts its own line, value)
+    position = 0
+    while True:
+        starts = [i for i in (text.find(o, position) for o in _CLOSER) if i != -1]
+        if not starts:
+            break
+        start = min(starts)
+        own_line = not text[text.rfind("\n", 0, start) + 1:start].strip()
+        end = _balanced_end(text, start)
+        if end is None:
+            if own_line:
+                return default  # cut off mid-answer
+            position = start + 1  # a stray bracket in prose
+            continue
+        value = _try_load(text[start:end])
+        if value is not None and accept(value):
+            found.append((own_line, value))
+        position = end
+
+    if len(found) == 1 or (found and found[-1][0]):
+        return found[-1][1]
+    return default
+
+
+def _balanced_end(text, start):
+    """Index just past the bracket closing ``text[start]``, or ``None`` if it never closes."""
+    stack = []
+    in_string = escaped = False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in _CLOSER:
+            stack.append(_CLOSER[ch])
+        elif ch in ("}", "]"):
+            if stack.pop() != ch:
+                return None
+            if not stack:
+                return i + 1
+    return None
+
+
 def repair_truncated_json(raw):
     """Best-effort parse of JSON that was cut off mid-stream.
 

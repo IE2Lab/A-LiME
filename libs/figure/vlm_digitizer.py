@@ -274,6 +274,123 @@ If no numeric data is extractable from the image, return:
 {{"shared": {{}}, "panels": {{}}, "series": [], "warnings": ["No extractable data found"]}}
 """
 
+# Appended to the prompt when only some panels are wanted. A composite figure
+# can hold a dozen panels with hundreds of points each; transcribing all of
+# them overruns the output limit and loses the one panel that was asked for.
+_PANEL_SCOPE = """
+**Scope of this request** — overrides "ALL data series" and "every panel" above:
+- Extract ONLY panel(s) {panels}. List only those under "panels" and only \
+  their curves under "series". Do not transcribe any other panel, and do not \
+  mention the panels you leave out in "warnings".
+"""
+
+_CROP_NOTE = """
+The image is a crop of the figure the caption describes, around panel(s) \
+{panels}. Parts of neighbouring panels may show at its edges: ignore them.
+"""
+
+_POINT_CAP = """
+**Point limit** — overrides "every data point" above:
+- Give at most {cap} data points per series. A series with no more points \
+  than that is extracted in full. From a longer one, pick points spread evenly \
+  along the x-axis, always including the first, the last, and any abrupt \
+  change, read from the plotted positions as usual.
+"""
+
+
+def parse_panel_labels(labels) -> list[str] | None:
+    """Panel letters named by CaptionMiner labels, or ``None`` for the whole figure.
+
+    ``["a", "(b)", "c-e", "f, g"]`` gives ``a`` to ``g``. A label that names
+    no letter ("", "main") means the figure is not divided, so no limit.
+    """
+    letters: list[str] = []
+    for label in labels:
+        parts = re.split(r"\s*(?:,|;|&|/|\band\b)\s*", str(label).strip().lower())
+        for part in parts:
+            match = re.fullmatch(r"\(?([a-z])\)?(?:\s*[-\u2013]\s*\(?([a-z])\)?)?", part)
+            if not match:
+                return None
+            first, last = match.group(1), match.group(2) or match.group(1)
+            letters += [chr(c) for c in range(ord(first), ord(last) + 1)]
+    return list(dict.fromkeys(letters)) or None
+
+
+def _limit_to_panels(parsed: dict, wanted: list[str]) -> None:
+    """Drop panels outside ``wanted`` from a raw response, in place.
+
+    When nothing would be left (a panel key such as "main" that cannot be
+    matched) the response is kept as it is and says so.
+    """
+    def panel_of(series):
+        label = series.get("label")
+        suffix = _PANEL_SUFFIX_RE.search(label) if isinstance(label, str) else None
+        panel = series.get("panel") or (suffix.group(1) if suffix else "")
+        return re.sub(r"^panel\s+", "", str(panel).strip().lower()).strip("() ")
+
+    series = [s for s in parsed.get("series") or [] if isinstance(s, dict)]
+    kept = [s for s in series if panel_of(s) in wanted]
+    if not series or len(kept) == len(series):
+        return
+    warnings = parsed.get("warnings")
+    if not isinstance(warnings, list):
+        warnings = parsed["warnings"] = [str(warnings)] if warnings else []
+    names = ", ".join(wanted)
+    if not kept:
+        warnings.append(f"Panel(s) {names} were requested but no series is labelled with them; "
+                        "everything returned was kept")
+        return
+    parsed["series"] = kept
+    if isinstance(parsed.get("panels"), dict):
+        parsed["panels"] = {k: v for k, v in parsed["panels"].items()
+                            if panel_of({"panel": k}) in wanted}
+    warnings.append(f"{len(series) - len(kept)} series outside the requested panel(s) {names} were dropped")
+
+
+def _name_cropped_panel(parsed: dict, letter: str) -> None:
+    """Give the one panel of a crop its letter when the model called it "main"."""
+    panels = parsed.get("panels")
+    keys = list(panels) if isinstance(panels, dict) else []
+    series = [s for s in parsed.get("series") or [] if isinstance(s, dict)]
+    named = {str(s.get("panel") or "").strip().lower() for s in series}
+    if len(keys) <= 1 and named <= {"", "main", "none"}:
+        if keys:
+            parsed["panels"] = {letter: panels[keys[0]]}
+        for s in series:
+            s["panel"] = letter
+
+
+def _merge_crops(results: list[dict]) -> dict:
+    """One figure result out of the results of its separately read panels.
+
+    Every series already carries its own full metadata, so only what all
+    crops agree on stays in ``shared``, and ``inherited`` no longer names
+    fields that are not.
+    """
+    merged = deepcopy(results[0])
+    if len(results) == 1:
+        return merged
+    for other in results[1:]:
+        merged["panels"].update(deepcopy(other["panels"]))
+        merged["series"] += deepcopy(other["series"])
+        merged["warnings"] += [w for w in other["warnings"] if w not in merged["warnings"]]
+    shared = merged["shared"]
+    blocks = [r["shared"] for r in results[1:]]
+    dropped = set()
+    if any(b["battery_chemistry"] != shared["battery_chemistry"] for b in blocks):
+        shared["battery_chemistry"], shared["battery_chemistry_as_stated"] = [], []
+        dropped.add("battery_chemistry")
+    for part in ("cell_components", "electrolyte", "conditions", "cell_design"):
+        for key, value in shared[part].items():
+            if any(b[part].get(key) != value for b in blocks):
+                shared[part][key] = [] if isinstance(value, list) else None
+                dropped.add(key)
+    for series in merged["series"]:
+        if isinstance(series.get("inherited"), list):
+            series["inherited"] = [name for name in series["inherited"]
+                                   if name.split(".")[0] not in dropped]
+    return merged
+
 
 def digitize_figure_vlm(
     image_path: str | Path,
@@ -284,6 +401,8 @@ def digitize_figure_vlm(
     max_image_side: int = 1600,
     max_context_chars: int = 6000,
     recover_right_axis: bool = True,
+    target_panels: list[str] | None = None,
+    max_points: int | None = None,
 ) -> dict[str, Any] | None:
     """Run a VLM on a single figure image and return extracted data.
 
@@ -315,6 +434,14 @@ def digitize_figure_vlm(
         When a dual y-axis panel (capacity + Coulombic efficiency) comes back
         with only its left-axis curves, ask the model once more for just the
         right-axis ones. Costs one extra VLM call for such figures only.
+    target_panels : list of str, optional
+        Panel letters to extract (see ``parse_panel_labels``). ``None``
+        extracts the whole figure. Panels that can be located (see
+        ``libs.figure.panels``) are cropped and read one per call; the rest
+        are read from the whole figure. ``A_LIME_PANEL_CROP=off`` disables
+        cropping.
+    max_points : int, optional
+        Ask for at most this many points per series. ``None`` sets no limit.
 
     Returns
     -------
@@ -334,11 +461,6 @@ def digitize_figure_vlm(
     if not image_path.exists():
         logger.warning("Image file does not exist: %s", image_path)
         return None
-
-    encoded = encode_image_b64(image_path, max_image_side=max_image_side)
-    if encoded is None:
-        return None
-    b64_image, mime_type = encoded
 
     # ── Build the prompt ───────────────────────────────────────────────
     if caption_text:
@@ -363,38 +485,83 @@ def digitize_figure_vlm(
         fom_vocab=", ".join(PROPERTY_FOMS),
         xq_vocab=", ".join(X_QUANTITIES),
     )
-
-    # ── Call the VLM ───────────────────────────────────────────────────
+    wanted = [str(p).strip().lower() for p in target_panels or []]
+    point_cap = _POINT_CAP.format(cap=max_points) if max_points else ""
     vlm_model = normalize_vlm_model(vlm_model)
-    raw_text = call_vlm(vlm_model, prompt_text, b64_image,
-                        mime_type=mime_type, label=str(image_path))
-    if not raw_text:
+
+    def read(panels: list[str], region=None) -> dict[str, Any] | None:
+        """One call for ``panels``, on their crop or on the whole figure."""
+        encoded = encode_image_b64(image_path, max_image_side=max_image_side, region=region)
+        if encoded is None:
+            return None
+        b64_image, mime_type = encoded
+        prompt = prompt_text
+        if panels:
+            prompt += _PANEL_SCOPE.format(panels=", ".join(panels))
+        if region:
+            prompt += _CROP_NOTE.format(panels=", ".join(panels))
+        prompt += point_cap
+        label = f"{image_path} ({', '.join(panels)})" if region else str(image_path)
+
+        raw_text = call_vlm(vlm_model, prompt, b64_image, mime_type=mime_type, label=label)
+        if not raw_text:
+            return None
+        parsed = _parse_vlm_json(raw_text)
+        if parsed is None:
+            logger.error(
+                "Could not parse VLM JSON response for %s (%d chars). "
+                "First 300 chars: %s ... last 200 chars: %s",
+                label, len(raw_text), raw_text[:300], raw_text[-200:],
+            )
+            return None
+        if region and len(panels) == 1:
+            _name_cropped_panel(parsed, panels[0])
+        if panels:
+            _limit_to_panels(parsed, panels)
+
+        # ── Normalise into the per-series schema ───────────────────────
+        result = normalize_vlm_result(parsed)
+        missing = panels_missing_right_axis(result) if recover_right_axis else []
+        if missing:
+            added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
+                                        mime_type, caption_block, label, point_cap=point_cap)
+            if added:
+                result = normalize_vlm_result(parsed)
+                result["warnings"].append(
+                    f"{added} right-axis series of dual y-axis panel(s) {', '.join(missing)} "
+                    "recovered by a follow-up VLM call")
+        return result
+
+    # ── Call the VLM: once per located panel, once for whatever is left ─
+    regions: dict[str, Any] = {}
+    if wanted and os.getenv("A_LIME_PANEL_CROP", "on").strip().lower() not in ("off", "0", "false"):
+        from libs.figure.panels import locate_panels
+        regions = locate_panels(image_path, caption_text, wanted)
+    requests: list[tuple[list[str], Any]] = []
+    for region in dict.fromkeys(regions.values()):
+        requests.append(([p for p in wanted if regions.get(p) == region], region))
+    rest = [p for p in wanted if p not in regions]
+    if rest or not wanted:
+        requests.append((rest, None))
+
+    results, failed = [], []
+    for panels, region in requests:
+        part = read(panels, region)
+        if part is None:
+            failed += panels
+        else:
+            results.append(part)
+    if not results:
         return None
-
-    # ── Parse the JSON response ────────────────────────────────────────
-    parsed = _parse_vlm_json(raw_text)
-
-    if parsed is None:
-        logger.error(
-            "Could not parse VLM JSON response for %s (%d chars). "
-            "First 300 chars: %s ... last 200 chars: %s",
-            image_path, len(raw_text), raw_text[:300], raw_text[-200:],
-        )
-        return None
-
-    # ── Normalise into the per-series schema and resolve SMILES ────────
-    result = normalize_vlm_result(parsed)
-    missing = panels_missing_right_axis(result) if recover_right_axis else []
-    if missing:
-        added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
-                                    mime_type, caption_block, str(image_path))
-        if added:
-            result = normalize_vlm_result(parsed)
-            result["warnings"].append(
-                f"{added} right-axis series of dual y-axis panel(s) {', '.join(missing)} "
-                "recovered by a follow-up VLM call")
+    result = _merge_crops(results)
+    if failed:
+        result["warnings"].append(f"Panel(s) {', '.join(failed)} could not be read: the VLM call failed")
+    if regions:
+        result["panel_regions"] = {p: list(regions[p]) for p in wanted if p in regions}
     result["method"] = "vlm"
     result["model"] = vlm_model
+    if max_points:
+        result["max_points_per_series"] = max_points
     _annotate_smiles(result, image_path.name)
 
     # ── Write JSON to output directory ─────────────────────────────────
@@ -416,8 +583,11 @@ def digitize_figure_vlm(
 
 # ── Shared VLM plumbing (also used by libs.table.miner) ───────────────────
 
-def encode_image_b64(image_path, max_image_side: int = 1600) -> tuple[str, str] | None:
+def encode_image_b64(image_path, max_image_side: int = 1600, region=None) -> tuple[str, str] | None:
     """Open an image, bound its longest side, and return ``(base64, mime)``.
+
+    ``region`` (x0, y0, x1, y1) encodes that part only, enlarged up to twice
+    when it is small, so that closely set markers stay apart.
 
     Returns ``None`` (after logging) when the file cannot be read, so callers
     can bail out without a try/except of their own.
@@ -428,9 +598,13 @@ def encode_image_b64(image_path, max_image_side: int = 1600) -> tuple[str, str] 
         from PIL import Image as PILImage
 
         img = PILImage.open(image_path).convert("RGB")
+        if region is not None:
+            img = img.crop(tuple(region))
         width, height = img.size
-        if max(width, height) > max_image_side:
-            scale = max_image_side / max(width, height)
+        scale = max_image_side / max(width, height)
+        if region is not None:
+            scale = min(scale, 2.0)
+        if scale < 1 or (region is not None and scale > 1):
             img = img.resize((int(width * scale), int(height * scale)), PILImage.LANCZOS)
 
         buf = io.BytesIO()
@@ -1170,7 +1344,7 @@ def _merge_right_axis(parsed: dict, extra: dict, result: dict, keys: list[str]) 
 
 def _recover_right_axis(vlm_model: str, parsed: dict, result: dict, keys: list[str],
                         b64_image: str, mime_type: str, caption_block: str,
-                        label: str) -> int:
+                        label: str, point_cap: str = "") -> int:
     """One follow-up call asking only for the missing right-axis curves.
 
     Some models (qwen3.8 in particular) return one series per legend entry
@@ -1182,7 +1356,7 @@ def _recover_right_axis(vlm_model: str, parsed: dict, result: dict, keys: list[s
         caption_block=caption_block,
         panel_block=_right_axis_panel_block(result, keys),
         fom_vocab=", ".join(PROPERTY_FOMS),
-    )
+    ) + point_cap
     raw_text = call_vlm(vlm_model, prompt_text, b64_image, mime_type=mime_type,
                         label=f"{label} (right y-axis)")
     extra = _parse_vlm_json(raw_text) if raw_text else None

@@ -139,6 +139,14 @@ ISSUE_KINDS: dict[str, IssueKind] = {
              "(the paper has none), but a cluster of these can mean the "
              "caption prompt is failing.",
     ),
+    "caption_mining_failed": IssueKind(
+        key="caption_mining_failed",
+        label="Figure selection failed",
+        default_severity="warning",
+        hint="CaptionMiner got no usable answer from the model (unparseable reply "
+             "or failed call), so no figure was digitized. This says nothing "
+             "about whether the paper has target figures; run it again.",
+    ),
     "digitization_failed": IssueKind(
         key="digitization_failed",
         label="Figure digitization failed",

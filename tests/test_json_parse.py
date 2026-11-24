@@ -2,7 +2,7 @@
 
 import pytest
 
-from libs.llm import parse_llm_json, repair_truncated_json
+from libs.llm import parse_last_llm_json, parse_llm_json, repair_truncated_json
 
 
 class TestRepairTruncatedJson:
@@ -44,3 +44,35 @@ class TestRepairTruncatedJson:
     @pytest.mark.parametrize("raw", [None, 5, "", "not json", "}{", "]", '{"a": '])
     def test_not_truncated_json_is_none(self, raw):
         assert repair_truncated_json(raw) is None
+
+
+def _pairs(value):
+    return isinstance(value, list) and all(isinstance(v, list) for v in value)
+
+
+class TestParseLastLlmJson:
+    @pytest.mark.parametrize("raw, expected", [
+        # One answer, however it is wrapped.
+        ('[["4", "a"]]', [["4", "a"]]),
+        ('```json\n[["4", "a"]]\n```', [["4", "a"]]),
+        ('[]', []),
+        ('Answer: [["4", "a"]]', [["4", "a"]]),
+        ('[["4", "a"]]\n\nSee ref [2].', [["4", "a"]]),
+        ('[["4", "a"]]\n\nFig. 6 is cut off [sic, and', [["4", "a"]]),
+        # The reply that made a paper with target figures look like it had none.
+        ('[["4","a"],["5","b"],["5","d"],["6","a"]]\n\nWait, let me reconsider Figure 6a - '
+         "it's described as a digital photograph and table, not a plotted graph.\n\n"
+         '[["4","a"],["5","b"],["5","d"]]', [["4", "a"], ["5", "b"], ["5", "d"]]),
+        ('```json\n[["4","a"]]\n```\nOn reflection:\n```json\n[["5","b"]]\n```', [["5", "b"]]),
+        ('[["4","a"]]\n\nNo, that is a photograph.\n\n[]', []),
+    ])
+    def test_final_answer(self, raw, expected):
+        assert parse_last_llm_json(raw, _pairs, default="none") == expected
+
+    @pytest.mark.parametrize("raw", [
+        None, "", "no figures", "[1, 2]", '{"a": 1}',
+        '[["4","a"]]\n\nBut I would drop [["6","a"]] here.',   # quoted, not an answer
+        '[["4","a"]]\n\nCorrected:\n\n[["4","a"],["5"',        # cut off mid-correction
+    ])
+    def test_no_guess(self, raw):
+        assert parse_last_llm_json(raw, _pairs) is None

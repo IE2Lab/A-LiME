@@ -428,3 +428,71 @@ class TestDualAxis:
             r = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/x:1", recover_right_axis=False)
         assert call.call_count == 1
         assert any("no right-axis series" in w for w in r["warnings"])
+
+
+class TestPanelScope:
+    """Only the flagged panels of a composite figure are asked for and kept."""
+
+    REPLY = {"panels": {"A": {"y_label": "CE", "y_unit": "%"}, "B": {"y_label": "Z"}},
+             "series": [{"label": "x", "panel": "A", "data_points": [{"x": 1, "y": 99}]},
+                        {"label": "y", "panel": "panel b", "data_points": [{"x": 1, "y": 5}]}],
+             "warnings": []}
+
+    @pytest.mark.parametrize("labels, expected", [
+        (["a"], ["a"]), (["b", "d"], ["b", "d"]), (["(B)"], ["b"]), (["a-c", "e, f"], list("abcef")),
+        (["c\u2013d"], ["c", "d"]), (["a", "a"], ["a"]),
+        ([""], None), (["main"], None), (["a", ""], None), ([], None), (["d-b"], None),
+    ])
+    def test_labels(self, labels, expected):
+        assert V.parse_panel_labels(labels) == expected
+
+    def _run(self, tmp_path, reply=None, **kwargs):
+        from PIL import Image
+        image = tmp_path / "Figure4.png"
+        Image.new("RGB", (20, 20), "white").save(image)
+        with patch.object(V, "call_vlm", return_value=V.json.dumps(reply or self.REPLY)) as call, \
+             patch.object(V, "_annotate_smiles"):
+            result = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/x:1",
+                                           recover_right_axis=False, **kwargs)
+        return result, call.call_args.args[1]
+
+    def test_no_scope_leaves_prompt_and_result_alone(self, tmp_path):
+        result, prompt = self._run(tmp_path)
+        assert "Scope of this request" not in prompt and "Point limit" not in prompt
+        assert len(result["series"]) == 2 and "max_points_per_series" not in result
+
+    def test_scope_is_sent_and_enforced(self, tmp_path):
+        result, prompt = self._run(tmp_path, target_panels=["a"], max_points=60)
+        assert "ONLY panel(s) a." in prompt and "at most 60 data points" in prompt
+        assert [s["label"] for s in result["series"]] == ["x"] and list(result["panels"]) == ["A"]
+        assert any("1 series outside the requested panel(s) a" in w for w in result["warnings"])
+        assert result["max_points_per_series"] == 60
+
+    def test_unmatched_panels_are_kept_with_a_warning(self, tmp_path):
+        result, _ = self._run(tmp_path, target_panels=["z"])
+        assert len(result["series"]) == 2
+        assert any("no series is labelled" in w for w in result["warnings"])
+
+
+def test_each_figure_is_digitized_once(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import download_and_extract as D
+
+    for n in (4, 5):
+        (tmp_path / f"Figure{n}.png").write_bytes(b"x")
+    calls = []
+    monkeypatch.setattr(D, "digitize_figure_vlm", lambda **kw: calls.append(
+        (kw["image_path"].name, kw["target_panels"], kw["max_points"])) or {"series": [{}], "warnings": []})
+    monkeypatch.delenv("A_LIME_VLM_MAX_POINTS", raising=False)
+    cm = SimpleNamespace(index=[["5", "b"], ["4", "a"], ["5", "d"], ["5", "b"]])
+    pp = SimpleNamespace(experimental_texts=[])
+    rm = SimpleNamespace(graph_text_dict={})
+    out = D._digitize_figures("10.1/x", cm, rm, pp, tmp_path, use_vlm_filter=False,
+                              digitization_method="vlm", vlm_model="m")
+    assert calls == [("Figure5.png", ["b", "d"], 60), ("Figure4.png", ["a"], 60)]
+    assert out["Figure5"]["target_panels"] == ["b", "d"]
+    monkeypatch.setenv("A_LIME_VLM_MAX_POINTS", "0")
+    D._digitize_figures("10.1/x", cm, rm, pp, tmp_path, use_vlm_filter=False,
+                        digitization_method="vlm", vlm_model="m")
+    assert calls[-1][2] is None

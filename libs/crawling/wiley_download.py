@@ -130,11 +130,45 @@ def _h_overlap(a, b, fraction=0.3):
     return overlap > 0 and overlap >= fraction * min(a.width, b.width)
 
 
-def _find_captions(page_num, blocks):
+def _body_font_size(pages):
+    """The size most of the document's prose is set in, or ``None`` without prose."""
+    counts = {}
+    for blocks in pages:
+        for block in blocks:
+            if len(block["text"]) >= _BODY_TEXT_CHARS:
+                size = round(block["size"], 1)
+                counts[size] = counts.get(size, 0) + len(block["text"])
+    return max(counts, key=counts.get) if counts else None
+
+
+def _next_column(rect, size, blocks):
+    """The blocks continuing a caption set over two columns, top to bottom.
+
+    Nature-family journals set the caption of a full-width figure as two
+    balanced columns. The second starts level with the caption, in its font
+    and at its width, and is no taller than it.
+    """
+    line = 1.5 * size
+    column = [b for b in blocks
+              if b["rect"].x0 >= rect.x1 - 2 and b["rect"].y0 >= rect.y0 - 3
+              and b["rect"].y1 <= rect.y1 + line and abs(b["size"] - size) <= 0.6]
+    column.sort(key=lambda b: (b["rect"].y0, b["rect"].x0))
+    if not column or column[0]["rect"].y0 - rect.y0 > 3:
+        return []
+    first = column[0]["rect"]
+    if first.x0 - rect.x1 > 3 * size or abs(first.width - rect.width) > 0.1 * rect.width:
+        return []
+    column = [b for b in column if _h_overlap(first, b["rect"], 0.5)]
+    return [] if any(_FLOAT_LABEL_RE.match(b["text"]) for b in column) else column
+
+
+def _find_captions(page_num, blocks, body_size=None):
     """The caption blocks among a page's text blocks, ``[{num, page, rect, text}]``.
 
     A caption that runs on into further blocks (same column, same font size,
-    no gap) is joined back together.
+    no gap) is joined back together. So is one that continues in the next
+    column, when captions are set in a font size other than ``body_size``;
+    otherwise prose that happens to be level with the caption looks the same.
     """
     captions = []
     for i, block in enumerate(blocks):
@@ -156,6 +190,10 @@ def _find_captions(page_num, blocks):
                 break
             rect |= follower["rect"]
             text += "\n" + follower["text"]
+        if body_size is not None and abs(block["size"] - body_size) > 0.6:
+            for follower in _next_column(rect, block["size"], blocks):
+                rect |= follower["rect"]
+                text += "\n" + follower["text"]
         caption_text = re.sub(r"\s+", " ", text[match.end():]).strip(" .:|")
         number = re.sub(r"\s+", "", match.group(1)).upper()
         captions.append({"num": number if number.startswith("S") else int(number), "page": page_num,
@@ -327,9 +365,11 @@ def locate_figures(pdf_path: str | Path) -> list[dict]:
     try:
         char_maps = pymupdf_char_maps(doc)
         located = {}
+        pages = [_page_text_blocks(page, char_maps) for page in doc]
+        body_size = _body_font_size(pages)
         for page_num, page in enumerate(doc):
-            text_blocks = _page_text_blocks(page, char_maps)
-            page_captions = _find_captions(page_num, text_blocks)
+            text_blocks = pages[page_num]
+            page_captions = _find_captions(page_num, text_blocks, body_size)
             if not page_captions:
                 continue
             graphics = _page_graphics(page)

@@ -176,3 +176,44 @@ def test_supplementary_figure_labels_do_not_collide(tmp_path):
     captions = extract_captions_from_pdf(pdf)
     assert {c['label'] for c in captions} == {'Figure 1', 'Figure S1', 'Figure 2'}
     assert any(c['original_label'] == 'Supplementary Fig. 2' for c in captions)
+
+
+def _two_column_caption(tmp_path, second, *, body=10, second_rect=(306, 400, 562, 440)):
+    """A full-width figure whose caption is set over two columns (Nature family)."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=780)
+    _image(page, (60, 50, 540, 380), seed=1)
+    _text(page, (40, 400, 296, 440),
+          "Fig. 6 | Cycling of pouch cells. a Photograph and table of the cells, based on "
+          "the total mass and volume of the complete pouch cell, respectively.", size=7)
+    _text(page, second_rect, second, size=7)
+    _text(page, (40, 500, 296, 700), BODY * 2, size=body)
+    _text(page, (306, 500, 562, 700), BODY * 2, size=body)
+    path = tmp_path / "two_column.pdf"
+    doc.save(path)
+    return path
+
+
+SECOND_COLUMN = ("The nominal capacity was 1.29 Ah. b Cycling performance of the stacked "
+                 "cells at 25 C. Source data are provided.")
+
+
+def test_caption_continues_in_the_next_column(tmp_path):
+    path = _two_column_caption(tmp_path, SECOND_COLUMN)
+    (caption,) = extract_captions_from_pdf(path)
+    assert "respectively. The nominal capacity" in caption["caption"]
+    assert caption["caption"].endswith("Source data are provided")
+    (figure,) = locate_figures(path)
+    assert figure["region"].width > 400 and figure["region"].y1 <= 401
+
+
+@pytest.mark.parametrize("second, kwargs", [
+    ("Fig. 7 | Another figure with a caption of its own beside the first one, also long.", {}),
+    (SECOND_COLUMN, {"body": 7}),                              # prose in the caption's font
+    (SECOND_COLUMN, {"second_rect": (306, 450, 562, 490)}),    # not level with the caption
+    (SECOND_COLUMN, {"second_rect": (306, 400, 420, 470)}),    # not a column of equal width
+])
+def test_neighbouring_text_is_not_a_caption_continuation(tmp_path, second, kwargs):
+    captions = extract_captions_from_pdf(_two_column_caption(tmp_path, second, **kwargs))
+    caption = next(c for c in captions if c["label"] == "Figure 6")
+    assert caption["caption"].endswith("respectively")
