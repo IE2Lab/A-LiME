@@ -921,11 +921,6 @@ NaClO4,Sodium perchlorate,salt,[Na+].[O-]Cl(=O)(=O)=O,2.5,25,https://en.wikipedi
 NaNO3,Sodium nitrate,salt,[Na+].[N+](=O)([O-])[O-],2.257,25,https://en.wikipedia.org/wiki/Sodium_nitrate
 NaBOB,Sodium bis(oxalato)borate,salt,[Na+].[B-]12(OC(=O)C(=O)O1)OC(=O)C(=O)O2,1.98,-273,https://next-gen.materialsproject.org/materials/mp-559618 (computational)
 NaDFOB,Sodium difluoro(oxalato)borate,salt,[Na+].[B-]1(OC(=O)C(=O)O1)(F)F,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
 KFSI,Potassium bis(fluorosulfonyl)imide,salt,O=S(=O)(F)[N-]S(=O)(=O)F.[K+],2.16,-273,https://next-gen.materialsproject.org/materials/mp-1199269 (computational)
 KFSA,Potassium bis(fluorosulfonyl)amide,salt,O=S(=O)(F)[N-]S(=O)(=O)F.[K+],2.16,-273,https://next-gen.materialsproject.org/materials/mp-1199269 (computational)
 ,AlCl3,salt,[Al+3].[Cl-].[Cl-].[Cl-],2.44,25,PubChem CID 24012; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24012/JSON?heading=Density
@@ -937,4 +932,5 @@ CFD,CFD,solvent,[2H]C(Cl)(Cl)Cl,1.5004,25,PubChem CID 71583; https://pubchem.ncb
 ,methyl cyclopropanecarboxylate,solvent,COC(=O)C1CC1,1.0084914,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 ,methyl cyclobutanecarboxylate,solvent,COC(=O)C1CCC1,0.98521402,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
 ,methyl cyclopentanecarboxylate,solvent,COC(=O)C1CCCC1,0.97870963,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py
-,fluorosulfuric acid,solvent,O=S(=O)(O)F,1.726,25,PubChem CID 24603; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24603/JSON?heading=Density
+LiBH4,Lithium borohydrate,salt,[BH4-].[Li+],0.66,25,PubChem CID 4148881; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/4148881/JSON?heading=Density
+FSA,"N,N-dimethylsulfamoyl fluoride",solvent,CN(C)S(=O)(=O)F,,,
