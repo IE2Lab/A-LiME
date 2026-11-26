@@ -12694,6 +12694,461 @@
           "source": "local",
           "original_smiles": "COCCOCCOCCOCCOC",
           "location": "table_extraction[15].rows[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "graph_digitization.Figure3.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "table_extraction[0].shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "table_extraction[0].rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "table_extraction[0].rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "table_extraction[0].rows[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[11].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "pubchem_cid": 8925,
+          "location": "text_measurements.rows[13].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "graph_digitization.Figure4.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "graph_digitization.Figure4.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "text_measurements.rows[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "text_measurements.rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "text_measurements.rows[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "text_measurements.rows[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "tetraglyme",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "tetraglyme"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "local",
+          "original_smiles": "COCCOCCOCCOCCOC",
+          "location": "text_measurements.rows[4].electrolyte.solvents[0]"
         }
       ]
     },
@@ -13538,6 +13993,24 @@
           "original_smiles": "Cl[Zn]Cl",
           "pubchem_cid": 5727,
           "location": "text_measurements.rows[1].electrolyte.salts[1]"
+        }
+      ]
+    },
+    "II": {
+      "observations": [
+        {
+          "name": "I2",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "I2"
+          ],
+          "doi": "10.1038/ncomms14083",
+          "source": "pubchem",
+          "original_smiles": "II",
+          "pubchem_cid": 807,
+          "location": "table_extraction[0].rows[0].electrolyte.salts[0]"
         }
       ]
     }

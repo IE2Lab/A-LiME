@@ -273,6 +273,20 @@
   "temperature_c": null,
   "texts": []
  },
+ "PNDPGZBMCMUPRI-UHFFFAOYSA-N": {
+  "cid": 807,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "4.93 (NIOSH, 2024) - Denser than water; will sink",
+   "Sp gr = 4.93 (solid at 20 °C); density of the gas: 11.27 g/L",
+   "Density at 101.3 kPa: 3.96 at 120 °C (liquid)",
+   "Relative density (water = 1): 4.9",
+   "4.93",
+   "4.933 @25 °C",
+   "4.93"
+  ]
+ },
  "QVXPVSUGMQGRTA-UHFFFAOYSA-N": {
   "cid": 149107361,
   "density": null,
