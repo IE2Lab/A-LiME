@@ -64,6 +64,23 @@ This saves manuscript PDF/XML under `downloads/<DOI with / replaced by _>/`
 and prints its path and provider. Elsevier/Springer TDM return XML;
 Wiley and the OpenAlex fallback return PDF.
 
+### Paper registry
+
+`data/paper_registry.csv` (tracked in git) lists every paper processed, one
+row per DOI: how the manuscript was obtained (`elsevier_tdm_xml`,
+`springer_tdm_xml`, `wiley_tdm_pdf`, `openalex_oa_pdf`, `local_pdf`, or
+`none` for SI-only runs), which entry point ran it, the last status, and what
+happened to its supplementary files (found, downloaded, supplied by hand,
+unavailable, mined, yielded data). `download_and_extract.py` (DOI or `--pdf`),
+`run_search_and_extract.py`, `flows/alime_flow.py`, the MCP server and
+`download_pdf.py` all update it. The columns are documented in
+`libs/paper_registry.py`. To rebuild it from what is already on disk (output
+folders, SI manifests, and `data/alime.db` read-only), run:
+
+```bash
+uv run python backfill_paper_registry.py            # add --dry-run to preview
+```
+
 ## Pipeline Overview
 
 The full pipeline proceeds in 6 steps:

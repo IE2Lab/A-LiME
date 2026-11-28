@@ -2,6 +2,8 @@
 
 Usage: uv run python download_pdf.py --doi 10.1002/adma.202515906
 Elsevier and Springer TDM supply XML; Wiley and OpenAlex supply PDF.
+A successful download is recorded in data/paper_registry.csv with status
+``downloaded`` (never replacing the status of an earlier extraction).
 """
 
 import argparse
@@ -54,6 +56,11 @@ def download_manuscript(doi, api_keys, *, provider=None, oa_url=None, output_dir
     actual, path = acquire_manuscript(
         doi, api_keys, provider=provider, publisher_download=publisher_download,
         openalex_download=openalex_download, oa_urls=oa_url)
+    try:
+        from libs import paper_registry
+        paper_registry.record_download(doi, actual, path)
+    except Exception as exc:  # bookkeeping must not fail the download
+        print(f"Warning: could not update the paper registry for {doi}: {exc}")
     return {"doi": doi, "provider": actual, "format": path.suffix.lstrip("."),
             "output_path": str(path)}
 

@@ -345,6 +345,7 @@ def extract_paper_task(paper: dict, run_id: int | None,
             build_kg=build_kg,
             kg_points=kg_points,
             supplementary=supplementary, supplementary_options=supplementary_options,
+            entry_point="alime_flow",
         )
 
     store.record_attempt(

@@ -325,12 +325,47 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 build_kg=True, kg_points=False,
                                 sources=DEFAULT_SOURCES, table_method="auto",
                                 supplementary="off", supplementary_options=None, paper_context=None,
-                                *, local_pdf=None):
+                                *, local_pdf=None, entry_point="download_and_extract"):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
     ``local_pdf`` supplies the main manuscript while retaining the SI workflow.
+    Every run, successful or not, is recorded in ``data/paper_registry.csv``
+    (see ``libs.paper_registry``) under ``entry_point``.
     Returns the status dict described in ``_extract_one``.
     """
+    try:
+        outcome = _run_download_and_extraction(
+            doi, api_keys, openai_api_key, provider, oa_url, use_vlm_filter,
+            digitization_method, vlm_model, build_kg, kg_points, sources, table_method,
+            supplementary, supplementary_options, paper_context, local_pdf=local_pdf)
+    except Exception as exc:
+        _record_in_registry(doi, None, entry_point, supplementary, local_pdf, paper_context, error=exc)
+        raise
+    _record_in_registry(doi, outcome, entry_point, supplementary, local_pdf, paper_context)
+    return outcome
+
+
+def _record_in_registry(doi, outcome, entry_point, supplementary, local_pdf, paper_context, error=None):
+    """Bookkeeping only: a registry problem never fails an extraction."""
+    try:
+        from libs import paper_registry
+        paper_registry.record_run(
+            doi, outcome, entry_point=entry_point, si_mode=supplementary,
+            local_pdf=local_pdf, error=error, title=(paper_context or {}).get("title"))
+    except Exception as exc:
+        print(f"Warning: could not update the paper registry for {doi}: {exc}")
+        report_issue("paper_registry_failed", f"Could not record {doi} in the paper registry",
+                     doi=doi, details={"error": f"{type(exc).__name__}: {exc}"})
+
+
+def _run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=None,
+                                 oa_url=None,
+                                 use_vlm_filter=True, digitization_method="ocr",
+                                 vlm_model="openai/gpt-4o",
+                                 build_kg=True, kg_points=False,
+                                 sources=DEFAULT_SOURCES, table_method="auto",
+                                 supplementary="off", supplementary_options=None, paper_context=None,
+                                 *, local_pdf=None):
     with run_context(doi=doi):
         extraction_options = dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                                   digitization_method=digitization_method, vlm_model=vlm_model,

@@ -19,6 +19,8 @@ def _offline_metadata(monkeypatch, tmp_path):
     """No publication-date lookups over the network, and no writes to data/alime.db."""
     monkeypatch.setenv("A_LIME_FETCH_METADATA", "0")
     monkeypatch.setenv("A_LIME_DB", str(tmp_path / "alime.db"))
+    # Nor to the tracked data/paper_registry.csv.
+    monkeypatch.setenv("A_LIME_PAPER_REGISTRY", str(tmp_path / "paper_registry.csv"))
 
 
 @pytest.fixture(autouse=True)

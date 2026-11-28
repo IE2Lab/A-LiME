@@ -154,9 +154,12 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
                 digitization_method="vlm", vlm_model="openai/gpt-5-mini",
                 decision=None, build_kg=True, kg_points=False,
                 sources=("figures",), table_method="auto",
-                supplementary="off", supplementary_options=None):
+                supplementary="off", supplementary_options=None,
+                entry_point="run_search_and_extract"):
     """
     Route and extract a single paper; return its outcome as a status dict.
+
+    ``entry_point`` is the name recorded in ``data/paper_registry.csv``.
 
     Extraction errors are allowed to propagate so a caller that can retry
     (the Prefect flow) gets the chance to. ``route_and_extract`` catches them.
@@ -189,6 +192,7 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         kg_points=kg_points,
         sources=sources,
         table_method=table_method,
+        entry_point=entry_point,
         **({"supplementary": supplementary, "supplementary_options": supplementary_options,
             "paper_context": paper} if supplementary != "off" else {}),
     ) or {}
