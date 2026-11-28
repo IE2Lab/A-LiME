@@ -62,6 +62,40 @@ _KIND_CUES = {
 # turns into a protonated ring; such results go to a person.
 _PROTONATED_AMMONIUM = re.compile(r"\[NH\+\]|\[NH2\+\]|\[NH3\+\]|\[nH\+\]")
 
+# What the extraction model writes when the paper names no chemical
+# ("unspecified", "carbonate-based (unspecified)", "(components not
+# explicitly defined in provided text)"). No paper text can resolve these,
+# so no lookup or model call is spent on them.
+_PLACEHOLDER = re.compile(
+    r"\b(?:unspecified|unknown|shorthand|provided\s+text|not\s+(?:explicitly\s+)?"
+    r"(?:defined|specified|stated|given|reported|provided|mentioned))\b"
+    r"|^\s*(?:n/a|none|other|others|various|generic|unnamed)\s*$"
+    r"|-based\s*$", re.IGNORECASE)
+
+
+def is_placeholder(name: str) -> bool:
+    return bool(_PLACEHOLDER.search(name or ""))
+
+
+def split_annotation(name: str) -> tuple[str, str] | None:
+    """``(head, inner)`` for "ABBR (full name)" or "full name (ABBR)", else ``None``.
+
+    Only a bracket that closes the name and follows a space counts, so
+    "poly(ethylene oxide)" and "Mg(I3)2" stay whole.
+    """
+    text = (name or "").strip()
+    if not text.endswith(")"):
+        return None
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(text[i], 0)
+        if depth == 0:
+            break
+    if depth != 0 or i == 0 or not text[i - 1].isspace():
+        return None
+    head, inner = text[:i].strip(), text[i + 1:-1].strip()
+    return (head, inner) if head and inner else None
+
 
 @dataclass
 class RepairResult:
@@ -224,6 +258,11 @@ def repair_name(name: str, corpus: PaperCorpus, llm=None, *, depth: int = 0, doi
     if name_class == EMPTY:
         result.notes.append("empty name")
         return result
+    annotated = split_annotation(name)
+    if is_placeholder(name) and (annotated is None or is_placeholder(annotated[0])):
+        result.method = "placeholder"
+        result.notes.append("the extraction wrote a placeholder, not a chemical name; nothing to repair")
+        return result
 
     # 1. Current lookup, without this paper's stored resolutions.
     from libs.SMILES.get_smiles import Get_smiles
@@ -243,6 +282,13 @@ def repair_name(name: str, corpus: PaperCorpus, llm=None, *, depth: int = 0, doi
     if MATERIAL_WORDS.search(name):
         result.outcome, result.method, result.kind = "non_molecular", "material_name", "material"
         return result
+
+    # 2b. "ABBR (full name)" as the extraction wrote it: repair the parts.
+    if annotated:
+        head, inner = annotated
+        if is_placeholder(inner) or not re.search(r"[A-Za-z]{2}", inner):
+            inner = None   # "(unspecified)", "(1 M)", "(1:1)"
+        return _repair_annotated(result, head, inner, corpus, llm, depth=depth, max_steps=max_steps)
 
     # 3. A full name stands for itself (OPSIN covers what PubChem lacks).
     if name_class == FULL_NAME:
@@ -302,6 +348,69 @@ def repair_name(name: str, corpus: PaperCorpus, llm=None, *, depth: int = 0, doi
         result.notes.append("paper text not available; model not run")
         return result
     return run_agent(result, corpus, llm, max_steps=max_steps)
+
+
+_TAKEN = ("outcome", "method", "smiles", "full_name", "resolver", "pubchem_cid", "kind", "components",
+          "evidence", "candidates", "steps")
+
+
+def _adopt(result: RepairResult, sub: RepairResult) -> RepairResult:
+    """``result`` (which keeps its own name) with the outcome of ``sub``."""
+    for key in _TAKEN:
+        setattr(result, key, getattr(sub, key))
+    result.notes.extend(sub.notes)
+    return result
+
+
+def _identity(sub: RepairResult) -> str:
+    if sub.smiles:
+        return (inchikey(sub.smiles) or sub.smiles).split("-")[0]
+    return f"non_molecular:{sub.kind}"
+
+
+def _repair_annotated(result: RepairResult, head: str, inner: str | None, corpus: PaperCorpus, llm,
+                      *, depth: int, max_steps: int) -> RepairResult:
+    """Repair "LiFSA (lithium bis(fluorosulfonyl) amide)" through its parts.
+
+    The extraction model often writes the abbreviation with its own expansion
+    in brackets. The paper still decides: each part goes through the rules
+    stages, a full name the paper does not contain is not accepted on the
+    extraction's word, and parts that resolve to different structures go to a
+    person (the expansion may be the extraction's guess). The model runs only
+    when no part resolves, once, on the part the paper mentions.
+    """
+    parts = [head] + ([inner] if inner else [])
+    result.notes.append("repaired through its parts: " + " and ".join(f'"{p}"' for p in parts))
+    found: list[tuple[str, RepairResult]] = []
+    for part in parts:
+        sub = repair_name(part, corpus, llm=None, depth=depth, doi=result.doi)
+        if sub.outcome == "already_resolved":   # the lookup knows the bare part
+            sub.outcome = "resolved"
+        if (sub.outcome == "resolved" and sub.method in ("name_itself", "current_lookup")
+                and classify_name(part) == FULL_NAME and not corpus.find_quote(part)):
+            sub.outcome = "needs_review"
+            sub.notes.append(f'"{part}" resolves, but the paper text does not contain it; '
+                             "the extraction may have expanded the abbreviation itself")
+        if sub.outcome in ("resolved", "non_molecular", "needs_review"):
+            found.append((part, sub))
+
+    if not found:
+        if llm is None or depth > 0 or not corpus.has_text:
+            result.notes.append("no part of the name resolves from the paper")
+            return result
+        part = next((p for p in parts if corpus.mentions(p)), head)
+        sub = RepairResult(doi=result.doi, name=part)
+        return _adopt(result, run_agent(sub, corpus, llm, max_steps=max_steps))
+
+    accepted = [(p, s) for p, s in found if s.accepted]
+    part, chosen = (accepted or found)[0]
+    _adopt(result, chosen)
+    identities = {_identity(s) for _, s in found if s.outcome != "needs_review" or s.smiles}
+    if len(identities) > 1:
+        result.outcome = "needs_review"
+        result.notes.append("the parts of the name resolve to different structures: " + "; ".join(
+            f'"{p}" -> {s.smiles or s.kind}' for p, s in found))
+    return result
 
 
 # ── Model loop ──────────────────────────────────────────────────────────

@@ -24,8 +24,11 @@ _LEAD_WORDS = {"the", "a", "an", "of", "and", "with", "in", "using", "containing
                "as", "or", "by", "from", "to", "for", "on", "is", "was", "were", "pure", "neat",
                "solvent", "salt", "additive", "diluent", "co-solvent", "cosolvent", "i.e.", "e.g."}
 _ALIAS_CUE = re.compile(r"(?:(?:hereafter|hereinafter)\s+)?(?:denoted|abbreviated|referred to|termed|"
-                        r"labeled|labelled|named|designated|hereafter|hereinafter)\s+(?:as\s+)?(?:the\s+)?$",
+                        r"labeled|labelled|named|designated|hereafter|hereinafter)\s+(?:as\s+)?(?:the\s+)?"
+                        r"(?P<conc>\d+(?:\.\d+)?\s*(?:M|mM|m|mol\s*(?:L-1|kg-1)?)\s+)?$",
                         re.IGNORECASE)
+# The concentration that opens a formulation ("1 M KFSI in TMP/TFTS (3:7 by volume)").
+_CONCENTRATION = re.compile(r"(?<![\w.])\d+(?:\.\d+)?\s*(?:M|mM|m|mol\s*(?:L-1|kg-1)?)(?=\s)")
 
 
 _CHEMICAL = re.compile(r"(?:ate|ide|ite|ene|ane|yne|ol|one|al|ether|acid|ium|ine|yl|amide|imide|"
@@ -169,6 +172,18 @@ def find_definitions(name: str, corpus: PaperCorpus) -> list[Definition]:
             if not cue:
                 continue
             head = before[:cue.start()].rstrip(" ,(")
+            if cue.group("conc"):
+                # "1 M KFSI in TMP/TFTS (3:7 by volume), hereafter denoted as
+                # 1 M MFS": the name is a formulation; its long form runs from
+                # the formulation's own concentration, in the same sentence.
+                sentence = head[head.rfind(". ") + 2:] if ". " in head else head
+                starts = [c.start() for c in _CONCENTRATION.finditer(sentence)]
+                long = _clean(sentence[starts[-1]:]) if starts else None
+                if long:
+                    pos = text.rfind(long, 0, m.start())
+                    found.append(Definition(long, _quote(text, pos if pos >= 0 else m.start(), m.end()),
+                                            passage.source, "alias_cue"))
+                continue
             long = best_long_form(short, " ".join(head.split()[-max_words:]))
             long = _clean(long) if long else None
             if long:

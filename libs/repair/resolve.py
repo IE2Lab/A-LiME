@@ -30,6 +30,10 @@ MATERIAL_WORDS = re.compile(
 
 # Commas split only before a space: locant commas ("2,2,2-") stay.
 _SPLIT = re.compile(r"\s*(?:/|:|\+|\bin\b|\band\b|,(?=\s)|;|(?<=[A-Za-z0-9\]\)])-(?=[A-Z\[(]))\s*")
+# A mixing ratio in brackets ("(3:7 by volume)", "(1:4, vol)", "(10 wt%)") is
+# not a component.
+_RATIO = re.compile(r"\s*\((?=[^()]*(?:\d\s*:\s*\d|\bby\s+(?:volume|weight|mass|mole?)\b|"
+                    r"\b(?:vol|wt|v/v|w/w)\b))[^()]*\)")
 
 
 @dataclass
@@ -138,16 +142,42 @@ def _same_structure(a: str, b: str) -> bool:
     return bool(ka and kb and ka.split("-")[0] == kb.split("-")[0])
 
 
+_GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ω": "omega"}
+# PDF text loses the "fl" ligature: "tetrafuoro" for "tetrafluoro".
+_LOST_FL = re.compile(r"(?<![lL])([fF])(uor)")
+
+
+def spelling_variants(name: str) -> list[str]:
+    """Other spellings of ``name`` worth one more lookup, original excluded.
+
+    Only fixes that cannot change which compound is meant: a ligature the
+    PDF dropped ("fuoro" is not a word) and Greek letters spelled out
+    ("γ-valerolactone" as "gamma-valerolactone").
+    """
+    fixed = _LOST_FL.sub(r"\1l\2", name)
+    spelled = re.sub("|".join(_GREEK), lambda m: _GREEK[m.group(0)], fixed)
+    return [v for v in dict.fromkeys((fixed, spelled)) if v != name]
+
+
 def resolve_name(name: str, *, use_opsin: bool = True) -> Resolution | None:
     """A structure for ``name`` from deterministic sources, or ``None``.
 
     Abbreviations are only resolved through the curated local table; they are
     never sent to PubChem or OPSIN. For full names both PubChem and OPSIN are
     asked: OPSIN alone is used only when PubChem definitely has no match, and
-    when both answer differently the result carries a ``conflict``.
+    when both answer differently the result carries a ``conflict``. When the
+    name as written finds nothing, its ``spelling_variants`` are tried.
     """
     if not isinstance(name, str) or not name.strip():
         return None
+    for candidate in [name, *spelling_variants(name)]:
+        res = _resolve_one(candidate, use_opsin)
+        if res:
+            return res
+    return None
+
+
+def _resolve_one(name: str, use_opsin: bool) -> Resolution | None:
     from libs.SMILES.local_lookup import lookup_local_smiles
     from libs.SMILES.name_class import pubchem_query
 
@@ -183,6 +213,7 @@ def split_components(name: str) -> list[str]:
     """
     parts, depth, current = [], 0, ""
     text = re.sub(r"^\s*\d+(?:\.\d+)?\s*[mM]\s+", "", name.strip())
+    text = _RATIO.sub("", text)
     for chunk in re.split(r"([()\[\]])", text):
         if chunk in ("(", "["):
             depth += 1
@@ -203,5 +234,5 @@ def split_components(name: str) -> list[str]:
     return [p for p in cleaned if p]
 
 
-__all__ = ["MATERIAL_WORDS", "Resolution", "canonical", "inchikey", "non_integer_formula", "opsin",
+__all__ = ["MATERIAL_WORDS", "Resolution", "canonical", "inchikey", "non_integer_formula", "opsin", "spelling_variants",
            "resolve_name", "split_components"]

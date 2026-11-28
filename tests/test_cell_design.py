@@ -446,3 +446,25 @@ def test_backfill_finds_the_source_and_counts_what_it_filled(tmp_path):
     entry = data["graph_digitization"]["Figure1"]
     assert entry["schema_version"] == V.SCHEMA_VERSION and entry["source"] == "Figure1.png"
     assert count_filled(data)["temperature"] == 1
+
+
+def test_local_paper_keeps_its_pdf_in_its_own_folder(tmp_path):
+    from backfill_extracted_data import find_content_file
+    elsevier = tmp_path / "local_LMB_image" / "10.1016_j.nanoen.2026.112619"
+    elsevier.mkdir(parents=True)
+    main = elsevier / "1-s2.0-S2211285526009237-main.pdf"
+    main.write_bytes(b"%PDF")
+    (elsevier / "1-s2.0-S2211285526009237-mmc1.pdf").write_bytes(b"%PDF")
+    assert find_content_file(elsevier, "local", root=tmp_path) == main
+
+    rsc = tmp_path / "local_LMB_image" / "10.1039_d5dd00516g"
+    rsc.mkdir()
+    (rsc / "d5dd00516g1.pdf").write_bytes(b"%PDF")   # the ESI
+    (rsc / "d5dd00516g.pdf").write_bytes(b"%PDF")
+    assert find_content_file(rsc, "local", root=tmp_path) == rsc / "d5dd00516g.pdf"
+
+    unclear = tmp_path / "local_LMB_image" / "10.1/x"
+    unclear.mkdir(parents=True)
+    (unclear / "a.pdf").write_bytes(b"%PDF")
+    (unclear / "b.pdf").write_bytes(b"%PDF")
+    assert find_content_file(unclear, "local", root=tmp_path) is None

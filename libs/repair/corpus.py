@@ -21,12 +21,15 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 _DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−"), "-")
 _QUOTES = {ord("‘"): "'", ord("’"): "'", ord("“"): '"', ord("”"): '"'}
+# Hydrate and adduct dots: papers write "Li2ZnCl4⋅9H2O" (dot operator) where
+# the extracted name has "Li2ZnCl4·9H2O" (middle dot).
+_DOTS = dict.fromkeys(map(ord, "⋅•∙"), "·")
 _SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹", "01234567890123456789")
 
 
 def normalize_text(text: str) -> str:
     text = unicodedata.normalize("NFKC", text or "")
-    text = text.translate(_DASHES).translate(_QUOTES).translate(_SUBSCRIPTS)
+    text = text.translate(_DASHES).translate(_QUOTES).translate(_DOTS).translate(_SUBSCRIPTS)
     # Soft hyphens and zero-width characters are invisible in the PDF but
     # split words in its text ("diphosphate \u00ad(Na4P2O7").
     text = re.sub(r"[\u00ad\u200b\u200c\u200d\ufeff]", "", text)
@@ -50,8 +53,12 @@ def evidence_quotes(fact: dict) -> list[str]:
 
 
 def name_pattern(name: str) -> re.Pattern:
-    """``name`` as a whole token: not glued to other letters or digits."""
-    body = re.escape(normalize_text(name)).replace(r"\ ", r"\s*")
+    """``name`` as a whole token: not glued to other letters or digits.
+
+    A hyphen may be followed by a space, because PDF text keeps a line-break
+    hyphen apart from the rest of the name ("1,3-dichloropropane (C3- 2Cl)").
+    """
+    body = re.escape(normalize_text(name)).replace(r"\ ", r"\s*").replace(r"\-", r"-\s?")
     return re.compile(rf"(?<![A-Za-z0-9]){body}(?![A-Za-z0-9])")
 
 

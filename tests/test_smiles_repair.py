@@ -496,3 +496,101 @@ def test_run_report_drops_names_repaired_later():
     text, _, failures = build_digest(issues)
     assert failures == {"TFETHF": 1}
     assert "1 of these were repaired later" in text
+
+
+# ── Failures found in the 2026-11 runs ──────────────────────────────────
+
+class TestNameCleanup:
+    """Names the extraction wrote in a form the paper never uses."""
+
+    def test_abbreviation_with_bracketed_expansion_is_repaired_through_the_abbreviation(self, resolver):
+        from libs.repair.agent import repair_name
+        result = repair_name("G2 (diglyme)", corpus_of(TestRepairAgent.TEXT))
+        assert result.name == "G2 (diglyme)"
+        assert result.outcome == "resolved" and result.smiles == "COCCOCCOC"
+
+    def test_parts_that_disagree_go_to_review(self, resolver):
+        from libs.repair.agent import repair_name
+        text = TestRepairAgent.TEXT + " 2,2,2-trifluoroethyl ether was the diluent."
+        result = repair_name("G2 (2,2,2-trifluoroethyl ether)", corpus_of(text))
+        assert result.outcome == "needs_review"
+        assert "different structures" in result.notes[-1]
+
+    def test_expansion_the_paper_does_not_contain_is_not_accepted(self, resolver):
+        from libs.repair.agent import repair_name
+        result = repair_name("TFETHF (2,2,2-trifluoroethyl ether)", corpus_of("TFETHF was synthesized."))
+        assert result.outcome == "needs_review" and not result.accepted
+        assert "does not contain it" in " ".join(result.notes)
+
+    def test_model_runs_once_on_the_bare_abbreviation(self, resolver):
+        from libs.repair.agent import repair_name
+        llm = ScriptedLLM({"action": "give_up", "reason": "not stated"})
+        result = repair_name("TFETHF (fluorinated ether)", corpus_of("TFETHF was synthesized."), llm=llm)
+        assert len(llm.prompts) == 1 and 'Name to resolve: "TFETHF"' in llm.prompts[0]
+        assert result.name == "TFETHF (fluorinated ether)" and result.outcome == "unresolved"
+
+    @pytest.mark.parametrize("name", ["unspecified", "carbonate-based (unspecified)", "N/A"])
+    def test_placeholders_cost_no_lookup_and_no_model(self, resolver, pubchem, name):
+        from libs.repair.agent import repair_name
+        llm = ScriptedLLM()
+        result = repair_name(name, corpus_of("some text"), llm=llm)
+        assert result.method == "placeholder" and result.outcome == "unresolved"
+        assert pubchem.queries == [] and llm.prompts == []
+
+    def test_placeholder_note_in_brackets_is_dropped(self, resolver):
+        from libs.repair.agent import repair_name
+        name = "G2 (formulation shorthand; components not explicitly defined in provided text)"
+        result = repair_name(name, corpus_of(TestRepairAgent.TEXT))
+        assert result.outcome == "resolved" and result.smiles == "COCCOCCOC"
+
+    @pytest.mark.parametrize("name, expected", [
+        ("LiFSA (lithium bis(fluorosulfonyl) amide)", ("LiFSA", "lithium bis(fluorosulfonyl) amide")),
+        ("poly(ethylene oxide)", None), ("Mg(I3)2", None), ("EC/DMC (1:1)", ("EC/DMC", "1:1"))])
+    def test_split_annotation(self, name, expected):
+        from libs.repair.agent import split_annotation
+        assert split_annotation(name) == expected
+
+    def test_hydrate_dot_variants_match(self):
+        from libs.repair.corpus import name_pattern, normalize_text
+        assert name_pattern("Li2ZnCl4·9H2O").search(normalize_text("The 31 Li2ZnCl4⋅9H2O electrolyte"))
+
+    def test_line_break_hyphen_does_not_hide_a_definition(self):
+        from libs.repair.definitions import find_definitions
+        text = "diluents (dichloromethane (C1-2Cl), C2-2Cl, 1,3-dichloropropane (C3- 2Cl), 1,4-dichlorobutane"
+        assert "1,3-dichloropropane" in [d.full_name for d in find_definitions("C3-2Cl", corpus_of(text))]
+
+    def test_formulation_denoted_with_a_concentration(self, resolver):
+        from libs.repair.agent import repair_name
+        from libs.repair.definitions import find_definitions
+        text = ("we developed an optimized electrolyte consisting of 1 M LiPF6 in EC/DMC (3:7 by volume), "
+                "hereafter denoted as 1 M MFS. For comparison")
+        (d,) = find_definitions("MFS", corpus_of(text))
+        assert d.full_name == "1 M LiPF6 in EC/DMC (3:7 by volume)" and d.shape == "alias_cue"
+        STRUCTURES["LiPF6"] = "F[P-](F)(F)(F)(F)F.[Li+]"
+        result = repair_name("MFS", corpus_of(text))
+        assert result.outcome == "non_molecular" and result.kind == "mixture"
+        assert [c["name"] for c in result.components] == ["LiPF6", "EC", "DMC"]
+
+    def test_mixing_ratio_is_not_a_component(self):
+        from libs.repair.resolve import split_components
+        assert split_components("1 M KFSI in TMP/TFTS (3:7 by volume)") == ["KFSI", "TMP", "TFTS"]
+        assert split_components("LiFSI in AN-DCM (1:4, vol)") == ["LiFSI", "AN", "DCM"]
+
+    def test_spelling_variants(self):
+        from libs.repair.resolve import spelling_variants
+        assert spelling_variants("1,1,2,2-tetrafuoro-1-(2,2,2-trifuoroethoxy)ethane") == [
+            "1,1,2,2-tetrafluoro-1-(2,2,2-trifluoroethoxy)ethane"]
+        assert spelling_variants("γ-valerolactone") == ["gamma-valerolactone"]
+        assert spelling_variants("fluoroethylene carbonate") == []
+
+
+def test_resolver_tries_the_repaired_spelling(monkeypatch):
+    from libs.repair import resolve
+    from libs.SMILES import local_lookup
+    asked = []
+    monkeypatch.setattr(local_lookup, "lookup_local_smiles", lambda name: None)
+    monkeypatch.setattr(resolve, "_pubchem", lambda name: asked.append(name) or (
+        ("CC1CCC(=O)O1", 7921, "found") if name == "gamma-valerolactone" else (None, None, "not_found")))
+    monkeypatch.setattr(resolve, "opsin", lambda name: None)
+    assert resolve.resolve_name("γ-valerolactone").smiles == "CC1CCC(=O)O1"
+    assert asked == ["γ-valerolactone", "gamma-valerolactone"]

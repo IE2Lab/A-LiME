@@ -56,7 +56,9 @@ def find_content_file(paper_dir: Path, provider: str | None, root: Path = PROJEC
 
     Elsevier/Springer XML sits at ``<provider>_LMB_xml/<doi_safe>.xml``; Wiley
     and Open Access PDFs in ``<provider>_LMB_{xml,pdf}/<doi_safe>/``. Older
-    downloads spell the DOI with a dash instead of the underscore.
+    downloads spell the DOI with a dash instead of the underscore. Papers
+    extracted from a local file keep it in their own output folder, which is
+    searched last (see ``_own_content_file``).
     """
     stem = paper_dir.name
     stems = [stem, stem.replace("_", "-", 1)]
@@ -72,6 +74,32 @@ def find_content_file(paper_dir: Path, provider: str | None, root: Path = PROJEC
                 nested = sorted((base / name).glob(f"*{suffix}")) if (base / name).is_dir() else []
                 if nested:
                     return nested[0]
+    return _own_content_file(paper_dir)
+
+
+# Supplementary files that may sit next to a local paper: "mmc1.pdf",
+# "..._SI.pdf", "d5dd00516g1.pdf" (RSC ESI).
+_SUPPLEMENT_FILE = re.compile(r"(?:^|[\W_])(?:si|esi|supp\w*|mmc\d+)(?:$|[\W_])", re.IGNORECASE)
+
+
+def _own_content_file(paper_dir: Path) -> Path | None:
+    """The paper's XML/PDF in its own output folder, when that choice is unambiguous.
+
+    A file named after the DOI or marked "main" wins; otherwise the folder
+    must hold exactly one candidate, so an SI file is never read as the paper.
+    """
+    if not paper_dir.is_dir():
+        return None
+    suffix_of_doi = paper_dir.name.split("_", 1)[-1].lower()
+    for suffix in (".xml", ".pdf"):
+        files = sorted(p for p in paper_dir.glob(f"*{suffix}") if p.is_file())
+        named = [p for p in files if p.stem.lower() in (suffix_of_doi, paper_dir.name.lower())
+                 or re.search(r"(?:^|[\W_])main(?:$|[\W_])", p.stem, re.IGNORECASE)]
+        if named:
+            return named[0]
+        others = [p for p in files if not _SUPPLEMENT_FILE.search(p.stem)]
+        if len(others) == 1:
+            return others[0]
     return None
 
 
