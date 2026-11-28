@@ -564,7 +564,7 @@ def build_server():
         sources: str = "figures",
         doi: str | None = None,
         si_paths: list[str] | None = None,
-        digitization_method: Literal["vlm", "ocr"] = "vlm",
+        digitization_method: Literal["vlm", "ocr", "calibrated"] = "vlm",
         table_method: Literal["auto", "vlm", "text"] = "auto",
         model: str | None = None,
     ) -> dict:
@@ -581,7 +581,7 @@ def build_server():
             doi: The paper's DOI, if known. Labels the output, and is required for si_paths.
             si_paths: Absolute paths of supplementary-information files (PDF/DOCX) to mine
                 alongside the paper. Requires doi.
-            digitization_method: 'vlm' reads plots with a vision model; 'ocr' uses the
+            digitization_method: 'vlm' uses visual panel readings, 'calibrated' refines them from pixels, and 'ocr' uses the
                 OpenCV/Tesseract digitizer (needs Tesseract installed, no model calls).
             table_method: 'auto' renders PDF tables for the vision model; 'text' reads the
                 PDF text layer instead.
@@ -608,7 +608,7 @@ def build_server():
         sources: str = "figures",
         supplementary: Literal["off", "download", "extract"] = "off",
         si_paths: list[str] | None = None,
-        digitization_method: Literal["vlm", "ocr"] = "vlm",
+        digitization_method: Literal["vlm", "ocr", "calibrated"] = "vlm",
         table_method: Literal["auto", "vlm", "text"] = "auto",
         model: str | None = None,
     ) -> dict:
@@ -624,7 +624,7 @@ def build_server():
             supplementary: 'extract' also downloads and mines the supplementary information,
                 'download' only stores it, 'off' skips it. SI extraction adds many model calls.
             si_paths: Absolute paths of SI files saved locally, used instead of downloading SI.
-            digitization_method: 'vlm' (vision model) or 'ocr' (OpenCV/Tesseract).
+            digitization_method: 'vlm' for panel readings, 'calibrated' for pixel refinement, or 'ocr' for OpenCV/Tesseract.
             table_method: 'auto', 'vlm' or 'text'.
             model: Optional model alias/id for the extraction calls.
         """

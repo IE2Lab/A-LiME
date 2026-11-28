@@ -13,7 +13,7 @@ from pathlib import Path
 from .manifest import checksum, locked, reusable, save
 from .models import normalize_doi, now
 
-VERSION = 4
+VERSION = 5
 
 
 def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
@@ -46,7 +46,11 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
             if asset.get('status') != 'downloaded':
                 report['status'] = 'not_downloaded'
                 continue
-            if asset.get('format') not in {'pdf', 'docx'}:
+            workbook = asset.get('format') == 'xlsx' and asset.get('role') == 'source_data'
+            if workbook and not set(options.get('sources') or ()) & {'tables', 'figures'}:
+                report['status'] = 'out_of_scope'
+                continue
+            if asset.get('format') not in {'pdf', 'docx'} and not workbook:
                 report.update(status='unsupported_format', format=asset.get('format'))
                 asset['extraction'] = {**report, 'at': now()}
                 continue
@@ -64,6 +68,11 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 if cached:
                     data = json.loads(output.read_text())
                     status = previous['status']
+                elif workbook:
+                    from libs.figure.source_workbook import workbook_document
+                    work.mkdir(parents=True, exist_ok=True)
+                    data = workbook_document(directory / asset['path'], doi)
+                    status = 'extracted' if data['graph_digitization'] else 'no_data_extracted'
                 else:
                     work.mkdir(parents=True, exist_ok=True)
                     pdf = directory / asset['path']

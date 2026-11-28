@@ -1,0 +1,132 @@
+{
+ "doi": "10.1038/s41467-026-76535-y",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 6,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 2,
+ "n_pred_other_quantity": 6,
+ "n_matched": 2,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 4,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "c",
+   "n_gt": 6,
+   "n_pred": 2,
+   "n_matched": 2,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "capacity_retention",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "capacity_retention",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "capacity_retention",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "capacity_retention",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "capacity_retention",
+      "y_name": "Capacity Retention(%)-CCCV cell1",
+      "unit": null,
+      "sheet": "Fig.4c"
+     },
+     "pred": {
+      "label": "CC-CV charging",
+      "property_fom": [
+       "capacity_retention"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "retention",
+     "point_mae": 1.1144800000000004,
+     "point_mape": 1.3133347054809874,
+     "nmae": 0.057330191304687785,
+     "points_outside_gt_range": 9,
+     "x_coverage": 1.0,
+     "initial_gt": 100.0,
+     "initial_pred": 100.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 80.56033,
+     "final_pred": 80.0,
+     "final_err_pct": 0.6955408449791521,
+     "retention_gt": 0.8056032999999999,
+     "retention_pred": 0.8,
+     "retention_err_pp": 0.5603299999999867,
+     "cycles_gt": 44.0,
+     "cycles_pred": 550.0,
+     "n_gt": 44,
+     "n_pred": 11,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "capacity_retention",
+      "y_name": "Capacity Retention(%)-Smart cell3",
+      "unit": null,
+      "sheet": "Fig.4c"
+     },
+     "pred": {
+      "label": "Smart charging",
+      "property_fom": [
+       "capacity_retention"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "retention",
+     "point_mae": 1.4935624999999995,
+     "point_mape": 1.5231251913371686,
+     "nmae": 0.05678046742416407,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.990084985835694,
+     "initial_gt": 100.0,
+     "initial_pred": 100.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 80.26088,
+     "final_pred": 80.0,
+     "final_err_pct": 0.32504004441516243,
+     "retention_gt": 0.8026088,
+     "retention_pred": 0.8,
+     "retention_err_pp": 0.26087999999999667,
+     "cycles_gt": 707.0,
+     "cycles_pred": 700.0,
+     "n_gt": 707,
+     "n_pred": 9,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

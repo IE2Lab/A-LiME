@@ -1,0 +1,2594 @@
+{
+ "doi": "10.1038/s41467-026-78041-7",
+ "figures_with_gt": [
+  5
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  5
+ ],
+ "n_gt_series": 31,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 33,
+ "n_pred_other_quantity": 31,
+ "n_matched": 25,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 6,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 5,
+   "panel": "a",
+   "n_gt": 3,
+   "n_pred": 3,
+   "n_matched": 3,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "HNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       1,
+       2
+      ]
+     },
+     "pred": {
+      "label": "HNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "a",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       55.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 15.982634343434343,
+        "grid_mape": 12.266274482703173,
+        "initial_abs": null,
+        "final_abs": 0.8799999999999955,
+        "near_zero_mae": null,
+        "transition_mae": 18.28277777777778,
+        "transition_count": 18,
+        "transition_covered": 18
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 15.17851313131313,
+        "grid_mape": 11.624157288552635,
+        "initial_abs": null,
+        "final_abs": 0.8799999999999955,
+        "near_zero_mae": null,
+        "transition_mae": 17.39388888888889,
+        "transition_count": 18,
+        "transition_covered": 18
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 15.17851313131313,
+        "grid_mape": 11.624157288552635,
+        "initial_abs": null,
+        "final_abs": 0.8799999999999955,
+        "near_zero_mae": null,
+        "transition_mae": 17.39388888888889,
+        "transition_count": 18,
+        "transition_covered": 18
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 11.398999999999997,
+     "point_mape": 8.844797088085613,
+     "nmae": 0.15685977707444612,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9814814814814815,
+     "initial_gt": 159.12,
+     "initial_pred": 158.0,
+     "initial_err_pct": 0.703871292106589,
+     "final_gt": 155.88,
+     "final_pred": 155.0,
+     "final_err_pct": 0.5645368231973283,
+     "retention_gt": 0.9796380090497737,
+     "retention_pred": 0.9810126582278481,
+     "retention_err_pp": 0.1374649178074394,
+     "cycles_gt": 55.0,
+     "cycles_pred": 55.0,
+     "n_gt": 55,
+     "n_pred": 10,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "CNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       1,
+       3
+      ]
+     },
+     "pred": {
+      "label": "CNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "a",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       55.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 19.434740404040404,
+        "grid_mape": 13.902429811632572,
+        "initial_abs": null,
+        "final_abs": 4.180000000000007,
+        "near_zero_mae": null,
+        "transition_mae": 21.753611111111113,
+        "transition_count": 18,
+        "transition_covered": 18
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 18.826866666666668,
+        "grid_mape": 13.422552412571113,
+        "initial_abs": null,
+        "final_abs": 4.180000000000007,
+        "near_zero_mae": null,
+        "transition_mae": 20.874444444444446,
+        "transition_count": 18,
+        "transition_covered": 18
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 18.826866666666668,
+        "grid_mape": 13.422552412571113,
+        "initial_abs": null,
+        "final_abs": 4.180000000000007,
+        "near_zero_mae": null,
+        "transition_mae": 20.874444444444446,
+        "transition_count": 18,
+        "transition_covered": 18
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 15.267000000000001,
+     "point_mape": 10.8645252036878,
+     "nmae": 0.21008669327095092,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9814814814814815,
+     "initial_gt": 167.4,
+     "initial_pred": 160.0,
+     "initial_err_pct": 4.420549581839907,
+     "final_gt": 162.18,
+     "final_pred": 158.0,
+     "final_err_pct": 2.5773831545196737,
+     "retention_gt": 0.9688172043010753,
+     "retention_pred": 0.9875,
+     "retention_err_pp": 1.8682795698924726,
+     "cycles_gt": 55.0,
+     "cycles_pred": 55.0,
+     "n_gt": 55,
+     "n_pred": 10,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "PNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       1,
+       4
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "a",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       55.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 12.54319891219891,
+        "grid_mape": 8.742012830074437,
+        "initial_abs": null,
+        "final_abs": 0.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 13.42969230769231,
+        "transition_count": 20,
+        "transition_covered": 20
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 12.449787878787877,
+        "grid_mape": 8.681366023282171,
+        "initial_abs": null,
+        "final_abs": 0.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 13.321999999999997,
+        "transition_count": 20,
+        "transition_covered": 20
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 0.9801980198019802,
+        "grid_mae": 12.449787878787877,
+        "grid_mape": 8.681366023282171,
+        "initial_abs": null,
+        "final_abs": 0.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 13.321999999999997,
+        "transition_count": 20,
+        "transition_covered": 20
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 9.984999999999998,
+     "point_mape": 6.969999488320942,
+     "nmae": 0.13740195403880556,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.9814814814814815,
+     "initial_gt": 167.7,
+     "initial_pred": 165.0,
+     "initial_err_pct": 1.6100178890876498,
+     "final_gt": 165.73,
+     "final_pred": 165.0,
+     "final_err_pct": 0.4404754721534966,
+     "retention_gt": 0.988252832438879,
+     "retention_pred": 1.0,
+     "retention_err_pp": 1.1747167561121041,
+     "cycles_gt": 55.0,
+     "cycles_pred": 55.0,
+     "n_gt": 55,
+     "n_pred": 10,
+     "label_match": "exact",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "c",
+   "n_gt": 8,
+   "n_pred": 8,
+   "n_matched": 7,
+   "unmatched_gt": [
+    {
+     "label": "PV-SPE",
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "PV-SPE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": "PNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       20
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9728297029702961,
+        "grid_mape": 1.4333937103633463,
+        "initial_abs": 3.680000000000007,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.619999999999995,
+        "transition_count": 3,
+        "transition_covered": 3
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9728297029702961,
+        "grid_mape": 1.4333937103633463,
+        "initial_abs": 3.680000000000007,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.619999999999995,
+        "transition_count": 3,
+        "transition_covered": 3
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9728297029702961,
+        "grid_mape": 1.4333937103633463,
+        "initial_abs": 3.680000000000007,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.619999999999995,
+        "transition_count": 3,
+        "transition_covered": 3
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 2.250000000000007,
+     "point_mape": 1.6940182572399722,
+     "nmae": 0.019775004394445482,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 153.65,
+     "initial_pred": 150.0,
+     "initial_err_pct": 2.375528799219008,
+     "final_gt": 126.92,
+     "final_pred": 125.0,
+     "final_err_pct": 1.5127639457926267,
+     "retention_gt": 0.8260331923202082,
+     "retention_pred": 0.8333333333333334,
+     "retention_err_pp": 0.730014101312515,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "PNT-SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       21
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.12904257425742754,
+        "grid_mape": 0.13656693318416618,
+        "initial_abs": 8.319999999999993,
+        "final_abs": 0.030000000000001137,
+        "near_zero_mae": null,
+        "transition_mae": 0.9307142857142848,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.12904257425742754,
+        "grid_mape": 0.13656693318416618,
+        "initial_abs": 8.319999999999993,
+        "final_abs": 0.030000000000001137,
+        "near_zero_mae": null,
+        "transition_mae": 0.9307142857142848,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.12904257425742754,
+        "grid_mape": 0.13656693318416618,
+        "initial_abs": 8.319999999999993,
+        "final_abs": 0.030000000000001137,
+        "near_zero_mae": null,
+        "transition_mae": 0.9307142857142848,
+        "transition_count": 14,
+        "transition_covered": 14
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.035000000000003695,
+     "point_mape": 0.03501250455168933,
+     "nmae": 0.0034732559293444176,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 91.68,
+     "initial_pred": 100.0,
+     "initial_err_pct": 9.075043630017445,
+     "final_gt": 99.97,
+     "final_pred": 100.0,
+     "final_err_pct": 0.03000900270081138,
+     "retention_gt": 1.0904232111692844,
+     "retention_pred": 1.0,
+     "retention_err_pp": 9.042321116928441,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "CNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       22
+      ]
+     },
+     "pred": {
+      "label": "CNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.142394059405942,
+        "grid_mape": 3.213457260662536,
+        "initial_abs": 7.560000000000002,
+        "final_abs": 3.8299999999999983,
+        "near_zero_mae": null,
+        "transition_mae": 4.330000000000008,
+        "transition_count": 6,
+        "transition_covered": 6
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.142394059405942,
+        "grid_mape": 3.213457260662536,
+        "initial_abs": 7.560000000000002,
+        "final_abs": 3.8299999999999983,
+        "near_zero_mae": null,
+        "transition_mae": 4.330000000000008,
+        "transition_count": 6,
+        "transition_covered": 6
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.142394059405942,
+        "grid_mape": 3.213457260662536,
+        "initial_abs": 7.560000000000002,
+        "final_abs": 3.8299999999999983,
+        "near_zero_mae": null,
+        "transition_mae": 4.330000000000008,
+        "transition_count": 6,
+        "transition_covered": 6
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 3.019999999999996,
+     "point_mape": 2.5872869271452936,
+     "nmae": 0.026542450342766706,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 142.4,
+     "initial_pred": 150.0,
+     "initial_err_pct": 5.337078651685389,
+     "final_gt": 111.17,
+     "final_pred": 115.0,
+     "final_err_pct": 3.4451740577493917,
+     "retention_gt": 0.780688202247191,
+     "retention_pred": 0.7666666666666667,
+     "retention_err_pp": 1.4021535580524325,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "CNT-SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       23
+      ]
+     },
+     "pred": {
+      "label": "CNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.0099881188118818,
+        "grid_mape": 1.018948106108058,
+        "initial_abs": 8.718000000000004,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.1832727272727284,
+        "transition_count": 22,
+        "transition_covered": 22
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.0099881188118818,
+        "grid_mape": 1.018948106108058,
+        "initial_abs": 8.718000000000004,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.1832727272727284,
+        "transition_count": 22,
+        "transition_covered": 22
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.0099881188118818,
+        "grid_mape": 1.018948106108058,
+        "initial_abs": 8.718000000000004,
+        "final_abs": 1.9200000000000017,
+        "near_zero_mae": null,
+        "transition_mae": 1.1832727272727284,
+        "transition_count": 22,
+        "transition_covered": 22
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 1.4200000000000017,
+     "point_mape": 1.4211369095276236,
+     "nmae": 0.14080317302925152,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 91.28,
+     "initial_pred": 100.0,
+     "initial_err_pct": 9.55302366345311,
+     "final_gt": 99.92,
+     "final_pred": 98.0,
+     "final_err_pct": 1.9215372297838287,
+     "retention_gt": 1.0946538124452234,
+     "retention_pred": 0.98,
+     "retention_err_pp": 11.465381244522344,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "PV-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       24
+      ]
+     },
+     "pred": {
+      "label": "PV-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 24.881576237623765,
+        "grid_mape": 34.832694137535306,
+        "initial_abs": 27.17,
+        "final_abs": 10.130000000000003,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 24.881576237623765,
+        "grid_mape": 34.832694137535306,
+        "initial_abs": 27.17,
+        "final_abs": 10.130000000000003,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 24.881576237623765,
+        "grid_mape": 34.832694137535306,
+        "initial_abs": 27.17,
+        "final_abs": 10.130000000000003,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 19.485000000000003,
+     "point_mape": 32.9679806758136,
+     "nmae": 0.17125153805589738,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 122.73,
+     "initial_pred": 150.0,
+     "initial_err_pct": 22.219506233194814,
+     "final_gt": 39.87,
+     "final_pred": 50.0,
+     "final_err_pct": 25.407574617506906,
+     "retention_gt": 0.3248594475678318,
+     "retention_pred": 0.3333333333333333,
+     "retention_err_pp": 0.847388576550151,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "HNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       26
+      ]
+     },
+     "pred": {
+      "label": "HNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 17.59176930693069,
+        "grid_mape": 20.07893625229324,
+        "initial_abs": 3.219999999999999,
+        "final_abs": 32.019999999999996,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 17.59176930693069,
+        "grid_mape": 20.07893625229324,
+        "initial_abs": 3.219999999999999,
+        "final_abs": 32.019999999999996,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 17.59176930693069,
+        "grid_mape": 20.07893625229324,
+        "initial_abs": 3.219999999999999,
+        "final_abs": 32.019999999999996,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 24.884999999999998,
+     "point_mape": 32.230751026297824,
+     "nmae": 0.21871154860256634,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 146.72,
+     "initial_pred": 150.0,
+     "initial_err_pct": 2.235550708833152,
+     "final_gt": 67.98,
+     "final_pred": 100.0,
+     "final_err_pct": 47.102088849661655,
+     "retention_gt": 0.46333151581243187,
+     "retention_pred": 0.6666666666666666,
+     "retention_err_pp": 20.333515085423475,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "HNT-SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       19,
+       27
+      ]
+     },
+     "pred": {
+      "label": "HNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "c",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       1000.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9767346534653467,
+        "grid_mape": 1.986712316961318,
+        "initial_abs": 8.59599999999999,
+        "final_abs": 3.9099999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 2.0430000000000006,
+        "transition_count": 12,
+        "transition_covered": 12
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9767346534653467,
+        "grid_mape": 1.986712316961318,
+        "initial_abs": 8.59599999999999,
+        "final_abs": 3.9099999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 2.0430000000000006,
+        "transition_count": 12,
+        "transition_covered": 12
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.9767346534653467,
+        "grid_mape": 1.986712316961318,
+        "initial_abs": 8.59599999999999,
+        "final_abs": 3.9099999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 2.0430000000000006,
+        "transition_count": 12,
+        "transition_covered": 12
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 2.894999999999996,
+     "point_mape": 2.8978904402027466,
+     "nmae": 0.28052325581395327,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 91.4,
+     "initial_pred": 100.0,
+     "initial_err_pct": 9.40919037199124,
+     "final_gt": 99.91,
+     "final_pred": 96.0,
+     "final_err_pct": 3.9135221699529543,
+     "retention_gt": 1.0931072210065644,
+     "retention_pred": 0.96,
+     "retention_err_pp": 13.310722100656447,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "d",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 2,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       30,
+       31
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "d",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       4965.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 5.02747168316832,
+        "grid_mape": 4.305055638288239,
+        "initial_abs": 61.481999999999985,
+        "final_abs": 2.7819999999999965,
+        "near_zero_mae": null,
+        "transition_mae": 17.205899999999993,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 5.02747168316832,
+        "grid_mape": 4.305055638288239,
+        "initial_abs": 61.481999999999985,
+        "final_abs": 2.7819999999999965,
+        "near_zero_mae": null,
+        "transition_mae": 17.205899999999993,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 5.02747168316832,
+        "grid_mape": 4.305055638288239,
+        "initial_abs": 61.481999999999985,
+        "final_abs": 2.7819999999999965,
+        "near_zero_mae": null,
+        "transition_mae": 17.205899999999993,
+        "transition_count": 8,
+        "transition_covered": 8
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 5.709999999999994,
+     "point_mape": 5.157619004606625,
+     "nmae": 0.08159474135467269,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 171.48,
+     "initial_pred": 110.0,
+     "initial_err_pct": 35.852577560065306,
+     "final_gt": 105.81,
+     "final_pred": 103.0,
+     "final_err_pct": 2.655703619695683,
+     "retention_gt": 0.61703988803359,
+     "retention_pred": 0.9363636363636364,
+     "retention_err_pp": 31.93237483300464,
+     "cycles_gt": 4965.0,
+     "cycles_pred": 5000.0,
+     "n_gt": 4965,
+     "n_pred": 3,
+     "label_match": "none",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       30,
+       32
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "d",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       4965.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.3460871287128757,
+        "grid_mape": 0.3658297081263411,
+        "initial_abs": 12.870000000000005,
+        "final_abs": 2.6599999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 0.9248212226066898,
+        "transition_count": 867,
+        "transition_covered": 867
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.3460871287128757,
+        "grid_mape": 0.3658297081263411,
+        "initial_abs": 12.870000000000005,
+        "final_abs": 2.6599999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 0.9248212226066898,
+        "transition_count": 867,
+        "transition_covered": 867
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.3460871287128757,
+        "grid_mape": 0.3658297081263411,
+        "initial_abs": 12.870000000000005,
+        "final_abs": 2.6599999999999966,
+        "near_zero_mae": null,
+        "transition_mae": 0.9248212226066898,
+        "transition_count": 867,
+        "transition_covered": 867
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.030000000000001137,
+     "point_mape": 0.03000900270081138,
+     "nmae": 0.0013181019332162184,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 87.13,
+     "initial_pred": 100.0,
+     "initial_err_pct": 14.771031791575812,
+     "final_gt": 97.34,
+     "final_pred": 100.0,
+     "final_err_pct": 2.732689541812201,
+     "retention_gt": 1.117181223459199,
+     "retention_pred": 1.0,
+     "retention_err_pp": 11.718122345919891,
+     "cycles_gt": 4965.0,
+     "cycles_pred": 5000.0,
+     "n_gt": 4965,
+     "n_pred": 3,
+     "label_match": "none",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "f",
+   "n_gt": 8,
+   "n_pred": 8,
+   "n_matched": 3,
+   "unmatched_gt": [
+    {
+     "label": "CNT-SPE",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "CNT-SPE",
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "HNT-SPE",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "HNT-SPE",
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "PV-SPE",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "CNT-SPE",
+     "quantity": "capacity",
+     "property_fom": [
+      "specific_capacity"
+     ]
+    },
+    {
+     "label": "CNT-SPE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "HNT-SPE",
+     "quantity": "capacity",
+     "property_fom": [
+      "specific_capacity"
+     ]
+    },
+    {
+     "label": "HNT-SPE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "PV-SPE",
+     "quantity": "capacity",
+     "property_fom": [
+      "specific_capacity"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": "PNT-SPE",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       38,
+       39
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "f",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       906.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 3.7351150000000013,
+        "grid_mape": 3.9321269514702077,
+        "initial_abs": 3.1300000000000097,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 20.73921875,
+        "transition_count": 18,
+        "transition_covered": 16
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 3.7351150000000013,
+        "grid_mape": 3.9321269514702077,
+        "initial_abs": 3.1300000000000097,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 20.73921875,
+        "transition_count": 18,
+        "transition_covered": 16
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 3.7351150000000013,
+        "grid_mape": 3.9321269514702077,
+        "initial_abs": 3.1300000000000097,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 20.73921875,
+        "transition_count": 18,
+        "transition_covered": 16
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 4.284999999999997,
+     "point_mape": 4.931229602749989,
+     "nmae": 0.04010670160988391,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9933701657458563,
+     "initial_gt": 106.85,
+     "initial_pred": 110.0,
+     "initial_err_pct": 2.9480580252690745,
+     "final_gt": 80.37,
+     "final_pred": 85.0,
+     "final_err_pct": 5.760856040811242,
+     "retention_gt": 0.7521759475900797,
+     "retention_pred": 0.7727272727272727,
+     "retention_err_pp": 2.0551325137193044,
+     "cycles_gt": 906.0,
+     "cycles_pred": 900.0,
+     "n_gt": 906,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "PNT-SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       38,
+       40
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "f",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       906.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 2.009988000000001,
+        "grid_mape": 2.0294124757224745,
+        "initial_abs": 1.5559999999999974,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 63.008428571428574,
+        "transition_count": 16,
+        "transition_covered": 14
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 2.009988000000001,
+        "grid_mape": 2.0294124757224745,
+        "initial_abs": 1.5559999999999974,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 63.008428571428574,
+        "transition_count": 16,
+        "transition_covered": 14
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 2.009988000000001,
+        "grid_mape": 2.0294124757224745,
+        "initial_abs": 1.5559999999999974,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 63.008428571428574,
+        "transition_count": 16,
+        "transition_covered": 14
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 3.0049999999999955,
+     "point_mape": 3.0049975603439125,
+     "nmae": 0.0058715488774692655,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9933701657458563,
+     "initial_gt": 98.44,
+     "initial_pred": 100.0,
+     "initial_err_pct": 1.58472165786266,
+     "final_gt": 99.99,
+     "final_pred": 96.0,
+     "final_err_pct": 3.990399039903986,
+     "retention_gt": 1.0157456318569686,
+     "retention_pred": 0.96,
+     "retention_err_pp": 5.574563185696868,
+     "cycles_gt": 906.0,
+     "cycles_pred": 900.0,
+     "n_gt": 906,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "PV-SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       38,
+       46
+      ]
+     },
+     "pred": {
+      "label": "PV-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "f",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       906.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.44554455445544555,
+        "grid_mae": 5.856077777777785,
+        "grid_mape": 6.662988301915427,
+        "initial_abs": 10.939999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 8.4168,
+        "transition_count": 25,
+        "transition_covered": 25
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.44554455445544555,
+        "grid_mae": 5.856077777777785,
+        "grid_mape": 6.662988301915427,
+        "initial_abs": 10.939999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 8.4168,
+        "transition_count": 25,
+        "transition_covered": 25
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.44554455445544555,
+        "grid_mae": 5.856077777777785,
+        "grid_mape": 6.662988301915427,
+        "initial_abs": 10.939999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 8.4168,
+        "transition_count": 25,
+        "transition_covered": 25
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 3.2449999999999974,
+     "point_mape": 3.4232285982643558,
+     "nmae": 0.04292895885699162,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.4408839779005525,
+     "initial_gt": 89.04,
+     "initial_pred": 100.0,
+     "initial_err_pct": 12.309074573225509,
+     "final_gt": 95.83,
+     "final_pred": 92.0,
+     "final_err_pct": 3.9966607534175087,
+     "retention_gt": 1.07625786163522,
+     "retention_pred": 0.92,
+     "retention_err_pp": 15.625786163522005,
+     "cycles_gt": 906.0,
+     "cycles_pred": 400.0,
+     "n_gt": 906,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "h",
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 4,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "NCM811",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       57,
+       58
+      ]
+     },
+     "pred": {
+      "label": "NCM811 coin cell",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "h",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       518.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 1.513903917525775,
+        "grid_mape": 0.8145494831580049,
+        "initial_abs": 12.00399999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 3.0985999999999962,
+        "transition_count": 15,
+        "transition_covered": 10
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 1.513903917525775,
+        "grid_mape": 0.8145494831580049,
+        "initial_abs": 12.00399999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 3.0985999999999962,
+        "transition_count": 15,
+        "transition_covered": 10
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 1.513903917525775,
+        "grid_mape": 0.8145494831580049,
+        "initial_abs": 12.00399999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 3.0985999999999962,
+        "transition_count": 15,
+        "transition_covered": 10
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 1.394999999999996,
+     "point_mape": 0.7773754449631053,
+     "nmae": 0.006905598732735984,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.965183752417795,
+     "initial_gt": 207.94,
+     "initial_pred": 196.0,
+     "initial_err_pct": 5.742040973357698,
+     "final_gt": 164.58,
+     "final_pred": 165.0,
+     "final_err_pct": 0.2551950419248922,
+     "retention_gt": 0.7914783110512649,
+     "retention_pred": 0.8418367346938775,
+     "retention_err_pp": 5.035842364261267,
+     "cycles_gt": 518.0,
+     "cycles_pred": 500.0,
+     "n_gt": 518,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "NCM811",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       57,
+       59
+      ]
+     },
+     "pred": {
+      "label": "NCM811 coin cell",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "h",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       518.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.3030418556701043,
+        "grid_mape": 0.30488481315443267,
+        "initial_abs": 3.719999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 2,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.3030418556701043,
+        "grid_mape": 0.30488481315443267,
+        "initial_abs": 3.719999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 2,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.3030418556701043,
+        "grid_mape": 0.30488481315443267,
+        "initial_abs": 3.719999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 2,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.5200000000000031,
+     "point_mape": 0.5205485878428029,
+     "nmae": 0.005741415479739463,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.965183752417795,
+     "initial_gt": 96.28,
+     "initial_pred": 100.0,
+     "initial_err_pct": 3.8637307852098033,
+     "final_gt": 99.9,
+     "final_pred": 99.0,
+     "final_err_pct": 0.9009009009009066,
+     "retention_gt": 1.037598670544246,
+     "retention_pred": 0.99,
+     "retention_err_pp": 4.759867054424594,
+     "cycles_gt": 518.0,
+     "cycles_pred": 500.0,
+     "n_gt": 518,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "LCO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       57,
+       60
+      ]
+     },
+     "pred": {
+      "label": "LCO coin cell",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "h",
+      "axis": "left",
+      "unit": "mAh·g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       521.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 3.3929166666666135,
+        "grid_mape": 2.7553106371540292,
+        "initial_abs": 33.75999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 40.812,
+        "transition_count": 5,
+        "transition_covered": 5
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 3.3929166666666135,
+        "grid_mape": 2.7553106371540292,
+        "initial_abs": 33.75999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 40.812,
+        "transition_count": 5,
+        "transition_covered": 5
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 3.3929166666666135,
+        "grid_mape": 2.7553106371540292,
+        "initial_abs": 33.75999999999999,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 40.812,
+        "transition_count": 5,
+        "transition_covered": 5
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 0.355000000000004,
+     "point_mape": 0.2206143632360606,
+     "nmae": 0.001757338745606673,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9596153846153846,
+     "initial_gt": 208.72,
+     "initial_pred": 175.0,
+     "initial_err_pct": 16.15561517822921,
+     "final_gt": 149.84,
+     "final_pred": 150.0,
+     "final_err_pct": 0.10678056593699718,
+     "retention_gt": 0.717899578382522,
+     "retention_pred": 0.8571428571428571,
+     "retention_err_pp": 13.924327876033505,
+     "cycles_gt": 521.0,
+     "cycles_pred": 500.0,
+     "n_gt": 521,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "LCO",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       57,
+       61
+      ]
+     },
+     "pred": {
+      "label": "LCO coin cell",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "h",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       521.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 14.037695833332556,
+        "grid_mape": 1.410150241724588,
+        "initial_abs": 7.5,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 758.6433333333333,
+        "transition_count": 3,
+        "transition_covered": 3
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 14.037695833332556,
+        "grid_mape": 1.410150241724588,
+        "initial_abs": 7.5,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 758.6433333333333,
+        "transition_count": 3,
+        "transition_covered": 3
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9504950495049505,
+        "grid_mae": 14.037695833332556,
+        "grid_mape": 1.410150241724588,
+        "initial_abs": 7.5,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 758.6433333333333,
+        "transition_count": 3,
+        "transition_covered": 3
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.5300000000000011,
+     "point_mape": 0.5305786555786568,
+     "nmae": 0.00023294450646530937,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9596153846153846,
+     "initial_gt": 92.5,
+     "initial_pred": 100.0,
+     "initial_err_pct": 8.108108108108109,
+     "final_gt": 99.9,
+     "final_pred": 99.0,
+     "final_err_pct": 0.9009009009009066,
+     "retention_gt": 1.08,
+     "retention_pred": 0.99,
+     "retention_err_pp": 9.000000000000007,
+     "cycles_gt": 521.0,
+     "cycles_pred": 500.0,
+     "n_gt": 521,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "i",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 2,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "capacity",
+      "y_name": "capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       64,
+       65
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "i",
+      "axis": "left",
+      "unit": "mAh",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       252.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.048495740000000065,
+        "grid_mape": 1.9675453367683122,
+        "initial_abs": 0.35199999999999987,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.06947272727272731,
+        "transition_count": 44,
+        "transition_covered": 44
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.048495740000000065,
+        "grid_mape": 1.9675453367683122,
+        "initial_abs": 0.35199999999999987,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.06947272727272731,
+        "transition_count": 44,
+        "transition_covered": 44
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.048495740000000065,
+        "grid_mape": 1.9675453367683122,
+        "initial_abs": 0.35199999999999987,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.06947272727272731,
+        "transition_count": 44,
+        "transition_covered": 44
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 0.047150000000000025,
+     "point_mape": 1.9432807997192276,
+     "nmae": 0.09274193548387102,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9920318725099602,
+     "initial_gt": 2.852,
+     "initial_pred": 2.5,
+     "initial_err_pct": 12.342215988779799,
+     "final_gt": 2.4007,
+     "final_pred": 2.45,
+     "final_err_pct": 2.0535677094180915,
+     "retention_gt": 0.8417601683029453,
+     "retention_pred": 0.9800000000000001,
+     "retention_err_pp": 13.823983169705478,
+     "cycles_gt": 252.0,
+     "cycles_pred": 250.0,
+     "n_gt": 252,
+     "n_pred": 3,
+     "label_match": "none",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       64,
+       66
+      ]
+     },
+     "pred": {
+      "label": "PNT-SPE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "i",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       252.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.5192551999999995,
+        "grid_mape": 0.5232095217147636,
+        "initial_abs": 3.8299999999999983,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.8361818181818178,
+        "transition_count": 55,
+        "transition_covered": 55
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.5192551999999995,
+        "grid_mape": 0.5232095217147636,
+        "initial_abs": 3.8299999999999983,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.8361818181818178,
+        "transition_count": 55,
+        "transition_covered": 55
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.5192551999999995,
+        "grid_mape": 0.5232095217147636,
+        "initial_abs": 3.8299999999999983,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.8361818181818178,
+        "transition_count": 55,
+        "transition_covered": 55
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.6500000000000057,
+     "point_mape": 0.6514947286247713,
+     "nmae": 0.06408360445627583,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9920318725099602,
+     "initial_gt": 96.17,
+     "initial_pred": 100.0,
+     "initial_err_pct": 3.982530934802951,
+     "final_gt": 99.87,
+     "final_pred": 99.0,
+     "final_err_pct": 0.8711324722138826,
+     "retention_gt": 1.038473536445877,
+     "retention_pred": 0.99,
+     "retention_err_pp": 4.847353644587704,
+     "cycles_gt": 252.0,
+     "cycles_pred": 250.0,
+     "n_gt": 252,
+     "n_pred": 3,
+     "label_match": "none",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "j",
+   "n_gt": 4,
+   "n_pred": 6,
+   "n_matched": 4,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "NCM811 pouch cells",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    },
+    {
+     "label": "NCM811 pouch cells",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": "28℃",
+      "quantity": "capacity",
+      "y_name": "capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       69,
+       70
+      ]
+     },
+     "pred": {
+      "label": "28 °C 193/580 mA",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "j",
+      "axis": "left",
+      "unit": "Ah",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       207.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.006950061855670075,
+        "grid_mape": 0.34774504765161224,
+        "initial_abs": 0.04049999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.08650000000000002,
+        "transition_count": 6,
+        "transition_covered": 4
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.006950061855670075,
+        "grid_mape": 0.34774504765161224,
+        "initial_abs": 0.04049999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.08650000000000002,
+        "transition_count": 6,
+        "transition_covered": 4
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.006950061855670075,
+        "grid_mape": 0.34774504765161224,
+        "initial_abs": 0.04049999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.08650000000000002,
+        "transition_count": 6,
+        "transition_covered": 4
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 0.007449999999999957,
+     "point_mape": 0.3879562604877832,
+     "nmae": 0.004152731326644346,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9660194174757282,
+     "initial_gt": 2.04,
+     "initial_pred": 2.0,
+     "initial_err_pct": 1.960784313725492,
+     "final_gt": 1.8935,
+     "final_pred": 1.9,
+     "final_err_pct": 0.3432796408766808,
+     "retention_gt": 0.9281862745098038,
+     "retention_pred": 0.95,
+     "retention_err_pp": 2.181372549019611,
+     "cycles_gt": 207.0,
+     "cycles_pred": 200.0,
+     "n_gt": 207,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "28℃",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       69,
+       71
+      ]
+     },
+     "pred": {
+      "label": "28 °C 193/580 mA",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "j",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       207.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.32847010309278213,
+        "grid_mape": 0.3342600189540652,
+        "initial_abs": 7.040000000000006,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 2.9,
+        "transition_count": 7,
+        "transition_covered": 5
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.32847010309278213,
+        "grid_mape": 0.3342600189540652,
+        "initial_abs": 7.040000000000006,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 2.9,
+        "transition_count": 7,
+        "transition_covered": 5
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.32847010309278213,
+        "grid_mape": 0.3342600189540652,
+        "initial_abs": 7.040000000000006,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 2.9,
+        "transition_count": 7,
+        "transition_covered": 5
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.43499999999999517,
+     "point_mape": 0.435636458086445,
+     "nmae": 0.004328788934222263,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9660194174757282,
+     "initial_gt": 92.96,
+     "initial_pred": 100.0,
+     "initial_err_pct": 7.573149741824448,
+     "final_gt": 99.85,
+     "final_pred": 99.0,
+     "final_err_pct": 0.8512769153730538,
+     "retention_gt": 1.074117900172117,
+     "retention_pred": 0.99,
+     "retention_err_pp": 8.411790017211707,
+     "cycles_gt": 207.0,
+     "cycles_pred": 200.0,
+     "n_gt": 207,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "-20℃",
+      "quantity": "capacity",
+      "y_name": "capacity",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       69,
+       72
+      ]
+     },
+     "pred": {
+      "label": "-20 °C 185 mA",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "j",
+      "axis": "left",
+      "unit": "Ah",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       103.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 0.06993616326530609,
+        "grid_mape": 5.819793650976865,
+        "initial_abs": 0.8586999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.34219999999999995,
+        "transition_count": 5,
+        "transition_covered": 5
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 0.06993616326530609,
+        "grid_mape": 5.819793650976865,
+        "initial_abs": 0.8586999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.34219999999999995,
+        "transition_count": 5,
+        "transition_covered": 5
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 0.06993616326530609,
+        "grid_mape": 5.819793650976865,
+        "initial_abs": 0.8586999999999998,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.34219999999999995,
+        "transition_count": 5,
+        "transition_covered": 5
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 0.05730000000000002,
+     "point_mape": 5.350023968970871,
+     "nmae": 0.03193979933110369,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9705882352941176,
+     "initial_gt": 1.9577,
+     "initial_pred": 1.1,
+     "initial_err_pct": 43.811615671451186,
+     "final_gt": 1.0872,
+     "final_pred": 1.0,
+     "final_err_pct": 8.02060338484179,
+     "retention_gt": 0.5553455585636206,
+     "retention_pred": 0.9090909090909091,
+     "retention_err_pp": 35.37453505272885,
+     "cycles_gt": 103.0,
+     "cycles_pred": 100.0,
+     "n_gt": 103,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    },
+    {
+     "gt": {
+      "label": "-20℃",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency",
+      "unit": null,
+      "sheet": "Fig.5",
+      "file": "41467_2026_78041_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       69,
+       73
+      ]
+     },
+     "pred": {
+      "label": "-20 °C 185 mA",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "j",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       103.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 1.2720877551020409,
+        "grid_mape": 1.3846574365515114,
+        "initial_abs": 27.85000000000001,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 6.56,
+        "transition_count": 7,
+        "transition_covered": 5
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 1.2720877551020409,
+        "grid_mape": 1.3846574365515114,
+        "initial_abs": 27.85000000000001,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 6.56,
+        "transition_count": 7,
+        "transition_covered": 5
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 0.9702970297029703,
+        "grid_mae": 1.2720877551020409,
+        "grid_mape": 1.3846574365515114,
+        "initial_abs": 27.85000000000001,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 6.56,
+        "transition_count": 7,
+        "transition_covered": 5
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 1.5549999999999997,
+     "point_mape": 1.5546831134097872,
+     "nmae": 0.02129845226681276,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9705882352941176,
+     "initial_gt": 72.13,
+     "initial_pred": 100.0,
+     "initial_err_pct": 38.63856924996535,
+     "final_gt": 99.9,
+     "final_pred": 98.0,
+     "final_err_pct": 1.9019019019019077,
+     "retention_gt": 1.384999306807154,
+     "retention_pred": 0.98,
+     "retention_err_pp": 40.4999306807154,
+     "cycles_gt": 103.0,
+     "cycles_pred": 100.0,
+     "n_gt": 103,
+     "n_pred": 3,
+     "label_match": "partial",
+     "unit_factor": 1
+    }
+   ]
+  }
+ ]
+}

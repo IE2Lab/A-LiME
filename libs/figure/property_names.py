@@ -39,7 +39,7 @@ import re
 # )
 
 PROPERTY_FOMS = (
-    "specific_capacity", "discharge_capacity", "charge_capacity",
+    "specific_capacity", "discharge_capacity", "charge_capacity", "capacity",
     "areal_capacity", "volumetric_capacity", "capacity_retention",
     "coulombic_efficiency", "energy_efficiency", "voltage_efficiency",
     "specific_capacitance", "areal_capacitance", "volumetric_capacitance",

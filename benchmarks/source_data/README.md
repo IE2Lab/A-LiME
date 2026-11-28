@@ -23,12 +23,12 @@ compares standardized claims with manual annotations. A-LiME evaluates one
 digitized cycling curve against one workbook series, so the two studies'
 scores have different denominators. [ElectroChemLLM, Appendix B.1, pp. 30–31](https://arxiv.org/pdf/2611.00638v1#page=30)
 
-The five rows use the Source Data parser's labels for charge capacity,
-discharge capacity, specific capacity, Coulombic efficiency, and capacity
-retention. The parser also assigns a generic “Capacity” header to
-`specific_capacity`, so that row can include absolute capacity. The scorer
-compares values on the plotted scale. Composition, electrode identity, and
-other fields without workbook annotations are outside this benchmark.
+Capacity direction and physical basis are recorded separately. The direction comes
+from an explicit legend or axis label. Units distinguish absolute (Ah or mAh),
+gravimetric, areal and volumetric capacity. A generic capacity with an unstated
+basis retains the label `capacity`. Numerically compatible units are converted to
+the reference unit before scoring. The property table reports capacity variants,
+Coulombic efficiency and retention.
 
 For each existing panel-level curve pairing, a **property TP** requires both
 the correct property label and a curve that meets the configured error and
@@ -77,6 +77,54 @@ Downloads live in `benchmarks/source_data/data/<doi>/` (git-ignored);
 results in `benchmarks/source_data/results/<model>/` as one JSON per paper,
 `summary.json` and a readable `summary.md`.
 
+## Comparing extraction strategies
+
+`digitize`, `score`, `report` and `export` accept `--strategy whole|panel|calibrated`.
+The default is `panel`. The whole-figure route uses the original model cache.
+The panel route inventories printed panels, legend entries and axis sides from
+the image and caption. It reads native-resolution crops and retries missing
+entries individually. When a crop cannot be located, the reader can use the
+whole image scoped to one panel. Predictions and warnings are retained per figure.
+
+The calibrated route reuses the saved panel readings. It fits independent linear
+axes from printed tick labels, identifies marker centers or line pixels, and
+saves a full-resolution overlay. Each accepted point carries the source pixel.
+Overlapping colors, uncertain axis fits, and traces inconsistent with the
+visual readings can leave a series with VLM estimates. The `coordinate_source`
+field records that outcome. A line pixel samples a visible stroke and can fall
+between measured cycles.
+
+The following commands compare all routes on the same evaluation papers. The
+whole-figure predictions for this cohort are available in a populated model cache.
+For a new cohort, run `digitize --strategy whole` with the same model and papers
+first. The calibrated cache records the hash of the panel result it consumed.
+
+```bash
+model=ollama/qwen3.8:27b
+papers=(10.1038/s41467-026-76953-y 10.1038/s41467-026-77667-x)
+python -m benchmarks.source_data digitize --strategy panel --vlm-model "$model" --papers "${papers[@]}"
+python -m benchmarks.source_data digitize --strategy calibrated --vlm-model "$model" --papers "${papers[@]}"
+python -m benchmarks.source_data compare --vlm-model "$model" --papers "${papers[@]}"
+```
+
+`compare` requires figure outputs for every route in the selected cohort.
+Omit `--papers` to compare all tabular papers and write a separate
+`<model>_comparison_all` report. Use `--force` on the panel digitization
+when replacing predictions produced by a different reader version.
+Its report includes panel recall, exact-property precision, strict accuracy and
+median fixed-grid MAPE. The density comparison uses the same identifiable workbook
+columns in every route, excludes ambiguous pairings, and samples up to 6, up to
+24, or all available points. It preserves endpoints and iteratively adds the
+observed point with the largest vertical interpolation error. These are
+retrospective point budgets on each recovered trace.
+
+For production extraction use `download_and_extract.py --digitization-method calibrated`
+for pixel refinement. With supplementary extraction enabled, verified `.xlsx`
+assets classified as Source Data are ingested directly when figures or tables
+are requested. The supplementary document records the parent DOI, asset checksum,
+worksheet, source columns, header row and the original row for each numeric pair.
+Image benchmark scoring excludes workbook-derived records.
+
 ## Yield
 
 Not every article is usable, and `collect` records why:
@@ -105,12 +153,22 @@ but skipped, since the pipeline never sees supplementary images.
   point error with a bonus for an exact legend-label match, and a pair is
   kept only if the error is plausible for "the same curve". Unmatched ground
   truth is a miss; unmatched prediction in a ground-truth panel is spurious.
-- **Errors** are measured where the model put its points (the dense ground
-  truth is interpolated there) — a VLM emits a sparse sample of a 500-point
-  curve, and interpolating *its* points onto the authors' grid would
-  penalise sparsity rather than wrong values. Initial/final value and
-  retention are compared at the prediction's own first/last x, because a
-  Source Data column can run past the plotted axis.
+- The scorer checks x-axis meaning, y-axis quantity, units and available legend or
+  sample identity. Old predictions without x metadata can still be matched using
+  their remaining evidence. The per-paper JSON flags ambiguous assignments and
+  records workbook columns and the predicted panel for inspection. The reviewed
+  limits and sheet corrections in `reviewed_panels.json` apply only at scoring time.
+- The existing strict score measures numerical error at the predicted cycles and
+  uses their x-span for coverage. Full-curve fidelity separately reconstructs on
+  101 evenly spaced x values across the reviewed plot limits intersected with the
+  workbook range. Elsewhere it uses the workbook extent and records that choice.
+  It interpolates only within predicted support and reports grid coverage and
+  missing endpoint counts through the number of contributing curves.
+- Absolute errors are reported in reference units. Transition error covers both
+  sides of changes exceeding 3 times the median absolute step and 5% of the reference
+  amplitude (with a floor of one tenth of peak magnitude). Near-zero error uses
+  grid values within 1% of the peak absolute reference value. Conflicting readings
+  at the same x are marked unscorable for interpolation.
 - `NMAE` is the point MAE divided by the panel's capacity range (or the
   curve's own spread for efficiency), so flat CE curves and 0-capacity
   failed cells are still comparable.

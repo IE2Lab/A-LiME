@@ -290,6 +290,27 @@ def calibrate_axes_with_ocr(
     return x_cal, y_cal, warnings
 
 
+def calibrate_y_ticks(image_rgb, data_bbox, side):
+    """Read the tick column at several widths to isolate it from rotated titles."""
+    left, top, right, bottom = data_bbox
+    h, w = image_rgb.shape[:2]
+    y0, y1 = max(0, top - 25), min(h, bottom + 25)
+    fits = []
+    for width in dict.fromkeys(max(24, int(frac*w)) for frac in (.032, .05, .08, .12)):
+        x0, x1 = ((max(0, left-width), left-2) if side == "left"
+                  else (right+2, min(w, right+width)))
+        if x1 <= x0:
+            continue
+        boxes = _ocr_numeric_boxes(image_rgb[y0:y1, x0:x1], x0, y0, "y")
+        fit = _fit_axis("y", _dedupe_ticks(boxes))
+        if fit:
+            residual = np.max(np.abs(fit.value_at(np.array(fit.tick_pixels)) - fit.tick_values))
+            span = np.ptp(fit.tick_values)
+            if span and residual < .025 * span and np.ptp(fit.tick_pixels) >= .25 * (bottom-top):
+                fits.append(fit)
+    return max(fits, key=lambda f: (len(f.tick_values), np.ptp(f.tick_pixels)), default=None)
+
+
 def recognize_axis_labels(
     image_rgb: np.ndarray,
     data_bbox: tuple[int, int, int, int],

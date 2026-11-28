@@ -27,12 +27,12 @@ def locked(path):
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
-def save(path, manifest):
+def save(path, manifest, *, indent=2):
     path = Path(path)
     fd, temporary = tempfile.mkstemp(prefix=".manifest-", dir=path.parent)
     try:
         with os.fdopen(fd, "w") as handle:
-            json.dump(manifest, handle, indent=2, ensure_ascii=False)
+            json.dump(manifest, handle, indent=indent, ensure_ascii=False)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)

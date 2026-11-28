@@ -490,7 +490,7 @@ def test_each_figure_is_digitized_once(tmp_path, monkeypatch):
     rm = SimpleNamespace(graph_text_dict={})
     out = D._digitize_figures("10.1/x", cm, rm, pp, tmp_path, use_vlm_filter=False,
                               digitization_method="vlm", vlm_model="m")
-    assert calls == [("Figure5.png", ["b", "d"], 60), ("Figure4.png", ["a"], 60)]
+    assert calls == [("Figure5.png", ["b", "d"], None), ("Figure4.png", ["a"], None)]
     assert out["Figure5"]["target_panels"] == ["b", "d"]
     monkeypatch.setenv("A_LIME_VLM_MAX_POINTS", "0")
     D._digitize_figures("10.1/x", cm, rm, pp, tmp_path, use_vlm_filter=False,

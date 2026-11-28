@@ -463,6 +463,9 @@ class PaperGraphBuilder:
         panel = panels.get(panel_label) if panel_label is not None else None
         if panel_label is not None and isinstance(panel, dict):
             g.add((node, ALIME.inPanel, panel_iri(self.scope, number, panel_label)))
+        if series.get("y_unit"):
+            axis = "y2" if series.get("y_axis") == "right" else "y"
+            panel = {**(panel or {}), f"{axis}_unit": series["y_unit"]}
         fom = series.get("property_fom")
         xq = series.get("x_quantity")
         if isinstance(panel, dict) and (not isinstance(fom, list) or not isinstance(xq, str)):

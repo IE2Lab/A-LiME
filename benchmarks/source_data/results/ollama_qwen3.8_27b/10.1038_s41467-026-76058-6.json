@@ -1,0 +1,194 @@
+{
+ "doi": "10.1038/s41467-026-76058-6",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 3,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 6,
+ "n_pred_other_quantity": 6,
+ "n_matched": 3,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "a",
+   "n_gt": 1,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "13.5 Ah cell CE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 4a"
+     },
+     "pred": {
+      "label": "13.5 Ah cell capacity",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.5776200000000002,
+     "point_mape": 4.879264872353011,
+     "nmae": 0.24527388535031852,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 12.8532,
+     "initial_pred": 13.5,
+     "initial_err_pct": 5.032209877695832,
+     "final_gt": 10.6055,
+     "final_pred": 11.0,
+     "final_err_pct": 3.7197680448823793,
+     "retention_gt": 0.8251252606354837,
+     "retention_pred": 0.8148148148148148,
+     "retention_err_pp": 1.0310445820668979,
+     "cycles_gt": 250.0,
+     "cycles_pred": 250.0,
+     "n_gt": 250,
+     "n_pred": 6,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 4,
+   "panel": "b",
+   "n_gt": 1,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "27 Ah module CE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 4b"
+     },
+     "pred": {
+      "label": "27 Ah module capacity",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.3922250000000007,
+     "point_mape": 1.541058277251775,
+     "nmae": 0.06652617117269932,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 26.7706,
+     "initial_pred": 27.0,
+     "initial_err_pct": 0.8569101925246286,
+     "final_gt": 21.1463,
+     "final_pred": 22.0,
+     "final_err_pct": 4.03711287553851,
+     "retention_gt": 0.7899075851867347,
+     "retention_pred": 0.8148148148148148,
+     "retention_err_pp": 2.490722962808012,
+     "cycles_gt": 236.0,
+     "cycles_pred": 240.0,
+     "n_gt": 236,
+     "n_pred": 6,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 4,
+   "panel": "c",
+   "n_gt": 1,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "27 Ah module no-FPMC CE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 4c"
+     },
+     "pred": {
+      "label": "27 Ah module no-FPMC capacity",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.3887500000000008,
+     "point_mape": 1.5243500146318576,
+     "nmae": 0.14373287683894923,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 27.0467,
+     "initial_pred": 27.5,
+     "initial_err_pct": 1.675990046844897,
+     "final_gt": 24.3816,
+     "final_pred": 25.0,
+     "final_err_pct": 2.536338878498545,
+     "retention_gt": 0.9014630250640557,
+     "retention_pred": 0.9090909090909091,
+     "retention_err_pp": 0.7627884026853327,
+     "cycles_gt": 70.0,
+     "cycles_pred": 70.0,
+     "n_gt": 70,
+     "n_pred": 5,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

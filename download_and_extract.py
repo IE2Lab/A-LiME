@@ -917,12 +917,12 @@ def _cell_build_block(pp):
 def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
                       digitization_method="ocr", vlm_model="openai/gpt-4o"):
     """Step 5: digitize every figure CaptionMiner flagged. Returns the dict keyed Figure<N>."""
-    method_label = "VLM" if digitization_method == "vlm" else "MatGD (OCR)"
+    method_label = {"vlm": "VLM", "calibrated": "VLM + calibrated pixel tracing"}.get(digitization_method, "MatGD (OCR)")
     print(f"[5/6] Digitizing cycling-performance figures with {method_label} ...")
 
     # Load captions to pass context to VLM digitizer
     captions_for_vlm = {}
-    if digitization_method == "vlm":
+    if digitization_method in {"vlm", "calibrated"}:
         captions_json_path = paper_image_dir / "captions.json"
         if captions_json_path.exists():
             try:
@@ -968,7 +968,7 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
         print(f"   Digitizing {fig_filename} (target panel: {target}) ...")
 
         # ── Branch: OCR-based (MatGD) vs VLM-based digitization ──
-        if digitization_method == "vlm":
+        if digitization_method in {"vlm", "calibrated"}:
             caption_text = captions_for_vlm.get(str(figure_num), "")
             # Ground the VLM in the article body: paragraphs discussing this
             # figure plus the experimental section (electrolyte composition,
@@ -1000,7 +1000,9 @@ def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
                 caption_text=caption_text,
                 context_text="\n\n".join(context_parts),
                 target_panels=parse_panel_labels(graph_labels),
-                max_points=int(os.getenv("A_LIME_VLM_MAX_POINTS") or 60) or None,
+                panel_inventory=True,
+                calibrated=digitization_method == "calibrated",
+                max_points=int(os.getenv("A_LIME_VLM_MAX_POINTS") or 0) or None,
             )
         else:
             dig_result = digitize_figure(
@@ -1362,9 +1364,9 @@ def parse_args(argv=None):
         help="Use a VLM classifier to pre-screen figures (reject icons/logos/photos) before digitization.",
     )
     vlm_group.add_argument(
-        "--digitization-method", choices=["ocr", "vlm"], default="ocr",
-        help="Method used to extract data from scientific plots: 'ocr' (MatGD/Tesseract) or "
-             "'vlm' (send the plot image directly to a vision-language model).",
+        "--digitization-method", choices=["ocr", "vlm", "calibrated"], default="ocr",
+        help="Use 'ocr' for MatGD/Tesseract, 'vlm' for panel-based readings, or 'calibrated' "
+             "to refine those readings from tick-calibrated image pixels.",
     )
     vlm_group.add_argument(
         "--vlm-model", default="openai/gpt-4o",

@@ -1,0 +1,19 @@
+{
+  "10.1038/s41467-026-76058-6": {
+    "x_limits": {"4a": [0, 250], "4b": [0, 250], "4c": [0, 250]}
+  },
+  "10.1038/s41467-026-76535-y": {
+    "x_limits": {"4c": [0, 800]}
+  },
+  "10.1038/s41467-026-76953-y": {
+    "x_limits": {"4d": [0, 30], "4e": [0, 1300], "4f": [0, 2000], "5l": [0, 300]},
+    "sheets": {"Figure 5l": {"y_columns": {"2": "discharge_capacity"}, "evidence": "The filled blue markers in panel l are explicitly labeled Discharge capacity. The y-axis gives the gravimetric basis."}}
+  },
+  "10.1038/s41467-026-77667-x": {
+    "x_limits": {"5a": [0, 150], "5c": [0, 30.5], "5d": [0, 200], "5e": [0, 120]},
+    "sheets": {
+      "Fig. 5c": {"panel": "d", "evidence": "The worksheet contains capacity and efficiency through 200 cycles. The published panel d shows those two axes through cycle 200."},
+      "Fig. 5d": {"panel": "c", "evidence": "The worksheet contains the TFME and TTE rate-test series through cycle 30. The published panel c shows their rate steps through cycle 30."}
+    }
+  }
+}

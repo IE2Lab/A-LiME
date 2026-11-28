@@ -1,0 +1,793 @@
+{
+ "doi": "10.1038/s41467-026-77095-x",
+ "figures_with_gt": [
+  5,
+  6
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  5,
+  6
+ ],
+ "n_gt_series": 34,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 18,
+ "n_pred_other_quantity": 19,
+ "n_matched": 15,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 16,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 3,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 5,
+   "panel": "a",
+   "n_gt": 8,
+   "n_pred": 8,
+   "n_matched": 8,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "BE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 6.946064999999995,
+     "point_mape": 3.5515862907581157,
+     "nmae": 0.03830386492637353,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 300.0,
+     "initial_pred": 230.0,
+     "initial_err_pct": 23.333333333333332,
+     "final_gt": 124.19825,
+     "final_pred": 120.0,
+     "final_err_pct": 3.380281123123717,
+     "retention_gt": 0.41399416666666666,
+     "retention_pred": 0.5217391304347826,
+     "retention_err_pp": 10.774496376811593,
+     "cycles_gt": 507.0,
+     "cycles_pred": 520.0,
+     "n_gt": 507,
+     "n_pred": 8,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "BE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.13666666666667027,
+     "point_mape": 0.13763592910335137,
+     "nmae": 0.002398923409981925,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9861660079051383,
+     "initial_gt": 87.99,
+     "initial_pred": 99.0,
+     "initial_err_pct": 12.512785543811802,
+     "final_gt": 99.23,
+     "final_pred": 99.0,
+     "final_err_pct": 0.23178474251738784,
+     "retention_gt": 1.127741788839641,
+     "retention_pred": 1.0,
+     "retention_err_pp": 12.774178883964105,
+     "cycles_gt": 507.0,
+     "cycles_pred": 500.0,
+     "n_gt": 507,
+     "n_pred": 4,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 78.66229166666668,
+     "point_mape": 40.8402497150969,
+     "nmae": 0.4337808233581173,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 300.0,
+     "initial_pred": 310.0,
+     "initial_err_pct": 3.3333333333333335,
+     "final_gt": 155.90416,
+     "final_pred": 150.0,
+     "final_err_pct": 3.787044553525699,
+     "retention_gt": 0.5196805333333333,
+     "retention_pred": 0.4838709677419355,
+     "retention_err_pp": 3.5809565591397807,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 7,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.08000000000000303,
+     "point_mape": 0.08008342356902601,
+     "nmae": 0.0079137402314772,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 93.3,
+     "initial_pred": 99.5,
+     "initial_err_pct": 6.645230439442662,
+     "final_gt": 99.89,
+     "final_pred": 99.8,
+     "final_err_pct": 0.09009910901992534,
+     "retention_gt": 1.0706323687031083,
+     "retention_pred": 1.0030150753768845,
+     "retention_err_pp": 6.761729332622379,
+     "cycles_gt": 1000.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 1000,
+     "n_pred": 7,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "TFE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 16.606059999999996,
+     "point_mape": 8.808606841102415,
+     "nmae": 0.0915736145859929,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 300.0,
+     "initial_pred": 310.0,
+     "initial_err_pct": 3.3333333333333335,
+     "final_gt": 150.90909,
+     "final_pred": 135.0,
+     "final_err_pct": 10.542168135796189,
+     "retention_gt": 0.5030302999999999,
+     "retention_pred": 0.43548387096774194,
+     "retention_err_pp": 6.7546429032257995,
+     "cycles_gt": 507.0,
+     "cycles_pred": 570.0,
+     "n_gt": 507,
+     "n_pred": 7,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "TFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.8000000000000019,
+     "point_mape": 0.8245074764296914,
+     "nmae": 0.017145306472353232,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9861660079051383,
+     "initial_gt": 84.82,
+     "initial_pred": 99.0,
+     "initial_err_pct": 16.71775524640416,
+     "final_gt": 96.8,
+     "final_pred": 99.0,
+     "final_err_pct": 2.2727272727272756,
+     "retention_gt": 1.1412402735203961,
+     "retention_pred": 1.0,
+     "retention_err_pp": 14.124027352039615,
+     "cycles_gt": 507.0,
+     "cycles_pred": 500.0,
+     "n_gt": 507,
+     "n_pred": 4,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "FFE",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 7.958530000000001,
+     "point_mape": 4.381334523189119,
+     "nmae": 0.04388707248384399,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.8894830659536542,
+     "initial_gt": 300.0,
+     "initial_pred": 230.0,
+     "initial_err_pct": 23.333333333333332,
+     "final_gt": 145.97078,
+     "final_pred": 140.0,
+     "final_err_pct": 4.090393981590008,
+     "retention_gt": 0.4865692666666666,
+     "retention_pred": 0.6086956521739131,
+     "retention_err_pp": 12.212638550724646,
+     "cycles_gt": 562.0,
+     "cycles_pred": 500.0,
+     "n_gt": 562,
+     "n_pred": 6,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 5a"
+     },
+     "pred": {
+      "label": "FFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.19000000000000247,
+     "point_mape": 0.19104899239433878,
+     "nmae": 0.018960183614409983,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.8894830659536542,
+     "initial_gt": 93.76,
+     "initial_pred": 99.0,
+     "initial_err_pct": 5.588737201365182,
+     "final_gt": 99.37,
+     "final_pred": 99.0,
+     "final_err_pct": 0.37234577840394945,
+     "retention_gt": 1.0598336177474403,
+     "retention_pred": 1.0,
+     "retention_err_pp": 5.983361774744034,
+     "cycles_gt": 562.0,
+     "cycles_pred": 500.0,
+     "n_gt": 562,
+     "n_pred": 4,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "e",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 5,
+   "panel": "f",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 5,
+   "panel": "g",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 5,
+   "panel": "h",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 6,
+   "panel": "b",
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 3,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "BE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 6b"
+     },
+     "pred": {
+      "label": "BE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 1.370045,
+     "point_mape": 15.045551153081554,
+     "nmae": 0.3509579299797886,
+     "points_outside_gt_range": 3,
+     "x_coverage": 1.0,
+     "initial_gt": 10.42836,
+     "initial_pred": 10.0,
+     "initial_err_pct": 4.107644922116226,
+     "final_gt": 6.52463,
+     "final_pred": 4.5,
+     "final_err_pct": 31.030571848518612,
+     "retention_gt": 0.6256621367118128,
+     "retention_pred": 0.45,
+     "retention_err_pp": 17.56621367118128,
+     "cycles_gt": 104.0,
+     "cycles_pred": 120.0,
+     "n_gt": 104,
+     "n_pred": 13,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 6b"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.12590900000000005,
+     "point_mape": 1.3914243885879496,
+     "nmae": 0.03225351138526488,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9386792452830188,
+     "initial_gt": 10.39854,
+     "initial_pred": 10.0,
+     "initial_err_pct": 3.83265343019309,
+     "final_gt": 8.02682,
+     "final_pred": 8.0,
+     "final_err_pct": 0.33412982974578637,
+     "retention_gt": 0.7719179807934575,
+     "retention_pred": 0.8,
+     "retention_err_pp": 2.808201920654252,
+     "cycles_gt": 213.0,
+     "cycles_pred": 200.0,
+     "n_gt": 213,
+     "n_pred": 11,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 6b"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 1.6308000000000007,
+     "point_mape": 1.6305217510520382,
+     "nmae": 0.1617231428316426,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9386792452830188,
+     "initial_gt": 97.097,
+     "initial_pred": 100.0,
+     "initial_err_pct": 2.9897937114432023,
+     "final_gt": 99.055,
+     "final_pred": 96.0,
+     "final_err_pct": 3.084145171874218,
+     "retention_gt": 1.0201654016087007,
+     "retention_pred": 0.96,
+     "retention_err_pp": 6.016540160870076,
+     "cycles_gt": 213.0,
+     "cycles_pred": 200.0,
+     "n_gt": 213,
+     "n_pred": 11,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 6,
+   "panel": "c",
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 3,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "coulombic_efficiency",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "BE",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 6c"
+     },
+     "pred": {
+      "label": "BE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.3129175000000002,
+     "point_mape": 4.526087848390911,
+     "nmae": 0.0675302239659541,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 9.88985,
+     "initial_pred": 10.0,
+     "initial_err_pct": 1.1137681562410033,
+     "final_gt": 6.26424,
+     "final_pred": 6.0,
+     "final_err_pct": 4.218229186621203,
+     "retention_gt": 0.6334009110350511,
+     "retention_pred": 0.6,
+     "retention_err_pp": 3.340091103505116,
+     "cycles_gt": 20.0,
+     "cycles_pred": 20.0,
+     "n_gt": 20,
+     "n_pred": 5,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 6c"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.2950000000000017,
+     "point_mape": 0.29413230968642673,
+     "nmae": 0.029011732541329587,
+     "points_outside_gt_range": 9,
+     "x_coverage": 1.0,
+     "initial_gt": 98.176,
+     "initial_pred": 100.0,
+     "initial_err_pct": 1.8578878748370256,
+     "final_gt": 100.295,
+     "final_pred": 96.0,
+     "final_err_pct": 4.28236701729897,
+     "retention_gt": 1.021583686440678,
+     "retention_pred": 0.96,
+     "retention_err_pp": 6.158368644067802,
+     "cycles_gt": 20.0,
+     "cycles_pred": 180.0,
+     "n_gt": 20,
+     "n_pred": 10,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (Ah)",
+      "unit": "Ah",
+      "sheet": "Figure 6c"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.45405874999999996,
+     "point_mape": 4.796340425491944,
+     "nmae": 0.09798969083289091,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 10.89798,
+     "initial_pred": 10.0,
+     "initial_err_pct": 8.23987564667948,
+     "final_gt": 8.02182,
+     "final_pred": 8.0,
+     "final_err_pct": 0.27200809791294184,
+     "retention_gt": 0.7360832007399536,
+     "retention_pred": 0.8,
+     "retention_err_pp": 6.391679926004645,
+     "cycles_gt": 178.0,
+     "cycles_pred": 180.0,
+     "n_gt": 178,
+     "n_pred": 10,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 6,
+   "panel": "d",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "TFFE",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 6d"
+     },
+     "pred": {
+      "label": "TFFE",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 2.341000000000001,
+     "point_mape": 2.4095291854609515,
+     "nmae": 0.0903407556052947,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9833333333333333,
+     "initial_gt": 97.533,
+     "initial_pred": 100.0,
+     "initial_err_pct": 2.5294003055376115,
+     "final_gt": 96.866,
+     "final_pred": 96.0,
+     "final_err_pct": 0.8940185410773642,
+     "retention_gt": 0.9931612889996206,
+     "retention_pred": 0.96,
+     "retention_err_pp": 3.3161288999620675,
+     "cycles_gt": 61.0,
+     "cycles_pred": 60.0,
+     "n_gt": 61,
+     "n_pred": 7,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

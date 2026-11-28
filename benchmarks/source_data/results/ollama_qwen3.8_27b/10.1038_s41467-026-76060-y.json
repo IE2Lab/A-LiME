@@ -1,0 +1,260 @@
+{
+ "doi": "10.1038/s41467-026-76060-y",
+ "figures_with_gt": [
+  6
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  6
+ ],
+ "n_gt_series": 6,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 13,
+ "n_pred_other_quantity": 8,
+ "n_matched": 4,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 2,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 6,
+   "panel": null,
+   "n_gt": 6,
+   "n_pred": 13,
+   "n_matched": 4,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "AMI",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "OIP",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "AMI",
+     "quantity": "retention",
+     "property_fom": [
+      "capacity_retention"
+     ]
+    },
+    {
+     "label": "OIP",
+     "quantity": "retention",
+     "property_fom": [
+      "capacity_retention"
+     ]
+    },
+    {
+     "label": "AMI",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "OIP",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "AMI",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "OIP",
+     "quantity": "efficiency",
+     "property_fom": [
+      "coulombic_efficiency"
+     ]
+    },
+    {
+     "label": "AMI",
+     "quantity": "retention",
+     "property_fom": [
+      "capacity_retention"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Fig. 6"
+     },
+     "pred": {
+      "label": "AMI",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 22.94999999999999,
+     "point_mape": 14.801676878426306,
+     "nmae": 0.12317650468553756,
+     "points_outside_gt_range": 5,
+     "x_coverage": 1.0,
+     "initial_gt": 147.6,
+     "initial_pred": 180.0,
+     "initial_err_pct": 21.951219512195127,
+     "final_gt": 147.02,
+     "final_pred": 174.0,
+     "final_err_pct": 18.351244728608343,
+     "retention_gt": 0.9960704607046071,
+     "retention_pred": 0.9666666666666667,
+     "retention_err_pp": 2.9403794037940467,
+     "cycles_gt": 300.0,
+     "cycles_pred": 1000.0,
+     "n_gt": 300,
+     "n_pred": 6,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Fig. 6"
+     },
+     "pred": {
+      "label": "OIP",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 3.009999999999998,
+     "point_mape": 2.898580461070159,
+     "nmae": 0.016155175560063965,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9975,
+     "initial_gt": 151.85,
+     "initial_pred": 150.0,
+     "initial_err_pct": 1.218307540335854,
+     "final_gt": 85.58,
+     "final_pred": 82.0,
+     "final_err_pct": 4.183220378593127,
+     "retention_gt": 0.5635824827132039,
+     "retention_pred": 0.5466666666666666,
+     "retention_err_pp": 1.6915816046537246,
+     "cycles_gt": 401.0,
+     "cycles_pred": 400.0,
+     "n_gt": 401,
+     "n_pred": 5,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Fig. 6"
+     },
+     "pred": {
+      "label": "AMI",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 5.880000000000001,
+     "point_mape": 3.3799334400431356,
+     "nmae": 0.03155894760570638,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9430379746835443,
+     "initial_gt": 187.82,
+     "initial_pred": 190.0,
+     "initial_err_pct": 1.1606857629645442,
+     "final_gt": 167.94,
+     "final_pred": 178.0,
+     "final_err_pct": 5.990234607597953,
+     "retention_gt": 0.8941539772122244,
+     "retention_pred": 0.9368421052631579,
+     "retention_err_pp": 4.268812805093347,
+     "cycles_gt": 159.0,
+     "cycles_pred": 150.0,
+     "n_gt": 159,
+     "n_pred": 6,
+     "label_match": "none"
+    },
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Capacity (mAh g-1)",
+      "unit": "mAh g-1",
+      "sheet": "Fig. 6"
+     },
+     "pred": {
+      "label": "OIP",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 12.212500000000002,
+     "point_mape": 9.012392826510883,
+     "nmae": 0.06554653871338251,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "initial_gt": 177.85,
+     "initial_pred": 190.0,
+     "initial_err_pct": 6.831599662637057,
+     "final_gt": 100.78,
+     "final_pred": 100.0,
+     "final_err_pct": 0.7739630879142698,
+     "retention_gt": 0.5666572954737138,
+     "retention_pred": 0.5263157894736842,
+     "retention_err_pp": 4.034150600002961,
+     "cycles_gt": 82.0,
+     "cycles_pred": 90.0,
+     "n_gt": 82,
+     "n_pred": 6,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}

@@ -31,12 +31,17 @@ import json
 import logging
 import math
 import re
+import unicodedata
 from collections import Counter
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, replace
 from pathlib import Path
 from statistics import mean, median
+from functools import lru_cache
 
 import numpy as np
+from libs.figure.cycling_axes import capacity_unit, compatible_axis, printed_unit, unit_key
+from libs.figure.property_names import normalize_x_quantity
+from .fidelity import fidelity
 
 from .parse import (CAPACITY_QUANTITIES, EFFICIENCY_QUANTITIES, PARSE_VERSION,
                     RETENTION_QUANTITIES, SCORED_QUANTITIES, GTSeries, parse_source_data)
@@ -66,6 +71,11 @@ class PredSeries:
     points: list[tuple[float, float]]
     multi_fom: bool = False  # one series carrying several y quantities (dual axis collapsed)
     fragments: int = 1       # predicted series merged into this one (same label, same panel)
+    unit: str | None = None
+    axis: str | None = None
+    sample: str | None = None
+    x_quantity: str | None = None
+    coordinate_source: str | None = None
 
 
 def quantity_class(quantity: str) -> str:
@@ -92,7 +102,7 @@ def _series_quantity(foms: list[str], ys: list[float]) -> str:
         return "capacity"
     if "retention" in classes:
         return "retention"
-    return "efficiency" if _looks_like_efficiency(ys) else "other"
+    return "efficiency" if not foms and _looks_like_efficiency(ys) else "other"
 
 
 def _points(raw) -> list[tuple[float, float]]:
@@ -123,6 +133,8 @@ def _norm_panel(value) -> str | None:
 def predictions_from_vlm_result(figure: int, result: dict) -> list[PredSeries]:
     """The digitizer's normalised result (schema 5, or the legacy layout) for one figure."""
     out = []
+    if result.get("method") == "source_workbook":
+        return out
     panels = {_norm_panel(k): v for k, v in (result.get("panels") or {}).items() if isinstance(v, dict)}
     for s in result.get("series") or []:
         if not isinstance(s, dict):
@@ -135,8 +147,22 @@ def predictions_from_vlm_result(figure: int, result: dict) -> list[PredSeries]:
         if isinstance(foms, str):
             foms = [foms]
         ys = [y for _, y in pts]
+        info = panels.get(panel) or {}
+        axis = str(s.get("y_axis") or "left").lower()
+        prefix = "y2" if axis == "right" else "y"
+        unit = printed_unit(s.get("y_unit") or info.get(prefix + "_unit"), info.get(prefix + "_label"))
+        xlabel = normalize_x_quantity(None, info.get("x_label"), info.get("x_unit"))
+        xunit = normalize_x_quantity(None, None, info.get("x_unit"))
+        x_quantity = normalize_x_quantity(s.get("x_quantity") or info.get("x_quantity"), info.get("x_label"))
+        family = _series_quantity(list(foms), ys)
+        if (x_quantity not in {None, "cycle_number"} or xlabel not in {None, "other", "cycle_number"}
+                or xunit not in {None, "other", "cycle_number"}
+                or not compatible_axis(family, info.get(prefix + "_label"), unit)):
+            family = "other"
         out.append(PredSeries(figure=figure, panel=panel, label=s.get("label"),
-                              quantity=_series_quantity(list(foms), ys), property_fom=list(foms),
+                              quantity=family, property_fom=list(foms), unit=unit, axis=axis,
+                              sample=s.get("sample_ref"), x_quantity=x_quantity,
+                              coordinate_source=s.get("coordinate_source") or "vlm",
                               points=pts, multi_fom=len({quantity_class(f) for f in foms} - {"other"}) > 1))
     return out
 
@@ -208,7 +234,7 @@ def compare(gt: GTSeries, pred: PredSeries, panel_scale: float | None = None) ->
 
 
 def _label_key(text) -> str:
-    return re.sub(r"[^a-z0-9]", "", str(text or "").lower())
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", str(text or "")).lower())
 
 
 def label_match(a, b) -> str:
@@ -249,11 +275,14 @@ def match_panel(gts: list[GTSeries], preds: list[PredSeries]) -> tuple[list[dict
     return matches, miss_gt, miss_pred
 
 
-def match_panel_detailed(gts: list[GTSeries], preds: list[PredSeries]):
+def match_panel_detailed(gts: list[GTSeries], preds: list[PredSeries], visible=None):
     if not gts or not preds:
         return [], list(gts), list(preds), set()
-    cap_ys = [y for g in gts if quantity_class(g.quantity) == "capacity" for _, y in g.points]
-    panel_scale = (max(cap_ys) - min(cap_ys)) if cap_ys else None
+    cap_ranges = {}
+    for g in gts:
+        if quantity_class(g.quantity) == "capacity":
+            cap_ranges.setdefault(unit_key(g.unit), []).extend(y for _, y in g.points)
+    scales = {unit: max(ys) - min(ys) for unit, ys in cap_ranges.items()}
     big = 1e6
     cost = np.full((len(gts), len(preds)), big)
     detail: dict[tuple[int, int], dict] = {}
@@ -261,31 +290,47 @@ def match_panel_detailed(gts: list[GTSeries], preds: list[PredSeries]):
         for j, p in enumerate(preds):
             if quantity_class(g.quantity) != p.quantity:
                 continue
-            m = compare(g, p, panel_scale if quantity_class(g.quantity) == "capacity" else None)
+            gu, pu = capacity_unit(g.unit), capacity_unit(p.unit)
+            if gu and pu and gu[0] != pu[0]:
+                continue
+            if g.unit and p.unit and not (gu and pu) and unit_key(g.unit) != unit_key(p.unit):
+                continue
+            factor = pu[1] / gu[1] if gu and pu else 1
+            scaled = replace(p, points=[(x, y * factor) for x, y in p.points]) if factor != 1 else p
+            m = compare(g, scaled, scales.get(unit_key(g.unit)) if p.quantity == "capacity" else None)
             lm = label_match(g.label, p.label)
+            sample_match = label_match(g.label, p.sample)
+            if sample_match == "exact" or (sample_match == "partial" and lm != "exact"):
+                lm = sample_match
+            has_identity = any(label_match(g.label, candidate.label) == "exact" or
+                               label_match(g.label, candidate.sample) == "exact"
+                               for candidate in preds if candidate.quantity == p.quantity)
+            if has_identity and lm != "exact":
+                continue
             c = m["nmae"] - (LABEL_BONUS if lm == "exact" else LABEL_BONUS / 2 if lm == "partial" else 0)
             # A prediction spanning almost none of the curve is not that curve.
             if m["x_coverage"] < 0.05 and lm != "exact":
                 c += 1.0
-            cost[i, j] = c
-            detail[(i, j)] = dict(m, label_match=lm)
-    # With the label bonus a hopeless pair can still be the cheapest option
-    # for its row; Hungarian then assigns it and the plausibility cut below
-    # rejects it, which is the intended outcome.
+            detail[(i, j)] = dict(m, label_match=lm, unit_factor=factor)
+            if m["nmae"] <= MATCH_NMAE_LIMIT and m["points_outside_gt_range"] < m["n_pred"]:
+                cost[i, j] = c
     matches, used_g, used_p = [], set(), set()
     rejected: set[int] = set()
     for i, j in _assign(cost):
         if cost[i, j] >= big:
             continue
         m = detail[(i, j)]
-        if m["nmae"] > MATCH_NMAE_LIMIT:
-            rejected.add(i)
-            continue
         g, p = gts[i], preds[j]
         matches.append({
-            "gt": {"label": g.label, "quantity": g.quantity, "y_name": g.y_name, "unit": g.unit, "sheet": g.sheet},
+            "gt": {"label": g.label, "quantity": g.quantity, "y_name": g.y_name, "unit": g.unit, "sheet": g.sheet,
+                   "file": g.file, "header_row": g.header_row, "columns": g.source_columns},
             "pred": {"label": p.label, "property_fom": p.property_fom, "multi_fom": p.multi_fom,
-                     "fragments": p.fragments},
+                     "fragments": p.fragments, "panel": p.panel, "axis": p.axis, "unit": p.unit,
+                     "sample": p.sample, "coordinate_source": p.coordinate_source},
+            "fidelity": fidelity(g.points, [(x, y*m["unit_factor"]) for x,y in p.points], visible),
+            "review_pair": bool(g.panel is None or m["label_match"] == "different" or
+                                (m["label_match"] == "none" and
+                                 (np.count_nonzero(cost[i, :] < big) > 1 or np.count_nonzero(cost[:, j] < big) > 1))),
             "quantity_class": quantity_class(g.quantity), **m,
         })
         used_g.add(i); used_p.add(j)
@@ -311,7 +356,8 @@ def merge_fragments(preds: list[PredSeries]) -> list[PredSeries]:
     merged: dict[tuple, PredSeries] = {}
     order: list[tuple] = []
     for p in preds:
-        key = (p.figure, p.panel, _label_key(p.label), p.quantity)
+        key = (p.figure, p.panel, _label_key(p.label), p.quantity, p.axis, p.sample,
+               tuple(p.property_fom), unit_key(p.unit))
         if not key[2]:
             key = key + (id(p),)
         if key in merged:
@@ -331,6 +377,11 @@ MISS_REASONS = ("figure_not_predicted", "panel_not_predicted", "dual_axis_collap
                 "rejected_implausible", "no_prediction_of_that_kind")
 
 
+@lru_cache(maxsize=1)
+def _reviewed_extents():
+    return json.loads(Path(__file__).with_name("reviewed_panels.json").read_text())
+
+
 def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
                 figures_available: set[int] | None = None) -> dict:
     """Score every figure/panel that has ground truth.
@@ -345,6 +396,14 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
     spurious cycling curve.
     """
     gts = [g for g in gts if g.quantity in SCORED_QUANTITIES and not g.supplementary and g.figure]
+    review = _reviewed_extents().get(doi, {})
+    corrected = []
+    for g in gts:
+        entry = review.get("sheets", {}).get(g.sheet, {})
+        column = str(g.source_columns[1]) if g.source_columns else ""
+        corrected.append(replace(g, panel=entry.get("panel", g.panel),
+                                 quantity=entry.get("y_columns", {}).get(column, g.quantity)))
+    gts = corrected
     all_figures = sorted({g.figure for g in gts})
     without_image = ([f for f in all_figures if f not in figures_available]
                      if figures_available is not None else [])
@@ -372,7 +431,8 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
         panel_preds = [p for p in fig_preds
                        if p.panel == panel or (panel is None and p.panel not in gt_panels)
                        or (len(gt_panels) == 1 and p.panel in (None, "main"))]
-        matches, miss_gt, miss_pred, rejected = match_panel_detailed(panel_gts, panel_preds)
+        visible = review.get("x_limits", {}).get(f"{figure}{panel or ''}")
+        matches, miss_gt, miss_pred, rejected = match_panel_detailed(panel_gts, panel_preds, visible)
         n_gt += len(panel_gts)
         n_pred_in_gt_panels += len(panel_preds)
         all_matches.extend(matches)
@@ -484,6 +544,29 @@ def _q(values, fn):
     return fn(vals) if vals else None
 
 
+def fidelity_summary(matches):
+    usable = [m for m in matches if m.get("fidelity", {}).get("status") == "ok"]
+    summary = {"curves": len(usable), "unscorable": len(matches)-len(usable),
+               "reviewed_extents": sum(m["fidelity"]["extent_source"] == "reviewed_axis" for m in usable),
+               "pairs_for_review": sum(bool(m.get("review_pair")) for m in matches),
+               "coordinate_sources": dict(Counter(m["pred"].get("coordinate_source") or "unknown" for m in matches)),
+               "density": {}, "by_unit": {}}
+    for mode in ("6", "24", "all"):
+        readings = [m["fidelity"]["samples"][mode] for m in usable]
+        summary["density"][mode] = {key: _q([s[key] for s in readings], median) for key in
+                                    ("points", "grid_coverage", "grid_mape")}
+    groups = {}
+    for m in usable:
+        unit = unit_key(m["gt"]["unit"])
+        if unit:
+            groups.setdefault(unit, []).append(m["fidelity"]["samples"]["all"])
+    for unit, readings in groups.items():
+        summary["by_unit"][unit] = {key: {"median": _q([r[key] for r in readings], median),
+                                         "n": sum(r[key] is not None for r in readings)}
+                                    for key in ("grid_mae", "initial_abs", "final_abs", "transition_mae", "near_zero_mae")}
+    return summary
+
+
 def summarize(papers: list[dict], tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
               min_coverage: float = DEFAULT_MIN_COVERAGE) -> dict:
     """Corpus-level numbers from ``score_paper`` results.
@@ -543,6 +626,8 @@ def summarize(papers: list[dict], tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
         "miss_reasons": reasons,
         "pred_series_other_quantity": total_if_recorded("n_pred_other_quantity"),
         "panels_with_gt": len(panels),
+        "panel_recall": sum(bool(p["n_pred"]) for p in panels) / len(panels) if panels else None,
+        "fidelity": fidelity_summary(matches),
         "panels_with_a_match": sum(1 for panel in panels if panel["n_matched"]),
         "gt_series": n_gt, "pred_series_in_gt_panels": n_pred, "matched": n_match,
         "series_recall": detection["recall"], "series_precision": detection["precision"],
@@ -638,6 +723,22 @@ def render_summary(summary: dict, title: str = "") -> str:
             f"{_fmt(b['initial_err_pct_median'], suffix='%')} | {_fmt(b['final_err_pct_median'], suffix='%')} | "
             f"{_fmt(b['retention_err_pp_median'])} | {_fmt(b['x_coverage_median'], True)} | "
             f"{_fmt(b['label_exact_rate'], True)} | {_fmt(b['points_per_series_median'], digits=0)} |")
+    if "fidelity" in s:
+        f = s["fidelity"]
+        lines += ["", "### Full-curve fidelity", "",
+                  f"Panel recall {_fmt(s['panel_recall'], True)}. Fixed-grid scores available for {f['curves']} "
+                  f"matches ({f['reviewed_extents']} with reviewed plot limits). {f['unscorable']} unscorable. "
+                  f"{f['pairs_for_review']} pairings flagged for review.",
+                  "", "| Point budget | Median points used | Median grid coverage | Median grid MAPE |",
+                  "|---|---:|---:|---:|"]
+        for mode, row in f["density"].items():
+            lines.append(f"| {mode} | {_fmt(row['points'])} | {_fmt(row['grid_coverage'], True)} | "
+                         f"{_fmt(row['grid_mape'], suffix='%')} |")
+        lines += ["", "Median absolute errors in reference units. Parentheses give contributing curves.", "",
+                  "| Unit | Grid | First | Last | Abrupt transitions | Near zero |", "|---|---:|---:|---:|---:|"]
+        for unit, row in f["by_unit"].items():
+            values = [f"{_fmt(v['median'], digits=3)} ({v['n']})" for v in row.values()]
+            lines.append("| " + " | ".join([unit, *values]) + " |")
     return "\n".join(lines)
 
 
@@ -653,6 +754,8 @@ def render_paper(result: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
     for panel in result["panels"]:
         for m in panel["matches"]:
             ok = "✓" if is_correct(m, tolerance_pct, min_coverage) else "✗"
+            if m.get("review_pair"):
+                ok += " (review pairing)"
             lines.append(
                 f"| {panel['figure']} | {panel['panel'] or '–'} | {m['gt']['label'] or m['gt']['y_name']} | "
                 f"{m['quantity_class']} | {m['pred']['label'] or '–'}{' ⚠dual' if m['pred']['multi_fom'] else ''}"
@@ -691,8 +794,9 @@ def load_ground_truth(paper_dir: Path) -> list[GTSeries]:
     out: list[GTSeries] = []
     for f in files:
         out.extend(parse_source_data(f))
-    cache.write_text(json.dumps({"doi": record.get("doi", paper_dir.name), "parse_version": PARSE_VERSION,
-                                 "series": [s.to_dict() for s in out]}, ensure_ascii=False))
+    from libs.supplementary.manifest import save
+    save(cache, {"doi": record.get("doi", paper_dir.name), "parse_version": PARSE_VERSION,
+                 "series": [s.to_dict() for s in out]}, indent=None)
     return out
 
 

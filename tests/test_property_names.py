@@ -41,7 +41,7 @@ class TestPropertyFom:
         assert as_stated == [label]
 
     def test_dual_axis_keeps_both(self):
-        assert normalize_property_fom(["capacity", "CE"])[0] == ["specific_capacity", "coulombic_efficiency"]
+        assert normalize_property_fom(["capacity", "CE"])[0] == ["capacity", "coulombic_efficiency"]
 
     def test_unknown_is_other_and_text_kept(self):
         assert normalize_property_fom(["banana"], "Banana index", "bn") == (["other"], ["banana"])

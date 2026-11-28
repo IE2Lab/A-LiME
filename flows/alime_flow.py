@@ -701,10 +701,9 @@ def _parse_args(argv=None):
 
     fig_group = parser.add_argument_group("Figure digitization")
     fig_group.add_argument("--digitization-method", "--digitization",
-                           dest="digitization_method", choices=["vlm", "ocr"],
+                           dest="digitization_method", choices=["vlm", "ocr", "calibrated"],
                            default="vlm",
-                           help="'vlm' sends each plot to the vision model; 'ocr' "
-                                "uses MatGD/Tesseract.")
+                           help="Use vlm for panel readings, calibrated for pixel refinement, or ocr for MatGD/Tesseract.")
     fig_group.add_argument("--use-vlm-filter", action="store_true",
                            help="Pre-screen figures with the VLM classifier (reject "
                                 "icons/logos/photos) before digitization.")

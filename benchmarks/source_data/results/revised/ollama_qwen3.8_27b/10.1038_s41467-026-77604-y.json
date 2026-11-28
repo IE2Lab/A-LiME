@@ -1,0 +1,201 @@
+{
+ "doi": "10.1038/s41467-026-77604-y",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 10,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 1,
+ "n_pred_other_quantity": 14,
+ "n_matched": 1,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 4,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 5,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "g",
+   "n_gt": 6,
+   "n_pred": 1,
+   "n_matched": 1,
+   "unmatched_gt": [
+    {
+     "label": "NHEA@CeOx",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "NHEA@CeOx",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "Pt",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "Pt",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": "NHEA",
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "NHEA",
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig. 4g",
+      "file": "41467_2026_77604_MOESM5_ESM.xlsx",
+      "header_row": 2,
+      "columns": [
+       1,
+       11
+      ]
+     },
+     "pred": {
+      "label": "NHEA",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "g",
+      "axis": "right",
+      "unit": "mAh g⁻¹",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       82.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.005019801980199758,
+        "grid_mape": 0.0005019455938502553,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.005019801980199758,
+        "grid_mape": 0.0005019455938502553,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.005019801980199758,
+        "grid_mape": 0.0005019455938502553,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 1000.0,
+     "initial_pred": 1000.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 1000.0,
+     "final_pred": 1000.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 82.0,
+     "cycles_pred": 83.0,
+     "n_gt": 82,
+     "n_pred": 5,
+     "label_match": "exact",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 4,
+   "panel": "i",
+   "n_gt": 2,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 4,
+   "panel": "j",
+   "n_gt": 2,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  }
+ ]
+}

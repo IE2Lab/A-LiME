@@ -1,0 +1,192 @@
+{
+ "doi": "10.1038/s41467-026-77604-y",
+ "figures_with_gt": [
+  4
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  4
+ ],
+ "n_gt_series": 20,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 1,
+ "n_pred_other_quantity": 14,
+ "n_matched": 1,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 8,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 11,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 4,
+   "panel": "g",
+   "n_gt": 12,
+   "n_pred": 1,
+   "n_matched": 1,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "rejected_implausible"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "specific_capacity",
+      "y_name": "Specific capacity",
+      "unit": null,
+      "sheet": "Fig. 4g"
+     },
+     "pred": {
+      "label": "NHEA",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 0,
+     "x_coverage": 0.37272727272727274,
+     "initial_gt": 1000.0,
+     "initial_pred": 1000.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 1000.0,
+     "final_pred": 1000.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 221.0,
+     "cycles_pred": 83.0,
+     "n_gt": 221,
+     "n_pred": 5,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 4,
+   "panel": "i",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  },
+  {
+   "figure": 4,
+   "panel": "j",
+   "n_gt": 4,
+   "n_pred": 0,
+   "n_matched": 0,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "discharge_capacity",
+     "reason": "panel_not_predicted"
+    },
+    {
+     "label": null,
+     "quantity": "specific_capacity",
+     "reason": "panel_not_predicted"
+    }
+   ],
+   "unmatched_pred": [],
+   "matches": []
+  }
+ ]
+}

@@ -167,7 +167,7 @@ A_LIME_VLM_NUM_PREDICT=65536       # vision generation cap
 A_LIME_LLM_TIMEOUT=3600            # text request timeout, seconds
 A_LIME_VLM_TIMEOUT=3600            # vision request timeout, seconds
 A_LIME_PANEL_CROP=on               # read each panel from its own crop (off: whole figure)
-A_LIME_VLM_MAX_POINTS=60           # points per digitized series (0: no limit)
+A_LIME_VLM_MAX_POINTS=0            # default uncapped; set a positive per-series budget if needed
 ```
 
 `run_search_and_extract.py` picks this up automatically (see the

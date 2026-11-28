@@ -403,6 +403,9 @@ def digitize_figure_vlm(
     recover_right_axis: bool = True,
     target_panels: list[str] | None = None,
     max_points: int | None = None,
+    panel_inventory: bool = False,
+    cycling_only: bool = False,
+    calibrated: bool = False,
 ) -> dict[str, Any] | None:
     """Run a VLM on a single figure image and return extracted data.
 
@@ -489,9 +492,16 @@ def digitize_figure_vlm(
     point_cap = _POINT_CAP.format(cap=max_points) if max_points else ""
     vlm_model = normalize_vlm_model(vlm_model)
 
-    def read(panels: list[str], region=None) -> dict[str, Any] | None:
+    from .panel_inventory import inventory, inventory_prompt, series_key
+    panel_inventory = panel_inventory or calibrated
+    plan = inventory(image_path, caption_text, vlm_model, wanted, cycling_only) if panel_inventory else {}
+    if panel_inventory and not wanted:
+        from .panels import caption_letters
+        wanted = list(plan) or caption_letters(caption_text) or ["main"]
+
+    def read(panels: list[str], region=None, entries=()) -> dict[str, Any] | None:
         """One call for ``panels``, on their crop or on the whole figure."""
-        encoded = encode_image_b64(image_path, max_image_side=max_image_side, region=region)
+        encoded = encode_image_b64(image_path, max_image_side=0 if region and panel_inventory else max_image_side, region=region)
         if encoded is None:
             return None
         b64_image, mime_type = encoded
@@ -500,7 +510,13 @@ def digitize_figure_vlm(
             prompt += _PANEL_SCOPE.format(panels=", ".join(panels))
         if region:
             prompt += _CROP_NOTE.format(panels=", ".join(panels))
-        prompt += point_cap
+        prompt += point_cap + inventory_prompt(entries)
+        if panel_inventory:
+            prompt += ("\nRead all distinguishable markers. For crowded traces include both endpoints, "
+                       "both sides of rate changes, sharp drops and the onset of failure. "
+                       "For each numeric point give source=visual_reading or interpolated. "
+                       "Do not manufacture intermediate cycles. Copy the plotted unit and charge/discharge "
+                       "wording from the axis and legend; leave direction unknown when unstated.")
         label = f"{image_path} ({', '.join(panels)})" if region else str(image_path)
 
         raw_text = call_vlm(vlm_model, prompt, b64_image, mime_type=mime_type, label=label)
@@ -514,13 +530,16 @@ def digitize_figure_vlm(
                 label, len(raw_text), raw_text[:300], raw_text[-200:],
             )
             return None
-        if region and len(panels) == 1:
+        if (region or panels == ["main"]) and len(panels) == 1:
             _name_cropped_panel(parsed, panels[0])
         if panels:
             _limit_to_panels(parsed, panels)
 
         # ── Normalise into the per-series schema ───────────────────────
         result = normalize_vlm_result(parsed)
+        if panel_inventory:
+            result["series"] = [s for s in result["series"] if
+                                str(s.get("panel") or "main").lower().removeprefix("panel ").strip(" ()") in panels]
         missing = panels_missing_right_axis(result) if recover_right_axis else []
         if missing:
             added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
@@ -534,19 +553,58 @@ def digitize_figure_vlm(
 
     # ── Call the VLM: once per located panel, once for whatever is left ─
     regions: dict[str, Any] = {}
-    if wanted and os.getenv("A_LIME_PANEL_CROP", "on").strip().lower() not in ("off", "0", "false"):
+    use_crops = os.getenv("A_LIME_PANEL_CROP", "on").strip().lower() not in ("off", "0", "false")
+    if wanted and use_crops:
         from libs.figure.panels import locate_panels
         regions = locate_panels(image_path, caption_text, wanted)
-    requests: list[tuple[list[str], Any]] = []
-    for region in dict.fromkeys(regions.values()):
-        requests.append(([p for p in wanted if regions.get(p) == region], region))
-    rest = [p for p in wanted if p not in regions]
-    if rest or not wanted:
-        requests.append((rest, None))
+    if panel_inventory:
+        shared_regions = {r for r in regions.values() if list(regions.values()).count(r) > 1}
+        for panel, item in plan.items():
+            candidate, located = item["region"], regions.get(panel)
+            if candidate and use_crops:
+                area = (candidate[2] - candidate[0]) * (candidate[3] - candidate[1])
+                if (not located or located in shared_regions or
+                        (located[2]-located[0])*(located[3]-located[1]) > 2 * area):
+                    regions[panel] = candidate
+        requests = [([p], regions.get(p)) for p in wanted]
+    else:
+        requests = [([p for p in wanted if regions.get(p) == r], r) for r in dict.fromkeys(regions.values())]
+        rest = [p for p in wanted if p not in regions]
+        if rest or not wanted:
+            requests.append((rest, None))
 
     results, failed = [], []
     for panels, region in requests:
-        part = read(panels, region)
+        entries = plan.get(panels[0], {}).get("series", []) if panel_inventory else []
+        part = read(panels, region, entries)
+        if panel_inventory:
+            seen = {series_key(s) for s in (part or {}).get("series", []) if s.get("data_points")}
+            missing = [e for e in entries if series_key(e) not in seen]
+            truncated = TRUNCATED_WARNING in (part or {}).get("warnings", [])
+            if truncated and entries and part and part["series"]:
+                last = series_key(part["series"][-1])
+                missing += [e for e in entries if series_key(e) == last and e not in missing]
+            retries = [[e] for e in missing]
+            if not retries and (not seen or truncated):
+                retries = [entries]
+            for batch in retries:
+                extra = read(panels, region, batch)
+                if not extra or not extra["series"]:
+                    continue
+                if part is None:
+                    part = extra
+                    continue
+                requested = {series_key(e) for e in batch}
+                replacements = [s for s in extra["series"] if s.get("data_points") and
+                                (not requested or series_key(s) in requested)]
+                keys = {series_key(s) for s in replacements}
+                part["series"] = [s for s in part["series"] if series_key(s) not in keys] + replacements
+                part["panels"].update(extra["panels"])
+            if part:
+                seen = {series_key(s) for s in part["series"] if s.get("data_points")}
+                absent = [series_key(e) for e in entries if series_key(e) not in seen]
+                if absent or not seen:
+                    part["warnings"].append(f"Panel {panels[0]} incomplete after retry: {absent or 'no readings'}")
         if part is None:
             failed += panels
         else:
@@ -554,6 +612,21 @@ def digitize_figure_vlm(
     if not results:
         return None
     result = _merge_crops(results)
+    if panel_inventory:
+        for series in result["series"]:
+            for point in series["data_points"]:
+                if isinstance(point, dict):
+                    point.setdefault("source", "vlm_estimate")
+        result["panel_inventory"] = plan
+        if not plan:
+            result["warnings"].append("Panel inventory unavailable or empty; used the request or caption to locate panels")
+        for panel, item in plan.items():
+            extracted = {series_key(s) for s in result["series"]
+                         if str(s.get("panel") or "main").lower().removeprefix("panel ").strip(" ()") == panel
+                         and s.get("data_points")}
+            item["missing_series"] = [s for s in item["series"] if series_key(s) not in extracted]
+        from .cycling_axes import attribute_capacity
+        attribute_capacity(result)
     if failed:
         result["warnings"].append(f"Panel(s) {', '.join(failed)} could not be read: the VLM call failed")
     if regions:
@@ -562,14 +635,17 @@ def digitize_figure_vlm(
     result["model"] = vlm_model
     if max_points:
         result["max_points_per_series"] = max_points
+    if calibrated:
+        from .calibrated_trace import trace_figure
+        result = trace_figure(image_path, result, output_dir)
     _annotate_smiles(result, image_path.name)
 
     # ── Write JSON to output directory ─────────────────────────────────
     output_dir.mkdir(parents=True, exist_ok=True)
     stem = image_path.stem
     json_path = output_dir / f"{stem}_vlm.json"
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+    from libs.supplementary.manifest import save
+    save(json_path, result)
 
     logger.info(
         "VLM extracted %d series from %s (model: %s)",
@@ -601,7 +677,7 @@ def encode_image_b64(image_path, max_image_side: int = 1600, region=None) -> tup
         if region is not None:
             img = img.crop(tuple(region))
         width, height = img.size
-        scale = max_image_side / max(width, height)
+        scale = max_image_side / max(width, height) if max_image_side else 1.0
         if region is not None:
             scale = min(scale, 2.0)
         if scale < 1 or (region is not None and scale > 1):

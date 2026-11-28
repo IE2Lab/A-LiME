@@ -33,7 +33,7 @@ from pathlib import Path
 
 from .collect import Session, collect_article, discover_dois, doi_slug
 from .parse import SCORED_QUANTITIES
-from .score import (load_digitizer_predictions, load_ground_truth, model_slug,
+from .score import (fidelity_summary, load_digitizer_predictions, load_ground_truth, model_slug,
                     predictions_from_extracted_data, render_paper, render_summary,
                     score_paper, summarize)
 
@@ -41,6 +41,11 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA = ROOT / "data"
 DEFAULT_RESULTS = ROOT / "results"
 DEFAULT_EXPORT = ROOT.parent.parent / "benchmark_LMB_image"
+
+
+def prediction_route(model, strategy):
+    base = model_slug(model)
+    return base if strategy == "whole" else f"{base}_{strategy}"
 
 
 def _papers(data_dir: Path, only: list[str] | None, status: str | None = "tabular") -> list[Path]:
@@ -89,9 +94,10 @@ def cmd_parse(args):
 
 def cmd_digitize(args):
     from libs.figure.vlm_digitizer import digitize_figure_vlm, normalize_vlm_model
+    from libs.supplementary.manifest import checksum, save
 
     vlm_model = normalize_vlm_model(args.vlm_model)
-    slug = model_slug(vlm_model)
+    slug = prediction_route(vlm_model, args.strategy)
     for paper_dir in _papers(args.data_dir, args.papers):
         record = json.loads((paper_dir / "article.json").read_text())
         out_dir = paper_dir / "pred" / slug
@@ -101,14 +107,29 @@ def cmd_digitize(args):
             if n not in record.get("figures_with_data", []) or not fig.get("file"):
                 continue
             target = out_dir / f"Fig{n}_vlm.json"
-            if target.exists() and not args.force:
-                print(f"{paper_dir.name} Fig{n}: cached")
-                continue
-            context = "\n\n".join(record.get("context", {}).get(str(n), []) + record.get("methods", []))
-            print(f"{paper_dir.name} Fig{n}: digitizing with {vlm_model} ...", flush=True)
-            result = digitize_figure_vlm(paper_dir / fig["file"], out_dir, vlm_model=vlm_model,
-                                         caption_text=f"{fig['title']} {fig['caption']}",
-                                         context_text=context)
+            if args.strategy == "calibrated":
+                from libs.figure.calibrated_trace import trace_figure
+                panel_dir = paper_dir / "pred" / prediction_route(vlm_model, "panel")
+                seed = panel_dir / target.name
+                if not seed.is_file():
+                    sys.exit(f"Missing panel extraction {seed}. Run digitize --strategy panel for this cohort first.")
+                seed_hash = checksum(seed)
+                if target.is_file() and not args.force and json.loads(target.read_text()).get("panel_sha256") == seed_hash:
+                    print(f"{paper_dir.name} Fig{n}: cached")
+                    continue
+                result = trace_figure(paper_dir / fig["file"], json.loads(seed.read_text()), out_dir)
+                result["panel_sha256"] = seed_hash
+                save(target, result)
+            else:
+                if target.is_file() and not args.force:
+                    print(f"{paper_dir.name} Fig{n}: cached")
+                    continue
+                context = "\n\n".join(record.get("context", {}).get(str(n), []) + record.get("methods", []))
+                print(f"{paper_dir.name} Fig{n}: digitizing with {vlm_model} ...", flush=True)
+                result = digitize_figure_vlm(paper_dir / fig["file"], out_dir, vlm_model=vlm_model,
+                                             caption_text=f"{fig['title']} {fig['caption']}",
+                                             context_text=context, panel_inventory=args.strategy != "whole",
+                                             cycling_only=True)
             if result is None:
                 print(f"{paper_dir.name} Fig{n}: digitizer returned nothing")
             else:
@@ -121,7 +142,6 @@ def cmd_score(args):
     if args.pipeline:
         route = "pipeline"
         for paper_dir in _papers(args.data_dir, args.papers):
-            gts = load_ground_truth(paper_dir)
             doi = json.loads((paper_dir / "article.json").read_text())["doi"]
             candidates = [p for p in Path(args.pipeline).glob("*/extracted_data.json")
                           if doi_slug(p.parent.name.replace("_", "/", 1)) == doi_slug(doi)
@@ -130,11 +150,10 @@ def cmd_score(args):
                 print(f"{doi}: no extracted_data.json under {args.pipeline}; skipped")
                 continue
             preds = predictions_from_extracted_data(json.loads(candidates[0].read_text()))
-            results.append(score_paper(gts, preds, doi=doi))
+            results.append(score_paper(load_ground_truth(paper_dir), preds, doi=doi))
     else:
-        route = model_slug(args.vlm_model)
+        route = prediction_route(args.vlm_model, args.strategy)
         for paper_dir in _papers(args.data_dir, args.papers):
-            gts = load_ground_truth(paper_dir)
             doi = json.loads((paper_dir / "article.json").read_text())["doi"]
             preds = load_digitizer_predictions(paper_dir, route)
             if not preds and not (paper_dir / "pred" / route).exists():
@@ -142,7 +161,7 @@ def cmd_score(args):
                 continue
             record = json.loads((paper_dir / "article.json").read_text())
             available = {f["number"] for f in record["figures"] if f.get("file")}
-            results.append(score_paper(gts, preds, doi=doi, figures_available=available))
+            results.append(score_paper(load_ground_truth(paper_dir), preds, doi=doi, figures_available=available))
     if not results:
         sys.exit("Nothing scored.")
     out_dir = Path(args.results_dir) / route
@@ -196,7 +215,7 @@ def export_paper(paper_dir: Path, slug: str, out_root: Path) -> dict | None:
 
 
 def cmd_export(args):
-    slug = model_slug(args.vlm_model)
+    slug = prediction_route(args.vlm_model, args.strategy)
     store = None
     if args.register:
         from libs.monitor.store import Store
@@ -218,11 +237,76 @@ def cmd_export(args):
 
 
 def cmd_report(args):
-    route = "pipeline" if args.pipeline else model_slug(args.vlm_model)
+    route = "pipeline" if args.pipeline else prediction_route(args.vlm_model, args.strategy)
     path = Path(args.results_dir) / route / "summary.md"
     if not path.exists():
         sys.exit(f"No results at {path}; run `score` first")
     print(path.read_text())
+
+
+def cmd_compare(args):
+    """Keep paper, workbook, figure availability and thresholds fixed across routes."""
+    from libs.supplementary.manifest import checksum, save
+    papers = _papers(args.data_dir, args.papers)
+    if not papers:
+        sys.exit("No tabular papers found for comparison.")
+    missing = {doi_slug(d) for d in args.papers or []} - {p.name for p in papers}
+    if missing:
+        sys.exit("Missing evaluation papers: " + ", ".join(sorted(missing)))
+    summaries, pairings = {}, {}
+    for strategy in ("whole", "panel", "calibrated"):
+        route = prediction_route(args.vlm_model, strategy)
+        results, refs = [], {}
+        for paper in papers:
+            record = json.loads((paper / "article.json").read_text())
+            available = {f["number"] for f in record["figures"] if f.get("file")}
+            for n in available & set(record["figures_with_data"]):
+                cache = paper / "pred" / route / f"Fig{n}_vlm.json"
+                if not cache.is_file():
+                    sys.exit(f"Missing {route} Figure {n} for {paper.name}. Generate this route before comparison.")
+                if strategy == "calibrated":
+                    seed = paper / "pred" / prediction_route(args.vlm_model, "panel") / cache.name
+                    if json.loads(cache.read_text()).get("panel_sha256") != checksum(seed):
+                        sys.exit(f"Stale calibration for {paper.name} Figure {n}. Run digitize --strategy calibrated again.")
+            scored = score_paper(load_ground_truth(paper), load_digitizer_predictions(paper, route),
+                                 doi=record["doi"], figures_available=available)
+            results.append(scored)
+            for panel in scored["panels"]:
+                for m in panel["matches"]:
+                    g = m["gt"]
+                    key = (paper.name, panel["figure"], g["file"], g["sheet"], g["header_row"], tuple(g["columns"] or ()))
+                    if not m["review_pair"] and m["fidelity"]["status"] == "ok":
+                        refs[key] = m
+        summaries[strategy] = summarize(results)
+        pairings[strategy] = refs
+    common = set.intersection(*(set(refs) for refs in pairings.values()))
+    paired = {k: fidelity_summary([refs[key] for key in sorted(common)]) for k, refs in pairings.items()}
+    suffix = "_comparison" if args.papers else "_comparison_all"
+    out = args.results_dir / (model_slug(args.vlm_model) + suffix)
+    out.mkdir(parents=True, exist_ok=True)
+    save(out / "comparison.json", {"papers": [p.name for p in papers], "routes": summaries,
+                                   "common_reference_count": len(common), "common_reference_fidelity": paired})
+    lines = ["# Cycling extraction comparison", "", "Evaluation papers: " + ", ".join(p.name for p in papers),
+             "", "| Route | Matched / reference | Panel recall | Exact-property precision | Strict accuracy | Grid MAPE |",
+             "|---|---:|---:|---:|---:|---:|"]
+    def percentage(value):
+        return f"{value:.1%}" if value is not None else "–"
+
+    for k, s in summaries.items():
+        error = s["fidelity"]["density"]["all"]["grid_mape"]
+        lines.append(f"| {k} | {s['matched']}/{s['gt_series']} | {percentage(s['panel_recall'])} | "
+                     f"{percentage(s['property_micro']['precision'])} | {percentage(s['strict']['accuracy'])} | "
+                     f"{percentage(error / 100 if error is not None else None)} |")
+    lines += ["", f"Density comparison on {len(common)} reference curves with unambiguous pairings and "
+              "single-valued data in every route.", "",
+              "| Route | Up to 6 points | Up to 24 points | All available points |", "|---|---:|---:|---:|"]
+    for k, f in paired.items():
+        row = [f["density"][budget]["grid_mape"] for budget in ("6", "24", "all")]
+        lines.append("| " + " | ".join([k, *["–" if v is None else f"{v:.2f}%" for v in row]]) + " |")
+    for k,s in summaries.items():
+        lines.extend(["", render_summary(s, k)])
+    (out / "comparison.md").write_text("\n".join(lines) + "\n")
+    print(out / "comparison.md")
 
 
 def main(argv=None):
@@ -232,6 +316,11 @@ def main(argv=None):
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS)
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("compare", help="compare three saved extraction routes on identical papers")
+    p.add_argument("--papers", nargs="+", help="evaluation DOIs (default: all tabular papers)")
+    p.add_argument("--vlm-model", required=True)
+    p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("collect", help="download figures and Source Data for articles")
     p.add_argument("--dois", nargs="*", help="Nature Portfolio DOIs (10.1038/...)")
@@ -250,12 +339,14 @@ def main(argv=None):
     p.set_defaults(func=cmd_parse)
 
     p = sub.add_parser("digitize", help="run the VLM digitizer on every figure that has ground truth")
+    p.add_argument("--strategy", choices=("whole", "panel", "calibrated"), default="panel")
     p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))
     p.add_argument("--papers", nargs="*")
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=cmd_digitize)
 
     p = sub.add_parser("score", help="match predictions to ground truth and write results")
+    p.add_argument("--strategy", choices=("whole", "panel", "calibrated"), default="panel")
     p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))
     p.add_argument("--pipeline", type=Path, help="score extracted_data.json files under this image dir instead")
     p.add_argument("--papers", nargs="*")
@@ -266,6 +357,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_score)
 
     p = sub.add_parser("export", help="write pipeline-style extracted_data.json files from the digitizer's predictions")
+    p.add_argument("--strategy", choices=("whole", "panel", "calibrated"), default="panel")
     p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))
     p.add_argument("--out", type=Path, default=DEFAULT_EXPORT, help=f"image dir to write (default {DEFAULT_EXPORT.name}/)")
     p.add_argument("--papers", nargs="*")
@@ -274,6 +366,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("report", help="print the last summary")
+    p.add_argument("--strategy", choices=("whole", "panel", "calibrated"), default="panel")
     p.add_argument("--vlm-model", default=os.getenv("A_LIME_VLM_MODEL", "openai/gpt-4o"))
     p.add_argument("--pipeline", action="store_true")
     p.set_defaults(func=cmd_report)

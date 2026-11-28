@@ -1,0 +1,209 @@
+{
+ "doi": "10.1038/s41467-026-78701-8",
+ "figures_with_gt": [
+  3,
+  5
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  3,
+  5
+ ],
+ "n_gt_series": 4,
+ "n_gt_series_no_image": 0,
+ "n_pred_series_in_gt_panels": 7,
+ "n_pred_other_quantity": 14,
+ "n_matched": 3,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 1,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 3,
+   "panel": "b",
+   "n_gt": 1,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "SEF541",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "discharge_capacity",
+      "y_name": "Discharge capacity (mAh g−1)",
+      "unit": "mAh g−1",
+      "sheet": "Fig. 3b"
+     },
+     "pred": {
+      "label": "EF51",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 0.9920399999999973,
+     "point_mape": 0.5198310333688927,
+     "nmae": 0.025759611751829583,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 214.95377,
+     "initial_pred": 213.0,
+     "initial_err_pct": 0.9089256727155758,
+     "final_gt": 176.44232,
+     "final_pred": 175.0,
+     "final_err_pct": 0.8174456105541998,
+     "retention_gt": 0.8208384528450001,
+     "retention_pred": 0.8215962441314554,
+     "retention_err_pp": 0.0757791286455256,
+     "cycles_gt": 100.0,
+     "cycles_pred": 100.0,
+     "n_gt": 100,
+     "n_pred": 6,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "c",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 1,
+   "unmatched_gt": [
+    {
+     "label": null,
+     "quantity": "charge_capacity",
+     "reason": "rejected_implausible"
+    }
+   ],
+   "unmatched_pred": [
+    {
+     "label": "SEF541",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Fig. 5c"
+     },
+     "pred": {
+      "label": "SEF541",
+      "property_fom": [
+       "coulombic_efficiency"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "efficiency",
+     "point_mae": 0.019719999999998333,
+     "point_mape": 0.01974236164090267,
+     "nmae": 0.0019719696316675053,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "initial_gt": 99.75615,
+     "initial_pred": 99.8,
+     "initial_err_pct": 0.043957189606848246,
+     "final_gt": 99.95446,
+     "final_pred": 99.92,
+     "final_err_pct": 0.03447570023388223,
+     "retention_gt": 1.0019879476102476,
+     "retention_pred": 1.0012024048096193,
+     "retention_err_pp": 0.07855428006282583,
+     "cycles_gt": 100.0,
+     "cycles_pred": 100.0,
+     "n_gt": 100,
+     "n_pred": 12,
+     "label_match": "none"
+    }
+   ]
+  },
+  {
+   "figure": 5,
+   "panel": "e",
+   "n_gt": 1,
+   "n_pred": 3,
+   "n_matched": 1,
+   "unmatched_gt": [],
+   "unmatched_pred": [
+    {
+     "label": "EF51",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    },
+    {
+     "label": "SEF541",
+     "quantity": "capacity",
+     "property_fom": [
+      "discharge_capacity"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "gt": {
+      "label": null,
+      "quantity": "discharge_capacity",
+      "y_name": "Discharge capacity (mAh g–1)",
+      "unit": null,
+      "sheet": "Fig. 5e"
+     },
+     "pred": {
+      "label": "BE",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1
+     },
+     "quantity_class": "capacity",
+     "point_mae": 2.9238939999999958,
+     "point_mape": 1.6883962435937692,
+     "nmae": 0.06341937844586945,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "initial_gt": 202.61611,
+     "initial_pred": 200.0,
+     "initial_err_pct": 1.2911658406629127,
+     "final_gt": 156.64735,
+     "final_pred": 155.0,
+     "final_err_pct": 1.0516296637000173,
+     "retention_gt": 0.7731238646324816,
+     "retention_pred": 0.775,
+     "retention_err_pp": 0.18761353675184056,
+     "cycles_gt": 500.0,
+     "cycles_pred": 500.0,
+     "n_gt": 500,
+     "n_pred": 11,
+     "label_match": "none"
+    }
+   ]
+  }
+ ]
+}
