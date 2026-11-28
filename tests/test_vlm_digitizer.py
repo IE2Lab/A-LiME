@@ -224,7 +224,7 @@ class TestOllamaVlmChat:
     def test_truncation_is_logged(self, caplog):
         body = {"message": {"content": "{\"shared\": "}, "done_reason": "length"}
         with patch("requests.post", side_effect=self._fake_post(body)), \
-             patch.object(V, "_ollama_model_thinks", return_value=False), \
+             patch.object(V, "_default_ollama_vision_thinking", return_value=None), \
              caplog.at_level("WARNING", logger=V.logger.name):
             text = V._ollama_vlm_chat("qwen", "prompt", "b64", num_predict=64)
         assert text == "{\"shared\": "
@@ -240,7 +240,7 @@ class TestOllamaVlmChat:
 
         monkeypatch.setenv("A_LIME_VLM_NUM_PREDICT", "24000")
         with patch("requests.post", side_effect=post), \
-             patch.object(V, "_ollama_model_thinks", return_value=False):
+             patch.object(V, "_default_ollama_vision_thinking", return_value=None):
             V._ollama_vlm_chat("qwen", "prompt", "b64")
         assert seen["num_predict"] == 24000
 
@@ -401,13 +401,15 @@ class TestDualAxis:
                                      {"label": "ghost", "panel": "z", "data_points": [{"x": 1, "y": 1}]}]}),
         ]
         prompts = []
+        options = V.OllamaVisionOptions(think="xhigh", seed=42, num_ctx=64000, num_predict=24000)
 
-        def fake_call(model, prompt, b64, mime_type="", label=""):
+        def fake_call(model, prompt, b64, mime_type="", label="", ollama_options=None):
+            assert ollama_options == options
             prompts.append(prompt)
             return replies[len(prompts) - 1]
 
         with patch.object(V, "call_vlm", side_effect=fake_call), patch.object(V, "_annotate_smiles"):
-            r = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/qwen3.8:27b")
+            r = V.digitize_figure_vlm(image, tmp_path / "out", vlm_model="ollama/qwen3.8:27b", ollama_options=options)
         assert len(prompts) == 2 and 'panel "d"' in prompts[1] and "Cu-DEL, RH-DEL" in prompts[1]
         got = [(s["label"], s["y_axis"], s["property_fom"]) for s in r["series"]]
         assert got == [("Cu-DEL", "left", ["discharge_capacity"]), ("RH-DEL", "left", ["discharge_capacity"]),
@@ -496,3 +498,33 @@ def test_each_figure_is_digitized_once(tmp_path, monkeypatch):
     D._digitize_figures("10.1/x", cm, rm, pp, tmp_path, use_vlm_filter=False,
                         digitization_method="vlm", vlm_model="m")
     assert calls[-1][2] is None
+
+
+def test_production_qwen_panel_uses_xhigh_and_saves_more_than_six_points(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from PIL import Image
+    from download_and_extract import _digitize_figures
+
+    Image.new("RGB", (80, 80), "white").save(tmp_path / "Figure1.png")
+    monkeypatch.delenv("A_LIME_VLM_MAX_POINTS", raising=False)
+    monkeypatch.setenv("A_LIME_PANEL_CROP", "off")
+    points = [{"x": i, "y": 120 - i} for i in range(12)]
+    inventory = {"panels": [{"panel": "a", "series": [{"label": "LFP", "axis": "left"}]}]}
+    reading = {"panels": {"a": {"x_label": "Cycle number", "y_label": "Specific capacity"}},
+               "series": [{"label": "LFP", "panel": "a", "data_points": points}]}
+    with patch.object(V, "ollama_model_info", return_value={
+        "capabilities": ["vision", "thinking"], "thinking": {"values": [False, "low", "medium", "xhigh"]},
+    }), patch("requests.post") as chat:
+        chat.side_effect = [Mock(status_code=200, json=Mock(return_value={"message": {"content": json.dumps(reply)}}))
+                            for reply in (inventory, reading)]
+        result = _digitize_figures("10.1/test", SimpleNamespace(index=[("1", "a")]),
+                                   SimpleNamespace(graph_text_dict={}), SimpleNamespace(experimental_texts=[]),
+                                   tmp_path, use_vlm_filter=False, digitization_method="vlm",
+                                   vlm_model="ollama/qwen3.8:27b")
+    assert [call.kwargs["json"]["think"] for call in chat.call_args_list] == ["xhigh", "xhigh"]
+    saved = json.loads((tmp_path / "digitized_Figure1" / "Figure1_vlm.json").read_text())
+    for figure in (result["Figure1"], saved):
+        assert [(p["x"], p["y"]) for p in figure["series"][0]["data_points"]] == [(p["x"], p["y"]) for p in points]

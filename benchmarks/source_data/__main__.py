@@ -1,4 +1,4 @@
-"""CLI: ``python -m benchmarks.source_data <collect|parse|digitize|score|report|export> ...``
+"""CLI for collecting, digitizing, scoring and comparing Source Data figures.
 
 Typical run, from the repository root::
 
@@ -32,8 +32,9 @@ import sys
 from pathlib import Path
 
 from .collect import Session, collect_article, discover_dois, doi_slug
+from .digitize import cmd_compare_thinking, digitize_source_figure
 from .parse import SCORED_QUANTITIES
-from .score import (fidelity_summary, load_digitizer_predictions, load_ground_truth, model_slug,
+from .score import (common_reference_fidelity, load_digitizer_predictions, load_ground_truth, model_slug,
                     predictions_from_extracted_data, render_paper, render_summary,
                     score_paper, summarize)
 
@@ -93,7 +94,7 @@ def cmd_parse(args):
 
 
 def cmd_digitize(args):
-    from libs.figure.vlm_digitizer import digitize_figure_vlm, normalize_vlm_model
+    from libs.figure.vlm_digitizer import normalize_vlm_model
     from libs.supplementary.manifest import checksum, save
 
     vlm_model = normalize_vlm_model(args.vlm_model)
@@ -124,12 +125,9 @@ def cmd_digitize(args):
                 if target.is_file() and not args.force:
                     print(f"{paper_dir.name} Fig{n}: cached")
                     continue
-                context = "\n\n".join(record.get("context", {}).get(str(n), []) + record.get("methods", []))
                 print(f"{paper_dir.name} Fig{n}: digitizing with {vlm_model} ...", flush=True)
-                result = digitize_figure_vlm(paper_dir / fig["file"], out_dir, vlm_model=vlm_model,
-                                             caption_text=f"{fig['title']} {fig['caption']}",
-                                             context_text=context, panel_inventory=args.strategy != "whole",
-                                             cycling_only=True)
+                result = digitize_source_figure(paper_dir, record, fig, out_dir, vlm_model,
+                                                panel_inventory=args.strategy != "whole")
             if result is None:
                 print(f"{paper_dir.name} Fig{n}: digitizer returned nothing")
             else:
@@ -253,10 +251,10 @@ def cmd_compare(args):
     missing = {doi_slug(d) for d in args.papers or []} - {p.name for p in papers}
     if missing:
         sys.exit("Missing evaluation papers: " + ", ".join(sorted(missing)))
-    summaries, pairings = {}, {}
+    summaries, runs = {}, {}
     for strategy in ("whole", "panel", "calibrated"):
         route = prediction_route(args.vlm_model, strategy)
-        results, refs = [], {}
+        results = []
         for paper in papers:
             record = json.loads((paper / "article.json").read_text())
             available = {f["number"] for f in record["figures"] if f.get("file")}
@@ -271,21 +269,14 @@ def cmd_compare(args):
             scored = score_paper(load_ground_truth(paper), load_digitizer_predictions(paper, route),
                                  doi=record["doi"], figures_available=available)
             results.append(scored)
-            for panel in scored["panels"]:
-                for m in panel["matches"]:
-                    g = m["gt"]
-                    key = (paper.name, panel["figure"], g["file"], g["sheet"], g["header_row"], tuple(g["columns"] or ()))
-                    if not m["review_pair"] and m["fidelity"]["status"] == "ok":
-                        refs[key] = m
         summaries[strategy] = summarize(results)
-        pairings[strategy] = refs
-    common = set.intersection(*(set(refs) for refs in pairings.values()))
-    paired = {k: fidelity_summary([refs[key] for key in sorted(common)]) for k, refs in pairings.items()}
+        runs[strategy] = results
+    common_count, paired = common_reference_fidelity(runs)
     suffix = "_comparison" if args.papers else "_comparison_all"
     out = args.results_dir / (model_slug(args.vlm_model) + suffix)
     out.mkdir(parents=True, exist_ok=True)
     save(out / "comparison.json", {"papers": [p.name for p in papers], "routes": summaries,
-                                   "common_reference_count": len(common), "common_reference_fidelity": paired})
+                                   "common_reference_count": common_count, "common_reference_fidelity": paired})
     lines = ["# Cycling extraction comparison", "", "Evaluation papers: " + ", ".join(p.name for p in papers),
              "", "| Route | Matched / reference | Panel recall | Exact-property precision | Strict accuracy | Grid MAPE |",
              "|---|---:|---:|---:|---:|---:|"]
@@ -297,7 +288,7 @@ def cmd_compare(args):
         lines.append(f"| {k} | {s['matched']}/{s['gt_series']} | {percentage(s['panel_recall'])} | "
                      f"{percentage(s['property_micro']['precision'])} | {percentage(s['strict']['accuracy'])} | "
                      f"{percentage(error / 100 if error is not None else None)} |")
-    lines += ["", f"Density comparison on {len(common)} reference curves with unambiguous pairings and "
+    lines += ["", f"Density comparison on {common_count} reference curves with unambiguous pairings and "
               "single-valued data in every route.", "",
               "| Route | Up to 6 points | Up to 24 points | All available points |", "|---|---:|---:|---:|"]
     for k, f in paired.items():
@@ -321,6 +312,11 @@ def main(argv=None):
     p.add_argument("--papers", nargs="+", help="evaluation DOIs (default: all tabular papers)")
     p.add_argument("--vlm-model", required=True)
     p.set_defaults(func=cmd_compare)
+
+    p = sub.add_parser("compare-thinking", help="extract and score the two evaluation papers at low, medium and xhigh")
+    p.add_argument("--vlm-model", default="ollama/qwen3.8:27b")
+    p.add_argument("--force", action="store_true", help="regenerate all three levels' predictions")
+    p.set_defaults(func=cmd_compare_thinking)
 
     p = sub.add_parser("collect", help="download figures and Source Data for articles")
     p.add_argument("--dois", nargs="*", help="Nature Portfolio DOIs (10.1038/...)")

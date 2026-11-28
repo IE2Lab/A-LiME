@@ -567,6 +567,27 @@ def fidelity_summary(matches):
     return summary
 
 
+def common_reference_fidelity(runs: dict[str, list[dict]], *, require_grid_mape: bool = False) -> tuple[int, dict]:
+    """Compare numeric fidelity on the same unambiguous workbook curves in every run."""
+    pairings = {}
+    for name, papers in runs.items():
+        refs = {}
+        for paper in papers:
+            for panel in paper["panels"]:
+                for match in panel["matches"]:
+                    if match["review_pair"] or match["fidelity"]["status"] != "ok":
+                        continue
+                    if require_grid_mape and match["fidelity"]["samples"]["all"]["grid_mape"] is None:
+                        continue
+                    g = match["gt"]
+                    key = (paper["doi"], panel["figure"], g["file"], g["sheet"], g["header_row"],
+                           tuple(g["columns"] or ()))
+                    refs[key] = match
+        pairings[name] = refs
+    common = set.intersection(*(set(refs) for refs in pairings.values()))
+    return len(common), {name: fidelity_summary([refs[key] for key in common]) for name, refs in pairings.items()}
+
+
 def summarize(papers: list[dict], tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
               min_coverage: float = DEFAULT_MIN_COVERAGE) -> dict:
     """Corpus-level numbers from ``score_paper`` results.

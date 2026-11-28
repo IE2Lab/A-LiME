@@ -33,6 +33,7 @@ import json
 import logging
 import os
 import re
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +49,7 @@ from libs.figure.property_names import (
     PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
 )
 from libs.llm import parse_llm_json, repair_truncated_json
-from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT
+from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT, ollama_model_info, ollama_thinking_level
 from libs.monitor import report_issue
 from libs.figure.electrodes import ELECTRODE_RULES, normalize_electrode
 from libs.figure.categorical import CATEGORY_FIELDS, expand_series
@@ -392,6 +393,17 @@ def _merge_crops(results: list[dict]) -> dict:
     return merged
 
 
+@dataclass(frozen=True)
+class OllamaVisionOptions:
+    """Fixed generation settings for a controlled extraction run."""
+
+    think: str
+    seed: int
+    num_ctx: int
+    num_predict: int
+    temperature: float = 0.1
+
+
 def digitize_figure_vlm(
     image_path: str | Path,
     output_dir: str | Path,
@@ -406,6 +418,7 @@ def digitize_figure_vlm(
     panel_inventory: bool = False,
     cycling_only: bool = False,
     calibrated: bool = False,
+    ollama_options: OllamaVisionOptions | None = None,
 ) -> dict[str, Any] | None:
     """Run a VLM on a single figure image and return extracted data.
 
@@ -445,6 +458,9 @@ def digitize_figure_vlm(
         cropping.
     max_points : int, optional
         Ask for at most this many points per series. ``None`` sets no limit.
+    ollama_options : OllamaVisionOptions, optional
+        Apply the supplied settings to every Ollama call, including retries.
+        Server errors propagate so a failed experiment can be resumed.
 
     Returns
     -------
@@ -494,7 +510,7 @@ def digitize_figure_vlm(
 
     from .panel_inventory import inventory, inventory_prompt, series_key
     panel_inventory = panel_inventory or calibrated
-    plan = inventory(image_path, caption_text, vlm_model, wanted, cycling_only) if panel_inventory else {}
+    plan = inventory(image_path, caption_text, vlm_model, wanted, cycling_only, ollama_options) if panel_inventory else {}
     if panel_inventory and not wanted:
         from .panels import caption_letters
         wanted = list(plan) or caption_letters(caption_text) or ["main"]
@@ -519,7 +535,8 @@ def digitize_figure_vlm(
                        "wording from the axis and legend; leave direction unknown when unstated.")
         label = f"{image_path} ({', '.join(panels)})" if region else str(image_path)
 
-        raw_text = call_vlm(vlm_model, prompt, b64_image, mime_type=mime_type, label=label)
+        raw_text = call_vlm(vlm_model, prompt, b64_image, mime_type=mime_type, label=label,
+                            ollama_options=ollama_options)
         if not raw_text:
             return None
         parsed = _parse_vlm_json(raw_text)
@@ -543,7 +560,7 @@ def digitize_figure_vlm(
         missing = panels_missing_right_axis(result) if recover_right_axis else []
         if missing:
             added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
-                                        mime_type, caption_block, label, point_cap=point_cap)
+                                        mime_type, caption_block, label, point_cap=point_cap, ollama_options=ollama_options)
             if added:
                 result = normalize_vlm_result(parsed)
                 result["warnings"].append(
@@ -692,7 +709,8 @@ def encode_image_b64(image_path, max_image_side: int = 1600, region=None) -> tup
 
 
 def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
-             mime_type: str = "image/jpeg", label: str = "") -> str | None:
+             mime_type: str = "image/jpeg", label: str = "",
+             ollama_options: OllamaVisionOptions | None = None) -> str | None:
     """One image + prompt to a vision model; the raw text back, or ``None``.
 
     ``vlm_model`` is expected to have been through ``normalize_vlm_model``.
@@ -718,9 +736,11 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
         # Going direct also means a local-only run does not need litellm.
         try:
             raw_text = _ollama_vlm_chat(
-                vlm_model.split("/", 1)[1], prompt_text, b64_image
+                vlm_model.split("/", 1)[1], prompt_text, b64_image, ollama_options=ollama_options
             ).strip()
         except Exception as e:
+            if ollama_options is not None:
+                raise
             logger.error("VLM call failed for %s: %s", label, e)
             return None
     else:
@@ -1420,7 +1440,8 @@ def _merge_right_axis(parsed: dict, extra: dict, result: dict, keys: list[str]) 
 
 def _recover_right_axis(vlm_model: str, parsed: dict, result: dict, keys: list[str],
                         b64_image: str, mime_type: str, caption_block: str,
-                        label: str, point_cap: str = "") -> int:
+                        label: str, point_cap: str = "",
+                        ollama_options: OllamaVisionOptions | None = None) -> int:
     """One follow-up call asking only for the missing right-axis curves.
 
     Some models (qwen3.8 in particular) return one series per legend entry
@@ -1434,7 +1455,7 @@ def _recover_right_axis(vlm_model: str, parsed: dict, result: dict, keys: list[s
         fom_vocab=", ".join(PROPERTY_FOMS),
     ) + point_cap
     raw_text = call_vlm(vlm_model, prompt_text, b64_image, mime_type=mime_type,
-                        label=f"{label} (right y-axis)")
+                        label=f"{label} (right y-axis)", ollama_options=ollama_options)
     extra = _parse_vlm_json(raw_text) if raw_text else None
     if not isinstance(extra, dict):
         logger.warning("Right-axis follow-up for %s returned nothing usable.", label)
@@ -1546,14 +1567,15 @@ def _ollama_vlm_chat(
     temperature: float = 0.1,
     num_predict: int | None = None,
     timeout: int | None = None,
+    ollama_options: OllamaVisionOptions | None = None,
 ) -> str:
     """Send one image + prompt to Ollama's ``/api/chat`` and return the text.
 
     Mirrors ``libs.llm.client.OllamaLLM`` (the proven text path) but attaches
     an image. Ollama takes raw base64 in ``messages[].images`` — not a
     ``data:`` URI, which it rejects as "illegal base64 data at input byte 4".
-    Thinking-capable models use medium thinking; reasoning and the answer
-    share the generation budget. A response that
+    Vision requests prefer xhigh when the model advertises it. Reasoning and
+    the answer share the generation budget. A response that
     Ollama stopped at ``num_predict`` (``done_reason == "length"``) is
     returned as-is but logged, since it is the usual cause of "could not
     parse" errors downstream.
@@ -1562,10 +1584,17 @@ def _ollama_vlm_chat(
 
     import requests
 
-    if num_predict is None:
-        num_predict = int(os.getenv("A_LIME_VLM_NUM_PREDICT", DEFAULT_VLM_NUM_PREDICT))
     if timeout is None:
         timeout = int(os.getenv("A_LIME_VLM_TIMEOUT", "3600"))
+    if ollama_options is None:
+        if num_predict is None:
+            num_predict = int(os.getenv("A_LIME_VLM_NUM_PREDICT", DEFAULT_VLM_NUM_PREDICT))
+        options = {"temperature": temperature, "num_predict": num_predict,
+                   "num_ctx": int(os.getenv("A_LIME_OLLAMA_NUM_CTX", DEFAULT_OLLAMA_NUM_CTX))}
+        think = _default_ollama_vision_thinking(model_tag)
+    else:
+        options = asdict(ollama_options)
+        think = options.pop("think")
     base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
     payload: dict[str, Any] = {
         "model": model_tag,
@@ -1573,16 +1602,10 @@ def _ollama_vlm_chat(
             {"role": "user", "content": prompt_text, "images": [b64_image]}
         ],
         "stream": False,
-        # Cap generation: small local models can fall into endless repetition
-        # loops and otherwise never return.
-        "options": {
-            "temperature": temperature,
-            "num_predict": num_predict,
-            "num_ctx": int(os.getenv("A_LIME_OLLAMA_NUM_CTX", DEFAULT_OLLAMA_NUM_CTX)),
-        },
+        "options": options,
     }
-    if _ollama_model_thinks(model_tag):
-        payload["think"] = "medium"
+    if think is not None:
+        payload["think"] = think
 
     try:
         response = requests.post(f"{base}/api/chat", json=payload, timeout=timeout)
@@ -1603,29 +1626,21 @@ def _ollama_vlm_chat(
         logger.warning(
             "Ollama stopped %s after num_predict=%d tokens; the response is "
             "truncated. Raise A_LIME_VLM_NUM_PREDICT if this recurs.",
-            model_tag, num_predict)
+            model_tag, options["num_predict"])
     return (body.get("message") or {}).get("content") or ""
 
 
 # ── Helper: Ollama model capabilities ─────────────────────────────────────
 
-def _ollama_model_thinks(model_tag: str) -> bool:
-    """Return True if the local Ollama model supports thinking mode."""
-    import os
-
-    import requests
-
-    base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
+def _default_ollama_vision_thinking(model_tag: str) -> str | bool | None:
+    """Choose a supported vision thinking level from Ollama's model metadata."""
     try:
-        resp = requests.post(
-            f"{base}/api/show", json={"model": model_tag}, timeout=10
-        )
-        resp.raise_for_status()
-        return "thinking" in (resp.json().get("capabilities") or [])
+        info = ollama_model_info(model_tag)
     except Exception as e:
         logger.warning("Could not query Ollama capabilities for %s: %s",
                        model_tag, e)
-        return False
+        return None
+    return ollama_thinking_level(info, prefer_xhigh=True)
 
 
 # ── Helper: robust JSON extraction from LLM text ──────────────────────────

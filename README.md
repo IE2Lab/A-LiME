@@ -172,11 +172,20 @@ A_LIME_VLM_MAX_POINTS=0            # default uncapped; set a positive per-series
 
 `run_search_and_extract.py` picks this up automatically (see the
 `LLM_BACKEND` block in its `__main__` section); the vision model must be a
-multimodal one (e.g. `llama3.2-vision`, `qwen2.5vl`, `llava`). Thinking
-models (e.g. the qwen3 family) are detected automatically and requested with
-medium thinking. Models with named levels must support `medium`; Ollama
-uses the model default for unsupported level names. Requests allow up to
-one hour by default because reasoning can take minutes per extraction call.
+multimodal one (e.g. `llama3.2-vision`, `qwen2.5vl`, `llava`). Native Ollama
+vision requests use `xhigh` when the model advertises it, including for
+`qwen3.8:27b`. Text mining, chemical-name repair (`--repair llm`) and unit
+repair (`--repair-units llm`) also use `xhigh` when their selected Ollama
+model belongs to the Qwen family and advertises that level. Each repair
+agent uses its own model override if one is configured.
+Requests allow up to one hour by default.
+
+The search script and Prefect flow default to VLM figure digitization. For
+`download_and_extract.py`, select `--digitization-method vlm --vlm-model ollama/qwen3.8:27b`
+or use `--digitization-method calibrated` with the same model for pixel refinement.
+All three ask for every distinguishable marker and prioritize endpoints and sharp
+changes on crowded traces. Leaving `A_LIME_VLM_MAX_POINTS` unset or at `0`
+allows more than six readings per series.
 
 Ollama requests default to a 262,144-token context window, shared by the
 input, reasoning, and final answer. Larger contexts require more memory;

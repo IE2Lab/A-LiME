@@ -115,7 +115,7 @@ def digitize(tmp_path, replies, regions, wanted):
     calls, sizes = [], []
     encode = V.encode_image_b64
 
-    def fake_call(model, prompt, b64, mime_type="", label=""):
+    def fake_call(model, prompt, b64, mime_type="", label="", ollama_options=None):
         calls.append(prompt)
         out = replies[len(calls) - 1]
         return out if out is None else V.json.dumps(out)

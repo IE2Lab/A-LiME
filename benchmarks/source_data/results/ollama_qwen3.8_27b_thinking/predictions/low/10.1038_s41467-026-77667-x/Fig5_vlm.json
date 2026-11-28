@@ -1,0 +1,4920 @@
+{
+  "schema_version": 8,
+  "shared": {
+    "battery_chemistry": [
+      "lithium-metal"
+    ],
+    "battery_chemistry_as_stated": [
+      "lithium-metal"
+    ],
+    "cell_components": {
+      "cathode": null,
+      "anode": null,
+      "binder": null,
+      "separator": null,
+      "current_collector": null,
+      "counter_or_reference_electrode": null,
+      "other": []
+    },
+    "electrolyte": {
+      "solvents": [],
+      "salts": [],
+      "additives": [],
+      "fillers": []
+    },
+    "conditions": {
+      "C_rate": null,
+      "current_density": null,
+      "voltage_range": null,
+      "temperature": null
+    },
+    "cell_design": {
+      "cell_format": null,
+      "cell_configuration": null,
+      "anode_thickness": null,
+      "cathode_loading": null,
+      "n_p_ratio": null,
+      "electrolyte_amount": null
+    }
+  },
+  "panels": {
+    "a": {
+      "description": "Cycle performance of 200-mAh Cu||NCM523 pouch cells with TTE and TFME electrolytes",
+      "x_label": "Cycle number",
+      "x_unit": null,
+      "y_label": "Capacity (mAh)",
+      "y_unit": "mAh",
+      "y2_label": "Coulombic efficiency (%)",
+      "y2_unit": "%",
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "capacity",
+        "coulombic_efficiency"
+      ],
+      "property_fom_as_stated": [
+        "capacity",
+        "coulombic_efficiency"
+      ]
+    },
+    "b": {
+      "description": "Comparison of initially anode-free pouch cells capacity retention with previous reports and this work",
+      "x_label": null,
+      "x_unit": null,
+      "y_label": "Capacity retention (%)",
+      "y_unit": "%",
+      "y2_label": null,
+      "y2_unit": null,
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "property_fom_as_stated": [
+        "capacity_retention"
+      ]
+    },
+    "c": {
+      "description": "Rate capability test of Li||NCM811 cells with TTE and TFME electrolytes",
+      "x_label": "Cycle number",
+      "x_unit": null,
+      "y_label": "Specific capacity (mAh g⁻¹)",
+      "y_unit": "mAh g⁻¹",
+      "y2_label": null,
+      "y2_unit": null,
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "property_fom_as_stated": [
+        "specific_capacity"
+      ]
+    },
+    "d": {
+      "description": "Cycle performance of Li||NCM811 at -35 °C (specific capacity and Coulombic efficiency vs cycle number)",
+      "x_label": "Cycle number",
+      "x_unit": null,
+      "y_label": "Specific capacity (mAh g⁻¹)",
+      "y_unit": "mAh g⁻¹",
+      "y2_label": "Coulombic efficiency (%)",
+      "y2_unit": "%",
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "specific_capacity",
+        "coulombic_efficiency"
+      ],
+      "property_fom_as_stated": [
+        "specific_capacity",
+        "coulombic_efficiency"
+      ]
+    },
+    "e": {
+      "description": "Cycle performance of 7.5-Ah Li||NCM811 pouch cell: capacity, specific energy and Coulombic efficiency vs cycle number",
+      "x_label": "Cycle number",
+      "x_unit": null,
+      "y_label": "Capacity (Ah) / Specific energy (Wh kg⁻¹)",
+      "y_unit": "Ah / Wh kg⁻¹",
+      "y2_label": "Coulombic efficiency (%)",
+      "y2_unit": "%",
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "capacity",
+        "energy_density",
+        "coulombic_efficiency"
+      ],
+      "property_fom_as_stated": [
+        "capacity",
+        "specific_energy",
+        "coulombic_efficiency"
+      ]
+    }
+  },
+  "series": [
+    {
+      "label": "TTE",
+      "panel": "a",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "TTE",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.2
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.85,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 170,
+          "source": "visual_reading"
+        },
+        {
+          "x": 34,
+          "y": 150,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "absolute",
+      "y_unit": "mAh"
+    },
+    {
+      "label": "TFME",
+      "panel": "a",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.2
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.85,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 34,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 50,
+          "y": 200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 100,
+          "y": 180,
+          "source": "visual_reading"
+        },
+        {
+          "x": 114,
+          "y": 168,
+          "source": "visual_reading"
+        },
+        {
+          "x": 143,
+          "y": 150,
+          "source": "visual_reading"
+        },
+        {
+          "x": 150,
+          "y": 148,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "absolute",
+      "y_unit": "mAh"
+    },
+    {
+      "label": "TTE",
+      "panel": "a",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "TTE",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.2
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.85,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 98,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 97,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 96.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 34,
+          "y": 96,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "TFME",
+      "panel": "a",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.2
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.85,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 99.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 50,
+          "y": 99.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 100,
+          "y": 99.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 150,
+          "y": 99.5,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.4",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 100,
+          "y": 81,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.45",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 100,
+          "y": 80,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.48",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 90,
+          "y": 80,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.25",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 70,
+          "y": 80,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.42",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 95,
+          "y": 76,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.41",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 65,
+          "y": 73,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.19",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 100,
+          "y": 70,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.20",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 100,
+          "y": 68,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.44",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 50,
+          "y": 60,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.43",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 30,
+          "y": 50,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.49",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 50,
+          "y": 50,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.47",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 50,
+          "y": 40,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Ref.46",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 100,
+          "y": 40,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "This work",
+      "panel": "b",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM523",
+          "form": null,
+          "as_stated": "NCM523",
+          "composition": "LiNi0.5Mn0.3Co0.2O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM523",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.5Mn0.3Co0.2O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": null,
+        "binder": null,
+        "separator": null,
+        "current_collector": {
+          "name": "Cu",
+          "form": null,
+          "as_stated": "Cu"
+        },
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "TFME",
+            "amount": 1.0,
+            "unit": "v:v",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 1.0,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch"
+        },
+        "cell_configuration": {
+          "value": "anode_free"
+        },
+        "anode_thickness": null,
+        "cathode_loading": null,
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 114,
+          "y": 80,
+          "source": "visual_reading"
+        },
+        {
+          "x": 143,
+          "y": 70,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "capacity_retention"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "TTE",
+      "panel": "c",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TTE",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            0.2
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 3,
+          "y": 207,
+          "source": "visual_reading"
+        },
+        {
+          "x": 4,
+          "y": 208,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 209,
+          "source": "visual_reading"
+        },
+        {
+          "x": 6,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 7,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 8,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 9,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 11,
+          "y": 182,
+          "source": "visual_reading"
+        },
+        {
+          "x": 12,
+          "y": 182,
+          "source": "visual_reading"
+        },
+        {
+          "x": 13,
+          "y": 182,
+          "source": "visual_reading"
+        },
+        {
+          "x": 14,
+          "y": 182,
+          "source": "visual_reading"
+        },
+        {
+          "x": 15,
+          "y": 182,
+          "source": "visual_reading"
+        },
+        {
+          "x": 16,
+          "y": 165,
+          "source": "visual_reading"
+        },
+        {
+          "x": 17,
+          "y": 165,
+          "source": "visual_reading"
+        },
+        {
+          "x": 18,
+          "y": 165,
+          "source": "visual_reading"
+        },
+        {
+          "x": 19,
+          "y": 165,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 165,
+          "source": "visual_reading"
+        },
+        {
+          "x": 21,
+          "y": 118,
+          "source": "visual_reading"
+        },
+        {
+          "x": 22,
+          "y": 115,
+          "source": "visual_reading"
+        },
+        {
+          "x": 23,
+          "y": 113,
+          "source": "visual_reading"
+        },
+        {
+          "x": 24,
+          "y": 112,
+          "source": "visual_reading"
+        },
+        {
+          "x": 25,
+          "y": 120,
+          "source": "visual_reading"
+        },
+        {
+          "x": 26,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 27,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 28,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 29,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 30,
+          "y": 205,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g⁻¹"
+    },
+    {
+      "label": "TFME",
+      "panel": "c",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5,
+            1.0,
+            2.0,
+            4.0,
+            0.2
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 205,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 207,
+          "source": "visual_reading"
+        },
+        {
+          "x": 3,
+          "y": 208,
+          "source": "visual_reading"
+        },
+        {
+          "x": 4,
+          "y": 209,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 6,
+          "y": 198,
+          "source": "visual_reading"
+        },
+        {
+          "x": 7,
+          "y": 199,
+          "source": "visual_reading"
+        },
+        {
+          "x": 8,
+          "y": 199,
+          "source": "visual_reading"
+        },
+        {
+          "x": 9,
+          "y": 199,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 199,
+          "source": "visual_reading"
+        },
+        {
+          "x": 11,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 12,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 13,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 14,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 15,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 16,
+          "y": 175,
+          "source": "visual_reading"
+        },
+        {
+          "x": 17,
+          "y": 175,
+          "source": "visual_reading"
+        },
+        {
+          "x": 18,
+          "y": 175,
+          "source": "visual_reading"
+        },
+        {
+          "x": 19,
+          "y": 175,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 175,
+          "source": "visual_reading"
+        },
+        {
+          "x": 21,
+          "y": 145,
+          "source": "visual_reading"
+        },
+        {
+          "x": 22,
+          "y": 145,
+          "source": "visual_reading"
+        },
+        {
+          "x": 23,
+          "y": 145,
+          "source": "visual_reading"
+        },
+        {
+          "x": 24,
+          "y": 145,
+          "source": "visual_reading"
+        },
+        {
+          "x": 25,
+          "y": 143,
+          "source": "visual_reading"
+        },
+        {
+          "x": 26,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 27,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 28,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 29,
+          "y": 210,
+          "source": "visual_reading"
+        },
+        {
+          "x": 30,
+          "y": 210,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g⁻¹"
+    },
+    {
+      "label": "TFME",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": -35.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 0,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1,
+          "y": 188,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 162,
+          "source": "interpolated"
+        },
+        {
+          "x": 10,
+          "y": 160,
+          "source": "interpolated"
+        },
+        {
+          "x": 50,
+          "y": 160,
+          "source": "interpolated"
+        },
+        {
+          "x": 100,
+          "y": 160,
+          "source": "interpolated"
+        },
+        {
+          "x": 150,
+          "y": 160,
+          "source": "interpolated"
+        },
+        {
+          "x": 200,
+          "y": 155,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g⁻¹"
+    },
+    {
+      "label": "TFME",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": -35.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 99.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 99.8,
+          "source": "interpolated"
+        },
+        {
+          "x": 10,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 50,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 100,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 150,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 200,
+          "y": 99.95,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "TTE",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": -35.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 0,
+          "y": 190,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 255,
+          "source": "interpolated"
+        },
+        {
+          "x": 50,
+          "y": 260,
+          "source": "visual_reading"
+        },
+        {
+          "x": 100,
+          "y": 260,
+          "source": "visual_reading"
+        },
+        {
+          "x": 150,
+          "y": 260,
+          "source": "visual_reading"
+        },
+        {
+          "x": 200,
+          "y": 255,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g⁻¹"
+    },
+    {
+      "label": "TTE",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.2,
+            0.5
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": -35.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 450.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 3.0,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": null,
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 5,
+          "y": 99.0,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 99.7,
+          "source": "interpolated"
+        },
+        {
+          "x": 20,
+          "y": 99.9,
+          "source": "interpolated"
+        },
+        {
+          "x": 50,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 100,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 150,
+          "y": 99.95,
+          "source": "interpolated"
+        },
+        {
+          "x": 200,
+          "y": 99.95,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Capacity",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": null,
+            "unit": null,
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.1,
+            0.3
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch cell"
+        },
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 50.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 6.4,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": {
+          "value": 1.6,
+          "unit": null
+        },
+        "electrolyte_amount": {
+          "value": 1.1,
+          "unit": "g/Ah"
+        }
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 10.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 12.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 12.6,
+          "source": "visual_reading"
+        },
+        {
+          "x": 60,
+          "y": 12.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 90,
+          "y": 12.7,
+          "source": "visual_reading"
+        },
+        {
+          "x": 120,
+          "y": 12.3,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "Ah / Wh kg⁻¹"
+    },
+    {
+      "label": "Specific energy",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": null,
+            "unit": null,
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.1,
+            0.3
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch cell"
+        },
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 50.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 6.4,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": {
+          "value": 1.6,
+          "unit": null
+        },
+        "electrolyte_amount": {
+          "value": 1.1,
+          "unit": "g/Ah"
+        }
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 540,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 510,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 510,
+          "source": "visual_reading"
+        },
+        {
+          "x": 60,
+          "y": 500,
+          "source": "visual_reading"
+        },
+        {
+          "x": 90,
+          "y": 490,
+          "source": "visual_reading"
+        },
+        {
+          "x": 120,
+          "y": 480,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "energy_density"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Coulombic efficiency",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-metal"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-metal"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "NCM811",
+          "form": null,
+          "as_stated": "NCM811",
+          "composition": "LiNi0.8Mn0.1Co0.1O2",
+          "crystal_system": "trigonal",
+          "space_group": "R-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "composition_source": "table:cathode_anode_list.csv",
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "trigonal",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "R-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "NCM811",
+                  "name": "Lithium nickel manganese cobalt oxide",
+                  "composition": "LiNi0.8Mn0.1Co0.1O2",
+                  "structure_type": "O3 layered alpha-NaFeO2 type",
+                  "reference": "https://www.mdpi.com/2313-0105/8/1/4"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [
+          {
+            "name": "DMP",
+            "amount": 1.0,
+            "unit": "mol:mol",
+            "SMILES": "COCC(C)OC",
+            "smiles_source": "local"
+          },
+          {
+            "name": "TFME",
+            "amount": 1.9,
+            "unit": "mol:mol",
+            "SMILES": "COC(F)(F)C(F)F",
+            "smiles_source": "local"
+          }
+        ],
+        "salts": [
+          {
+            "name": "LiFSI",
+            "concentration": null,
+            "unit": null,
+            "SMILES": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F",
+            "smiles_source": "local"
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.1,
+            0.3
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": {
+          "value": [
+            2.8,
+            4.4
+          ],
+          "unit": "V"
+        },
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": {
+          "value": "pouch",
+          "as_stated": "pouch cell"
+        },
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": {
+          "value": 50.0,
+          "unit": "µm"
+        },
+        "cathode_loading": {
+          "value": 6.4,
+          "unit": "mAh/cm2"
+        },
+        "n_p_ratio": {
+          "value": 1.6,
+          "unit": null
+        },
+        "electrolyte_amount": {
+          "value": 1.1,
+          "unit": "g/Ah"
+        }
+      },
+      "inherited": [
+        "battery_chemistry"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 91.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 91.0,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 91.0,
+          "source": "visual_reading"
+        },
+        {
+          "x": 60,
+          "y": 90.5,
+          "source": "visual_reading"
+        },
+        {
+          "x": 90,
+          "y": 90.0,
+          "source": "visual_reading"
+        },
+        {
+          "x": 120,
+          "y": 89.5,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    }
+  ],
+  "warnings": [
+    "Data points are visual readings interpolated from axis ticks; intermediate cycles not plotted were not manufactured.",
+    "Electrolyte molar ratio LiFSI:DMP:inert solvent = 1:1:1.9 taken from paper text; inert solvent (TTE/TFME) assigned per series.",
+    "All data points in panel b are read visually from the scatter plot; x (cycle number) and y (capacity retention %) are interpolated from axis ticks.",
+    "Electrolyte composition for 'This work' (TFME) and for all literature references is not fully defined in the provided text, so solvent/salt amounts are left null/incomplete.",
+    "Reference points (Ref.4, 19, 20, 25, 41-49) originate from external papers; their cell components, electrolytes and conditions are not stated here and are left null.",
+    "Values are visual readings interpolated between axis ticks; rate blocks (0.2C,0.5C,1C,2C,4C,0.2C) are read from in-plot labels.",
+    "TTE and TFME inert-solvent identities are taken from the legend; full chemical names are not given in the provided text.",
+    "Panel c incomplete after retry: [('tte', 'right'), ('tfme', 'right')]",
+    "The visible plot shows a -35 °C cycle-performance trace (cycle number x-axis, retention 95%, ~99.93% CE) with only red (TFME) markers; no blue TTE trace is present in the image, so TTE series could not be extracted.",
+    "Electrolyte amounts are taken from the paper's stated Li salt:DMP:inert-solvent molar ratio (1:1:1.9); exact TFME/TTE solvent identities are not fully defined in the provided text.",
+    "Left axis carries two scales (Capacity in Ah and Specific energy in Wh kg⁻¹); Capacity and Specific energy series were read against their respective left-axis scales as indicated by the legend mapping.",
+    "Marker bands are dense; values are visual readings at endpoints and selected cycles, not every cycle."
+  ],
+  "panel_inventory": {
+    "a": {
+      "region": [
+        19,
+        35,
+        1174,
+        550
+      ],
+      "series": [
+        {
+          "label": "TTE",
+          "axis": "left",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "left",
+          "color": "#c0392b",
+          "style": "marker"
+        },
+        {
+          "label": "TTE",
+          "axis": "right",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "right",
+          "color": "#c0392b",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    },
+    "b": {
+      "region": [
+        1214,
+        35,
+        1971,
+        550
+      ],
+      "series": [
+        {
+          "label": "This work",
+          "axis": "left",
+          "color": "#d62728",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    },
+    "c": {
+      "region": [
+        1214,
+        603,
+        1971,
+        1172
+      ],
+      "series": [
+        {
+          "label": "TTE",
+          "axis": "left",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "left",
+          "color": "#c0392b",
+          "style": "marker"
+        },
+        {
+          "label": "TTE",
+          "axis": "right",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "right",
+          "color": "#c0392b",
+          "style": "marker"
+        }
+      ],
+      "missing_series": [
+        {
+          "label": "TTE",
+          "axis": "right",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "right",
+          "color": "#c0392b",
+          "style": "marker"
+        }
+      ]
+    },
+    "d": {
+      "region": [
+        19,
+        603,
+        1174,
+        1172
+      ],
+      "series": [
+        {
+          "label": "TTE",
+          "axis": "left",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "left",
+          "color": "#c0392b",
+          "style": "marker"
+        },
+        {
+          "label": "TTE",
+          "axis": "right",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "TFME",
+          "axis": "right",
+          "color": "#c0392b",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    },
+    "e": {
+      "region": [
+        19,
+        1189,
+        1174,
+        1758
+      ],
+      "series": [
+        {
+          "label": "Capacity",
+          "axis": "left",
+          "color": "#1f4e9c",
+          "style": "marker"
+        },
+        {
+          "label": "Specific energy",
+          "axis": "left",
+          "color": "#c0392b",
+          "style": "marker"
+        },
+        {
+          "label": "Coulombic efficiency",
+          "axis": "right",
+          "color": "#808080",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    }
+  },
+  "panel_regions": {
+    "a": [
+      19,
+      35,
+      1174,
+      550
+    ],
+    "b": [
+      1214,
+      35,
+      1971,
+      550
+    ],
+    "c": [
+      1214,
+      603,
+      1971,
+      1172
+    ],
+    "d": [
+      19,
+      603,
+      1174,
+      1172
+    ],
+    "e": [
+      0,
+      984,
+      1306,
+      1776
+    ]
+  },
+  "method": "vlm",
+  "model": "ollama/qwen3.8:27b",
+  "thinking_benchmark": {
+    "inputs": {
+      "model": "ollama/qwen3.8:27b",
+      "model_modified_at": "2026-08-22T20:45:18.02908088+05:30",
+      "strategy": "panel",
+      "panel_crop": "on",
+      "unit_repair": "off",
+      "think": "low",
+      "seed": 42,
+      "num_ctx": 262144,
+      "num_predict": 65536,
+      "temperature": 0.1,
+      "image_sha256": "b7feb44bd1fdca0ddbe9101c64afd350f4bbd46f46e0fa3f2554e2401ae6e551",
+      "article_sha256": "25dd1bcca293a89d8149c4d19b6369ef5e940fb848ff97e5a204a055821b0908"
+    },
+    "seconds": 880.9271571249701,
+    "readable": true
+  }
+}

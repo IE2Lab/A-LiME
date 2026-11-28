@@ -11,7 +11,7 @@ import json
 import os
 import shlex
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def _env(name: str, default: str | None = None) -> str | None:
@@ -77,6 +77,28 @@ DEFAULT_OLLAMA_NUM_CTX = 262144
 DEFAULT_OLLAMA_NUM_PREDICT = 65536
 
 
+def ollama_model_info(model_tag: str, *, base_url: str | None = None) -> dict:
+    import requests
+
+    base = (base_url or os.getenv("OLLAMA_API_BASE", DEFAULT_OLLAMA_BASE_URL)).rstrip("/")
+    response = requests.post(f"{base}/api/show", json={"model": model_tag}, timeout=10)
+    response.raise_for_status()
+    return response.json()
+
+
+def ollama_thinking_level(info: dict, *, prefer_xhigh: bool) -> str | bool | None:
+    """Select the request's think value from the levels advertised by Ollama."""
+    if "thinking" not in (info.get("capabilities") or []):
+        return None
+    values = (info.get("thinking") or {}).get("values")
+    if not prefer_xhigh or values is None:
+        return "medium"  # The existing text default and the fallback for older servers.
+    for level in ("xhigh", "medium", True):
+        if level in values:
+            return level
+    return None  # Use the model's own default for other sets of levels.
+
+
 @dataclass
 class OllamaLLM:
     """LLM adapter for a local model served by Ollama.
@@ -90,26 +112,24 @@ class OllamaLLM:
     temperature: float = 0.0
     timeout: int = 3600
     # Reasoning and the final JSON share the generation budget. Keep a finite
-    # cap to bound repetition while leaving room for medium thinking.
+    # cap to bound repetition while leaving room for reasoning.
     max_tokens: int = DEFAULT_OLLAMA_NUM_PREDICT
     context_length: int = DEFAULT_OLLAMA_NUM_CTX
+    _thinking_levels: dict[tuple[str, str], str | bool | None] = field(default_factory=dict, init=False,
+                                                                      repr=False, compare=False)
 
-    def _supports_thinking(self) -> bool:
-        if not hasattr(self, "_thinking"):
-            import requests
-
+    def _thinking_level(self) -> str | bool | None:
+        key = (self.base_url, self.model)
+        if key not in self._thinking_levels:
             try:
-                resp = requests.post(
-                    f"{self.base_url.rstrip('/')}/api/show",
-                    json={"model": self.model},
-                    timeout=10,
-                )
-                resp.raise_for_status()
-                caps = resp.json().get("capabilities") or []
-                self._thinking = "thinking" in caps
+                info = ollama_model_info(self.model, base_url=self.base_url)
             except Exception:
-                self._thinking = False
-        return self._thinking
+                return None
+            details = info.get("details") or {}
+            names = (self.model.rsplit("/", 1)[-1], details.get("family") or "", *(details.get("families") or []))
+            is_qwen = any(name.casefold().startswith("qwen") for name in names)
+            self._thinking_levels[key] = ollama_thinking_level(info, prefer_xhigh=is_qwen)
+        return self._thinking_levels[key]
 
     def predict(self, prompt: str) -> str:
         import requests
@@ -125,8 +145,9 @@ class OllamaLLM:
                 "num_ctx": self.context_length,
             },
         }
-        if self._supports_thinking():
-            payload["think"] = "medium"
+        think = self._thinking_level()
+        if think is not None:
+            payload["think"] = think
         try:
             response = requests.post(url, json=payload, timeout=self.timeout)
         except requests.exceptions.ConnectionError as e:

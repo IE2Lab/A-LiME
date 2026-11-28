@@ -6,7 +6,7 @@ import re
 from PIL import Image
 
 
-def inventory(image_path, caption, model, wanted, cycling_only):
+def inventory(image_path, caption, model, wanted, cycling_only, ollama_options=None):
     from .vlm_digitizer import call_vlm, encode_image_b64, _parse_vlm_json
     encoded = encode_image_b64(image_path)
     if not encoded:
@@ -24,7 +24,8 @@ Describe only what is visible. Do not transcribe data points.
 Caption: """ + caption
     if wanted:
         prompt += "\nRequested panels: " + ", ".join(wanted)
-    raw = call_vlm(model, prompt, encoded[0], mime_type=encoded[1], label=f"{image_path} inventory")
+    raw = call_vlm(model, prompt, encoded[0], mime_type=encoded[1], label=f"{image_path} inventory",
+                   ollama_options=ollama_options)
     parsed = _parse_vlm_json(raw) if raw else None
     if not isinstance(parsed, dict) or not isinstance(parsed.get("panels"), list):
         return {}

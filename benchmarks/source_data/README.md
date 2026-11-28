@@ -77,6 +77,34 @@ Downloads live in `benchmarks/source_data/data/<doi>/` (git-ignored);
 results in `benchmarks/source_data/results/<model>/` as one JSON per paper,
 `summary.json` and a readable `summary.md`.
 
+## Comparing Qwen thinking levels
+
+From the repository root, run this with Ollama serving `qwen3.8:27b`.
+
+```bash
+.venv/bin/python -m benchmarks.source_data compare-thinking
+```
+
+The command runs `low`, `medium` and `xhigh` on Figures 4 and 5 of
+`10.1038/s41467-026-76953-y` and Figure 5 of `10.1038/s41467-026-77667-x`.
+It checks the model's advertised levels before extraction. Every inventory,
+panel read and retry uses the selected level, temperature 0.1, seed 42 and the
+same context and output-token limits. Set `A_LIME_OLLAMA_NUM_CTX` and
+`A_LIME_VLM_NUM_PREDICT` before running to override those limits for all levels.
+
+The pooled and per-paper tables are in
+`benchmarks/source_data/results/ollama_qwen3.8_27b_thinking/comparison.md`,
+with counts and settings in `comparison.json`. Higher strict accuracy, recall
+and exact-property precision are better. Lower grid MAPE means smaller numeric
+errors. The paired grid MAPE uses the same identifiable workbook curves across
+levels. A missing curve still counts against recall, including when a whole
+figure produces no readable output.
+
+Predictions are saved per level and figure under the report's `predictions/`
+directory. Rerun the same command after an interruption to reuse completed
+figures with matching inputs and settings. Use `--force` for fresh extractions
+after changing the reader or prompts.
+
 ## Comparing extraction strategies
 
 `digitize`, `score`, `report` and `export` accept `--strategy whole|panel|calibrated`.

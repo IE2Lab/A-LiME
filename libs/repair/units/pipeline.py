@@ -51,7 +51,7 @@ def cache_config():
     root = Path(__file__).resolve().parents[2]
     files = [*Path(__file__).parent.glob('*.py'), *root.joinpath('unit').glob('*.py'),
              root / 'figure/property_units.py', root / 'figure/component_names.py',
-             root / 'figure/vlm_digitizer.py', root / 'records/schema.py',
+             root / 'figure/vlm_digitizer.py', root / 'llm/client.py', root / 'records/schema.py',
              root / 'records/validate.py', root / 'repair/corpus.py', root / 'table/extract.py']
     from libs.SMILES.registry import DEFAULT_TABLE
     table = Path(os.getenv('A_LIME_CHEMICAL_TABLE') or DEFAULT_TABLE)
