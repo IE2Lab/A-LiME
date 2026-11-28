@@ -64,16 +64,75 @@ def electrolyte_items(obj):
             yield from electrolyte_items(value)
 
 
-def unresolved_names(final_output: dict) -> list[str]:
+# The experimental miner's older layout: parallel arrays per component block,
+# ``{"Li_salt": {"material": [...], "SMILES": [...]}, "solvent": {...}}``.
+LEGACY_RECORD_KEYS = ("text_extraction",)
+_LEGACY_BLOCKS = ("Li_salt", "solvent")
+
+
+def legacy_components(obj):
+    """``(block, index, name)`` for every component in the older parallel-array layout.
+
+    Audit copies (``electrolyte_validation``, ``original_electrolyte``...) are
+    skipped: they record what was extracted and must not be changed.
+    """
+    from libs.unit.repair_state import AUDIT_KEYS
+    if isinstance(obj, dict):
+        if "Li_salt" in obj:
+            for key in _LEGACY_BLOCKS:
+                block = obj.get(key)
+                if not isinstance(block, dict):
+                    continue
+                names = block.get("material") or []
+                for index, name in enumerate([names] if isinstance(names, str) else names):
+                    if isinstance(name, str):
+                        yield block, index, name
+        for key, value in obj.items():
+            if key not in AUDIT_KEYS:
+                yield from legacy_components(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from legacy_components(value)
+
+
+def legacy_smiles(block: dict, index: int) -> str | None:
+    values = block.get("SMILES")
+    if isinstance(values, str):
+        values = [values]
+    return values[index] if isinstance(values, list) and index < len(values) else None
+
+
+def set_legacy_field(block: dict, field: str, index: int, value) -> None:
+    """Set one entry of a parallel array, padding it to the component count."""
+    names = block.get("material") or []
+    count = 1 if isinstance(names, str) else len(names)
+    values = block.get(field)
+    values = [values] if isinstance(values, str) else list(values) if isinstance(values, list) else []
+    values += [None] * (count - len(values))
+    values[index] = value
+    block[field] = values
+
+
+def unresolved_names(final_output: dict, *, legacy: bool = False) -> list[str]:
+    """Names without SMILES; with ``legacy``, also those in the older parallel-array layout.
+
+    ``legacy`` is opt-in because callers that start model work for every name
+    (the SI structure search) were written for the category layout only.
+    """
+    found = [(item["name"], item.get("SMILES"))
+             for key in RECORD_KEYS for item in electrolyte_items(final_output.get(key))]
+    if legacy:
+        found += [(name, legacy_smiles(block, index))
+                  for key in (*RECORD_KEYS, *LEGACY_RECORD_KEYS)
+                  for block, index, name in legacy_components(final_output.get(key))]
     names = []
-    for key in RECORD_KEYS:
-        for item in electrolyte_items(final_output.get(key)):
-            name = item["name"].strip()
-            if item.get("SMILES") or not name or _NOT_A_NAME.match(name):
-                continue
-            if not re.search(r"[A-Za-z]", name) or name in names:
-                continue
-            names.append(name)
+    for raw, smiles in found:
+        name = raw.strip()
+        if smiles or not name or _NOT_A_NAME.match(name):
+            continue
+        if not re.search(r"[A-Za-z]", name) or name in names:
+            continue
+        names.append(name)
     return names
 
 

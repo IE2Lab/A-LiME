@@ -113,6 +113,21 @@ def stamp_results(final_output: dict, results) -> int:
             if result.evidence:
                 item["smiles_evidence"] = result.evidence
             stamped += 1
+    # The older parallel-array layout (``Li_salt``/``solvent``) only has room
+    # for a structure; the evidence stays in ``smiles_repair`` and the paper's
+    # stored resolutions. Without this the role check quarantines names that
+    # repair already resolved.
+    from libs.structure.backfill import (LEGACY_RECORD_KEYS, legacy_components, legacy_smiles,
+                                         set_legacy_field)
+    for key in (*RECORD_KEYS, *LEGACY_RECORD_KEYS):
+        for block, index, name in legacy_components(final_output.get(key)):
+            result = accepted.get(name.strip())
+            if result is None or result.outcome != "resolved" or legacy_smiles(block, index):
+                continue
+            # SMILES only: the role check rebuilds these blocks from a fixed set
+            # of parallel lists, so an extra list could fall out of step.
+            set_legacy_field(block, "SMILES", index, result.smiles)
+            stamped += 1
     return stamped
 
 
@@ -132,7 +147,7 @@ def repair_extracted_output(final_output: dict, *, doi: str, content_path=None, 
     from .corpus import PaperCorpus
     from .runner import save_accepted
 
-    names = unresolved_names(final_output)
+    names = unresolved_names(final_output, legacy=True)
     if not names:
         return None
     corpus = PaperCorpus.from_pipeline(doi, final_output, content_path=content_path, paper_dir=paper_dir)

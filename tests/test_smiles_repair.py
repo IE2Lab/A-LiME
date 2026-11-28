@@ -594,3 +594,42 @@ def test_resolver_tries_the_repaired_spelling(monkeypatch):
     monkeypatch.setattr(resolve, "opsin", lambda name: None)
     assert resolve.resolve_name("γ-valerolactone").smiles == "CC1CCC(=O)O1"
     assert asked == ["γ-valerolactone", "gamma-valerolactone"]
+
+
+class TestLegacyLayout:
+    """The experimental miner's parallel arrays in ``text_extraction``."""
+
+    @staticmethod
+    def output():
+        entry = {"Li_salt": {"material": ["NaBPh4"], "concentration": [1], "unit": ["M"],
+                             "SMILES": ["[Na+].c1ccc([B-](c2ccccc2)(c2ccccc2)c2ccccc2)cc1"]},
+                 "solvent": {"material": ["G2"], "solvent_volume_ratio": None, "unit": None},
+                 "electrolyte_validation": {"original_electrolyte": {
+                     "Li_salt": {"material": ["G2"], "SMILES": [None]}}}}
+        return {"doi": "10.1/pipe", "title": "T", "text_extraction": {"1_a": [{"electrolyte": entry}]}}
+
+    def test_names_are_collected_only_when_asked(self):
+        from libs.structure.backfill import unresolved_names
+        assert unresolved_names(self.output()) == []
+        assert unresolved_names(self.output(), legacy=True) == ["G2"]
+
+    def test_repair_reaches_the_parallel_arrays_but_not_the_audit_copy(self, resolver, paper_text):
+        from libs.repair.pipeline import repair_extracted_output
+        output = self.output()
+        counts = repair_extracted_output(output, doi="10.1/pipe", content_path=paper_text, mode="rules")
+        assert counts == {"resolved": 1}
+        entry = output["text_extraction"]["1_a"][0]["electrolyte"]
+        assert entry["solvent"]["SMILES"] == ["COCCOCCOC"]
+        assert entry["electrolyte_validation"]["original_electrolyte"]["Li_salt"]["SMILES"] == [None]
+
+    def test_role_check_no_longer_quarantines_a_repaired_name(self, resolver, paper_text):
+        from libs.formulations import apply_formulations
+        from libs.repair.pipeline import repair_extracted_output
+        before, after = self.output(), self.output()
+        for output in (before, after):
+            output["text_extraction"]["1_a"][0]["electrolyte"].pop("electrolyte_validation")
+        apply_formulations(before)
+        repair_extracted_output(after, doi="10.1/pipe", content_path=paper_text, mode="rules")
+        apply_formulations(after)
+        assert before["text_extraction"]["1_a"][0]["electrolyte"].get("electrolyte_validation")
+        assert not after["text_extraction"]["1_a"][0]["electrolyte"].get("electrolyte_validation")

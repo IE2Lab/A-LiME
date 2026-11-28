@@ -53,6 +53,13 @@ def output(*rows):
     return {'doi': '10.1/test', 'text_measurements': {'rows': list(rows)}}
 
 
+@pytest.fixture
+def model_path(monkeypatch):
+    """Re-enable the model loop, which the default skips when the scan finds nothing."""
+    from libs.repair.units import pipeline
+    monkeypatch.setattr(pipeline, 'MODEL_CAN_EXCEED_SCAN', True)
+
+
 def run(data, evidence, densities, **options):
     return repair_extracted_units(data, corpus=evidence, repair_mode='rules', densities=densities, **options)
 
@@ -203,7 +210,7 @@ def test_printed_header_scale_is_deferred_not_guessed(densities):
     assert report['counts'] == {'unresolved': 1}
 
 
-def test_model_cannot_invent_unit_or_quote(densities):
+def test_model_cannot_invent_unit_or_quote(densities, model_path):
     evidence = corpus('E1 contains 1 LiFSI in DME.')
     model = Mock(predict=Mock(return_value=json.dumps({'action': 'answer', 'unit': 'm',
         'passage_id': evidence.passages[0]['id'], 'quote': 'E1 contains 1 m LiFSI in DME.'})))
@@ -214,14 +221,20 @@ def test_model_cannot_invent_unit_or_quote(densities):
     assert all(s['verdict'] == 'quote_not_in_source' for s in report['results'][0]['steps'])
 
 
-def test_bounded_model_search_can_find_later_evidence(densities):
+def test_full_scan_finds_evidence_beyond_the_first_excerpts_without_a_model(densities):
     evidence = corpus(*['E1 is an electrolyte.' for _ in range(8)], 'E1 contains 1 mol kg-1 LiFSI in DME.')
-    last = evidence.passages[-1]
-    model = Mock(predict=Mock(side_effect=[json.dumps({'action': 'search', 'query': 'LiFSI'}),
-        json.dumps({'action': 'answer', 'unit': 'm', 'passage_id': last['id'], 'quote': last['text']})]))
+    model = Mock(predict=Mock(side_effect=AssertionError('the scan already has the answer')))
     report = repair_extracted_units(output(recipe()), corpus=evidence, repair_mode='llm', llm=model, densities=densities)
     assert report['counts'] == {'repaired': 1}
-    assert report['model_calls'] == 2
+    assert report['model_calls'] == 0
+
+
+def test_no_model_call_when_no_sentence_can_be_verified(densities):
+    model = Mock(predict=Mock(side_effect=AssertionError('no answer could pass the verifier')))
+    report = repair_extracted_units(output(recipe()), corpus=corpus('E1 contains LiFSI in DME.'),
+                                    repair_mode='llm', llm=model, densities=densities)
+    assert report['model_calls'] == 0 and report['counts'] == {'unresolved': 1}
+    assert report['results'][0]['reason'] == 'no_verifiable_source_sentence'
 
 
 def test_repeat_run_makes_no_new_calls_and_preserves_audit(densities):
@@ -235,7 +248,7 @@ def test_repeat_run_makes_no_new_calls_and_preserves_audit(densities):
     assert not data.get('unit_repair_history')
 
 
-def test_failed_attempt_is_cached_and_new_source_invalidates(densities):
+def test_failed_attempt_is_cached_and_new_source_invalidates(densities, model_path):
     data = output(recipe())
     model = Mock(predict=Mock(return_value='{"action":"give_up","reason":"no unit"}'))
     evidence = corpus('E1 contains LiFSI in DME.')
@@ -371,7 +384,7 @@ def test_normalizing_repaired_historical_items_preserves_effective_units(densiti
     assert valid_repair(measured) and measured['canonical_value'] == .0012
 
 
-def test_repeated_candidate_scope_uses_one_model_attempt(densities):
+def test_repeated_candidate_scope_uses_one_model_attempt(densities, model_path):
     data = output(recipe(), recipe())
     model = Mock(predict=Mock(return_value='{"action":"give_up","reason":"source lacks unit"}'))
     report = repair_extracted_units(data, corpus=corpus('E1 uses LiFSI in DME.'),
@@ -401,31 +414,34 @@ def test_reported_density_does_not_trigger_fallback_lookup(densities, monkeypatc
     lookup.assert_not_called()
 
 
-def test_source_changed_during_model_call_is_rejected(tmp_path, densities):
+def _change_during_scan(monkeypatch, change):
+    from libs.repair.units import pipeline
+    real = pipeline.proposals
+    def scan(candidate, evidence):
+        change()
+        return real(candidate, evidence)
+    monkeypatch.setattr(pipeline, 'proposals', scan)
+
+
+def test_source_changed_during_repair_is_rejected(tmp_path, densities, monkeypatch):
     import hashlib
     source = tmp_path / 'source.xml'
     source.write_text('original')
     evidence = corpus(*['E1 is an electrolyte.' for _ in range(8)], 'E1 contains 1 m LiFSI in DME.')
     evidence.files[str(source)] = hashlib.sha256(source.read_bytes()).hexdigest()
-    last = evidence.passages[-1]
-    def answer(_):
-        source.write_text('changed')
-        return json.dumps({'action':'answer', 'unit':'m', 'passage_id':last['id'], 'quote':last['text']})
+    _change_during_scan(monkeypatch, lambda: source.write_text('changed'))
     report = repair_extracted_units(output(recipe()), corpus=evidence, repair_mode='llm',
-                                     llm=Mock(predict=answer), densities=densities)
+                                     llm=Mock(), densities=densities)
     assert report['counts'] == {'needs_review': 1}
     assert report['results'][0]['conversion_status'] == 'source_changed_during_repair'
 
 
-def test_input_changed_during_model_call_is_rejected(densities):
+def test_input_changed_during_repair_is_rejected(densities, monkeypatch):
     data = output(recipe())
     evidence = corpus(*['E1 is an electrolyte.' for _ in range(8)], 'E1 contains 1 m LiFSI in DME.')
-    last = evidence.passages[-1]
-    def answer(_):
-        data['text_measurements']['rows'][0]['electrolyte']['salts'][0]['concentration'] = 2
-        return json.dumps({'action':'answer', 'unit':'m', 'passage_id':last['id'], 'quote':last['text']})
-    report = repair_extracted_units(data, corpus=evidence, repair_mode='llm',
-                                     llm=Mock(predict=answer), densities=densities)
+    salt = data['text_measurements']['rows'][0]['electrolyte']['salts'][0]
+    _change_during_scan(monkeypatch, lambda: salt.update(concentration=2))
+    report = repair_extracted_units(data, corpus=evidence, repair_mode='llm', llm=Mock(), densities=densities)
     assert not report['counts'].get('repaired')
 
 

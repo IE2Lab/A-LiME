@@ -18,6 +18,13 @@ from .verify import equivalent, proposals, sentence_units, table_units
 
 MODES = ('off', 'rules', 'llm')
 
+# ``verify_answer`` accepts a model answer only when ``sentence_units`` binds
+# the unit in the one passage the model points to, and ``proposals`` runs
+# ``sentence_units`` over every passage. So when that full scan finds nothing,
+# no model answer can be verified, and the call is skipped. Set this to True
+# only if ``verify_answer`` starts accepting evidence the scan cannot see.
+MODEL_CAN_EXCEED_SCAN = False
+
 
 def mode():
     value = os.getenv('A_LIME_UNIT_REPAIR', 'off').lower().strip()
@@ -192,11 +199,16 @@ def repair_extracted_units(output, *, doi=None, content_path=None, paper_dir=Non
         record = {**candidate.public(), 'status': 'unresolved'}
         report['results'].append(record)
         records[candidate.key] = record
+        if not initial:
+            # Beyond the label-matched excerpts: every passage, deterministically.
+            initial = proposals(candidate, corpus)
         proposal = initial[0] if initial else None
         job_key = fingerprint([candidate.category, candidate.scope, candidate.input_snapshot])
         if proposal is None and job_key in attempts:
             proposal, steps, error = deepcopy(attempts[job_key])
             record.update(steps=steps, reason=error, reused_attempt=True)
+        elif proposal is None and chosen == 'llm' and not MODEL_CAN_EXCEED_SCAN:
+            record['reason'] = 'no_verifiable_source_sentence'
         elif proposal is None and chosen == 'llm' and corpus.passages and budget.remaining and candidate.scope.get('label'):
             try:
                 llm = llm if llm is not None else _model()
