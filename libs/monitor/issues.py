@@ -188,6 +188,13 @@ ISSUE_KINDS: dict[str, IssueKind] = {
              "`python build_knowledge_graph.py <path/to/extracted_data.json>` "
              "after fixing the cause.",
     ),
+    "extraction_sync_failed": IssueKind(
+        key="extraction_sync_failed",
+        label="Extracted content not mirrored into the database",
+        default_severity="warning",
+        hint="The files on disk are intact; only data/alime.db's content tables are behind. "
+             "Re-sync with `python -m libs.monitor.extractions sync` after fixing the cause.",
+    ),
 }
 
 

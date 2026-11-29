@@ -170,12 +170,15 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
     provider = decision["provider"]
 
     if decision["action"] == "skip":
-        from download_and_extract import run_supplementary_extraction
+        from download_and_extract import run_supplementary_extraction, sync_database
         supplements, _ = run_supplementary_extraction(
             paper, api_keys, supplementary, supplementary_options,
             dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                  digitization_method=digitization_method, vlm_model=vlm_model,
                  sources=parse_sources(sources), table_method=table_method))
+        if supplementary == "extract":
+            # SI-only extraction bypasses run_download_and_extraction and its sync.
+            sync_database(doi)
         return {"doi": doi, "provider": provider, "status": decision["status"],
                 "title": title, "output_path": None, "kg_path": None,
                 "kg_triples": None, "record": decision["record"],
@@ -208,6 +211,20 @@ def extract_one(paper, api_keys, openai_api_key=None, use_vlm_filter=False,
         "record": True,
         **({"supplementary": outcome["supplementary"]} if "supplementary" in outcome else {}),
     }
+
+
+def sync_corpus_database():
+    """Re-sync data/alime.db's content tables with the extraction files on disk; never raises."""
+    try:
+        from libs.monitor.extractions import sync_all
+        totals = sync_all()
+        if totals:
+            print(f"-> Database: {totals['papers']} paper(s), {totals['records']} record(s), "
+                  f"{totals['measurements']} measurement(s) mirrored from disk.\n")
+    except Exception as e:
+        print(f"Warning: could not sync data/alime.db with the files on disk: {e}")
+        report_issue("extraction_sync_failed", "Corpus-wide database sync failed",
+                     details={"error": f"{type(e).__name__}: {e}"})
 
 
 def route_and_extract(papers, api_keys, openai_api_key=None,
@@ -455,7 +472,11 @@ if __name__ == "__main__":
             supplementary=args.supplementary, supplementary_options=supplement_options,
         )
 
-    # 3. Summarise what went wrong, if anything.
+    # 3. Bring the database's content tables level with everything on disk
+    #    (each paper was synced as it finished; this also catches hand edits).
+    sync_corpus_database()
+
+    # 4. Summarise what went wrong, if anything.
     if store is not None and run_id is not None:
         from libs.monitor.agent import report_run
 

@@ -30,7 +30,7 @@ from libs.figure.component_names import reconcile_paper_chemistry
 from libs.figure.figure_classifier import is_relevant_plot
 from libs.llm import build_text_llm
 from libs.kg import write_paper_graph
-from libs.monitor import report_issue, run_context
+from libs.monitor import get_store, report_issue, run_context
 from libs.figure.cell_design import cell_design_statements
 from libs.records import count_measurements
 from libs.records.finalize import finalize_extracted, scan_paper
@@ -330,8 +330,9 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
 
     ``local_pdf`` supplies the main manuscript while retaining the SI workflow.
     Every run, successful or not, is recorded in ``data/paper_registry.csv``
-    (see ``libs.paper_registry``) under ``entry_point``.
-    Returns the status dict described in ``_extract_one``.
+    (see ``libs.paper_registry``) under ``entry_point``, and whatever it left
+    on disk is mirrored into the content tables of ``data/alime.db`` (see
+    ``sync_database``). Returns the status dict described in ``_extract_one``.
     """
     try:
         outcome = _run_download_and_extraction(
@@ -340,9 +341,27 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
             supplementary, supplementary_options, paper_context, local_pdf=local_pdf)
     except Exception as exc:
         _record_in_registry(doi, None, entry_point, supplementary, local_pdf, paper_context, error=exc)
+        sync_database(doi)   # SI mined before the failure is still worth keeping
         raise
     _record_in_registry(doi, outcome, entry_point, supplementary, local_pdf, paper_context)
+    sync_database(doi, outcome)
     return outcome
+
+
+def sync_database(doi, outcome=None):
+    """Mirror the paper's extracted content into ``data/alime.db`` (``libs.monitor.extractions``).
+
+    Bookkeeping only, like the registry: a database problem never fails an
+    extraction. Off with ``A_LIME_MONITOR=off``.
+    """
+    try:
+        from libs.monitor.extractions import sync_paper
+        output_path = (outcome or {}).get("output_path")
+        sync_paper(doi, extra_paths=[output_path] if output_path else ())
+    except Exception as exc:
+        print(f"Warning: could not update data/alime.db for {doi}: {exc}")
+        report_issue("extraction_sync_failed", f"Could not mirror {doi} into the database",
+                     doi=doi, details={"error": f"{type(exc).__name__}: {exc}"})
 
 
 def _record_in_registry(doi, outcome, entry_point, supplementary, local_pdf, paper_context, error=None):
@@ -1523,28 +1542,74 @@ def main(argv=None):
     if args.si:
         supplementary_options["local_files"] = args.si
 
-    if args.pdf:
-        return run_local_pdf_extraction(
-            args.pdf, OPENAI_API_KEY, doi=args.doi,
-            use_vlm_filter=args.use_vlm_filter,
-            digitization_method=args.digitization_method,
-            vlm_model=args.vlm_model,
-            build_kg=args.build_kg, kg_points=args.kg_points,
-            sources=args.sources, table_method=args.table_method,
-            supplementary=args.supplementary, supplementary_options=supplementary_options,
-            api_keys=API_KEYS,
-        )
-    return [run_download_and_extraction(
-        args.doi, API_KEYS, OPENAI_API_KEY,
-        provider=args.provider,
-        oa_url=args.oa_url,
-        use_vlm_filter=args.use_vlm_filter,
-        digitization_method=args.digitization_method,
-        vlm_model=args.vlm_model,
-        build_kg=args.build_kg, kg_points=args.kg_points,
-        sources=args.sources, table_method=args.table_method,
-        supplementary=args.supplementary, supplementary_options=supplementary_options,
-    )]
+    # A direct run is a run like the search script's and the flow's: it gets a
+    # ``runs`` row and a ``papers`` status, so those entry points know the
+    # paper is done. (They record their own attempts and never call main().)
+    store = get_store()
+    run_id = store.start_run(trigger="download_and_extract") if store else None
+    identifiers = [args.doi] if args.doi else [Path(p).stem for p in args.pdf or []]
+    results = []
+    try:
+        with run_context(run_id=run_id):
+            if args.pdf:
+                results = run_local_pdf_extraction(
+                    args.pdf, OPENAI_API_KEY, doi=args.doi,
+                    use_vlm_filter=args.use_vlm_filter,
+                    digitization_method=args.digitization_method,
+                    vlm_model=args.vlm_model,
+                    build_kg=args.build_kg, kg_points=args.kg_points,
+                    sources=args.sources, table_method=args.table_method,
+                    supplementary=args.supplementary, supplementary_options=supplementary_options,
+                    api_keys=API_KEYS,
+                )
+            else:
+                results = [run_download_and_extraction(
+                    args.doi, API_KEYS, OPENAI_API_KEY,
+                    provider=args.provider,
+                    oa_url=args.oa_url,
+                    use_vlm_filter=args.use_vlm_filter,
+                    digitization_method=args.digitization_method,
+                    vlm_model=args.vlm_model,
+                    build_kg=args.build_kg, kg_points=args.kg_points,
+                    sources=args.sources, table_method=args.table_method,
+                    supplementary=args.supplementary, supplementary_options=supplementary_options,
+                )]
+    except Exception as exc:
+        if len(identifiers) == 1:
+            _record_cli_attempt(store, run_id, {"doi": identifiers[0], "status": "failed"}, error=exc)
+        _finish_cli_run(store, run_id, results, failed=1)
+        raise
+    for result in results:
+        _record_cli_attempt(store, run_id, result)
+    _finish_cli_run(store, run_id, results)
+    return results
+
+
+def _record_cli_attempt(store, run_id, result, error=None):
+    """``papers`` row for one direct run; never fails the run."""
+    if store is None or not (result or {}).get("doi"):
+        return
+    try:
+        store.record_attempt(
+            result["doi"], result.get("status") or "unknown", provider=result.get("provider"),
+            title=result.get("title"), output_path=result.get("output_path"), run_id=run_id,
+            error=str(error) if error else None,
+            kg_path=result.get("kg_path"), kg_triples=result.get("kg_triples"))
+    except Exception as exc:
+        print(f"Warning: could not record {result['doi']} in data/alime.db: {exc}")
+
+
+def _finish_cli_run(store, run_id, results, failed=0):
+    if store is None or run_id is None:
+        return
+    try:
+        statuses = [r.get("status") for r in results if r]
+        store.finish_run(run_id, searched=len(statuses) + failed,
+                         extracted=statuses.count("extracted"),
+                         skipped=sum(s not in ("extracted", "failed") for s in statuses),
+                         failed=failed + statuses.count("failed"))
+    except Exception as exc:
+        print(f"Warning: could not close run {run_id} in data/alime.db: {exc}")
 
 
 if __name__ == "__main__":

@@ -56,6 +56,7 @@ data/solvent_salt_list.csv.pre-registry.bak
 # `python build_knowledge_graph.py --merge`.
 data/alime_kg.ttl
 data/alime_kg_observations.jsonl
+data/*.bak
 # Frozen corpus builds (`--merge --snapshot`, every scheduled flow run).
 data/kg_snapshots/
 # Optional persistent Oxigraph store (`--store data/alime_kg.oxigraph`).

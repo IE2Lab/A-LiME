@@ -1,4 +1,4 @@
-"""Tests for corpus_stats: DOI dedupe, solvent classes, and the three schemas."""
+"""Tests for corpus_stats: DOI merge across sources, solvent/salt classes, and the schemas."""
 
 import json
 
@@ -20,48 +20,134 @@ class TestNormalizeDoi:
         assert cs.normalize_doi("10.21203_rs.3.rs-9953870_v1") == "10.21203/rs.3.rs-9953870_v1"
 
 
+rdkit = pytest.importorskip("rdkit")
+
+
+class TestFunctionalGroups:
+    """The notebook's ``calc_func_grp_frac`` rules, one molecule at a time."""
+
+    @pytest.mark.parametrize("smiles,expected", [
+        ("COCCOC", ("Ether",)),                                   # DME
+        ("FC(F)C(F)(F)COC(F)(F)C(F)F", ("Ether",)),               # TTE
+        ("O=C1OCCO1", ("Carbonate",)),                            # EC
+        ("COC(=O)OC", ("Carbonate",)),                            # DMC
+        ("CCOC(=O)C", ("Ester",)),                                # EA
+        ("CS(C)=O", ("Sulfoxide",)),
+        ("O=S1(=O)CCCC1", ("Sulfone",)),
+        ("CCOP(=O)(OCC)OCC", ("Phosphate",)),                     # TEP
+        ("CN(C)C=O", ("Amide",)),                                 # DMF
+        ("C[Si](C)(C)OCCO[Si](C)(C)C", ("Silyl ether",)),
+        ("CN(C)S(=O)(=O)F", ("Sulfonyl fluoride", "Amine")),
+        # Notebook rule: a carbonate is also an Ether only if fr_ether < fr_C_O,
+        # and fr_ether counts the carbonate oxygens too.
+        ("COCCOC(=O)OCCOC", ("Carbonate",)),
+        ("COC(=O)C(F)(F)S(=O)(=O)F", ("Sulfonyl fluoride", "Ester")),   # MDFA
+        ("Fc1ccccc1", ("Others",)),                               # FB
+        ("ClCCl", ("Others",)),
+    ])
+    def test_notebook_classes(self, smiles, expected):
+        assert cs.solvent_functional_groups(smiles) == expected
+
+    @pytest.mark.parametrize("smiles", ["CC1COC(=O)O1", "O=C1OCC(F)O1", "O=C1OC(F)C(F)O1", "C1=COC(=O)O1"])
+    def test_ring_carbonates_with_a_ch_are_carbonates(self, smiles):
+        # thermo's ``[!H]`` reads as "not one H" in RDKit: PC/FEC/DFEC/VC came out as ethers.
+        assert cs.solvent_functional_groups(smiles) == ("Carbonate",)
+
+    def test_nitrile_is_not_an_amine(self):
+        assert cs.solvent_functional_groups("CC#N") == ("Nitrile",)
+
+    def test_unparseable(self):
+        assert cs.solvent_functional_groups("not a smiles") == ()
+
+
 class TestClassifySolvent:
     @pytest.mark.parametrize("name,expected", [
-        ("H2O", "aqueous"), ("water", "aqueous"),
-        ("DME", "ether"), ("DOL", "ether"), ("G2", "ether"), ("diglyme", "ether"),
-        ("TTEE", "fluorinated ether"), ("BTFE", "fluorinated ether"),
-        ("EC", "carbonate"), ("EC/DMC", "carbonate"), ("EC:DEC", "carbonate"),
-        ("DMSO", "sulfone/sulfoxide"), ("methanol", "alcohol/glycol"), ("MeOH", "alcohol/glycol"),
-        ("[EMIM][DEP]", "ionic liquid"), ("Pyr14TFSI", "ionic liquid"),
-        ("PEG 200", "polymer"), ("PDIL-SPE", "polymer"), ("PDOL", "polymer"), ("PPZ-8", "polymer"),
-        ("PEO-PI-DBDP", "polymer"), ("PC", "carbonate"), ("PN", "nitrile"), ("LE", "other"),
-        ("DME (dimethoxyethane)", "ether"), ("1 M DME", "ether"),
-        ("<not specified>", "unspecified"), (None, "unspecified"),
+        ("H2O", ["Water"]), ("water", ["Water"]),
+        ("DME", ["Ether"]), ("DOL", ["Ether"]), ("G2", ["Ether"]), ("diglyme", ["Ether"]),
+        ("TEGDME", ["Ether"]), ("BTFE", ["Ether"]),
+        ("EC", ["Carbonate"]), ("PC", ["Carbonate"]), ("FEC", ["Carbonate"]),
+        ("EC/DMC", ["Carbonate"]), ("EC:DEC", ["Carbonate"]), ("DME/EC", ["Carbonate", "Ether"]),
+        ("DMSO", ["Sulfoxide"]), ("SL", ["Sulfone"]), ("AN", ["Nitrile"]), ("ACN", ["Nitrile"]),
+        ("TEP", ["Phosphate"]), ("DMF", ["Amide"]),
+        ("[EMIM][DEP]", ["Ionic liquid"]), ("Pyr14TFSI", ["Ionic liquid"]),
+        ("PEG 200", ["Polymer"]), ("PDIL-SPE", ["Polymer"]), ("PDOL", ["Polymer"]), ("PPZ-8", ["Polymer"]),
+        ("PVDF-HFP", ["Polymer"]),
+        ("DME (dimethoxyethane)", ["Ether"]), ("1 M DME", ["Ether"]),
+        ("XYZ-7", [cs.UNRESOLVED]),
+        ("<not specified>", ["unspecified"]), (None, ["unspecified"]),
     ])
     def test_names(self, name, expected):
         assert cs.classify_solvent(name) == expected
 
-    def test_mixed_abbreviation_lists_both_classes(self):
-        assert cs.classify_solvent("DME/EC") == "carbonate + ether"
-
-    def test_name_table_beats_a_wrong_smiles(self):
-        # The on-disk SMILES for "EG" is a peptide; the abbreviation wins.
-        assert cs.classify_solvent("EG", "C(CC(=O)O)C(C(=O)NCC(=O)O)N") == "alcohol/glycol"
+    def test_registry_beats_a_wrong_smiles(self):
+        # TEP is stored on disk as a peroxide; the registry has triethyl phosphate.
+        assert cs.classify_solvent("TEP", "COOP(OOC)OOC") == ["Phosphate"]
 
     def test_unknown_name_falls_back_to_smiles(self):
-        pytest.importorskip("rdkit")
-        assert cs.classify_solvent("XYZ", "CCOC(=O)OCC") == "carbonate"       # DEC
-        assert cs.classify_solvent("XYZ", "COCCOCCOC") == "ether"
-        assert cs.classify_solvent("XYZ", "FC(F)(F)COCC(F)(F)F") == "fluorinated ether"
-        assert cs.classify_solvent("XYZ", "CC#N") == "nitrile"
-        assert cs.classify_solvent("XYZ", "not a smiles") == "other"
+        assert cs.classify_solvent("XYZ", "CCOC(=O)OCC") == ["Carbonate"]      # DEC
+        assert cs.classify_solvent("XYZ", "COCCOCCOC") == ["Ether"]
+        assert cs.classify_solvent("XYZ", "CC#N") == ["Nitrile"]
+        assert cs.classify_solvent("XYZ", "O") == ["Water"]
+        assert cs.classify_solvent("XYZ", "not a smiles") == [cs.UNRESOLVED]
+
+    def test_an_ion_is_not_read_as_a_solvent(self):
+        # "carbonate" resolved to CO3 2-: fall back to the name.
+        assert cs.classify_solvent("carbonate", "O=C([O-])[O-]") == ["Carbonate"]
+        assert cs.classify_solvent("XYZ", "CC[n+]1ccn(C)c1.CCOP(=O)([O-])OCC") == ["Ionic liquid"]
+
+
+class TestClassifySalt:
+    @pytest.mark.parametrize("name,anion,cation", [
+        ("LiFSI", "FSI", "Li"), ("LiFSA", "FSI", "Li"), ("KFSI", "FSI", "K"), ("NaFSI", "FSI", "Na"),
+        ("LiTFSI", "TFSI", "Li"), ("Mg(TFSI)2", "TFSI", "Mg"),
+        ("LiPF6", "PF6", "Li"), ("NaPF6", "PF6", "Na"), ("LiBF4", "BF4", "Li"),
+        ("LiBOB", "Oxalatoborate (BOB/DFOB)", "Li"), ("LiDFOB", "Oxalatoborate (BOB/DFOB)", "Li"),
+        ("LiDFP", "Difluorophosphate (PO2F2)", "Li"), ("LiPO2F2", "Difluorophosphate (PO2F2)", "Li"),
+        ("LiClO4", "Perchlorate", "Li"), ("NaClO4", "Perchlorate", "Na"),
+        ("Zn(OTf)2", "Triflate (OTf)", "Zn"), ("ZnSO4", "Sulfate", "Zn"), ("LiNO3", "Nitrate", "Li"),
+        ("Mg(BH4)2", "Borohydride", "Mg"), ("KOH", "Hydroxide", "K"),
+        ("LiCl", "Halide", "Li"), ("Li2ZnCl4", "Halide", "Li"), ("ZnCl2·3H2O", "Halide", "Zn"),
+        ("Li5.5PS4.5Cl1.5", "Solid electrolyte (sulfide)", "Li"), ("LPSC", "Solid electrolyte (sulfide)", "Li"),
+        ("LLZO", "Solid electrolyte (oxide)", "Li"),
+        ("TMP", "Neutral (not a salt)", "None (neutral)"),
+        ("Pyr14TFSI", "TFSI", "Organic cation"),
+        ("XYZ", cs.UNRESOLVED, cs.UNRESOLVED),
+        ("<not specified>", "unspecified", "unspecified"),
+    ])
+    def test_names(self, name, anion, cation):
+        assert cs.classify_salt(name) == anion
+        assert cs.salt_cation(name) == cation
+
+    def test_smiles_on_disk_is_used_when_the_registry_has_no_name(self):
+        assert cs.classify_salt("salt-X", "[Na+].F[B-](F)(F)F") == "BF4"
+        assert cs.salt_cation("salt-X", "[Na+].F[B-](F)(F)F") == "Na"
+        assert cs.classify_salt("salt-Y", "Cl[Zn]Cl") == "Halide"
 
 
 class TestClassifyElectrolyte:
     def test_solvent_classes_are_joined(self):
-        electrolyte = {"solvents": [{"name": "DME"}, {"name": "TTEE"}], "salts": [{"name": "LiFSI"}]}
-        assert cs.classify_electrolyte(electrolyte) == "ether + fluorinated ether"
+        electrolyte = {"solvents": [{"name": "DME"}, {"name": "FEC"}], "salts": [{"name": "LiFSI"}]}
+        assert cs.classify_electrolyte(electrolyte) == "Carbonate + Ether"
 
     def test_neat_ionic_liquid_without_solvent(self):
-        assert cs.classify_electrolyte({"solvents": [], "salts": [{"name": "EMIMTFSI"}]}) == "ionic liquid (neat)"
+        assert cs.classify_electrolyte({"solvents": [], "salts": [{"name": "EMIMTFSI"}]}) == "Ionic liquid (neat)"
 
     def test_nothing_known(self):
         assert cs.classify_electrolyte({"solvents": [{"name": "<not specified>"}], "salts": []}) == "unspecified"
+
+
+class TestFigureKey:
+    @pytest.mark.parametrize("name,kind,expected", [
+        ("Figure5", "main", "Figure5"), ("Fig5", "benchmark", "Figure5"), ("Fig. 5", "main", "Figure5"),
+        ("FigureS3", "main", "FigureS3"), ("Table1", "main", "Table1"),
+    ])
+    def test_main_and_benchmark(self, name, kind, expected):
+        assert cs.figure_key(name, {}, kind, "p") == expected
+
+    def test_supplementary_number_comes_from_the_label(self):
+        assert cs.figure_key("Figure2", {"original_label": "Supplementary Fig. 24"}, "supplementary", "p") == "FigureS24"
+        assert cs.figure_key("FigureS15", {}, "supplementary", "p") == "FigureS15"
+        assert cs.figure_key("Figure2", {"original_label": "Supplementary Fig."}, "supplementary", "p") == "Figure2@p"
 
 
 def _v5_figure():
@@ -105,26 +191,28 @@ def _legacy_figure():
 class TestIterRecords:
     def test_v5_series_is_read_directly(self):
         paper = {"doi": "10.1/a", "path": "a", "data": {"graph_digitization": {"Figure1": _v5_figure()}}, "duplicates": []}
-        (_, record), = list(cs.iter_records(paper))
+        (_, _, record), = list(cs.iter_records(paper))
         assert record["battery_chemistry"] == ["lithium-metal"]
         assert record["cathode"] == ["NCM811"] and record["anode"] == ["Li"]
-        assert record["solvent_class"] == ["ether"] and record["electrolyte_class"] == ["ether"]
+        assert record["solvent_class"] == ["Ether"] and record["electrolyte_class"] == ["Ether"]
         assert record["salt"] == ["LiFSI"] and record["additive"] == ["LiNO3"]
+        assert record["salt_class"] == ["FSI"] and record["salt_cation"] == ["Li"]
         assert record["property_fom"] == ["coulombic_efficiency"] and record["x_quantity"] == ["cycle_number"]
 
     def test_v4_fom_is_inferred_from_the_panel_axes(self):
         paper = {"doi": "10.1/b", "path": "b", "data": {"graph_digitization": {"Figure7": _v4_figure()}}, "duplicates": []}
-        (_, record), = list(cs.iter_records(paper))
+        (_, _, record), = list(cs.iter_records(paper))
         assert record["property_fom"] == ["energy_density"] and record["x_quantity"] == ["power_density"]
         assert record["battery_chemistry"] == ["supercapacitor"]
-        assert record["electrolyte_class"] == ["aqueous"]
+        assert record["electrolyte_class"] == ["Water"]
+        assert record["salt_class"] == ["Hydroxide"] and record["salt_cation"] == ["K"]
 
     def test_legacy_figure_gives_electrolyte_and_fom_only(self):
         paper = {"doi": "10.1/c", "path": "c", "data": {"graph_digitization": {"Figure10": _legacy_figure()}}, "duplicates": []}
-        records = [r for _, r in cs.iter_records(paper)]
+        records = [r for _, _, r in cs.iter_records(paper)]
         assert len(records) == 2
         assert records[0]["property_fom"] == ["ionic_conductivity"] and records[0]["x_quantity"] == ["temperature"]
-        assert records[0]["solvent_class"] == ["carbonate"] and records[0]["salt"] == ["LiPF6"]
+        assert records[0]["solvent_class"] == ["Carbonate"] and records[0]["salt"] == ["LiPF6"]
         assert records[0]["battery_chemistry"] == [] and records[0]["cathode"] == []
 
 
@@ -142,12 +230,16 @@ class TestLoadAndCount:
         assert papers[0]["path"].endswith("local/extracted_data.json") and len(papers[0]["duplicates"]) == 1
 
         stats = cs.compute_stats(papers, status_counts={})
-        assert stats["corpus"] == {"papers": 2, "figures": 3, "series": 3,
-                                   "papers_by_schema": {"5": 2}, "db_status": {}}
-        chem = stats["histograms"]["battery_chemistry"]
-        assert chem["papers"] == {"lithium-metal": 2}
-        assert chem["figures"] == {"lithium-metal": 3}
-        assert chem["series"] == {"lithium-metal": 3}
+        corpus = stats["corpus"]
+        assert (corpus["papers"], corpus["figures"], corpus["series"]) == (2, 3, 3)
+        assert (corpus["tables"], corpus["table_rows"], corpus["text_blocks"], corpus["text_rows"]) == (0, 0, 0, 0)
+        assert corpus["papers_by_schema"] == {"5": 2} and corpus["papers_by_source"] == {"main": 2}
+        assert corpus["units_by_source"] == {"figure": {"main": 3}, "table": {}, "text": {}}
+        chem = stats["histograms"]["battery_chemistry"]["views"]
+        assert chem["all"]["papers"] == {"lithium-metal": 2}
+        assert chem["all"]["sources"] == {"lithium-metal": 3}
+        assert chem["all"]["records"] == {"lithium-metal": 3}
+        assert chem["figure"] == chem["all"] and chem["table"]["papers"] == {}
 
     def test_tracked_path_wins_the_dedupe(self, tmp_path):
         paths = []
@@ -165,4 +257,165 @@ class TestLoadAndCount:
         md = cs.render_markdown(cs.compute_stats([paper], {}), top=5)
         for _, title, _ in cs.HISTOGRAMS:
             assert f"## {title}" in md
-        assert "| NCM811 | 1 | 1 | 1 |" in md
+        assert "| value | papers | figure series | table rows | text statements |" in md
+        assert "| NCM811 | 1 | 1 | 0 | 0 |" in md
+
+
+def _write(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload))
+    return str(path)
+
+
+class TestSources:
+    def test_main_supplementary_and_benchmark_merge_per_figure(self, tmp_path):
+        main = _write(tmp_path / "openalex_LMB_image" / "10.1_m" / "extracted_data.json",
+                      {"doi": "10.1/m", "title": "Paper M", "provider": "openalex",
+                       "graph_digitization": {"Figure3": _v5_figure()}})
+        supp_fig = dict(_v5_figure(), original_label="Supplementary Fig. 7")
+        supp = _write(tmp_path / "data" / "supplementary" / "10.1_m--h" / "extraction" / "r" / "extracted_data.json",
+                      {"doi": "10.1/m", "provider": "supplementary", "title": "N/A",
+                       "graph_digitization": {"Figure1": supp_fig}})
+        bench_dir = tmp_path / "benchmarks" / "source_data" / "data" / "10.1_m"
+        _write(bench_dir / "article.json", {"doi": "10.1/m", "title": "Paper M"})
+        bench3 = _write(bench_dir / "pred" / "run" / "Fig3_vlm.json", _v5_figure())    # same as main Figure3
+        bench5 = _write(bench_dir / "pred" / "run" / "Fig5_vlm.json", _v5_figure())    # new figure
+
+        (paper,) = cs.load_papers([main, supp, bench3, bench5], tracked=set())
+        assert paper["doi"] == "10.1/m" and paper["title"] == "Paper M" and paper["provider"] == "openalex"
+        assert sorted(paper["units"]["figure"]) == ["Figure3", "Figure5", "FigureS7"]
+        assert paper["unit_kinds"]["figure"]["FigureS7"] == "supplementary"
+        assert paper["unit_kinds"]["figure"]["Figure5"] == "benchmark"
+        assert paper["unit_kinds"]["figure"]["Figure3"] == "main"     # tie: main beats benchmark
+        assert paper["sources"] == ["main", "supplementary", "benchmark"]
+
+        stats = cs.compute_stats([paper], {})
+        assert stats["corpus"]["figures"] == 3
+        assert stats["corpus"]["units_by_source"]["figure"] == {"main": 1, "supplementary": 1, "benchmark": 1}
+        assert stats["papers"][0]["sources"] == ["main", "supplementary", "benchmark"]
+
+    def test_two_supplementary_runs_of_one_figure_collapse(self, tmp_path):
+        paths = [_write(tmp_path / "data" / "supplementary" / "p" / "extraction" / run / "extracted_data.json",
+                        {"doi": "10.1/s", "provider": "supplementary",
+                         "graph_digitization": {"Figure1": dict(_v5_figure(), original_label="Supplementary Fig. 2")}})
+                 for run in ("a", "b")]
+        (paper,) = cs.load_papers(paths, tracked=set())
+        assert list(paper["units"]["figure"]) == ["FigureS2"] and len(paper["duplicates"]) == 1
+
+    def test_benchmark_doi_falls_back_to_the_directory_name(self, tmp_path):
+        path = _write(tmp_path / "10.1038_abc" / "pred" / "run" / "Fig2_vlm.json", _v5_figure())
+        (paper,) = cs.load_papers([path], tracked=set())
+        assert paper["doi"] == "10.1038/abc" and list(paper["units"]["figure"]) == ["Figure2"]
+
+    def test_discover_paths_honours_the_switches(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(cs, "PROJECT_ROOT", tmp_path)
+        _write(tmp_path / "wiley_LMB_image" / "p" / "extracted_data.json", {})
+        _write(tmp_path / "data" / "supplementary" / "p" / "extraction" / "r" / "extracted_data.json", {})
+        _write(tmp_path / "benchmarks" / "source_data" / "data" / "d" / "pred" / cs.BENCHMARK_RUN / "Fig1_vlm.json", {})
+        _write(tmp_path / "benchmarks" / "source_data" / "data" / "d" / "pred" / "other_run" / "Fig1_vlm.json", {})
+        assert len(cs.discover_paths()) == 3
+        assert len(cs.discover_paths(supplementary=False, benchmark_run=None)) == 1
+        assert [p for p in cs.discover_paths(benchmark_run="other_run") if "other_run" in p]
+
+    def test_exported_benchmark_document_counts_as_benchmark(self, tmp_path):
+        # ``python -m benchmarks.source_data export`` writes benchmark_LMB_image/<doi>/extracted_data.json.
+        path = _write(tmp_path / "benchmark_LMB_image" / "10.1_e" / "extracted_data.json",
+                      {"doi": "10.1/e", "provider": "benchmark", "graph_digitization": {"Figure2": _v5_figure()}})
+        raw = _write(tmp_path / "10.1_e" / "pred" / "run" / "Fig2_vlm.json", _v5_figure())
+        (paper,) = cs.load_papers([path, raw], tracked=set())
+        assert list(paper["units"]["figure"]) == ["Figure2"] and paper["sources"] == ["benchmark"]
+
+
+def _row(salt="LiFSI", fom="ionic_conductivity", is_this_work=True, **extra):
+    return {"battery_chemistry": ["lithium-metal"],
+            "cell_components": {"cathode": None, "anode": {"name": "Li"}},
+            "electrolyte": {"solvents": [{"name": "DME"}], "salts": [{"name": salt}], "additives": []},
+            "is_this_work": is_this_work,
+            "measurements": [{"property_fom": fom, "value": 1.0, "unit": "mS/cm"},
+                             {"property_fom": "other", "property_as_stated": "HOMO (hartree)", "value": -0.3}],
+            **extra}
+
+
+def _table(label, rows, version=4):
+    return {"schema_version": version, "source": {"kind": "table", "label": label}, "shared": {}, "rows": rows}
+
+
+def _text(rows):
+    return {"schema_version": 4, "source": {"kind": "text", "label": "In-text statements"}, "shared": {}, "rows": rows}
+
+
+class TestTablesAndText:
+    def _paper(self):
+        return {"doi": "10.1/t", "path": "t", "duplicates": [], "data": {
+            "graph_digitization": {"Figure1": _v5_figure()},
+            "table_extraction": [_table("Table 1", [_row(), _row(salt="LiPF6", fom="coulombic_efficiency")]),
+                                 _table("Table 2", [])],
+            "text_measurements": _text([_row(salt="LiTFSI", fom="cycle_life", is_this_work=False)]),
+        }}
+
+    def test_rows_become_records(self):
+        records = list(cs.iter_records(self._paper()))
+        assert [(o, k) for o, k, _ in records] == [("figure", "Figure1"), ("table", "Table 1"),
+                                                   ("table", "Table 1"), ("text", "In-text statements")]
+        _, _, row = records[1]
+        assert row["battery_chemistry"] == ["lithium-metal"] and row["anode"] == ["Li"] and row["cathode"] == []
+        assert row["solvent_class"] == ["Ether"] and row["salt_class"] == ["FSI"] and row["salt_cation"] == ["Li"]
+        assert row["property_fom"] == ["ionic_conductivity", "other"] and row["x_quantity"] == []
+        assert row["measurements"] == 2 and row["cited"] is False
+        assert records[3][2]["cited"] is True
+
+    def test_counts_per_view_and_level(self):
+        stats = cs.compute_stats([self._paper()], {})
+        c = stats["corpus"]
+        assert (c["figures"], c["series"], c["tables"], c["table_rows"], c["text_blocks"], c["text_rows"]) == (1, 1, 1, 2, 1, 1)
+        assert c["measurements"] == 6 and c["cited_rows"] == 1
+        assert c["papers_by_origin"] == {"figure": 1, "table": 1, "text": 1}
+        salt = stats["histograms"]["salt"]["views"]
+        assert salt["all"]["records"] == {"LiFSI": 2, "LiPF6": 1, "LiTFSI": 1}
+        assert salt["all"]["sources"] == {"LiFSI": 2, "LiPF6": 1, "LiTFSI": 1}   # Figure1 + Table 1
+        assert salt["table"]["records"] == {"LiFSI": 1, "LiPF6": 1}
+        assert salt["text"]["papers"] == {"LiTFSI": 1}
+        anode = stats["histograms"]["anode"]["views"]
+        assert anode["all"]["papers"] == {"Li": 1} and anode["all"]["records"] == {"Li": 4}
+        assert stats["histograms"]["x_quantity"]["origins"] == ["figure"]
+        assert stats["papers"][0]["table_rows"] == 2 and stats["papers"][0]["measurements"] == 6
+
+    def test_cited_rows_can_be_left_out(self):
+        stats = cs.compute_stats([self._paper()], {}, include_cited=False)
+        assert stats["corpus"]["text_rows"] == 0 and stats["corpus"]["text_blocks"] == 0
+        assert stats["corpus"]["cited_rows"] == 1 and stats["corpus"]["include_cited"] is False
+        assert "LiTFSI" not in stats["histograms"]["salt"]["views"]["all"]["records"]
+
+    @pytest.mark.parametrize("name,kind,expected", [
+        ("Table 1", "main", "Table1"), ("Table S3", "main", "TableS3"),
+        ("Supplementary Table 3", "supplementary", "TableS3"), ("Table 3", "supplementary", "TableS3"),
+        ("Supplementary Table 2", "main", "TableS2"), ("Comparison", "main", "Comparison@p"),
+    ])
+    def test_table_key(self, name, kind, expected):
+        assert cs.table_key(name, kind, "p") == expected
+
+    def test_main_and_si_tables_and_text_merge(self, tmp_path):
+        main = _write(tmp_path / "openalex_LMB_image" / "x" / "extracted_data.json",
+                      {"doi": "10.1/x", "graph_digitization": {},
+                       "table_extraction": [_table("Table S1", [_row()])],
+                       "text_measurements": _text([_row()])})
+        supp = [_write(tmp_path / "data" / "supplementary" / "x" / "extraction" / run / "extracted_data.json",
+                       {"doi": "10.1/x", "provider": "supplementary", "graph_digitization": {},
+                        "table_extraction": [_table("Supplementary Table 1", [_row(), _row()])],
+                        "text_measurements": _text([_row()])})
+                for run in ("a", "b")]
+        (paper,) = cs.load_papers([main] + supp, tracked=set())
+        # Table S1 of the article and Supplementary Table 1 are one table: the SI copy has more rows.
+        assert list(paper["units"]["table"]) == ["TableS1"]
+        assert paper["unit_kinds"]["table"]["TableS1"] == "supplementary"
+        assert sorted(paper["units"]["text"]) == ["Text", "TextS"]
+        assert len(paper["duplicates"]) == 1
+        stats = cs.compute_stats([paper], {})
+        assert stats["corpus"]["table_rows"] == 2 and stats["corpus"]["text_rows"] == 2
+        assert stats["corpus"]["units_by_source"] == {"figure": {}, "table": {"supplementary": 1},
+                                                      "text": {"main": 1, "supplementary": 1}}
+
+    def test_html_carries_every_view(self):
+        html = cs.render_html(cs.compute_stats([self._paper()], {}), top=5)
+        for view in ("all", "figure", "table", "text"):
+            assert f'value="{view}"' in html

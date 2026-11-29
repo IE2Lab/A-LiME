@@ -1,0 +1,11 @@
+**The six extra areal-capacity predictions came from reading the same curves on two y-axis scales.** In the panel and calibrated runs, the benchmark counted **7 areal predictions against 1 areal reference**. Both runs correctly recovered that reference. The other six are traced to one paper: two curves in Fig. 3b, one in Fig. 5c, and three in Fig. 5e. Each was extracted twice, once in mAh/g from the left axis and once in mAh/cm² from the right. [Figure 3](</Users/riteshk/research/Mentee-projects/A-LiME_SSP/A-LiME/benchmarks/source_data/data/10.1038_s41467-026-78701-8/Fig3.png>) · [Figure 5](</Users/riteshk/research/Mentee-projects/A-LiME_SSP/A-LiME/benchmarks/source_data/data/10.1038_s41467-026-78701-8/Fig5.png>)
+
+For example, Fig. 3b gives an electrode loading of 20 mg/cm². A reading of **215 mAh/g × 0.020 g/cm² = 4.30 mAh/cm²** describes the same measurement on the right axis. The source workbook supplies the capacity values in mAh/g and has no separate areal-capacity columns for those panels. The extractor **added a second representation** of each curve. It also retained the original capacity prediction. The scorer counts each additional areal record as a false positive. :codex-file-citation{path="/Users/riteshk/research/Mentee-projects/A-LiME_SSP/A-LiME/benchmarks/source_data/data/10.1038_s41467-026-78701-8/source_data/41467_2026_78701_MOESM8_ESM.xlsx" artifact_kind="workbook" purpose="source" sheet="Fig. 3b" range="B2:D5"}
+
+**Excluding areal, charge, and volumetric capacity together** gives these micro-averages across all 17 papers. The panel strategy gains **1.56 percentage points in precision** and **0.88 points in F1** relative to the full benchmark. [Benchmark counts](/Users/riteshk/research/Mentee-projects/A-LiME_SSP/A-LiME/benchmarks/source_data/results/ollama_qwen3.8_27b_comparison_all/comparison.json)
+
+| Strategy | Micro-precision | Micro-recall | Micro-F1 |
+|---|---:|---:|---:|
+| Whole figure | 48.18% | 44.73% | 46.39% |
+| Panel | 63.72% | 57.81% | 60.62% |
+| Calibrated | 63.26% | 57.38% | 60.18% |

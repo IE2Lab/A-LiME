@@ -358,6 +358,24 @@ def extract_paper_task(paper: dict, run_id: int | None,
 
 
 @task(log_prints=True)
+def sync_database_task() -> dict | None:
+    """Mirror every extraction on disk into data/alime.db's content tables.
+
+    Each paper is already synced as its extraction finishes (in
+    ``run_download_and_extraction``); this pass also picks up files changed
+    outside a run (backfill / repair scripts, hand edits) and drops papers
+    whose files are gone. File parsing only, about a second for the corpus.
+    """
+    from libs.monitor.extractions import sync_all
+    logger = get_run_logger()
+    totals = sync_all()
+    if totals:
+        logger.info("Database: %d paper(s), %d record(s), %d measurement(s) mirrored from disk",
+                    totals["papers"], totals["records"], totals["measurements"])
+    return totals
+
+
+@task(log_prints=True)
 def merge_kg_task() -> dict:
     """Rebuild the corpus knowledge graph (data/alime_kg.ttl) from every paper on disk.
 
@@ -598,6 +616,15 @@ def alime_flow(only_oa: bool = True,
         notes=json.dumps(dict(by_status)),
     )
 
+    try:
+        database_summary = sync_database_task()
+    except Exception as e:  # the files are intact; the next run or a manual sync catches up
+        database_summary = None
+        logger.warning("Database content not synced: %s", e)
+        with run_context(run_id=run_id):
+            report_issue("extraction_sync_failed", f"Corpus-wide database sync failed: {e}",
+                         details={"error": str(e)})
+
     kg_summary = None
     if build_kg and extracted:
         try:
@@ -622,6 +649,7 @@ def alime_flow(only_oa: bool = True,
         "failed": failed,
         "by_status": dict(by_status),
         "knowledge_graph": kg_summary,
+        "database": database_summary,
         **({"supplementary": supplementary_results} if supplementary != "off" else {}),
     }
     logger.info("Run %s summary: %s", run_id, summary)
