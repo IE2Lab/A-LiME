@@ -528,3 +528,39 @@ def test_production_qwen_panel_uses_xhigh_and_saves_more_than_six_points(tmp_pat
     saved = json.loads((tmp_path / "digitized_Figure1" / "Figure1_vlm.json").read_text())
     for figure in (result["Figure1"], saved):
         assert [(p["x"], p["y"]) for p in figure["series"][0]["data_points"]] == [(p["x"], p["y"]) for p in points]
+
+
+def _fake_litellm(reject_temperature):
+    import types
+    calls = []
+
+    def completion(**kwargs):
+        calls.append(dict(kwargs))
+        if reject_temperature and "temperature" in kwargs:
+            raise Exception("litellm.BadRequestError: OpenAIException - Unsupported value: 'temperature' "
+                            "does not support 0.1 with this model. Only the default (1) value is supported.")
+        message = types.SimpleNamespace(content='{"series": []}')
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=message, finish_reason="stop")])
+
+    return types.SimpleNamespace(completion=completion, drop_params=False), calls
+
+
+def test_call_vlm_retries_without_rejected_temperature(monkeypatch):
+    import sys
+    fake, calls = _fake_litellm(reject_temperature=True)
+    monkeypatch.setitem(sys.modules, "litellm", fake)
+    monkeypatch.setattr(V, "_FIXED_TEMPERATURE_MODELS", set())
+    assert V.call_vlm("openai/fixed-temp", "p", "b64") == '{"series": []}'
+    assert [("temperature" in c) for c in calls] == [True, False]
+    # Later calls for the same model skip the temperature straight away.
+    assert V.call_vlm("openai/fixed-temp", "p", "b64") == '{"series": []}'
+    assert len(calls) == 3 and "temperature" not in calls[2]
+
+
+def test_call_vlm_keeps_temperature_when_accepted(monkeypatch):
+    import sys
+    fake, calls = _fake_litellm(reject_temperature=False)
+    monkeypatch.setitem(sys.modules, "litellm", fake)
+    monkeypatch.setattr(V, "_FIXED_TEMPERATURE_MODELS", set())
+    assert V.call_vlm("openai/gpt-4o", "p", "b64") == '{"series": []}'
+    assert len(calls) == 1 and calls[0]["temperature"] == V.VLM_TEMPERATURE

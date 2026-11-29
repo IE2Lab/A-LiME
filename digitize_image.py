@@ -183,6 +183,9 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(levelname)s %(name)s: %(message)s")
+    if not args.verbose:
+        for name in ("LiteLLM", "litellm", "httpx"):
+            logging.getLogger(name).setLevel(logging.WARNING)
     if args.method != "ocr":
         args.vlm_model = args.vlm_model or os.getenv("A_LIME_VLM_MODEL") or DEFAULT_VLM_MODEL
         if args.no_crop:

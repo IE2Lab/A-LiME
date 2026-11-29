@@ -163,3 +163,34 @@ def test_compare_requires_identical_panel_inputs_and_uses_every_paper(tmp_path):
     report = json.loads((tmp_path/"results/model_comparison/comparison.json").read_text())
     assert report["common_reference_count"] == 1
     assert all(s["strict"]["tp"] == 1 for s in report["routes"].values())
+
+
+@pytest.mark.parametrize("panel, crop", [
+    ("main", None),
+    # 200x200 box widened by 15% left/right, 3% top, 12% bottom for axis text.
+    ("a", (70, 94, 330, 324)),
+])
+def test_undivided_figure_is_read_whole(tmp_path, monkeypatch, panel, crop):
+    # A "main" box is usually just the plot frame; cropping to it would cut
+    # off tick labels and axis titles. Lettered panels are cropped with a margin.
+    from libs.figure import panel_inventory
+    path = tmp_path / "Fig1.png"
+    Image.new("RGB", (400, 400), "white").save(path)
+    items = [{"label": "A", "axis": "left"}]
+    monkeypatch.setattr(panel_inventory, "inventory",
+                        lambda *args: {panel: {"region": (100, 100, 300, 300), "series": items}})
+    regions = []
+    real_encode = vlm_digitizer.encode_image_b64
+    def encode(image_path, max_image_side=1600, region=None):
+        regions.append(region)
+        return real_encode(image_path, max_image_side=max_image_side, region=region)
+    monkeypatch.setattr(vlm_digitizer, "encode_image_b64", encode)
+    monkeypatch.setattr(vlm_digitizer, "call_vlm", lambda *a, **k: json.dumps(
+        {"panels": {panel: {"x_label": "Cycle number"}},
+         "series": [{"label": "A", "panel": panel, "data_points": [{"x": 1, "y": 2}]}]}))
+    monkeypatch.setattr(vlm_digitizer, "_annotate_smiles", lambda *_: None)
+    result = vlm_digitizer.digitize_figure_vlm(path, tmp_path, panel_inventory=True, recover_right_axis=False)
+    assert result["series"][0]["data_points"]
+    assert regions == [crop]
+    if crop:
+        assert result["panel_inventory"][panel]["region"] == (100, 100, 300, 300)

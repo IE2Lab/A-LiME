@@ -266,7 +266,7 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
         "model_name": model,
         "openai_api_key": api_key,
     }
-    # OpenAI's reasoning models (o1/o3/o4-*, gpt-5-*) reject any temperature
+    # OpenAI's reasoning models (o1/o3/o4-*, gpt-5-*, gpt-6-*) reject any temperature
     # other than their fixed default of 1 — langchain's ChatOpenAI otherwise
     # defaults to 0.7 and sends it regardless, so it must be forced explicitly.
     kwargs["temperature"] = 1 if _is_reasoning_model(model) else temperature
@@ -276,7 +276,7 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     return ChatOpenAI(**kwargs)
 
 
-_REASONING_MODEL_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+_REASONING_MODEL_PREFIXES = ("o1", "o3", "o4", "gpt-5", "gpt-6")
 
 
 def _is_reasoning_model(model: str) -> bool:

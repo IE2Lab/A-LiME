@@ -138,3 +138,12 @@ def test_kg_ask_bounds_ollama_and_reports_thinking_only_reply(monkeypatch):
     assert request["timeout"] == 120
     assert request["json"]["think"] is False
     assert request["json"]["options"] == {"temperature": 0.0, "num_predict": 2048, "num_ctx": 262144}
+
+
+@pytest.mark.parametrize("model, expected", [
+    ("gpt-6-sol", True), ("GPT-6", True), ("gpt-5-mini", True), ("o3", True),
+    ("gpt-4o", False), ("gpt-4.1", False),
+])
+def test_reasoning_models_get_fixed_temperature(model, expected):
+    from libs.llm.client import _is_reasoning_model
+    assert _is_reasoning_model(model) is expected

@@ -86,7 +86,11 @@ text (including any "Electrolyte composition statements" block).
    and interpolate between neighbouring ticks. Do NOT snap values to \
    "nice numbers" (multiples of 5, 10, 50, etc.) unless the point clearly \
    lies exactly on such a value.
-4. Report each panel's axis labels and units exactly as shown.
+4. Report each panel's axis labels and units exactly as shown. On a \
+   logarithmic axis (ticks such as 10⁻¹, 10⁰, 10¹ or 0.1, 1, 10) report the \
+   plotted value itself, never its exponent: a point on the 10¹ tick is 10, \
+   and one a third of the way from 10⁰ to 10¹ is about 2.2 (interpolate in \
+   log space between ticks).
 5. For each series, record the battery chemistry, the cell components \
    (electrodes, binder, separator, current collector), the electrolyte it \
    was measured in, and the conditions it was measured under. Curves in \
@@ -361,6 +365,27 @@ def _name_cropped_panel(parsed: dict, letter: str) -> None:
             s["panel"] = letter
 
 
+# Extra margin around a model-drawn panel box, as fractions of the box's own
+# width/height: (left, top, right, bottom). Models tend to box just the plot
+# frame, leaving out the tick labels and axis titles on the left, right (a
+# dual-axis panel's second y-axis) and bottom. Neighbouring panels showing at
+# the edges are covered by _CROP_NOTE.
+AXIS_TEXT_PAD = (0.15, 0.03, 0.15, 0.12)
+
+
+def _pad_for_axis_text(box, image_path) -> tuple[int, int, int, int]:
+    """Widen a model's panel box so the crop keeps its axis text."""
+    from PIL import Image
+
+    with Image.open(image_path) as img:
+        width, height = img.size
+    left, top, right, bottom = box
+    w, h = right - left, bottom - top
+    pl, pt, pr, pb = AXIS_TEXT_PAD
+    return (max(0, left - int(pl * w)), max(0, top - int(pt * h)),
+            min(width, right + int(pr * w)), min(height, bottom + int(pb * h)))
+
+
 def _merge_crops(results: list[dict]) -> dict:
     """One figure result out of the results of its separately read panels.
 
@@ -578,11 +603,14 @@ def digitize_figure_vlm(
         shared_regions = {r for r in regions.values() if list(regions.values()).count(r) > 1}
         for panel, item in plan.items():
             candidate, located = item["region"], regions.get(panel)
-            if candidate and use_crops:
+            # "main" is an undivided figure: the whole image is the panel, and
+            # the model's box is often just the plot frame, so cropping to it
+            # cuts off the tick labels and axis titles the readings depend on.
+            if candidate and use_crops and panel != "main":
                 area = (candidate[2] - candidate[0]) * (candidate[3] - candidate[1])
                 if (not located or located in shared_regions or
                         (located[2]-located[0])*(located[3]-located[1]) > 2 * area):
-                    regions[panel] = candidate
+                    regions[panel] = _pad_for_axis_text(candidate, image_path)
         requests = [([p], regions.get(p)) for p in wanted]
     else:
         requests = [([p for p in wanted if regions.get(p) == r], r) for r in dict.fromkeys(regions.values())]
@@ -708,6 +736,19 @@ def encode_image_b64(image_path, max_image_side: int = 1600, region=None) -> tup
         return None
 
 
+VLM_TEMPERATURE = 0.1
+# litellm model ids whose provider refused VLM_TEMPERATURE this process, so
+# later calls skip it instead of failing once per figure first.
+_FIXED_TEMPERATURE_MODELS: set[str] = set()
+
+
+def _rejects_temperature(exc: Exception) -> bool:
+    """True for a provider's 400 saying the temperature value is not allowed."""
+    text = str(exc).lower()
+    return "temperature" in text and any(
+        word in text for word in ("unsupported", "not support", "only the default", "invalid"))
+
+
 def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
              mime_type: str = "image/jpeg", label: str = "",
              ollama_options: OllamaVisionOptions | None = None) -> str | None:
@@ -751,26 +792,40 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
             logger.error("litellm is not installed.  Run:  pip install litellm")
             return None
 
-        try:
-            response = litellm.completion(
-                model=vlm_model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt_text},
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:{mime_type};base64,{b64_image}"
-                                },
+        request = {
+            "model": vlm_model,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt_text},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:{mime_type};base64,{b64_image}"
                             },
-                        ],
-                    }
-                ],
-                temperature=0.1,
-                drop_params=True,
-            )
+                        },
+                    ],
+                }
+            ],
+            "drop_params": True,
+        }
+        if vlm_model not in _FIXED_TEMPERATURE_MODELS:
+            request["temperature"] = VLM_TEMPERATURE
+        try:
+            try:
+                response = litellm.completion(**request)
+            except Exception as e:
+                # drop_params only strips what litellm knows a model rejects, so
+                # a model newer than litellm's table (one that accepts only the
+                # default temperature) fails here; retry once without it.
+                if "temperature" not in request or not _rejects_temperature(e):
+                    raise
+                logger.info("%s rejects temperature=%s; using the provider default.",
+                            vlm_model, VLM_TEMPERATURE)
+                _FIXED_TEMPERATURE_MODELS.add(vlm_model)
+                del request["temperature"]
+                response = litellm.completion(**request)
             choice = response.choices[0]
             raw_text = (choice.message.content or "").strip()
             if getattr(choice, "finish_reason", None) == "length":
