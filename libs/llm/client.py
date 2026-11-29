@@ -86,11 +86,13 @@ def ollama_model_info(model_tag: str, *, base_url: str | None = None) -> dict:
     return response.json()
 
 
-def ollama_thinking_level(info: dict, *, prefer_xhigh: bool) -> str | bool | None:
+def ollama_thinking_level(info: dict, *, prefer_xhigh: bool, minimize: bool = False) -> str | bool | None:
     """Select the request's think value from the levels advertised by Ollama."""
     if "thinking" not in (info.get("capabilities") or []):
         return None
     values = (info.get("thinking") or {}).get("values")
+    if minimize:
+        return next((v for v in (False, "low", "medium") if v in (values or [])), None)
     if not prefer_xhigh or values is None:
         return "medium"  # The existing text default and the fallback for older servers.
     for level in ("xhigh", "medium", True):
@@ -115,11 +117,12 @@ class OllamaLLM:
     # cap to bound repetition while leaving room for reasoning.
     max_tokens: int = DEFAULT_OLLAMA_NUM_PREDICT
     context_length: int = DEFAULT_OLLAMA_NUM_CTX
-    _thinking_levels: dict[tuple[str, str], str | bool | None] = field(default_factory=dict, init=False,
+    minimize_thinking: bool = False
+    _thinking_levels: dict[tuple[str, str, bool], str | bool | None] = field(default_factory=dict, init=False,
                                                                       repr=False, compare=False)
 
     def _thinking_level(self) -> str | bool | None:
-        key = (self.base_url, self.model)
+        key = (self.base_url, self.model, self.minimize_thinking)
         if key not in self._thinking_levels:
             try:
                 info = ollama_model_info(self.model, base_url=self.base_url)
@@ -128,7 +131,8 @@ class OllamaLLM:
             details = info.get("details") or {}
             names = (self.model.rsplit("/", 1)[-1], details.get("family") or "", *(details.get("families") or []))
             is_qwen = any(name.casefold().startswith("qwen") for name in names)
-            self._thinking_levels[key] = ollama_thinking_level(info, prefer_xhigh=is_qwen)
+            self._thinking_levels[key] = ollama_thinking_level(
+                info, prefer_xhigh=is_qwen, minimize=self.minimize_thinking)
         return self._thinking_levels[key]
 
     def predict(self, prompt: str) -> str:
@@ -168,9 +172,11 @@ class OllamaLLM:
         # cannot parse it can tell truncation apart from a malformed answer.
         self._truncated = body.get("done_reason") == "length"
         content = (body.get("message") or {}).get("content")
-        if not isinstance(content, str) or not content:
+        if not isinstance(content, str) or not content.strip():
             raise RuntimeError(
-                f"Ollama returned no message content for model '{self.model}'"
+                f"Ollama returned no final message content for model '{self.model}' "
+                f"(done_reason={body.get('done_reason', 'unknown')}, "
+                f"generated tokens={body.get('eval_count', 'unknown')})."
             )
         return content
 

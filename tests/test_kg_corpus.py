@@ -133,16 +133,69 @@ def test_ask_retries_an_electrolyte_iri_even_with_a_doi(tmp_path):
         OPTIONAL { ?e rdfs:label ?label }
     }"""
     model = Mock()
-    model.predict.side_effect = [bad, "electrolytes"]
-    result = ask("List out all the unique electrolytes extracted", graph, llm=model)
+    good = """SELECT DISTINCT ?name WHERE {
+        ?e alime:hasSolvent/alime:chemical/rdfs:label ?name
+    }"""
+    model.predict.side_effect = [bad, good]
+    result = ask("Which solvents were used in electrolytes?", graph, llm=model)
     assert result["attempts"] == 2 and result["error"] is None
-    assert result["sparql"] == CANNED_QUERIES["electrolytes"].strip()
-    assert len(result["rows"]) == 2
-    assert all("solvent DME" in row["electrolyte"] for row in result["rows"])
+    assert result["sparql"] == good and result["rows"] == [{"name": "DME"}]
 
     model.predict.side_effect = [bad]
     result = ask("Give me the electrolyte URIs", graph, llm=model)
     assert result["attempts"] == 1 and result["rows"][0]["e"].startswith(str(RES))
+
+
+@pytest.mark.parametrize("persistent", [False, True], ids=["turtle", "oxigraph"])
+def test_ask_metal_inventory_filters_entries_before_grouping(tmp_path, monkeypatch, persistent):
+    from libs.kg.ontology import CHEM
+    if persistent:
+        pytest.importorskip("oxrdflib")
+        graph = open_store(tmp_path / "store")
+    else:
+        graph = Graph()
+    graph.parse(format="turtle", data=f"""
+        @prefix a: <{ALIME}> . @prefix chem: <{CHEM}> . @prefix ex: <urn:test:> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix dc: <http://purl.org/dc/terms/> .
+        ex:p dc:identifier "10.1/p" ; a:hasCell [ a:hasElectrolyte ex:li ],
+            [ a:hasElectrolyte ex:zn ], [ a:hasElectrolyte ex:mix ],
+            [ a:batteryChemistry chem:sodium-ion ; a:hasElectrolyte ex:na ] .
+        ex:q dc:identifier "10.1/q" ; a:hasCell [ a:batteryChemistry chem:magnesium-metal ;
+                                                   a:hasElectrolyte ex:mg ] .
+        ex:li a a:Electrolyte ; a:hasSalt [ a:asStated "LiTFSI" ] .
+        ex:zn a a:Electrolyte ; a:hasSalt [ a:chemical [ rdfs:label "salt X" ; a:smiles "[Zn+2].[Cl-].[Cl-]" ] ] .
+        ex:mix a a:Electrolyte ; a:asStated "1 M LiCl and SODIUM chloride" .
+        ex:na a a:Electrolyte ; a:asStated "baseline" .
+        ex:mg a a:Electrolyte ; a:asStated "baseline" .
+        ex:unknown a a:Electrolyte ; rdfs:label "Nafion in liquid" .
+    """)
+    factory = Mock(side_effect=AssertionError("offline inventory should never build a model"))
+    monkeypatch.setattr("libs.llm.build_text_llm", factory)
+    answer = ask("List out all the unique lithium, sodium, and zinc electrolytes extracted", graph)
+    assert answer["attempts"] == 0 and answer["error"] is None
+    assert {r["electrolyte"]: set(r["metals"].split("; ")) for r in answer["rows"]} == {
+        "salt LiTFSI": {"lithium"}, "salt salt X": {"zinc"}, "baseline": {"sodium"},
+        "1 M LiCl and SODIUM chloride": {"lithium", "sodium"},
+    }
+    assert all(r["dois"] == "10.1/p" for r in answer["rows"])
+    single = ask("List Zn electrolytes", graph)
+    assert [r["electrolyte"] for r in single["rows"]] == ["salt salt X"]
+    assert ask("Which electrolytes were extracted for Zn batteries?", graph)["rows"] == single["rows"]
+    all_rows = ask("List out all the unique electrolytes extracted", graph)
+    assert all_rows["sparql"] == CANNED_QUERIES["electrolytes"].strip()
+    assert len(all_rows["rows"]) == 5
+    factory.assert_not_called()
+    graph.close()
+
+
+def test_constrained_inventory_uses_the_model_and_preserves_empty_response_error():
+    model = Mock()
+    model.predict.side_effect = RuntimeError("Ollama returned no final message content")
+    result = ask("List all lithium electrolytes extracted with EC above 1 M", Graph(), llm=model)
+    assert result["attempts"] == 1 and result["sparql"] == "" and result["rows"] == []
+    assert "no final message content" in result["error"]
+    model.predict.assert_called_once()
 
 
 def test_build_corpus_writes_file_with_summary(tmp_path):

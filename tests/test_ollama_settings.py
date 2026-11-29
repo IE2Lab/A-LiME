@@ -1,5 +1,7 @@
 """Check the requests sent by both native Ollama extraction paths."""
 
+from unittest.mock import Mock
+
 import pytest
 
 from libs.figure.vlm_digitizer import _default_ollama_vision_thinking, _ollama_vlm_chat
@@ -109,3 +111,30 @@ def test_text_thinking_uses_selected_model_family_and_endpoint(monkeypatch):
     assert client._thinking_level() == "xhigh"
     assert client._thinking_level() == "xhigh"
     assert seen == [("llama", client.base_url), ("my-alias", client.base_url)]
+
+
+def test_kg_ask_bounds_ollama_and_reports_thinking_only_reply(monkeypatch):
+    from rdflib import Graph
+    from build_knowledge_graph import run_ask
+
+    monkeypatch.setattr("build_knowledge_graph.open_corpus", lambda *a, **kw: Graph())
+    monkeypatch.setenv("A_LIME_LLM_BACKEND", "ollama")
+    monkeypatch.setenv("A_LIME_LLM_MODEL", "qwen3.8:27b")
+    monkeypatch.setenv("A_LIME_LLM_NUM_PREDICT", "65536")
+    monkeypatch.setenv("A_LIME_OLLAMA_NUM_CTX", "262144")
+    monkeypatch.setenv("A_LIME_LLM_TIMEOUT", "3600")
+    monkeypatch.setattr("libs.llm.client.ollama_model_info", lambda *a, **kw: {
+        "capabilities": ["thinking"], "thinking": {"values": [False, "low", "xhigh"]}})
+    response = Mock(status_code=200)
+    response.json.return_value = {"message": {"thinking": "internal", "content": ""},
+                                  "done_reason": "length", "eval_count": 2048}
+    post = Mock(return_value=response)
+    monkeypatch.setattr("requests.post", post)
+    with pytest.raises(SystemExit, match="done_reason=length, generated tokens=2048") as error:
+        run_ask("Which paper reports the highest conductivity?")
+    assert "internal" not in str(error.value)
+    post.assert_called_once()
+    request = post.call_args.kwargs
+    assert request["timeout"] == 120
+    assert request["json"]["think"] is False
+    assert request["json"]["options"] == {"temperature": 0.0, "num_predict": 2048, "num_ctx": 262144}

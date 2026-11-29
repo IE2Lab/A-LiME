@@ -2,9 +2,10 @@
 
 The configured text LLM (``libs.llm.build_text_llm``, so the same backend as
 the miners: OpenAI-compatible, Ollama or a command) is given a compact
-description of the ontology and can select the electrolyte inventory or write
-a SPARQL SELECT. It can retry failed or empty queries and queries that return
-bare chemical identifiers. The executed SPARQL accompanies the rows.
+description of the ontology to write a SPARQL SELECT. Simple electrolyte
+inventories run directly. The model can retry failed or empty queries and
+queries that return bare chemical identifiers. The executed SPARQL accompanies
+the rows.
 """
 
 from __future__ import annotations
@@ -15,10 +16,34 @@ from functools import lru_cache
 from rdflib import Graph, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
-from libs.kg.corpus import CANNED_QUERIES, PREFIXES, query
+from libs.kg.corpus import CANNED_QUERIES, ELECTROLYTE_METALS, PREFIXES, electrolyte_inventory_query, query
 from libs.kg.ontology import ALIME, RES, build_ontology_graph
 
 _FENCE_RE = re.compile(r"```(?:sparql)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
+
+
+def _inventory_query(question: str) -> str | None:
+    """Only handle a complete list request. Extra constraints go to the model."""
+    words = " ".join(question.casefold().strip().rstrip("?.!").split())
+    match = re.fullmatch(
+        r"(?:(?:please )?(?:list(?: out)?|show(?: me)?|give me|what(?: are)?|which) )?"
+        r"(?:(?:all|the|unique|distinct|extracted) )*(?P<before>.*?)\belectrolytes"
+        r"(?: (?:were )?extracted)?(?: for (?P<after>.+?)(?: batteries| cells)?)?"
+        r"(?: (?:in|from) the (?:graph|corpus))?", words,
+    )
+    if match is None:
+        return None
+    if match["before"].strip() and match["after"]:
+        return None
+    qualifiers = (match["after"] or match["before"]).strip()
+    if not qualifiers:
+        return CANNED_QUERIES["electrolytes"].strip()
+    aliases = {alias: metal for metal, symbol in ELECTROLYTE_METALS.items()
+               for alias in (metal, symbol.lower())}
+    tokens = re.split(r"\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*/\s*", qualifiers)
+    if any(token not in aliases for token in tokens):
+        return None
+    return electrolyte_inventory_query([aliases[token] for token in tokens]).strip()
 
 
 def _local(iri) -> str:
@@ -115,10 +140,7 @@ PROMPT = """You translate questions about a battery-literature knowledge graph i
 
 Question: {question}
 {feedback}
-For an unfiltered list of all distinct extracted electrolytes, reply with the single word
-electrolytes. This built-in query returns reported formulations with ingredient names, amounts
-and source DOIs. For any other question, including filtered lists, write one SPARQL SELECT
-query in a ```sparql fenced block.
+Write one SPARQL SELECT query in a ```sparql fenced block. Keep every restriction in the question.
 Rules: plain SPARQL 1.1, no comments. Match a chemical or material by binding its label in a
 triple pattern and filtering on it, e.g. ?chem rdfs:label ?name . FILTER(CONTAINS(LCASE(?name), "litfsi")) ;
 never put a property inside a function. Prefer OPTIONAL for fields a row may lack, LIMIT 50
@@ -155,19 +177,38 @@ def _missing_names(question: str, rows: list[dict], graph: Graph) -> bool:
 
 
 def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
-    """Return ``{"sparql", "rows", "attempts", "error"}`` for a plain-language question."""
+    """Return the SPARQL, rows, number of model calls and any error."""
+    inventory = _inventory_query(question)
+    if inventory is not None:
+        try:
+            rows = query(graph, inventory)
+        except Exception as e:
+            return {"sparql": inventory, "rows": [], "attempts": 0, "error": str(e)}
+        return {"sparql": inventory, "rows": rows, "attempts": 0, "error": None}
     if llm is None:
-        from libs.llm import build_text_llm
-        llm = build_text_llm()
+        from libs.llm import OllamaLLM, build_text_llm
+        try:
+            llm = build_text_llm()
+        except Exception as e:
+            return {"sparql": "", "rows": [], "attempts": 0,
+                    "error": f"Could not set up the text LLM: {e}"}
+        if isinstance(llm, OllamaLLM):
+            # One SELECT is much shorter than the extraction jobs sharing this client.
+            llm.minimize_thinking = True
+            llm.max_tokens = min(llm.max_tokens, 2048) if llm.max_tokens > 0 else 2048
+            llm.timeout = min(llm.timeout, 120)
     feedback = ""
     sparql, rows, error = "", [], None
     attempts = 0
     for attempt in range(retries + 1):
         attempts = attempt + 1
         prompt = PROMPT.format(schema=schema_summary(), question=question, feedback=feedback)
-        sparql = extract_sparql(llm.predict(prompt))
-        if sparql.casefold() == "electrolytes":
-            sparql = CANNED_QUERIES["electrolytes"].strip()
+        try:
+            sparql = extract_sparql(llm.predict(prompt))
+        except Exception as e:
+            return {"sparql": "", "rows": [], "attempts": attempts, "error": f"SPARQL generation failed: {e}"}
+        if not sparql:
+            return {"sparql": "", "rows": [], "attempts": attempts, "error": "The model returned an empty answer."}
         try:
             rows = query(graph, sparql)
             error = None
@@ -181,8 +222,7 @@ def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
             if attempt < retries and _missing_names(question, rows, graph):
                 feedback = ("Your previous query returned resource IRIs in place of chemical or formulation "
                             f"names:\n```sparql\n{sparql}\n```\nUse the electrolyte or material name paths "
-                            "above and preserve all requested filters. For the full electrolyte inventory, "
-                            "reply with electrolytes.")
+                            "above and preserve all requested filters.")
                 continue
             break
         feedback = (f"Your previous query ran but returned no rows:\n```sparql\n{sparql}\n```\n"

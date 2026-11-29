@@ -1096,15 +1096,28 @@ SELECT ?cell ?v ?unit WHERE {
 python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI, and what retention did they reach?"
 ```
 
-For “list out all the unique electrolytes extracted”, the model can select the
-built-in `electrolytes` query. It groups identical extracted descriptions across
-cells and papers, including component roles, names and amounts where available.
-The table includes reported formulation labels and source DOIs. Text-only
-electrolytes use the wording from the paper.
+Simple electrolyte lists run directly against the saved graph.
+
+```bash
+uv run python build_knowledge_graph.py --ask "list out all the unique lithium, sodium, and zinc electrolytes extracted"
+```
+
+The inventory groups identical extracted descriptions across cells and papers.
+It shows component roles, names and amounts where available, reported formulation
+labels and source DOIs. The offline filter recognizes lithium (Li), sodium (Na)
+and zinc (Zn). It matches the linked cell's battery chemistry, the salt's
+extracted name or SMILES, or the reported electrolyte label. A mixed
+formulation can match several metals and appears once. Use `--query electrolytes`
+for the full inventory, including descriptions with unknown chemistry.
 
 The configured text LLM receives a summary of the ontology and can write a
 SPARQL query for more specific questions. If a query fails, returns no rows,
 or returns only identifiers for a chemical or formulation, the model can retry.
+For Ollama, each SPARQL generation request has a 120-second read timeout and a
+2,048-token output cap. Smaller configured limits take precedence. The query
+uses the configured model context so Ollama can reuse a loaded model.
+If Ollama returns an empty final answer, the CLI exits and reports Ollama's
+stop reason and token count when available.
 The CLI prints the executed SPARQL above the rows. The
 backend comes from `.env` (`A_LIME_LLM_BACKEND=ollama`, `A_LIME_LLM_MODEL=...`,
 see above) or from the flags, which win:

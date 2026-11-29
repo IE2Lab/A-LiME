@@ -122,20 +122,17 @@ def run_ask(question: str, corpus_path=None, store_dir=None) -> str:
     backend = os.getenv("A_LIME_LLM_BACKEND", "openai-compatible")
     model = os.getenv("A_LIME_LLM_MODEL") or ("llama3.1" if backend == "ollama" else "gpt-4")
     try:
-        from libs.llm import build_text_llm
-        llm = build_text_llm()
-    except Exception as e:
-        raise SystemExit(
-            f"Could not set up the text LLM (backend '{backend}', model '{model}'): {e}\n"
-            "Choose one with --llm-backend ollama --llm-model <name> (and --llm-base-url if the "
-            "server is not on localhost:11434), or set A_LIME_LLM_BACKEND / A_LIME_LLM_MODEL "
-            "in .env. An OpenAI-compatible backend needs OPENAI_API_KEY or A_LIME_LLM_API_KEY."
-        ) from None
-    answer = ask(question, graph, llm=llm)
-    lines = [f"LLM: {backend} / {model}",
-             f"SPARQL (attempt {answer['attempts']}):", answer["sparql"].strip(), ""]
+        answer = ask(question, graph)
+    finally:
+        graph.close()
+    if not answer["sparql"] and answer["error"]:
+        raise SystemExit(f"{backend} / {model}: {answer['error']}\n"
+                         "Use --list-queries to see the available offline queries.")
+    lines = ([f"LLM: {backend} / {model}", f"SPARQL (attempt {answer['attempts']}):"]
+             if answer["attempts"] else ["SPARQL (built-in electrolyte inventory):"])
+    lines.extend([answer["sparql"].strip(), ""])
     if answer["error"]:
-        lines.append(f"Error: {answer['error']}")
+        raise SystemExit("\n".join([*lines, f"Error: {answer['error']}"]))
     elif not answer["rows"]:
         lines.append("(no rows) The query ran but nothing in the corpus matches. Check the SPARQL "
                      "above, or explore with --query papers / salts / solvents / materials / retention.")
@@ -188,8 +185,8 @@ def parse_args(argv=None):
     parser.add_argument("--out", default=None,
                         help="Output .graphml, .jsonl or .csv file, or Neo4j directory, for --export.")
     parser.add_argument("--ask", metavar="QUESTION", default=None,
-                        help="Plain-language question; the configured text LLM writes the SPARQL, "
-                             "which is printed with the rows so it can be checked.")
+                        help="Ask in plain language. Simple electrolyte lists run offline. Other "
+                             "questions use the configured text LLM. Prints the SPARQL and results.")
     llm_group = parser.add_argument_group("LLM for --ask (defaults come from .env)")
     llm_group.add_argument("--llm-backend", choices=["openai-compatible", "ollama", "command"], default=None,
                            help="Text LLM backend; overrides A_LIME_LLM_BACKEND. Use 'ollama' for a local model.")

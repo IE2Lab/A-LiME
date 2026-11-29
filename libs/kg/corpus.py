@@ -397,41 +397,36 @@ def format_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-# Ready-made questions, runnable with ``build_knowledge_graph.py --query <name>``.
-CANNED_QUERIES = {
-    "observations": """
-        SELECT ?doi ?observation ?property ?value ?unit ?kind ?source ?document ?locator WHERE {
-          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:measuresProperty/skos:notation ?property ;
-            alime:value ?value ; alime:observationKind ?kind ; alime:extractionSource ?source ;
-            alime:sourceDocument ?document ; alime:sourceLocator ?locator .
-          ?paper dcterms:identifier ?doi .
-          OPTIONAL { ?observation alime:unitLabel ?unit }
-          FILTER NOT EXISTS { ?observation alime:reviewStatus ?status . FILTER(?status IN ("flagged", "rejected")) }
-          FILTER NOT EXISTS { ?paper alime:reviewStatus "rejected" }
-        } ORDER BY ?doi ?observation
-    """,
-    "observation_coverage": """
-        SELECT ?doi ?documentRole ?source ?kind ?status (COUNT(DISTINCT ?observation) AS ?count) WHERE {
-          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:observationKind ?kind ;
-            alime:extractionSource ?source ; alime:reviewStatus ?status ; alime:sourceDocument ?document .
-          ?paper dcterms:identifier ?doi . ?document dcterms:type ?documentRole .
-        } GROUP BY ?doi ?documentRole ?source ?kind ?status ORDER BY ?doi ?documentRole ?source ?kind ?status
-    """,
-    "observation_candidates": """
-        SELECT ?doi ?observation ?relation ?other WHERE {
-          ?observation a alime:Observation ; alime:inPaper/dcterms:identifier ?doi ; ?relation ?other .
-          VALUES ?relation { alime:possibleDuplicateOf alime:possibleConflictWith }
-          FILTER(STR(?observation) < STR(?other))
-        } ORDER BY ?doi ?observation ?other
-    """,
-    "papers": """
-        SELECT ?paper ?title (COUNT(DISTINCT ?series) AS ?series_count) WHERE {
-          ?paper a alime:Paper ; alime:hasFigure/alime:hasSeries ?series .
-          OPTIONAL { ?paper dcterms:title ?title }
-        } GROUP BY ?paper ?title ORDER BY ?paper
-    """,
-    "electrolytes": """
-        SELECT ?electrolyte (SUBSTR(GROUP_CONCAT(DISTINCT ?nameItem; separator=""), 3) AS ?reportedNames)
+ELECTROLYTE_METALS = {"lithium": "Li", "sodium": "Na", "zinc": "Zn"}
+
+
+def electrolyte_inventory_query(metals=()) -> str:
+    """Group recipes after selecting matching entries, so each DOI supports the selection."""
+    metal_column = metal_filter = ""
+    if metals:
+        values = []
+        for metal in dict.fromkeys(metals):
+            symbol = ELECTROLYTE_METALS[metal]
+            # Element symbols are case sensitive (NaPF6 vs Nafion). Whole metal
+            # names are case insensitive. The same pattern also matches [Zn+2].
+            word = "".join(f"[{letter.upper()}{letter}]" for letter in metal)
+            pattern = f"(^|[^A-Za-z])({symbol}([^a-z]|$)|{word}([^A-Za-z]|$))"
+            values.append(f'("{metal}" "{pattern}")')
+        metal_column = '(GROUP_CONCAT(DISTINCT ?metal; separator="; ") AS ?metals) '
+        metal_filter = "VALUES (?metal ?pattern) { " + " ".join(values) + " }" + """
+          FILTER (EXISTS {
+            ?cell alime:hasElectrolyte ?entry ; alime:batteryChemistry ?chemistry .
+            FILTER(STRSTARTS(STR(?chemistry), CONCAT(STR(chem:), ?metal, "-")))
+          } || EXISTS {
+            ?entry alime:hasSalt/(alime:asStated|alime:chemical/(rdfs:label|alime:smiles)) ?salt .
+            FILTER(REGEX(STR(?salt), ?pattern))
+          } || EXISTS {
+            ?entry (alime:asStated|rdfs:label) ?name .
+            FILTER(REGEX(STR(?name), ?pattern))
+          })
+        """
+    return """
+        SELECT ?electrolyte """ + metal_column + """(SUBSTR(GROUP_CONCAT(DISTINCT ?nameItem; separator=""), 3) AS ?reportedNames)
                (SUBSTR(GROUP_CONCAT(DISTINCT ?doiItem; separator=""), 3) AS ?dois) WHERE {
           {
             SELECT ?entry (GROUP_CONCAT(?part; separator=" + ") AS ?electrolyte) WHERE {
@@ -467,6 +462,7 @@ CANNED_QUERIES = {
                      (alime:asStated|alime:chemical/rdfs:label) ?name
             }
           }
+          """ + metal_filter + """
           OPTIONAL { ?entry (alime:asStated|rdfs:label) ?reported }
           OPTIONAL {
             ?entry (^alime:hasElectrolyte/^alime:hasCell|^alime:observationSubject/alime:inPaper|
@@ -478,7 +474,43 @@ CANNED_QUERIES = {
           BIND(COALESCE(CONCAT("; ", STR(?reported)), "") AS ?nameItem)
           BIND(COALESCE(CONCAT("; ", STR(?doi)), "") AS ?doiItem)
         } GROUP BY ?electrolyte ORDER BY ?electrolyte
+    """
+
+
+# Ready-made questions, runnable with ``build_knowledge_graph.py --query <name>``.
+CANNED_QUERIES = {
+    "observations": """
+        SELECT ?doi ?observation ?property ?value ?unit ?kind ?source ?document ?locator WHERE {
+          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:measuresProperty/skos:notation ?property ;
+            alime:value ?value ; alime:observationKind ?kind ; alime:extractionSource ?source ;
+            alime:sourceDocument ?document ; alime:sourceLocator ?locator .
+          ?paper dcterms:identifier ?doi .
+          OPTIONAL { ?observation alime:unitLabel ?unit }
+          FILTER NOT EXISTS { ?observation alime:reviewStatus ?status . FILTER(?status IN ("flagged", "rejected")) }
+          FILTER NOT EXISTS { ?paper alime:reviewStatus "rejected" }
+        } ORDER BY ?doi ?observation
     """,
+    "observation_coverage": """
+        SELECT ?doi ?documentRole ?source ?kind ?status (COUNT(DISTINCT ?observation) AS ?count) WHERE {
+          ?observation a alime:Observation ; alime:inPaper ?paper ; alime:observationKind ?kind ;
+            alime:extractionSource ?source ; alime:reviewStatus ?status ; alime:sourceDocument ?document .
+          ?paper dcterms:identifier ?doi . ?document dcterms:type ?documentRole .
+        } GROUP BY ?doi ?documentRole ?source ?kind ?status ORDER BY ?doi ?documentRole ?source ?kind ?status
+    """,
+    "observation_candidates": """
+        SELECT ?doi ?observation ?relation ?other WHERE {
+          ?observation a alime:Observation ; alime:inPaper/dcterms:identifier ?doi ; ?relation ?other .
+          VALUES ?relation { alime:possibleDuplicateOf alime:possibleConflictWith }
+          FILTER(STR(?observation) < STR(?other))
+        } ORDER BY ?doi ?observation ?other
+    """,
+    "papers": """
+        SELECT ?paper ?title (COUNT(DISTINCT ?series) AS ?series_count) WHERE {
+          ?paper a alime:Paper ; alime:hasFigure/alime:hasSeries ?series .
+          OPTIONAL { ?paper dcterms:title ?title }
+        } GROUP BY ?paper ?title ORDER BY ?paper
+    """,
+    "electrolytes": electrolyte_inventory_query(),
     "salts": """
         SELECT ?salt (COUNT(DISTINCT ?paper) AS ?papers) (COUNT(DISTINCT ?cell) AS ?cells) WHERE {
           ?cell alime:hasElectrolyte/alime:hasSalt/alime:chemical ?chem .
