@@ -97,3 +97,6 @@ mcp_jobs/
 
 # Default output of digitize_image.py
 digitized/
+
+# launchd job output (flows/com.alime.mining.plist)
+logs/

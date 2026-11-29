@@ -6,6 +6,7 @@ one LLM configuration, and that every pipeline option reaches the flow.
 
 import os
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,6 +18,7 @@ from flows.alime_flow import (  # noqa: E402
     DEFAULT_MODELS,
     _flow_options,
     _parse_args,
+    _serve_schedule,
     apply_llm_config,
     resolve_llm_config,
 )
@@ -193,3 +195,37 @@ class TestCommandLine:
             _parse_args(["--max-workers", "0"])
         with pytest.raises(SystemExit):
             _parse_args(["--llm-backend", "bedrock"])
+
+
+class TestServeSchedule:
+    def test_cron_is_the_default(self):
+        schedule, described = _serve_schedule(_parse_args(["--serve", "--cron", "0 3 * * 1"]))
+        assert schedule == {"cron": "0 3 * * 1"}
+        assert described == "cron '0 3 * * 1'"
+
+    def test_every_days_is_an_interval_from_the_anchor(self):
+        args = _parse_args(["--serve", "--every-days", "3", "--anchor", "2026-11-29T03:00"])
+        (key, schedule), = _serve_schedule(args)[0].items()
+        assert key == "schedule"
+        assert schedule.interval == timedelta(days=3)
+        assert schedule.anchor_date == datetime(2026, 11, 29, 3, 0).astimezone()
+        assert schedule.anchor_date.tzinfo is not None
+
+    def test_anchor_defaults_to_now_to_the_minute(self):
+        args = _parse_args(["--serve", "--every-days", "3"])
+        now = datetime(2026, 11, 29, 18, 7, 42, 123)
+        schedule, described = _serve_schedule(args, now=now)
+        assert schedule["schedule"].anchor_date == datetime(2026, 11, 29, 18, 7).astimezone()
+        assert described.startswith("every 3 days from 2026-11-29 18:07")
+
+    def test_bare_date_anchor_means_midnight(self):
+        args = _parse_args(["--every-days", "2", "--anchor", "2026-11-29"])
+        assert args.anchor == datetime(2026, 11, 29).astimezone()
+
+    def test_bad_interval_options_fail_early(self):
+        with pytest.raises(SystemExit):
+            _parse_args(["--every-days", "0"])
+        with pytest.raises(SystemExit):
+            _parse_args(["--every-days", "3", "--anchor", "next tuesday"])
+        with pytest.raises(SystemExit):
+            _parse_args(["--anchor", "2026-11-29"])  # anchor without --every-days

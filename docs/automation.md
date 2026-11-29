@@ -107,6 +107,57 @@ launchctl list | grep alime             # check it is registered
 path to `.venv/bin/python` as above rather than relying on `PATH`, and keep
 `WorkingDirectory` set to the project root.
 
+**If you have run `prefect config set PREFECT_API_URL=…`, set it to empty here.**
+The `prefect server start` banner suggests that command. Once it is set, the
+launchd job reads it too, and `--once` fails with
+`RuntimeError: Failed to reach API` whenever the server is not running. A
+plain install doesn't have this problem: `prefect config view` shows
+`PREFECT_API_URL` from the built-in `local` profile, but flow runs ignore
+that value and use a temporary server. To make a configured URL fall back the
+same way, add this to the plist (empty, not left out, because an unset
+variable falls back to the configured URL):
+
+```xml
+<key>EnvironmentVariables</key>
+<dict>
+    <key>PREFECT_API_URL</key><string></string>
+</dict>
+```
+
+`flows/run_every_n_days.sh` (below) handles both cases for you. It reports to
+the server live when one is running at the configured or default address, and
+uses a temporary server when none is.
+
+#### Seeing Option A runs in the Prefect UI
+
+Yes, you can. Option A has no long-running server, but a `--once` run on the
+temporary server still records the flow run, its task runs and its logs in
+`~/.prefect/prefect.db`. That is the same database `prefect server start`
+reads. So whenever you want to look at runs:
+
+```bash
+.venv/bin/prefect server start    # then open http://127.0.0.1:4200 → Runs
+```
+
+and every past launchd run is there, alongside Option B's. If the server is
+already up when a run starts and `PREFECT_API_URL` points at it, the run also
+shows up live while it is going. Plain-text output is in `logs/alime.log` and
+`logs/alime.err` either way.
+
+**Start the server with the project's Prefect, not another one on `PATH`.**
+Every Prefect install shares `~/.prefect/prefect.db`, and the newest one to
+touch it upgrades its schema. An older `prefect` (for example a base Anaconda
+install) then refuses to start:
+
+```
+alembic.util.exc.CommandError: Can't locate revision identified by 'f416ea180ae1'
+```
+
+The database is fine. That `prefect` is simply older than the one that
+migrated it. Use `.venv/bin/prefect` (or `uv run prefect`), and check with
+`which -a prefect` and `prefect version`. Upgrading the other install also
+works, but don't downgrade the database.
+
 ### Option B: Prefect's own scheduler
 
 This gives you the Prefect UI and run history at http://127.0.0.1:4200, at the
@@ -126,7 +177,7 @@ look healthy. The working sequence is:
 
 ```bash
 # Terminal 1 — the server, which is what actually runs the scheduler
-prefect server start
+.venv/bin/prefect server start
 
 # Terminal 2 — point at it, then serve
 export PREFECT_API_URL=http://127.0.0.1:4200/api
@@ -146,6 +197,60 @@ Both processes must keep running for the schedule to fire, so wrap each in its
 own `launchd` agent with `KeepAlive=true` if you want this to survive logout.
 Note that if the Mac is asleep at the scheduled time, Prefect's scheduler
 misses that window — another reason Option A is the safer default on a laptop.
+
+### Every N days (for example every 3rd day from the day you start)
+
+Cron cannot do this. `0 3 */3 * *` fires on days 1, 4, 7 … 28, 31 and then on
+the 1st again, so the gap drops to 1–2 days at each month end, and the cycle
+follows the calendar rather than your start day. `launchd`'s
+`StartCalendarInterval` has the same limit.
+
+**Option A:** launchd fires `flows/run_every_n_days.sh` daily, and the script
+runs the flow only on the start date, +N, +2N, …:
+
+```xml
+<key>ProgramArguments</key>
+<array>
+    <string>/bin/zsh</string>
+    <string>/Users/YOU/research/A-LiME/flows/run_every_n_days.sh</string>
+    <string>3</string>             <!-- N -->
+    <string>2026-11-29</string>    <!-- start date: runs on it, +3, +6, … -->
+    <!-- optional: extra alime_flow.py flags, one <string> each -->
+</array>
+
+<!-- checked daily at 03:00; the script decides whether today is a run day -->
+<key>StartCalendarInterval</key>
+<dict>
+    <key>Hour</key><integer>3</integer>
+    <key>Minute</key><integer>0</integer>
+</dict>
+```
+
+Keep `Label`, `WorkingDirectory` and the log paths from the plist above.
+`flows/com.alime.mining.plist` is a complete example: copy it to
+`~/Library/LaunchAgents/` and change the paths and the start date.
+`DRY_RUN=1 flows/run_every_n_days.sh 3 2026-11-29` prints whether today is a
+run day, and the next date if not, without running anything. Each daily check
+writes one line to `logs/alime.log`.
+
+Avoid `StartInterval` (259200 seconds = 3 days) for this. Its countdown
+restarts whenever the agent is loaded again (each login and reboot), so the
+cycle moves away from your start day and the time of day drifts. With the
+script, if the Mac is asleep for a whole run day, that run is skipped and the
+next one happens on schedule. A `lookback_days` longer than the gap (see
+below) means no papers are missed.
+
+**Option B:** `--every-days` replaces `--cron` with a Prefect interval schedule
+anchored at `--anchor`:
+
+```bash
+export PREFECT_API_URL=http://127.0.0.1:4200/api
+python flows/alime_flow.py --serve --every-days 3 --anchor 2026-11-29T03:00
+```
+
+Runs fall at 03:00 on the anchor day, +3, +6, …. Without `--anchor` the
+interval counts from the minute you start `--serve`, so pass the same
+`--anchor` each time you restart it, or the cycle will shift.
 
 ## Configuring the search for periodic runs
 
@@ -351,7 +456,9 @@ them with `python build_knowledge_graph.py --validate`).
   concurrently, start a real server (`prefect server start`) and point at it.
 - **`--once` needs no server.** It runs the flow in-process and works fine on
   the ephemeral server. Only *scheduling* requires a real one, which is why
-  Option A above sidesteps the problem entirely.
+  Option A above sidesteps the problem entirely. The exception is when
+  `PREFECT_API_URL` is set (exported, or via `prefect config set`) and that
+  server is down: see Option A for the fix.
 - **Disable monitoring** entirely with `A_LIME_MONITOR=off`, which turns off
   both dedup recording and issue collection.
 - **Move the database** with `A_LIME_DB=/path/to/alime.db`.

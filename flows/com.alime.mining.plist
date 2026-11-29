@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.alime.mining</string>
+
+    <!-- Every 3rd day from the start date: 2026-11-29, 12-02, 12-05, …
+         Extra alime_flow.py flags go after the date, one <string> each. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>(<path/to/alime>)/A-LiME/flows/run_every_n_days.sh</string>
+        <string>3</string>
+        <string>2026-11-29</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>(<path/to/alime>)/A-LiME</string>
+
+    <!-- Checked daily at 18:45; the script decides whether today is a run day. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>18</integer>
+        <key>Minute</key><integer>45</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>(<path/to/alime>)/A-LiME/logs/alime.log</string>
+    <key>StandardErrorPath</key>
+    <string>(<path/to/alime>)/A-LiME/logs/alime.err</string>
+</dict>
+</plist>

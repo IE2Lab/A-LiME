@@ -27,6 +27,7 @@ Choose the models and what to read from each paper (the same flags as
 Serve it on a schedule (long-running process; Ctrl-C to stop)::
 
     python flows/alime_flow.py --serve --cron "0 3 * * *"     # 03:00 daily
+    python flows/alime_flow.py --serve --every-days 3 --anchor 2026-11-29T03:00
 
 API keys still come from ``.env``. The LLM backend and models default to the
 ``A_LIME_LLM_*`` variables there as well; ``--llm-backend``, ``--llm-model``,
@@ -40,6 +41,7 @@ import json
 import os
 import sys
 from collections import Counter
+from datetime import datetime, timedelta
 from pathlib import Path
 
 # The extraction pipeline writes to paths relative to the project root
@@ -676,9 +678,18 @@ def _parse_args(argv=None):
     mode.add_argument("--once", action="store_true",
                       help="Run the flow immediately and exit (default).")
     mode.add_argument("--serve", action="store_true",
-                      help="Stay running and trigger on --cron.")
+                      help="Stay running and trigger on --cron (or --every-days).")
     parser.add_argument("--cron", default="0 3 * * *",
                         help="Cron schedule for --serve (03:00 daily).")
+    parser.add_argument("--every-days", type=int, default=None,
+                        help="With --serve: run every N days counted from "
+                             "--anchor, instead of on --cron. Cron cannot express "
+                             "this: '*/3' in the day field restarts each month.")
+    parser.add_argument("--anchor", default=None,
+                        help="With --every-days: the local date-time the interval "
+                             "counts from, e.g. 2026-11-29T03:00 (a bare date means "
+                             "midnight). Defaults to now. Keep it fixed across "
+                             "restarts so the cycle does not shift.")
     parser.add_argument("--allow-ephemeral", action="store_true",
                         help="Allow --serve without a running Prefect server. "
                              "The cron schedule will NOT fire; runs must be "
@@ -772,7 +783,36 @@ def _parse_args(argv=None):
             parser.error(str(e))
     if args.max_workers < 1:
         parser.error("--max-workers must be at least 1.")
+    if args.every_days is not None and args.every_days < 1:
+        parser.error("--every-days must be at least 1.")
+    if args.anchor is not None:
+        if args.every_days is None:
+            parser.error("--anchor only applies with --every-days.")
+        try:
+            args.anchor = datetime.fromisoformat(args.anchor).astimezone()
+        except ValueError:
+            parser.error(f"--anchor {args.anchor!r} is not an ISO date-time "
+                         "(e.g. 2026-11-29T03:00).")
     return args
+
+
+def _serve_schedule(args, now: datetime | None = None) -> tuple[dict, str]:
+    """Return the schedule keyword for ``serve`` and a line describing it.
+
+    ``--every-days`` becomes an interval anchored at ``--anchor`` (default: now,
+    to the minute) so runs land on the start day, +N, +2N, … at the anchor's
+    time of day; otherwise the ``--cron`` expression is used as before.
+    """
+    if args.every_days is None:
+        return {"cron": args.cron}, f"cron '{args.cron}'"
+
+    from prefect.schedules import Interval
+
+    anchor = args.anchor or (now or datetime.now()).replace(second=0, microsecond=0).astimezone()
+    days = args.every_days
+    schedule = Interval(timedelta(days=days), anchor_date=anchor)
+    unit = "day" if days == 1 else f"{days} days"
+    return {"schedule": schedule}, f"every {unit} from {anchor:%Y-%m-%d %H:%M %Z}"
 
 
 def _flow_options(args) -> dict:
@@ -818,7 +858,7 @@ Fix it one of two ways.
 1. Run a real Prefect server (gives you the UI and run history at
    http://127.0.0.1:4200). In one terminal:
 
-       prefect server start
+       .venv/bin/prefect server start    # the project's Prefect, not another on PATH
 
    Then in another, point at it and serve:
 
@@ -852,13 +892,14 @@ if __name__ == "__main__":
             print(SERVE_WITHOUT_SERVER_HELP, file=sys.stderr)
             sys.exit(1)
 
-        print(f"Serving a-lime-literature-mining on cron '{args.cron}' "
+        schedule, described = _serve_schedule(args)
+        print(f"Serving a-lime-literature-mining on {described} "
               f"against {os.getenv('PREFECT_API_URL', 'an ephemeral server')}. "
               f"Ctrl-C to stop.")
         runnable.serve(
             name="a-lime-scheduled",
-            cron=args.cron,
             parameters=options,
+            **schedule,
         )
     else:
         runnable(**options)
