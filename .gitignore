@@ -94,3 +94,6 @@ tests/fixtures/supplementary/nature_live/*.html
 
 # MCP server job folders (logs, results)
 mcp_jobs/
+
+# Default output of digitize_image.py
+digitized/

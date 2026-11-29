@@ -60,7 +60,7 @@ PREFIXES = {
     "alime": ALIME, "res": RES, "chem": CHEM, "form": FORM, "prop": PROP, "xq": XQ,
     "cellformat": CELLFORMAT, "cellconfig": CELLCONFIG,
     "qudt": QUDT, "unit": UNIT, "battery": EMMO_BATTERY, "echem": EMMO_ECHEM,
-    "prov": PROV, "dcterms": DCTERMS, "skos": SKOS, "owl": OWL, "xsd": XSD,
+    "prov": PROV, "dcterms": DCTERMS, "rdf": RDF, "rdfs": RDFS, "skos": SKOS, "owl": OWL, "xsd": XSD,
 }
 
 

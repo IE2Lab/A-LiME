@@ -1133,6 +1133,11 @@ prop:capacitance_retention a skos:Concept ;
     skos:notation "capacitance_retention" ;
     skos:prefLabel "capacitance retention"@en .
 
+prop:capacity a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "capacity" ;
+    skos:prefLabel "capacity"@en .
+
 prop:capacity_retention a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "capacity_retention" ;
@@ -1217,11 +1222,6 @@ prop:electronic_conductivity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "electronic_conductivity" ;
     skos:prefLabel "electronic conductivity"@en .
-
-prop:elongation_at_break a skos:Concept ;
-    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
-    skos:notation "elongation_at_break" ;
-    skos:prefLabel "elongation at break"@en .
 
 prop:energy_density a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;

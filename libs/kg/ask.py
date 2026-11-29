@@ -2,10 +2,9 @@
 
 The configured text LLM (``libs.llm.build_text_llm``, so the same backend as
 the miners: OpenAI-compatible, Ollama or a command) is given a compact
-description of the ontology and asked for one SPARQL SELECT. The query is
-run; if it does not parse or returns nothing the model gets one more turn
-with the error. The SPARQL is always returned with the rows so the answer
-can be checked rather than trusted.
+description of the ontology and can select the electrolyte inventory or write
+a SPARQL SELECT. It can retry failed or empty queries and queries that return
+bare chemical identifiers. The executed SPARQL accompanies the rows.
 """
 
 from __future__ import annotations
@@ -13,11 +12,11 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from rdflib import Graph
+from rdflib import Graph, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 from libs.kg.corpus import CANNED_QUERIES, PREFIXES, query
-from libs.kg.ontology import ALIME, VOCAB, build_ontology_graph
+from libs.kg.ontology import ALIME, RES, build_ontology_graph
 
 _FENCE_RE = re.compile(r"```(?:sparql)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
 
@@ -54,6 +53,14 @@ def schema_summary() -> str:
         lines.append(f"  {prefix}: {', '.join(values)}")
     lines.append("EXAMPLE QUERY:")
     lines.append(CANNED_QUERIES["observations"].strip())
+    lines.append("ELECTROLYTES: An alime:Electrolyte describes a formulation. Its IRI is local to a paper. "
+                 "For component names follow ?e (alime:hasSalt|alime:hasSolvent|alime:hasAdditive|alime:hasFiller) "
+                 "?component . ?component alime:chemical/rdfs:label ?chemicalName . "
+                 "The component's alime:asStated gives the name used in that extraction. "
+                 "Text-only electrolytes may have only alime:asStated, and named formulations may have rdfs:label. "
+                 "Separate formulations by their reported components, amounts and units. "
+                 "For electrode names follow alime:hasComponent/alime:material/rdfs:label. "
+                 "For controlled vocabulary terms use skos:prefLabel or skos:notation.")
     lines.append("UNIFIED OBSERVATION VIEW: Prefer alime:Observation for questions spanning figures, tables, text, "
                  "manuscripts and supplementary information. Each observation has inPaper, sourceResult, "
                  "sourceDocument, observationSubject (when known), measuresProperty, value, optional unitLabel, "
@@ -108,12 +115,15 @@ PROMPT = """You translate questions about a battery-literature knowledge graph i
 
 Question: {question}
 {feedback}
-Reply with exactly one SPARQL SELECT query in a ```sparql fenced block and nothing else.
+For an unfiltered list of all distinct extracted electrolytes, reply with the single word
+electrolytes. This built-in query returns reported formulations with ingredient names, amounts
+and source DOIs. For any other question, including filtered lists, write one SPARQL SELECT
+query in a ```sparql fenced block.
 Rules: plain SPARQL 1.1, no comments. Match a chemical or material by binding its label in a
 triple pattern and filtering on it, e.g. ?chem rdfs:label ?name . FILTER(CONTAINS(LCASE(?name), "litfsi")) ;
 never put a property inside a function. Prefer OPTIONAL for fields a row may lack, LIMIT 50
 unless the question asks for everything, and return human-readable columns (labels, DOIs)
-rather than IRIs where possible."""
+rather than IRIs where possible. Never use the resource IRI as a fallback for a name."""
 
 
 def extract_sparql(text: str) -> str:
@@ -123,6 +133,25 @@ def extract_sparql(text: str) -> str:
     # Strip any prose before the query itself.
     start = re.search(r"\b(PREFIX|SELECT|ASK|CONSTRUCT|DESCRIBE)\b", body, re.IGNORECASE)
     return body[start.start():] if start else body
+
+
+def _missing_names(question: str, rows: list[dict], graph: Graph) -> bool:
+    """Detect chemical/formulation rows containing only identifiers and numeric data."""
+    if re.search(r"\b(?:uris?|iris?|urls?|identifiers?)\b", question, re.IGNORECASE):
+        return False
+    for row in rows:
+        strings = [v for v in row.values() if isinstance(v, str) and v]
+        if any(not re.match(r"(?:https?://|10\.\d+/)", v) for v in strings):
+            continue
+        for value in strings:
+            if not value.startswith(str(RES)):
+                continue
+            node = URIRef(value.split("; ", 1)[0])
+            if ((node, ALIME.chemical, None) in graph or (node, ALIME.material, None) in graph
+                    or any((node, RDF.type, cls) in graph
+                           for cls in (ALIME.Electrolyte, ALIME.Chemical, ALIME.Material))):
+                return True
+    return False
 
 
 def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
@@ -137,15 +166,24 @@ def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
         attempts = attempt + 1
         prompt = PROMPT.format(schema=schema_summary(), question=question, feedback=feedback)
         sparql = extract_sparql(llm.predict(prompt))
+        if sparql.casefold() == "electrolytes":
+            sparql = CANNED_QUERIES["electrolytes"].strip()
         try:
             rows = query(graph, sparql)
             error = None
         except Exception as e:  # a query that does not parse or bind
+            rows = []
             error = f"{type(e).__name__}: {e}"
             feedback = (f"Your previous query failed:\n```sparql\n{sparql}\n```\nError: {error}\n"
                         "Fix it.")
             continue
         if rows:
+            if attempt < retries and _missing_names(question, rows, graph):
+                feedback = ("Your previous query returned resource IRIs in place of chemical or formulation "
+                            f"names:\n```sparql\n{sparql}\n```\nUse the electrolyte or material name paths "
+                            "above and preserve all requested filters. For the full electrolyte inventory, "
+                            "reply with electrolytes.")
+                continue
             break
         feedback = (f"Your previous query ran but returned no rows:\n```sparql\n{sparql}\n```\n"
                     "Loosen it (OPTIONAL, CONTAINS/LCASE on labels) or reconsider the properties used, "

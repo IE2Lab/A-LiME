@@ -430,6 +430,55 @@ CANNED_QUERIES = {
           OPTIONAL { ?paper dcterms:title ?title }
         } GROUP BY ?paper ?title ORDER BY ?paper
     """,
+    "electrolytes": """
+        SELECT ?electrolyte (SUBSTR(GROUP_CONCAT(DISTINCT ?nameItem; separator=""), 3) AS ?reportedNames)
+               (SUBSTR(GROUP_CONCAT(DISTINCT ?doiItem; separator=""), 3) AS ?dois) WHERE {
+          {
+            SELECT ?entry (GROUP_CONCAT(?part; separator=" + ") AS ?electrolyte) WHERE {
+              {
+                SELECT DISTINCT ?entry ?component ?part WHERE {
+                  VALUES (?link ?role) { (alime:hasSalt "salt") (alime:hasSolvent "solvent")
+                                         (alime:hasAdditive "additive") (alime:hasFiller "filler") }
+                  ?entry ?link ?component .
+                  { ?component alime:asStated ?name }
+                  UNION {
+                    ?component alime:chemical ?chemical . ?chemical rdfs:label ?name .
+                    FILTER NOT EXISTS { ?component alime:asStated ?stated }
+                    FILTER NOT EXISTS { ?chemical rdfs:label ?alias . FILTER(STR(?alias) < STR(?name)) }
+                  }
+                  OPTIONAL {
+                    ?component alime:amount ?q .
+                    OPTIONAL { ?q alime:value ?v }
+                    OPTIONAL { ?q alime:minValue ?lo ; alime:maxValue ?hi }
+                    OPTIONAL { ?q alime:asStated ?raw }
+                    OPTIONAL { ?q alime:unitLabel ?unit }
+                    BIND(COALESCE(STR(?v), CONCAT(STR(?lo), "–", STR(?hi)), STR(?raw)) AS ?amount)
+                  }
+                  BIND(CONCAT(?role, " ", STR(?name),
+                       COALESCE(CONCAT(" (", ?amount, COALESCE(CONCAT(" ", ?unit), ""), ")"), "")) AS ?part)
+                } ORDER BY ?entry ?part
+              }
+            } GROUP BY ?entry
+          }
+          UNION {
+            ?entry a alime:Electrolyte ; (alime:asStated|rdfs:label) ?electrolyte .
+            FILTER NOT EXISTS {
+              ?entry (alime:hasSalt|alime:hasSolvent|alime:hasAdditive|alime:hasFiller)/
+                     (alime:asStated|alime:chemical/rdfs:label) ?name
+            }
+          }
+          OPTIONAL { ?entry (alime:asStated|rdfs:label) ?reported }
+          OPTIONAL {
+            ?entry (^alime:hasElectrolyte/^alime:hasCell|^alime:observationSubject/alime:inPaper|
+                    alime:hasMeasurement/alime:fromTable/^alime:hasTable) ?paper .
+            ?paper dcterms:identifier ?doi
+          }
+          FILTER (!BOUND(?paper) || NOT EXISTS { ?paper alime:reviewStatus "rejected" })
+          FILTER NOT EXISTS { ?entry alime:reviewStatus ?status . FILTER(?status IN ("flagged", "rejected")) }
+          BIND(COALESCE(CONCAT("; ", STR(?reported)), "") AS ?nameItem)
+          BIND(COALESCE(CONCAT("; ", STR(?doi)), "") AS ?doiItem)
+        } GROUP BY ?electrolyte ORDER BY ?electrolyte
+    """,
     "salts": """
         SELECT ?salt (COUNT(DISTINCT ?paper) AS ?papers) (COUNT(DISTINCT ?cell) AS ?cells) WHERE {
           ?cell alime:hasElectrolyte/alime:hasSalt/alime:chemical ?chem .

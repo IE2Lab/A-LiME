@@ -648,6 +648,36 @@ Each OCR-digitized figure also produces per-series CSV files
 debug overlay PNG, and a JSON summary. The OCR path extracts no electrolyte
 or condition metadata.
 
+### Standalone script for comparing digitization output from OCR vs VLM
+
+```python
+# Local Ollama vision model
+uv run python digitize_image.py fig.png --vlm-model ollama/qwen3-vl:32b
+
+# Hosted model, only panels b and c, with the caption as context
+uv run python digitize_image.py fig.png --vlm-model gemini/gemini-2.0-flash --panels b,c --caption "Fig. 3 ..."
+
+# VLM readings refined from image pixels
+uv run python digitize_image.py fig.png --method calibrated --vlm-model claude-code
+
+# No LLM
+uv run python digitize_image.py fig.png --method ocr --ocr-method markers
+```
+
+#### Options:
+
+- `--method`: `vlm` (the default), `calibrated` or `ocr`.
+- `--vlm-model`: any litellm id, such as `openai/...`, `gemini/...`, `anthropic/...`, `ollama/<tag>` or `claude-code`. If you leave it out, it uses A_LIME_VLM_MODEL, then openai/gpt-4o. API keys are read from .env.
+Context: --caption, --caption-file and --context-file pass in the caption and paper text.
+- What to extract: `--panels a-d` limits it to some panels, and `--max-points` caps points per series.
+- Fewer model calls: `--no-inventory` saves one call, and `--no-right-axis` skips the extra call for dual-axis plots. `--no-crop` sends the whole figure instead of per-panel crops.
+- OCR only: `--ocr-method auto|markers|dbscan` and `--no-ocr`.
+- Multiple images: you can pass several at once.
+- Output: goes to `digitized/<image stem>/`, which is added in `.gitignore`.
+
+- VLM methods: one `<stem>_vlm.json` (the same layout the pipeline produces) plus one CSV per series.
+- OCR: MatGD's JSON, CSVs and debug overlay.
+
 #### Paper-local electrolyte shorthand
 
 The pipeline scans manuscript and SI passages for explicit formulation
@@ -974,6 +1004,7 @@ graph can always be rebuilt. Disable it and the observation export with
 ```bash
 python build_knowledge_graph.py            # backfill every paper already on disk
 python build_knowledge_graph.py --merge    # ... and merge them into data/alime_kg.ttl
+python build_knowledge_graph.py --query electrolytes # distinct extracted descriptions with names and DOIs
 python build_knowledge_graph.py --query salts       # canned queries: papers, salts, solvents, additives, materials, retention
 python build_knowledge_graph.py --query query.rq    # or any SPARQL SELECT (file or inline)
 python build_knowledge_graph.py --ontology          # regenerate ontology/alime.ttl from the code's vocabularies
@@ -1065,10 +1096,16 @@ SELECT ?cell ?v ?unit WHERE {
 python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI, and what retention did they reach?"
 ```
 
-The configured text LLM (same backend as the miners: OpenAI-compatible, Ollama
-or a command) is given a summary of the ontology and writes one SPARQL query;
-a query that fails or returns nothing gets one retry with the error. The
-SPARQL is printed above the rows, so check it rather than trust it. The
+For “list out all the unique electrolytes extracted”, the model can select the
+built-in `electrolytes` query. It groups identical extracted descriptions across
+cells and papers, including component roles, names and amounts where available.
+The table includes reported formulation labels and source DOIs. Text-only
+electrolytes use the wording from the paper.
+
+The configured text LLM receives a summary of the ontology and can write a
+SPARQL query for more specific questions. If a query fails, returns no rows,
+or returns only identifiers for a chemical or formulation, the model can retry.
+The CLI prints the executed SPARQL above the rows. The
 backend comes from `.env` (`A_LIME_LLM_BACKEND=ollama`, `A_LIME_LLM_MODEL=...`,
 see above) or from the flags, which win:
 

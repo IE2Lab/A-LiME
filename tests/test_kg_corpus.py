@@ -1,10 +1,13 @@
 """Merging per-paper graphs and querying them; the store's kg columns."""
 
 import json
+from unittest.mock import Mock
 
+import pytest
+from rdflib import Graph
 from rdflib.namespace import RDF
 
-from libs.kg import build_corpus, load_corpus, query, write_paper_graph
+from libs.kg import CANNED_QUERIES, ask, build_corpus, load_corpus, open_store, query, write_paper_graph
 from libs.kg.ontology import ALIME, RES, build_ontology_graph
 from libs.monitor.store import Store
 
@@ -83,6 +86,63 @@ def test_sparql_across_papers(tmp_path):
     """)
     assert [r["doi"] for r in rows] == ["10.1/a", "10.1/b"]
     assert all(abs(float(r["retention"]) - 170 / 180) < 1e-9 for r in rows)
+
+
+@pytest.mark.parametrize("persistent", [False, True], ids=["turtle", "oxigraph"])
+def test_electrolyte_inventory_on_saved_graph(tmp_path, persistent):
+    # Cell electrolytes may be unlabelled, text cells have only asStated,
+    # and a formulation reported by an observation need not have a cell.
+    if persistent:
+        pytest.importorskip("oxrdflib")
+        graph = open_store(tmp_path / "store")
+    else:
+        graph = Graph()
+    graph.parse(format="turtle", data=f"""
+        @prefix a: <{ALIME}> . @prefix ex: <urn:test:> .
+        @prefix dc: <http://purl.org/dc/terms/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        ex:p dc:identifier "10.1/p" ; a:hasCell [ a:hasElectrolyte ex:e1 ],
+            [ a:hasElectrolyte ex:e2 ], [ a:hasElectrolyte ex:text ] .
+        ex:q dc:identifier "10.1/q" .
+        ex:rejected dc:identifier "10.1/x" ; a:reviewStatus "rejected" ;
+            a:hasCell [ a:hasElectrolyte ex:e1 ] .
+        ex:obs a:observationSubject ex:f ; a:inPaper ex:q .
+        ex:text a a:Electrolyte ; a:asStated "commercial electrolyte" .
+        ex:e1 a a:Electrolyte ; a:hasSalt ex:salt1 ; a:hasSolvent ex:dme, ex:ec .
+        ex:e2 a a:Electrolyte ; a:hasSalt ex:salt2 ; a:hasSolvent ex:ec, ex:dme .
+        ex:f a a:Electrolyte ; rdfs:label "baseline" ;
+            a:hasSolvent ex:ec, ex:dme ; a:hasSalt ex:salt1 .
+        ex:salt1 a:asStated "LiTFSI" ; a:amount [ a:value 1 ; a:unitLabel "M" ] .
+        ex:salt2 a:asStated "LiTFSI" ; a:amount [ a:value 2 ; a:unitLabel "M" ] .
+        ex:dme a:chemical [ rdfs:label "DME", "dimethoxyethane" ] .
+        ex:ec a:asStated "EC" .
+    """)
+    rows = query(graph, CANNED_QUERIES["electrolytes"])
+    graph.close()
+    by_name = {row["electrolyte"]: row for row in rows}
+    mix = "salt LiTFSI (1 M) + solvent DME + solvent EC"
+    assert set(by_name) == {"commercial electrolyte", mix, mix.replace("1 M", "2 M")}
+    assert by_name[mix]["reportedNames"] == "baseline"
+    assert set(by_name[mix]["dois"].split("; ")) == {"10.1/p", "10.1/q"}
+
+
+def test_ask_retries_an_electrolyte_iri_even_with_a_doi(tmp_path):
+    graph = load_corpus(root=_workspace(tmp_path))
+    bad = """SELECT ?e (COALESCE(?label, ?e) AS ?electrolyteLabel) ?doi WHERE {
+        ?paper alime:hasCell/alime:hasElectrolyte ?e ; dcterms:identifier ?doi .
+        OPTIONAL { ?e rdfs:label ?label }
+    }"""
+    model = Mock()
+    model.predict.side_effect = [bad, "electrolytes"]
+    result = ask("List out all the unique electrolytes extracted", graph, llm=model)
+    assert result["attempts"] == 2 and result["error"] is None
+    assert result["sparql"] == CANNED_QUERIES["electrolytes"].strip()
+    assert len(result["rows"]) == 2
+    assert all("solvent DME" in row["electrolyte"] for row in result["rows"])
+
+    model.predict.side_effect = [bad]
+    result = ask("Give me the electrolyte URIs", graph, llm=model)
+    assert result["attempts"] == 1 and result["rows"][0]["e"].startswith(str(RES))
 
 
 def test_build_corpus_writes_file_with_summary(tmp_path):
