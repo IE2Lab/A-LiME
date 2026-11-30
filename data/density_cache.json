@@ -29,6 +29,16 @@
   "temperature_c": null,
   "texts": []
  },
+ "FVAUCKIRQBBSSJ-UHFFFAOYSA-M": {
+  "cid": 5238,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "3.67",
+   "3.67 g/cm³",
+   "3.667 @25 °C"
+  ]
+ },
  "GBPVMEKUJUKTBA-UHFFFAOYSA-N": {
   "cid": 17761042,
   "density": null,
@@ -456,6 +466,12 @@
  },
  "WZLFPVPRZGTCKP-UHFFFAOYSA-N": {
   "cid": 67884,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "XARAWLGNAWHPPO-UHFFFAOYSA-N": {
+  "cid": null,
   "density": null,
   "temperature_c": null,
   "texts": []

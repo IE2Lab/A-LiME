@@ -25,6 +25,8 @@ it; ``--merge`` combines them (plus the ontology) into ``data/alime_kg.ttl``.
     python build_knowledge_graph.py --export neo4j --out neo4j_import/       # nodes.csv + edges.csv
     python build_knowledge_graph.py --export observations --out data/observations.csv
     python build_knowledge_graph.py --query observation_coverage
+    python build_knowledge_graph.py --paper-view 10.1002/advs.78925 --out view.html   # one paper, readable
+    python build_knowledge_graph.py --paper-view 10.1002/advs.78925 --max-cells 2 --out fig.dot
     python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI?"   # LLM -> SPARQL
     python build_knowledge_graph.py --ask "..." --llm-backend ollama --llm-model llama3.1
                                                        # (otherwise the backend comes from .env)
@@ -49,8 +51,8 @@ load_dotenv(PROJECT_ROOT / ".env")
 from libs.kg import (  # noqa: E402
     CANNED_QUERIES, ask, build_corpus, build_from_file, build_ontology_graph, fetch_emmo,
     find_extracted_json, format_table, local_emmo_files, open_corpus, query,
-    resolve_emmo_mapping, resolve_store_dir, validate_graph, write_graphml, write_neo4j_csv,
-    write_observations,
+    resolve_emmo_mapping, resolve_paper_graph, resolve_store_dir, validate_graph, write_graphml,
+    write_neo4j_csv, write_observations, write_paper_view,
 )
 from libs.kg.corpus import diff_snapshots, list_snapshots  # noqa: E402
 
@@ -115,6 +117,21 @@ def run_export(kind: str, out, corpus_path=None, store_dir=None, usable_only=Fal
     summary = write_neo4j_csv(graph, out)
     return (f"Neo4j CSV: {summary['node_count']} nodes -> {summary['nodes']}, "
             f"{summary['edge_count']} edges -> {summary['edges']}\nImport with:\n  {summary['import_command']}")
+
+
+def run_paper_view(spec: str, out, cells=None, max_cells=None) -> str:
+    from rdflib import Graph
+
+    path = resolve_paper_graph(spec, PROJECT_ROOT)
+    stats = write_paper_view(Graph().parse(path), out, cells=cells, max_cells=max_cells)
+    lines = [f"Paper view: {stats['triples']:,} triples -> {stats['nodes']} nodes, {stats['edges']} edges "
+             f"({stats['cells_shown']}/{stats['cells_total']} cells) -> {stats['path']}"]
+    if stats["possible_duplicate_cells"]:
+        lines.append(f"  {stats['possible_duplicate_cells']} pair(s) of cells match when letter case is "
+                     "ignored (red dashed edges): likely extraction duplicates.")
+    if Path(out).suffix.lower() == ".dot":
+        lines.append(f"  Render with: dot -Tpdf {out} -o {Path(out).with_suffix('.pdf')}")
+    return "\n".join(lines)
 
 
 def run_ask(question: str, corpus_path=None, store_dir=None) -> str:
@@ -184,6 +201,13 @@ def parse_args(argv=None):
                              "Unreviewed evidence and possible duplicates remain included.")
     parser.add_argument("--out", default=None,
                         help="Output .graphml, .jsonl or .csv file, or Neo4j directory, for --export.")
+    parser.add_argument("--paper-view", metavar="PAPER", default=None,
+                        help="Draw one paper's graph as a readable figure: a DOI, paper folder or "
+                             "knowledge_graph.ttl. --out picks the format (.html, .dot or .json).")
+    parser.add_argument("--cells", default=None,
+                        help="For --paper-view: comma-separated cell hashes to keep (a worked example).")
+    parser.add_argument("--max-cells", type=int, default=None,
+                        help="For --paper-view: keep the N cells with the most observations.")
     parser.add_argument("--ask", metavar="QUESTION", default=None,
                         help="Ask in plain language. Simple electrolyte lists run offline. Other "
                              "questions use the configured text LLM. Prints the SPARQL and results.")
@@ -251,8 +275,17 @@ def main(argv=None) -> int:
               f"unresolved: {', '.join(outcome['unresolved']) or 'none'}")
     if args.ontology or emmo_files is not None:
         print(f"Ontology written to {write_ontology()}")
-        if not (args.paths or args.merge or args.query or args.validate or args.export or args.ask):
+        if not (args.paths or args.merge or args.query or args.validate or args.export or args.ask
+                or args.paper_view):
             return 0
+    if (args.cells or args.max_cells) and not args.paper_view:
+        raise SystemExit("--cells / --max-cells need --paper-view")
+    if args.paper_view:
+        if not args.out:
+            raise SystemExit("--paper-view needs --out (.html, .dot or .json).")
+        cells = [c for c in (args.cells or "").split(",") if c.strip()] or None
+        print(run_paper_view(args.paper_view, args.out, cells, args.max_cells))
+        return 0
     if args.query:
         print(run_query(args.query, args.corpus, store_dir))
         return 0
