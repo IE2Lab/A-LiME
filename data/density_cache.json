@@ -17,6 +17,18 @@
   "temperature_c": null,
   "texts": []
  },
+ "DFPAKSUCGFBDDF-UHFFFAOYSA-N": {
+  "cid": 936,
+  "density": 1.4,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.4 (NTP, 1992) - Denser than water; will sink",
+   "1.400 g/cu cm at 25 °C",
+   "Specific heat = solid, 55 °C: 1.30 kJ/kg; heat of solution in water: -148 kJ/kg; heat of fusion: 381 kJ/kg; density of melt, at 150 °C: 1.19 g/cu cm",
+   "1.4 g/cm³",
+   "1.4 @25 °C"
+  ]
+ },
  "DMFBPGIDUUNBRU-UHFFFAOYSA-N": {
   "cid": 11851070,
   "density": null,
@@ -50,6 +62,20 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "GWEVSGVZZGPLCZ-UHFFFAOYSA-N": {
+  "cid": 26042,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "3.9 to 4.2 (NTP, 1992)",
+   "4.23",
+   "White, orthorhombic crystals; density: 4.17 g/cu cm /Titanium(IV)oxide (Brookite)/",
+   "3.9-4.3 g/cm³",
+   "4.26",
+   "4.23 @25 °C",
+   "4.26"
+  ]
  },
  "HEDRZPFGACZZDS-MICDWDOJSA-N": {
   "cid": 71583,
@@ -144,6 +170,16 @@
   "temperature_c": null,
   "texts": []
  },
+ "KKCXRELNMOYFLS-UHFFFAOYSA-N": {
+  "cid": 164827,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "6.315 @ 14 °C/4 °C",
+   "6.4 @25 °C",
+   "6.4 (CuO)"
+  ]
+ },
  "KMTRUDSVKNLOMY-UHFFFAOYSA-N": {
   "cid": 7303,
   "density": 1.3216999999999999,
@@ -219,6 +255,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "NDVLTYZPCACLMA-UHFFFAOYSA-N": {
+  "cid": 9794626,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "NUMQCACRALPSHD-UHFFFAOYSA-N": {
   "cid": 12512,
   "density": 0.74395,
@@ -277,6 +319,14 @@
   "temperature_c": null,
   "texts": []
  },
+ "PJXISJQVUVHSOJ-UHFFFAOYSA-N": {
+  "cid": 150905,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "7.18 @25 °C"
+  ]
+ },
  "PKAHQJNJPDVTDP-UHFFFAOYSA-N": {
   "cid": 76122,
   "density": null,
@@ -324,6 +374,19 @@
    "0.912-0.918"
   ]
  },
+ "RNWHGQJWIACOKP-UHFFFAOYSA-N": {
+  "cid": 3007857,
+  "density": null,
+  "temperature_c": null,
+  "texts": [
+   "5.61 (NIOSH, 2024) - Denser than water; will sink",
+   "5.6 g/cu cm",
+   "5.6 g/cm³",
+   "5.61",
+   "5.6 @25 °C",
+   "5.61"
+  ]
+ },
  "RRQYJINTUHWNHW-UHFFFAOYSA-N": {
   "cid": 8179,
   "density": 0.907,
@@ -360,6 +423,12 @@
  },
  "RWCIVBBAADOXMK-UHFFFAOYSA-N": {
   "cid": 124219943,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "RXBXBWBHKPGHIB-UHFFFAOYSA-L": {
+  "cid": 10199167,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -417,6 +486,12 @@
  },
  "VAYTZRYEBVHVLE-UHFFFAOYSA-N": {
   "cid": 13385,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "VPBZZPOGZPKYKX-UHFFFAOYSA-N": {
+  "cid": 9793781,
   "density": null,
   "temperature_c": null,
   "texts": []
