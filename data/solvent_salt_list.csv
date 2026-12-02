@@ -942,3 +942,6 @@ ZnCl2,Zinc chloride,salt,[Cl-].[Cl-].[Zn+2],,,,
 MgCl2,Magnesium chloride,salr,[Cl-].[Cl-].[Mg+2],,,,
 ,NaI,salt,[I-].[Na+],,,,
 ,EAHS [10.1002/est2.70591],solvent,CC1=C(CC2=C(C)C=C2)C=C1,0.95788008,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,
+HFMTFP,"1,1,1,3,3,3-hexafluoro-2-(2-methoxyethoxy)-2-(trifluoromethyl)propane",solvent,COCCOC(C(F)(F)F)(C(F)(F)F)C(F)(F)F,1.4680225,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
+,EmimFSI [10.1016/j.est.2026.125874],solvent,CCn1cc[n+](C)c1.O=S(=O)(F)[N-]S(=O)(=O)F,,,,
+,EmimTFSI [10.1016/j.est.2026.125874],solvent,CCn1cc[n+](C)c1.O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F,,,,
