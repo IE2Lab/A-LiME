@@ -27,6 +27,10 @@ python flows/alime_flow.py --once --max-papers 10
 python flows/alime_flow.py --once --llm-backend openai \
     --llm-model gpt-5-mini --vlm-model openai/gpt-5-mini \
     --sources figures,tables,text
+
+# Any OpenRouter model for text and vision (OPENROUTER_API_KEY in .env)
+python flows/alime_flow.py --once --llm-backend openrouter \
+    --llm-model anthropic/claude-sonnet-4.5 --vlm-model google/gemini-2.5-flash
 ```
 
 Search topics, journals, and year range still come from
@@ -45,7 +49,10 @@ needs no flags. The model names in `.env` belong with the backend written next
 to them: if `.env` says `ollama` / `qwen3.6:35b` and you pass
 `--llm-backend openai`, those Ollama tags are not used as OpenAI model ids —
 the run falls back to `gpt-5-mini` / `openai/gpt-5-mini` unless you also pass
-`--llm-model` / `--vlm-model`. Likewise `--sources` and `--table-method` default
+`--llm-model` / `--vlm-model`. With `--llm-backend openrouter` both models are
+OpenRouter ids (`vendor/model`, default `openai/gpt-5-mini`) and the vision
+model is sent to OpenRouter too, unless it starts with `ollama/` (local vision)
+or `claude-code`. Likewise `--sources` and `--table-method` default
 to `A_LIME_SOURCES` and `A_LIME_TABLE_METHOD`.
 
 ## Scheduling it
@@ -339,7 +346,26 @@ attempts. Prefect's within-run retries (2 by default, with 60s/300s backoff)
 deliberately do not consume that budget — otherwise a single transient
 publisher outage would exhaust it in one run and abandon the paper forever.
 
-Inspect or reset the database with ordinary SQL:
+### Extraction counts per Prefect run
+
+```bash
+python flow_stats.py
+python flow_stats.py --out reports/flow_stats
+```
+
+The first command prints one row per Prefect run, newest first. Rerun it during
+extraction to refresh the counts. The second also saves `stats.md` and
+`stats.json`. Both read the project's A-LiME database. Use `--db PATH` to
+report on a different database.
+
+For a finished extraction pass, the saved totals include the number of papers
+searched, selected, and successfully extracted. For an open pass, the report
+counts recorded paper outcomes linked to the run. Within-run retries count
+once. Skips without an attempt record only appear in the final totals, and a
+later attempt in another run can supersede an open run's record for that DOI.
+An interrupted run can also appear open. The Prefect UI shows the flow state.
+
+### Inspect or reset the database
 
 ```bash
 sqlite3 data/alime.db "SELECT status, COUNT(*) FROM papers GROUP BY status;"

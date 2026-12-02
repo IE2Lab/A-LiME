@@ -186,10 +186,13 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
 
     Environment variables:
     - ``A_LIME_LLM_BACKEND``: ``openai-compatible`` (default), ``ollama``,
-      ``command``, or ``claude-code`` (headless ``claude -p``; no API key,
-      billed to the CLI's sign-in — see ``libs.llm.claude_code``).
+      ``openrouter`` (hosted models of many vendors through one
+      ``OPENROUTER_API_KEY`` — see ``libs.llm.openrouter``), ``command``, or
+      ``claude-code`` (headless ``claude -p``; no API key, billed to the CLI's
+      sign-in — see ``libs.llm.claude_code``).
     - ``A_LIME_LLM_MODEL``: text extraction model, default ``gpt-4``
-      (``llama3.1`` when the backend is ``ollama``). Ignored by ``claude-code``,
+      (``llama3.1`` when the backend is ``ollama``, ``openai/gpt-5-mini`` for
+      ``openrouter``, whose ids name the vendor). Ignored by ``claude-code``,
       which uses ``A_LIME_CLAUDE_MODEL`` or else the CLI's default model.
     - ``A_LIME_LLM_BASE_URL``: optional API base URL (OpenAI-compatible URL,
       or the Ollama server URL — default ``http://localhost:11434``).
@@ -224,6 +227,18 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
         timeout = int(_env("A_LIME_LLM_TIMEOUT", "300"))
         return CommandLLM(command=command, timeout=timeout)
 
+    if backend == "openrouter":
+        from .openrouter import DEFAULT_OPENROUTER_MODEL, OpenRouterLLM, default_max_tokens
+
+        # The Ollama-style A_LIME_LLM_BASE_URL is not used: a .env written for
+        # Ollama would otherwise send the OpenRouter key to localhost.
+        return OpenRouterLLM(
+            model=_env("A_LIME_LLM_MODEL", DEFAULT_OPENROUTER_MODEL),
+            temperature=temperature,
+            timeout=int(_env("A_LIME_LLM_TIMEOUT", "600")),
+            max_tokens=default_max_tokens(),
+        )
+
     if backend == "claude-code":
         from .claude_code import ClaudeCodeLLM
 
@@ -237,10 +252,10 @@ def build_text_llm(openai_api_key: str | None = None, temperature: float = 0.0):
     if backend not in {"openai", "openai-compatible", "langchain"}:
         raise ValueError(
             "Unsupported A_LIME_LLM_BACKEND. "
-            "Use 'openai-compatible', 'ollama', 'command', or 'claude-code'."
+            "Use 'openai-compatible', 'ollama', 'openrouter', 'command', or 'claude-code'."
         )
 
-    # Imported lazily so the ollama/command backends work without langchain.
+    # Imported lazily so the other backends work without langchain.
     from langchain_community.chat_models import ChatOpenAI
 
     model = _env("A_LIME_LLM_MODEL", "gpt-4")

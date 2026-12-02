@@ -24,6 +24,9 @@ Choose the models and what to read from each paper (the same flags as
     python flows/alime_flow.py --once --llm-backend ollama \
         --llm-model llama3.1 --vlm-model llama3.2-vision
 
+    python flows/alime_flow.py --once --llm-backend openrouter \
+        --llm-model anthropic/claude-sonnet-4.5 --vlm-model google/gemini-2.5-flash
+
 Serve it on a schedule (long-running process; Ctrl-C to stop)::
 
     python flows/alime_flow.py --serve --cron "0 3 * * *"     # 03:00 daily
@@ -80,8 +83,10 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 # Backends whose text LLM is an OpenAI-style API (or an external command); all
 # of them use a litellm model id for the vision model. See libs/llm/client.py.
+# OpenRouter is its own family: its model ids (``openai/gpt-5-mini``) name the
+# vendor, and both text and vision go to OpenRouter (libs/llm/openrouter.py).
 _HOSTED_BACKENDS = {"openai", "openai-compatible", "langchain", "command"}
-LLM_BACKENDS = ("openai", "openai-compatible", "ollama", "command")
+LLM_BACKENDS = ("openai", "openai-compatible", "ollama", "openrouter", "command")
 
 # Per-backend defaults when neither the command line nor .env names a model.
 # The hosted vision default matches run_search_and_extract.py.
@@ -90,11 +95,13 @@ DEFAULT_MODELS = {
                "base_url": "http://localhost:11434"},
     "hosted": {"text": "gpt-5-mini", "vlm": "openai/gpt-5-mini",
                "base_url": None},
+    "openrouter": {"text": "openai/gpt-5-mini", "vlm": "openai/gpt-5-mini",
+                   "base_url": None},
 }
 
 
 def _backend_family(backend: str) -> str:
-    return "ollama" if backend == "ollama" else "hosted"
+    return backend if backend in {"ollama", "openrouter"} else "hosted"
 
 
 def resolve_llm_config(llm_backend: str | None = None,
@@ -118,16 +125,22 @@ def resolve_llm_config(llm_backend: str | None = None,
 
     Returns ``{"backend", "text_model", "vlm_model", "base_url"}``. For
     Ollama the vision model is the bare tag (no ``ollama/`` prefix);
-    ``configure_llm_backend`` adds it.
+    ``configure_llm_backend`` adds it. For OpenRouter both models are
+    OpenRouter ids (``openai/gpt-5-mini``) and ``configure_llm_backend`` adds
+    the ``openrouter/`` prefix to the vision one; its endpoint is fixed, so
+    ``base_url`` is ``None``.
     """
     env = os.environ if env is None else env
     env_backend = (env.get("A_LIME_LLM_BACKEND") or "openai").lower()
     backend = (llm_backend or env_backend).lower()
-    if backend not in _HOSTED_BACKENDS and backend != "ollama":
+    if backend not in _HOSTED_BACKENDS and backend not in {"ollama", "openrouter"}:
         raise ValueError(
             f"Unsupported LLM backend '{backend}'. "
             f"Use one of: {', '.join(LLM_BACKENDS)}."
         )
+    if backend == "openrouter" and llm_base_url:
+        raise ValueError("--llm-base-url does not apply to the openrouter backend; "
+                         "its endpoint is fixed.")
 
     env_applies = _backend_family(backend) == _backend_family(env_backend)
     defaults = DEFAULT_MODELS[_backend_family(backend)]
@@ -141,7 +154,8 @@ def resolve_llm_config(llm_backend: str | None = None,
 
     text_model = pick(llm_model, "A_LIME_LLM_MODEL", defaults["text"])
     vision_model = pick(vlm_model, "A_LIME_VLM_MODEL", defaults["vlm"])
-    base_url = pick(llm_base_url, "A_LIME_LLM_BASE_URL", defaults["base_url"])
+    base_url = (None if backend == "openrouter"
+                else pick(llm_base_url, "A_LIME_LLM_BASE_URL", defaults["base_url"]))
 
     if backend == "ollama" and vision_model.startswith("ollama/"):
         vision_model = vision_model[len("ollama/"):]
@@ -477,18 +491,20 @@ def alime_flow(only_oa: bool = True,
     digitization_method : str
         ``"vlm"`` or ``"ocr"`` — see ``download_and_extract``.
     llm_backend : str or None
-        ``"openai"``, ``"openai-compatible"``, ``"ollama"`` or ``"command"``.
-        Defaults to ``A_LIME_LLM_BACKEND``.
+        ``"openai"``, ``"openai-compatible"``, ``"ollama"``, ``"openrouter"``
+        or ``"command"``. Defaults to ``A_LIME_LLM_BACKEND``.
     llm_model : str or None
-        Text-mining model: a raw OpenAI id (``gpt-5-mini``) or an Ollama tag
-        (``llama3.1``). Defaults to ``A_LIME_LLM_MODEL``.
+        Text-mining model: a raw OpenAI id (``gpt-5-mini``), an Ollama tag
+        (``llama3.1``) or an OpenRouter id (``anthropic/claude-sonnet-4.5``).
+        Defaults to ``A_LIME_LLM_MODEL``.
     llm_base_url : str or None
         Ollama server URL or a custom OpenAI-compatible endpoint. Defaults to
         ``A_LIME_LLM_BASE_URL``.
     vlm_model : str or None
         Vision model for figure digitization and PDF tables: a litellm id
-        (``openai/gpt-5-mini``) or, with the Ollama backend, an Ollama tag
-        (``llama3.2-vision``). Defaults to ``A_LIME_VLM_MODEL``. See
+        (``openai/gpt-5-mini``), with the Ollama backend an Ollama tag
+        (``llama3.2-vision``), or with the OpenRouter backend an OpenRouter
+        id (``google/gemini-2.5-flash``). Defaults to ``A_LIME_VLM_MODEL``. See
         ``resolve_llm_config`` for how these interact with ``.env``.
     max_papers : int or None
         Cap how many new papers one run will process. Useful to bound cost
@@ -720,24 +736,32 @@ def _parse_args(argv=None):
         "Ollama tag is not an OpenAI model id) and uses that backend's defaults "
         f"unless --llm-model/--vlm-model are given: hosted "
         f"{DEFAULT_MODELS['hosted']['text']} / {DEFAULT_MODELS['hosted']['vlm']}, "
-        f"Ollama {DEFAULT_MODELS['ollama']['text']} / {DEFAULT_MODELS['ollama']['vlm']}.",
+        f"Ollama {DEFAULT_MODELS['ollama']['text']} / {DEFAULT_MODELS['ollama']['vlm']}, "
+        f"OpenRouter {DEFAULT_MODELS['openrouter']['text']} / "
+        f"{DEFAULT_MODELS['openrouter']['vlm']}.",
     )
     llm_group.add_argument("--llm-backend", choices=LLM_BACKENDS, default=None,
                            help="Backend for text mining (the vision model follows "
                                 "it): 'openai' (hosted), 'openai-compatible' "
                                 "(custom endpoint via --llm-base-url), 'ollama' "
-                                "(local) or 'command' (A_LIME_LLM_COMMAND).")
+                                "(local), 'openrouter' (OPENROUTER_API_KEY) or "
+                                "'command' (A_LIME_LLM_COMMAND).")
     llm_group.add_argument("--llm-model", default=None,
                            help="Text-mining model: a raw OpenAI id such as "
-                                "'gpt-5-mini', or an Ollama tag such as 'llama3.1'.")
+                                "'gpt-5-mini', an Ollama tag such as 'llama3.1', "
+                                "or with --llm-backend openrouter an OpenRouter "
+                                "id such as 'anthropic/claude-sonnet-4.5'.")
     llm_group.add_argument("--llm-base-url", default=None,
                            help="Ollama server URL or a custom OpenAI-compatible "
                                 "endpoint for the text backend.")
     llm_group.add_argument("--vlm-model", default=None,
                            help="Vision model for figure digitization and PDF "
                                 "tables: a litellm id such as 'openai/gpt-5-mini' "
-                                "or 'gemini/gemini-2.0-flash', or with --llm-backend "
-                                "ollama an Ollama tag such as 'llama3.2-vision'.")
+                                "or 'gemini/gemini-2.0-flash', with --llm-backend "
+                                "ollama an Ollama tag such as 'llama3.2-vision', or "
+                                "with --llm-backend openrouter an OpenRouter id such "
+                                "as 'google/gemini-2.5-flash' ('ollama/<tag>' keeps "
+                                "vision local)."),
 
     fig_group = parser.add_argument_group("Figure digitization")
     fig_group.add_argument("--digitization-method", "--digitization",

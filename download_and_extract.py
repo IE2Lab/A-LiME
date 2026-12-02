@@ -539,8 +539,9 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         ``digitization_method="vlm"``.  Examples:
         ``"openai/gpt-4o"``, ``"openai/gpt-4o-mini"``,
         ``"gemini/gemini-2.0-flash"``,
-        ``"anthropic/claude-sonnet-4-20250514"``, or a local Ollama model
-        such as ``"ollama/llama3.2-vision"``.
+        ``"anthropic/claude-sonnet-4-20250514"``, a local Ollama model
+        such as ``"ollama/llama3.2-vision"``, or an OpenRouter model such as
+        ``"openrouter/google/gemini-2.5-flash"``.
         Ignored when ``digitization_method="ocr"``.
     build_kg : bool
         Also write ``knowledge_graph.ttl`` (an RDF view of the extracted JSON,
@@ -1389,17 +1390,21 @@ def parse_args(argv=None):
 
     llm_group = parser.add_argument_group("LLM backend (text mining)")
     llm_group.add_argument(
-        "--llm-backend", choices=["openai-compatible", "ollama", "command", "claude-code"],
+        "--llm-backend", choices=["openai-compatible", "ollama", "openrouter", "command", "claude-code"],
         default=None,
         help="Text-extraction LLM backend. Defaults to the A_LIME_LLM_BACKEND env var, "
              "or 'openai-compatible' if that is also unset. Use 'ollama' to run fully "
-             "against a local Ollama model, or 'claude-code' to use the signed-in Claude "
-             "Code CLI (no API key; pair with --vlm-model claude-code).",
+             "against a local Ollama model, 'openrouter' for any OpenRouter model "
+             "(OPENROUTER_API_KEY; pair with --vlm-model openrouter/<vendor>/<model>), or "
+             "'claude-code' to use the signed-in Claude Code CLI (no API key; pair with "
+             "--vlm-model claude-code).",
     )
     llm_group.add_argument(
         "--llm-model", default=None,
-        help="Text-extraction model name, e.g. 'gpt-4' (openai-compatible) or "
-             "'llama3.1' (ollama). Defaults to the A_LIME_LLM_MODEL env var.",
+        help="Text-extraction model name, e.g. 'gpt-4' (openai-compatible), "
+             "'llama3.1' (ollama) or 'anthropic/claude-sonnet-4.5' (openrouter: "
+             "vendor/model as listed at openrouter.ai/models). Defaults to the "
+             "A_LIME_LLM_MODEL env var.",
     )
     llm_group.add_argument(
         "--llm-base-url", default=None,
@@ -1409,7 +1414,8 @@ def parse_args(argv=None):
     llm_group.add_argument(
         "--openai-api-key", default=None,
         help="API key for the LLM mining steps. Defaults to A_LIME_LLM_API_KEY or "
-             "OPENAI_API_KEY from the environment/.env file. Not needed for --llm-backend ollama.",
+             "OPENAI_API_KEY from the environment/.env file. Not needed for --llm-backend ollama; "
+             "--llm-backend openrouter reads OPENROUTER_API_KEY instead.",
     )
 
     vlm_group = parser.add_argument_group("Figure digitization")
@@ -1426,8 +1432,10 @@ def parse_args(argv=None):
         "--vlm-model", default="openai/gpt-4o",
         help="litellm-compatible model id used when --digitization-method vlm, e.g. "
              "'openai/gpt-4o', 'gemini/gemini-2.0-flash', or a local Ollama vision model "
-             "such as 'ollama/llama3.2-vision'. 'claude-code' (or 'claude-code/sonnet') "
-             "uses the signed-in Claude Code CLI instead of an API key.",
+             "such as 'ollama/llama3.2-vision'. 'openrouter/<vendor>/<model>' (e.g. "
+             "'openrouter/google/gemini-2.5-flash') uses OpenRouter with OPENROUTER_API_KEY. "
+             "'claude-code' (or 'claude-code/sonnet') uses the signed-in Claude Code CLI "
+             "instead of an API key.",
     )
 
     source_group = parser.add_argument_group("Data sources")

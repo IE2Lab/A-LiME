@@ -92,7 +92,9 @@ def configure_llm_backend(backend, ollama_text_model="llama3.1",
     Configure the LLM backend for the whole pipeline and return the VLM model.
 
     ``backend`` is ``"openai"`` (hosted models via the OpenAI API, the default
-    behaviour) or ``"ollama"`` (local models served by the Ollama API).
+    behaviour), ``"ollama"`` (local models served by the Ollama API) or
+    ``"openrouter"`` (any OpenRouter model; ``default_vlm_model`` is then an
+    OpenRouter id and gets the ``openrouter/`` prefix).
 
     The text-mining steps read their backend from the ``A_LIME_LLM_*``
     environment variables (see ``libs/llm/client.py``), and the VLM digitizer
@@ -105,9 +107,14 @@ def configure_llm_backend(backend, ollama_text_model="llama3.1",
     if backend in {"openai", "openai-compatible", "langchain", "command"}:
         return default_vlm_model
 
+    if backend == "openrouter":
+        from libs.llm.openrouter import vlm_id
+        os.environ["A_LIME_LLM_BACKEND"] = "openrouter"
+        return vlm_id(default_vlm_model)
+
     if backend != "ollama":
         raise ValueError(
-            f"Unsupported LLM_BACKEND '{backend}'. Use 'openai' or 'ollama'."
+            f"Unsupported LLM_BACKEND '{backend}'. Use 'openai', 'ollama' or 'openrouter'."
         )
 
     os.environ["A_LIME_LLM_BACKEND"] = "ollama"
@@ -432,6 +439,9 @@ if __name__ == "__main__":
     # "ollama" — local models via the Ollama API. Requires `ollama serve`
     #            running and the models pulled (e.g. `ollama pull llama3.1`,
     #            `ollama pull llama3.2-vision`).
+    # "openrouter" — any model on OpenRouter (OPENROUTER_API_KEY). Text uses
+    #            A_LIME_LLM_MODEL, vision A_LIME_VLM_MODEL, both OpenRouter ids
+    #            such as "openai/gpt-5-mini".
     # Overridable without editing this file: A_LIME_LLM_BACKEND=ollama.
     LLM_BACKEND = os.getenv("A_LIME_LLM_BACKEND", "openai")
     OLLAMA_TEXT_MODEL = os.getenv("A_LIME_LLM_MODEL", "llama3.1")
@@ -443,7 +453,8 @@ if __name__ == "__main__":
         ollama_text_model=OLLAMA_TEXT_MODEL,
         ollama_vlm_model=OLLAMA_VLM_MODEL,
         ollama_base_url=OLLAMA_BASE_URL,
-        default_vlm_model="openai/gpt-5-mini",
+        default_vlm_model=(os.getenv("A_LIME_VLM_MODEL") or "openai/gpt-5-mini")
+        if LLM_BACKEND.lower() == "openrouter" else "openai/gpt-5-mini",
     )
 
     # ── Provenance store ─────────────────────────────────────────────────

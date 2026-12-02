@@ -21,6 +21,9 @@ the fields in each record.
 
 ## Follow the data
 
+The [extracted data summary](corpus-summary/index.md) shows how many papers
+contributed data and which chemistries, solvents, and salts they cover.
+
 1. [Collect supplementary materials](supplementary_materials.md) alongside the manuscript. The [validation report](supplementary_validation.md) shows which attachments the collector found in a ten-paper pilot.
 2. [Interpret a solubility record](solubility.md), then [query unified observations](unified_observations.md) to compare measurements across sources.
 3. [Schedule extraction runs](automation.md) to find new papers and add them to your corpus.

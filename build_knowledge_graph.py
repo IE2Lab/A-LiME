@@ -134,16 +134,57 @@ def run_paper_view(spec: str, out, cells=None, max_cells=None) -> str:
     return "\n".join(lines)
 
 
+def _backend_family(backend: str) -> str:
+    backend = backend.lower()
+    return backend if backend in {"ollama", "openrouter", "command", "claude-code"} else "hosted"
+
+
+def apply_llm_overrides(backend=None, model=None, base_url=None, env=None) -> list[str]:
+    """CLI flags beat .env, with the rule flows/alime_flow.resolve_llm_config uses.
+
+    The model and base URL in .env belong to the backend written next to
+    them: with ``A_LIME_LLM_BACKEND=ollama``, ``A_LIME_LLM_BASE_URL`` is the
+    Ollama server, and sending an OpenAI request there fails with Ollama's
+    "404 page not found". So switching ``--llm-backend`` to another kind of
+    backend drops those .env values unless they are also given on the command
+    line. Switching between openai and openai-compatible keeps them. Returns
+    the names of the variables dropped.
+    """
+    env = os.environ if env is None else env
+    dropped = []
+    if backend:
+        env_backend = env.get("A_LIME_LLM_BACKEND") or "openai-compatible"
+        if _backend_family(backend) != _backend_family(env_backend):
+            for name, explicit in (("A_LIME_LLM_MODEL", model), ("A_LIME_LLM_BASE_URL", base_url)):
+                if not explicit and env.pop(name, None):
+                    dropped.append(name)
+        env["A_LIME_LLM_BACKEND"] = backend
+    if model:
+        env["A_LIME_LLM_MODEL"] = model
+    if base_url:
+        env["A_LIME_LLM_BASE_URL"] = base_url
+    return dropped
+
+
 def run_ask(question: str, corpus_path=None, store_dir=None) -> str:
     graph = open_corpus(corpus_path, root=PROJECT_ROOT, store_dir=store_dir)
     backend = os.getenv("A_LIME_LLM_BACKEND", "openai-compatible")
-    model = os.getenv("A_LIME_LLM_MODEL") or ("llama3.1" if backend == "ollama" else "gpt-4")
+    model = os.getenv("A_LIME_LLM_MODEL") or {"ollama": "llama3.1", "openrouter": "openai/gpt-5-mini"}.get(backend, "gpt-4")
     try:
         answer = ask(question, graph)
     finally:
         graph.close()
     if not answer["sparql"] and answer["error"]:
-        raise SystemExit(f"{backend} / {model}: {answer['error']}\n"
+        # Name the endpoint: a 404 from the wrong server says nothing on its own.
+        endpoint = os.getenv("A_LIME_LLM_BASE_URL")
+        if backend == "ollama":
+            endpoint = endpoint or "http://localhost:11434"
+        elif _backend_family(backend) == "hosted":
+            endpoint = endpoint or "the OpenAI API"
+        else:
+            endpoint = None   # openrouter, command and claude-code have fixed targets
+        raise SystemExit(f"{backend} / {model}" + (f" at {endpoint}" if endpoint else "")
+                         + f": {answer['error']}\n"
                          "Use --list-queries to see the available offline queries.")
     lines = ([f"LLM: {backend} / {model}", f"SPARQL (attempt {answer['attempts']}):"]
              if answer["attempts"] else ["SPARQL (built-in electrolyte inventory):"])
@@ -212,10 +253,13 @@ def parse_args(argv=None):
                         help="Ask in plain language. Simple electrolyte lists run offline. Other "
                              "questions use the configured text LLM. Prints the SPARQL and results.")
     llm_group = parser.add_argument_group("LLM for --ask (defaults come from .env)")
-    llm_group.add_argument("--llm-backend", choices=["openai-compatible", "ollama", "command"], default=None,
-                           help="Text LLM backend; overrides A_LIME_LLM_BACKEND. Use 'ollama' for a local model.")
+    llm_group.add_argument("--llm-backend", choices=["openai-compatible", "ollama", "openrouter", "command"],
+                           default=None,
+                           help="Text LLM backend; overrides A_LIME_LLM_BACKEND. Use 'ollama' for a local model, "
+                                "'openrouter' for any OpenRouter model (OPENROUTER_API_KEY).")
     llm_group.add_argument("--llm-model", default=None,
-                           help="Model name, e.g. 'llama3.1' (ollama) or 'gpt-4o-mini'; overrides A_LIME_LLM_MODEL.")
+                           help="Model name, e.g. 'llama3.1' (ollama), 'gpt-4o-mini', or 'openai/gpt-5-mini' "
+                                "(openrouter); overrides A_LIME_LLM_MODEL.")
     llm_group.add_argument("--llm-base-url", default=None,
                            help="Ollama server URL (default http://localhost:11434) or an OpenAI-compatible "
                                 "endpoint; overrides A_LIME_LLM_BASE_URL.")
@@ -254,13 +298,7 @@ def main(argv=None) -> int:
     if args.diff_snapshots:
         print(format_diff(diff_snapshots(*args.diff_snapshots)))
         return 0
-    # CLI flags beat .env, exactly as in download_and_extract.py.
-    if args.llm_backend:
-        os.environ["A_LIME_LLM_BACKEND"] = args.llm_backend
-    if args.llm_model:
-        os.environ["A_LIME_LLM_MODEL"] = args.llm_model
-    if args.llm_base_url:
-        os.environ["A_LIME_LLM_BASE_URL"] = args.llm_base_url
+    apply_llm_overrides(args.llm_backend, args.llm_model, args.llm_base_url)
 
     store_dir = resolve_store_dir(args.store)
     emmo_files = None

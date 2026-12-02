@@ -140,14 +140,26 @@ def test_full_name_synonym_saved_without_duplicate_and_scoped_alias_not_global(t
     assert local_lookup.lookup_local_smiles('NewS') is None
 
 
-def test_new_unnamed_structure_is_stored_with_paper_qualified_name(tmp_path,monkeypatch):
+def test_new_unnamed_structure_stores_abbreviation_in_abbr_column(tmp_path,monkeypatch):
     table=csv_table(tmp_path)
     c=candidate('X1','CCO');c['smiles_source']='figure_structure'
     update_registry([c],table=table,write=True)
-    assert rows(table)[0]['name']=='X1 [10.test/new]'
+    assert (rows(table)[0]['abbr'],rows(table)[0]['name'])==('X1','')
     monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
     assert local_lookup.lookup_local_smiles('X1',doi='10.test/new')=='CCO'
-    assert local_lookup.lookup_local_smiles('X1') is None
+
+
+def test_abbreviation_with_full_name_fills_both_columns(tmp_path):
+    table=csv_table(tmp_path)
+    update_registry([candidate('EA','CCO',full_name='ethanol')],table=table,write=True)
+    assert (rows(table)[0]['abbr'],rows(table)[0]['name'])==('EA','ethanol')
+
+
+def test_full_name_fills_blank_name_of_abbreviation_row(tmp_path):
+    table=csv_table(tmp_path)
+    update_registry([candidate('X1','CCO')],table=table,write=True)
+    update_registry([candidate('ethanol','CCO')],table=table,write=True)
+    assert (rows(table)[0]['abbr'],rows(table)[0]['name'])==('X1','ethanol')
 
 
 def test_conflicting_existing_or_same_batch_names_never_get_added(tmp_path):

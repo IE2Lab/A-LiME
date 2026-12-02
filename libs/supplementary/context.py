@@ -155,6 +155,8 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
                   and a.get('format') in {'pdf', 'docx'}]
         identity = [(a['id'], a.get('sha256')) for a in assets]
         model = [os.getenv(k, '') for k in ('A_LIME_LLM_BACKEND', 'A_LIME_LLM_MODEL', 'A_LIME_LLM_BASE_URL', 'A_LIME_LLM_COMMAND')]
+        if model[0].lower() == 'openrouter':
+            model.append(os.getenv('A_LIME_OPENROUTER_REASONING', ''))
         fingerprint = hashlib.sha256(json.dumps([VERSION, identity, model]).encode()).hexdigest()
         folder = manifest_path.parent / 'context' / fingerprint[:24]
         folder.mkdir(parents=True, exist_ok=True)

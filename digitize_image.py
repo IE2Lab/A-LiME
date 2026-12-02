@@ -59,7 +59,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     vlm.add_argument("--vlm-model", default=None,
                      help="litellm model id with provider prefix, e.g. 'openai/gpt-4o', "
                           "'gemini/gemini-2.0-flash', 'anthropic/<model>', "
-                          "'ollama/qwen3-vl:32b' (server from OLLAMA_API_BASE), or "
+                          "'ollama/qwen3-vl:32b' (server from OLLAMA_API_BASE), "
+                          "'openrouter/google/gemini-2.5-flash' (OPENROUTER_API_KEY), or "
                           "'claude-code' for the signed-in Claude Code CLI. Defaults to "
                           f"A_LIME_VLM_MODEL, then {DEFAULT_VLM_MODEL}.")
     vlm.add_argument("--caption", default="", help="Figure caption text, used as context.")

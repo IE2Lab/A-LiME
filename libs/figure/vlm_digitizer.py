@@ -4,7 +4,9 @@ a Vision-Language Model instead of traditional CV + OCR.
 
 Uses ``litellm`` as a unified API layer so you can choose any
 vision-capable model provider (OpenAI, Gemini, Anthropic, etc.) by
-simply passing a different ``vlm_model`` string.
+simply passing a different ``vlm_model`` string. Ollama
+(``ollama/...``), OpenRouter (``openrouter/<vendor>/<model>``) and the
+Claude Code CLI (``claude-code``) are called directly instead.
 
 This module is the VLM alternative to ``graph_digitizer.py`` (MatGD).
 Its result follows the per-series schema (``schema_version`` 8): every
@@ -459,7 +461,8 @@ def digitize_figure_vlm(
         ``"gemini/gemini-2.0-flash"``, ``"anthropic/claude-sonnet-4-20250514"``,
         or a local Ollama model such as ``"ollama/llama3.2-vision"``
         (server URL taken from ``OLLAMA_API_BASE``, default
-        ``http://localhost:11434``).
+        ``http://localhost:11434``), or any OpenRouter vision model
+        such as ``"openrouter/google/gemini-2.5-flash"`` (``OPENROUTER_API_KEY``).
     caption_text : str
         Optional figure caption to give the VLM extra context.
     context_text : str
@@ -757,9 +760,14 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
     ``vlm_model`` is expected to have been through ``normalize_vlm_model``.
     ``claude-code`` (or ``claude-code/<model>``) sends the image through the
     local Claude Code CLI instead of an API, so no key is needed.
+    ``openrouter/<vendor>/<model>`` goes to OpenRouter with
+    ``OPENROUTER_API_KEY``.
     """
     from libs.llm.claude_code import complete as claude_code_complete
     from libs.llm.claude_code import is_claude_code_vlm, model_from_vlm_id
+    from libs.llm.openrouter import chat as openrouter_chat
+    from libs.llm.openrouter import default_max_tokens as openrouter_max_tokens
+    from libs.llm.openrouter import is_openrouter_vlm
 
     if is_claude_code_vlm(vlm_model):
         try:
@@ -784,6 +792,22 @@ def call_vlm(vlm_model: str, prompt_text: str, b64_image: str,
                 raise
             logger.error("VLM call failed for %s: %s", label, e)
             return None
+    elif is_openrouter_vlm(vlm_model):
+        # Called directly (libs/llm/openrouter.py), like the text backend, so
+        # the reasoning/output settings match and litellm is not needed.
+        content = [{"type": "text", "text": prompt_text},
+                   {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{b64_image}"}}]
+        try:
+            raw_text, finish = openrouter_chat(
+                vlm_model, content, temperature=VLM_TEMPERATURE, max_tokens=openrouter_max_tokens(),
+                timeout=int(os.getenv("A_LIME_VLM_TIMEOUT") or 600))
+            raw_text = raw_text.strip()
+        except Exception as e:
+            logger.error("VLM call failed for %s: %s", label, e)
+            return None
+        if finish == "length":
+            logger.warning("VLM response for %s hit the model's output limit and is "
+                           "truncated; the JSON will be incomplete.", label)
     else:
         try:
             import litellm

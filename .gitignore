@@ -17,6 +17,7 @@ springer_LMB_image/*
 openalex_LMB_image/*
 openalex_LMB_pdf/*
 local_LMB_image/*
+local_LMB_pdf/*
 benchmark_LMB_image/*
 
 libs/**/__pycache__/*

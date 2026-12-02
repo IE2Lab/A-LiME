@@ -133,8 +133,13 @@ def _observation(candidate, key):
     for field in ('cas', 'pubchem_cid', 'smiles_evidence', 'structure_evidence', 'location'):
         if candidate.get(field) is not None:
             observation[field] = candidate[field]
-    csv_name = name if global_name else f'{name} [{doi}]'
-    return observation, {'abbr': '', 'name': csv_name, 'category': candidate['category'], 'smiles': key}
+    # Abbreviations go in the abbr column (no DOI); name holds a full name when known.
+    label = str(candidate['name']).strip()
+    abbr = label if classify_name(label) == ABBREVIATION else ''
+    csv_name = name if global_name else ''
+    if abbr == csv_name:
+        abbr = ''
+    return observation, {'abbr': abbr, 'name': csv_name, 'category': candidate['category'], 'smiles': key}
 
 
 def _names(observation):
@@ -272,8 +277,12 @@ def update_registry(candidates, *, table=None, write=False):
                 scoped_names = {f"{o['name']} [{o['doi']}]"
                                 for o in state['identities'].get(key, {}).get('observations', [])
                                 if o.get('global_name') is False}
-                if identities[key].get('name') in scoped_names:
+                current = identities[key].get('name') or ''
+                if not current or current in scoped_names:
                     identities[key]['name'] = observation['name']
+                    # Legacy "ABBR [doi]" names: keep the abbreviation in its own column.
+                    if current and not identities[key].get('abbr'):
+                        identities[key]['abbr'] = current.rsplit(' [', 1)[0]
             _add_observation(state, key, observation)
         state['rdkit_version'] = rdBase.rdkitVersion
         if write:
@@ -361,7 +370,8 @@ def remember_density(name, smiles, category, value, reference, *, temperature_c=
         if not matches:
             # The caller supplies a verified structure; retain its reported name.
             row = {h: '' for h in headers}
-            row.update(name=name, abbr=name if classify_name(name) == ABBREVIATION else '',
+            is_abbr = classify_name(name) == ABBREVIATION
+            row.update(name='' if is_abbr else name, abbr=name if is_abbr else '',
                        category=category, smiles=key)
             rows.append(row)
             eligible = [row]

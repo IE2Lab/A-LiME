@@ -65,9 +65,17 @@ def cache_config():
     files.extend([table, table.with_suffix('.identities.json'), root.parent / 'data/density_cache.json'])
     return {'version': VERSION, 'mode': mode(), 'model': os.getenv('A_LIME_UNIT_REPAIR_MODEL') or os.getenv('A_LIME_LLM_MODEL'),
             'backend': os.getenv('A_LIME_LLM_BACKEND'),
-            'backend_hash': fingerprint([os.getenv('A_LIME_LLM_BASE_URL'), os.getenv('A_LIME_LLM_COMMAND')]),
+            'backend_hash': fingerprint([os.getenv('A_LIME_LLM_BASE_URL'), os.getenv('A_LIME_LLM_COMMAND')]
+                                        + _openrouter_settings()),
             'max_calls': os.getenv('A_LIME_UNIT_REPAIR_MAX_CALLS', '12'),
             'dependencies': fingerprint([(str(p), fingerprint(p.read_bytes().hex())) for p in sorted(files) if p.is_file()])}
+
+
+def _openrouter_settings():
+    """OpenRouter reasoning effort, when that backend is in use (others keep their old keys)."""
+    if (os.getenv('A_LIME_LLM_BACKEND') or '').lower() != 'openrouter':
+        return []
+    return [os.getenv('A_LIME_OPENROUTER_REASONING', '')]
 
 
 def _model():

@@ -99,6 +99,27 @@ class TestResolveLlmConfig:
         with pytest.raises(ValueError, match="Unsupported LLM backend"):
             resolve_llm_config(llm_backend="bedrock", env={})
 
+    def test_switching_to_openrouter_drops_env_ollama_values(self):
+        env = dict(OLLAMA_ENV, A_LIME_LLM_BASE_URL="http://localhost:11434")
+        cfg = resolve_llm_config(llm_backend="openrouter", env=env)
+        assert cfg == {"backend": "openrouter",
+                       "text_model": DEFAULT_MODELS["openrouter"]["text"],
+                       "vlm_model": DEFAULT_MODELS["openrouter"]["vlm"],
+                       "base_url": None}
+
+    def test_openrouter_env_models_are_used(self):
+        env = {"A_LIME_LLM_BACKEND": "openrouter", "A_LIME_LLM_MODEL": "anthropic/claude-sonnet-4.5",
+               "A_LIME_VLM_MODEL": "openrouter/google/gemini-2.5-flash",
+               "A_LIME_LLM_BASE_URL": "http://localhost:11434"}
+        cfg = resolve_llm_config(env=env)
+        assert cfg["text_model"] == "anthropic/claude-sonnet-4.5"
+        assert cfg["vlm_model"] == "openrouter/google/gemini-2.5-flash"
+        assert cfg["base_url"] is None
+
+    def test_openrouter_rejects_a_base_url(self):
+        with pytest.raises(ValueError, match="openrouter"):
+            resolve_llm_config(llm_backend="openrouter", llm_base_url="http://x", env={})
+
 
 class TestApplyLlmConfig:
     """``apply_llm_config`` must leave the environment the way the text
@@ -145,6 +166,23 @@ class TestApplyLlmConfig:
                 llm_backend="ollama", vlm_model="anthropic/claude-sonnet-4-20250514", env={}))
             assert vlm == "anthropic/claude-sonnet-4-20250514"
             assert os.environ["A_LIME_LLM_BACKEND"] == "ollama"
+
+
+    @pytest.mark.parametrize("vision, expected", [
+        (None, "openrouter/" + DEFAULT_MODELS["openrouter"]["vlm"]),
+        ("google/gemini-2.5-flash", "openrouter/google/gemini-2.5-flash"),
+        ("openrouter/google/gemini-2.5-flash", "openrouter/google/gemini-2.5-flash"),
+        ("ollama/qwen3.8:27b", "ollama/qwen3.8:27b"),
+    ])
+    def test_openrouter_exports_env_and_routes_vision(self, vision, expected):
+        with patch.dict(os.environ, OLLAMA_ENV, clear=False):
+            os.environ["A_LIME_LLM_BASE_URL"] = "http://localhost:11434"
+            vlm = apply_llm_config(resolve_llm_config(
+                llm_backend="openrouter", llm_model="anthropic/claude-sonnet-4.5", vlm_model=vision))
+            assert vlm == expected
+            assert self._env() == {"A_LIME_LLM_BACKEND": "openrouter",
+                                   "A_LIME_LLM_MODEL": "anthropic/claude-sonnet-4.5",
+                                   "A_LIME_LLM_BASE_URL": None}
 
 
 class TestCommandLine:

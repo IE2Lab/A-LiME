@@ -186,16 +186,16 @@ def ask(question: str, graph: Graph, llm=None, retries: int = 2) -> dict:
             return {"sparql": inventory, "rows": [], "attempts": 0, "error": str(e)}
         return {"sparql": inventory, "rows": rows, "attempts": 0, "error": None}
     if llm is None:
-        from libs.llm import OllamaLLM, build_text_llm
+        from libs.llm import OllamaLLM, OpenRouterLLM, build_text_llm
         try:
             llm = build_text_llm()
         except Exception as e:
             return {"sparql": "", "rows": [], "attempts": 0,
                     "error": f"Could not set up the text LLM: {e}"}
-        if isinstance(llm, OllamaLLM):
+        if isinstance(llm, (OllamaLLM, OpenRouterLLM)):
             # One SELECT is much shorter than the extraction jobs sharing this client.
             llm.minimize_thinking = True
-            llm.max_tokens = min(llm.max_tokens, 2048) if llm.max_tokens > 0 else 2048
+            llm.max_tokens = min(llm.max_tokens, 2048) if llm.max_tokens and llm.max_tokens > 0 else 2048
             llm.timeout = min(llm.timeout, 120)
     feedback = ""
     sparql, rows, error = "", [], None
