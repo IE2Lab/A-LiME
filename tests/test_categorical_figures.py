@@ -165,3 +165,37 @@ def test_dual_axis_recovery_keeps_categorical_sample_metadata():
     assert len(recovered["series"]) == 10
     assert recovered["series"][5]["electrolyte"] == recovered["series"][0]["electrolyte"]
     assert recovered["series"][5]["property_fom"] == ["viscosity"]
+
+
+def test_one_bar_per_series_keeps_its_own_recipe_without_a_category_label():
+    """Nat. Commun. 10.1038/s41467-025-65138-8 Fig. 5b: four series, one bar each,
+    legend = sample, x read only as positions 1..4. Each bar is one sample."""
+    recipes = {"LiPF6-EC/DEC": {"salts": [{"name": "LiPF6", "concentration": 1, "unit": "M"}],
+                                "solvents": [{"name": "EC", "amount": 1, "unit": "v:v"},
+                                             {"name": "DEC", "amount": 1, "unit": "v:v"}]},
+               "LiFSI-TEP": {"salts": [{"name": "LiFSI", "concentration": 1, "unit": "mol:mol"}],
+                             "solvents": [{"name": "TEP", "amount": 1.5, "unit": "mol:mol"}]}}
+    raw = {"shared": {"battery_chemistry": ["lithium-ion"]},
+           "panels": {"b": {"x_quantity": "category", "y_label": "Viscosity", "y_unit": "mPa s",
+                            "property_fom": ["viscosity"]}},
+           "series": [{"label": label, "panel": "b", "property_fom": ["viscosity"],
+                       "electrolyte": deepcopy(recipe), "data_points": [{"x": i, "y": y}]}
+                      for i, ((label, recipe), y) in enumerate(zip(recipes.items(), (4.5, 87)), 1)]}
+    result = V.normalize_vlm_result(raw)
+    assert [s["label"] for s in result["series"]] == list(recipes)
+    for sample, (label, recipe) in zip(result["series"], recipes.items()):
+        assert [x["name"] for x in sample["electrolyte"]["salts"]] == [x["name"] for x in recipe["salts"]]
+        assert [x["name"] for x in sample["electrolyte"]["solvents"]] == [x["name"] for x in recipe["solvents"]]
+        assert sample["sample_metadata_status"] == "specified"
+        assert "unresolved_sample_metadata" not in sample
+        assert any("label is missing" in w for w in sample["sample_warnings"])
+        assert sample["data_points"][0]["x"] is None            # no category invented
+    assert result["series"][0]["sample_ref"] != result["series"][1]["sample_ref"]
+
+    graph = build_paper_graph({"doi": "10.1/bars", "provider": "test", "graph_digitization": {
+        "Figure5": {**raw, "schema_version": 7, "method": "vlm"}}})
+    salts = {float(graph.value(m, ALIME.value)): {str(n) for n in graph.objects(
+                 graph.value(graph.value(graph.value(m, ALIME.measurementSubject), ALIME.hasElectrolyte),
+                             ALIME.hasSalt), ALIME.asStated)}
+             for m in graph.subjects(RDF.type, ALIME.Measurement)}
+    assert salts == {4.5: {"LiPF6"}, 87.0: {"LiFSI"}}

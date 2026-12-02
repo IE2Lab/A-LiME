@@ -3,6 +3,8 @@ root: index
 parts:
 - caption: User guides
   chapters:
+  - file: corpus-summary/index
+    title: Extracted data summary
   - file: supplementary_materials
     title: Collect supplementary materials
   - file: supplementary_validation

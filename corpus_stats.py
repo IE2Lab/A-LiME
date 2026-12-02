@@ -7,7 +7,9 @@ status per DOI; the extracted content itself lives in each paper's
 chemistries, cathodes, anodes, electrolyte classes, solvents, salts,
 additives and figures of merit at three levels - papers, figures, series.
 
-    python corpus_stats.py                         # markdown summary to stdout
+Each successful run refreshes the interactive summary in the documentation.
+
+    python corpus_stats.py                         # Markdown to stdout and HTML to docs/
     python corpus_stats.py --out reports/corpus_stats   # + stats.json, stats.md, index.html, one PNG per histogram
     python corpus_stats.py --top 15                # bars per histogram (default 20)
     python corpus_stats.py path/to/extracted_data.json ...   # just these files
@@ -34,6 +36,7 @@ import re
 import sqlite3
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -661,18 +664,31 @@ def main(argv=None) -> int:
         return 1
     status_counts, tracked = db_status()
     papers = load_papers(paths, tracked)
+    if not papers:
+        print("no readable extracted_data.json found", file=sys.stderr)
+        return 1
     stats = compute_stats(papers, status_counts)
     markdown = render_markdown(stats, args.top)
+    html = render_html(stats, args.top)
     print(markdown)
 
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
         (args.out / "stats.md").write_text(markdown, encoding="utf-8")
-        (args.out / "index.html").write_text(render_html(stats, args.top), encoding="utf-8")
+        (args.out / "index.html").write_text(html, encoding="utf-8")
         written = [] if args.no_plots else plot_histograms(stats, args.out, args.top)
         print(f"\nwrote {args.out / 'stats.json'}, {args.out / 'stats.md'}, {args.out / 'index.html'}"
               + (f" and {len(written)} PNGs" if written else ""), file=sys.stderr)
+
+    docs_report = PROJECT_ROOT / "docs" / "_static" / "corpus-stats" / "index.html"
+    docs_report.parent.mkdir(parents=True, exist_ok=True)
+    # A documentation build can read the last complete snapshot during a refresh.
+    with TemporaryDirectory(dir=docs_report.parent, prefix=".") as staging:
+        snapshot = Path(staging) / "index.html"
+        snapshot.write_text(html, encoding="utf-8")
+        snapshot.replace(docs_report)
+    print(f"Updated {docs_report}", file=sys.stderr)
     return 0
 
 

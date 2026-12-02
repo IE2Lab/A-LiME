@@ -1,0 +1,69 @@
+# Viscosity entries with their electrolyte composition and temperature.
+#
+#   uv run python build_knowledge_graph.py --query queries/viscosity_with_electrolyte.rq
+#
+# One row per observation. The subject is a cell (its electrolyte is followed)
+# or an electrolyte formulation (used directly). Temperature comes from the
+# observation's test protocol; tempSource says where it came from:
+#   digitized_axis — read off the plot's x-axis (viscosity-vs-temperature curves)
+#   paper_text / supplementary — stated in the paper
+#   default — NOT reported; assumed 25 °C, treat with care
+# sample is the figure legend / bar label, the only name a curve has when the
+# extraction captured no composition for it.
+# Swap prop:viscosity for any other property (prop:ionic_conductivity, ...).
+# The prefixes (alime:, prop:, dcterms:, rdfs:) are declared by the tool.
+
+SELECT ?doi ?source ?kind ?viscosity ?unit ?temperature ?tempUnit ?tempSource
+       ?sample ?electrolyte
+       (GROUP_CONCAT(DISTINCT ?component; separator=" | ") AS ?components)
+       ?reviewStatus ?locator
+WHERE {
+  ?o a alime:Observation ;
+     alime:measuresProperty prop:viscosity ;
+     alime:inPaper/dcterms:identifier ?doi ;
+     alime:extractionSource ?source ;
+     alime:observationKind ?kind ;
+     alime:value ?viscosity .
+  OPTIONAL { ?o alime:unitLabel ?unit }
+  OPTIONAL { ?o alime:reviewStatus ?reviewStatus }
+  OPTIONAL { ?o alime:sourceLocator ?locator }
+
+  # The legend (curve) or bar label the value was read from.
+  OPTIONAL { ?o alime:sourceResult ?res . ?res a alime:DataSeries ; rdfs:label ?curveLabel }
+  OPTIONAL { ?o alime:sourceResult/alime:fromSeries/rdfs:label ?barLabel }
+  BIND(COALESCE(?curveLabel, ?barLabel, "") AS ?sample)
+
+  # Temperature: a single value, or a min–max range.
+  OPTIONAL {
+    ?o alime:underProtocol/alime:temperature ?tq .
+    OPTIONAL { ?tq alime:value ?tValue }
+    OPTIONAL { ?tq alime:minValue ?tMin ; alime:maxValue ?tMax }
+    OPTIONAL { ?tq alime:unitLabel ?tempUnit }
+    OPTIONAL { ?tq alime:valueSource ?tSource }
+  }
+  BIND(COALESCE(STR(?tValue), CONCAT(STR(?tMin), "–", STR(?tMax))) AS ?temperature)
+  BIND(COALESCE(?tSource, "paper_text") AS ?tempSource)
+
+  # Electrolyte: the subject itself, or the subject cell's electrolyte.
+  OPTIONAL {
+    ?o alime:observationSubject ?subject .
+    ?subject alime:hasElectrolyte? ?e .
+    ?e a alime:Electrolyte .
+    OPTIONAL { ?e rdfs:label ?eLabel }
+    OPTIONAL {
+      VALUES (?role ?roleName) { (alime:hasSalt "salt") (alime:hasSolvent "solvent")
+                                 (alime:hasAdditive "additive") (alime:hasFiller "filler") }
+      ?e ?role ?c .
+      OPTIONAL { ?c alime:asStated ?stated }
+      OPTIONAL { ?c alime:chemical/rdfs:label ?chemName }
+      OPTIONAL { ?c alime:amount ?a . ?a alime:value ?aValue . OPTIONAL { ?a alime:unitLabel ?aUnit } }
+      BIND(CONCAT(?roleName, ": ", COALESCE(?stated, ?chemName, "?"),
+                  IF(BOUND(?aValue), CONCAT(" ", STR(?aValue), " ", COALESCE(?aUnit, "")), "")) AS ?componentText)
+    }
+  }
+  BIND(COALESCE(?eLabel, "") AS ?electrolyte)
+  BIND(COALESCE(?componentText, "") AS ?component)   # rdflib's GROUP_CONCAT needs it bound
+}
+GROUP BY ?o ?doi ?source ?kind ?viscosity ?unit ?temperature ?tempUnit ?tempSource ?sample ?electrolyte
+         ?reviewStatus ?locator
+ORDER BY ?doi ?sample ?electrolyte ?components ?temperature

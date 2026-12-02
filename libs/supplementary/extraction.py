@@ -31,8 +31,10 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
     config['text_backend'] = os.getenv('A_LIME_LLM_BACKEND', 'openai-compatible')
     config['text_model'] = os.getenv('A_LIME_LLM_MODEL', '')
     # Endpoint/command changes invalidate reuse, without storing their contents.
-    config['backend_fingerprint'] = hashlib.sha256(json.dumps([
-        os.getenv('A_LIME_LLM_BASE_URL', ''), os.getenv('A_LIME_LLM_COMMAND', '')]).encode()).hexdigest()
+    backend_settings = [os.getenv('A_LIME_LLM_BASE_URL', ''), os.getenv('A_LIME_LLM_COMMAND', '')]
+    if config['text_backend'].lower() == 'openrouter':
+        backend_settings.append(os.getenv('A_LIME_OPENROUTER_REASONING', ''))
+    config['backend_fingerprint'] = hashlib.sha256(json.dumps(backend_settings).encode()).hexdigest()
     with locked(directory / '.lock'):
         manifest = json.loads(path.read_text())
         if normalize_doi(manifest['doi']) != normalize_doi(doi):

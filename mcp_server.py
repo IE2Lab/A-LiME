@@ -355,7 +355,12 @@ def backend_args(model: str | None, digitization_method: str) -> list[str]:
     elif backend == "env":
         if model:
             args += ["--llm-model", model]
-        args += ["--vlm-model", os.getenv("A_LIME_VLM_MODEL") or "openai/gpt-4o"]
+        vlm_model = os.getenv("A_LIME_VLM_MODEL") or "openai/gpt-4o"
+        if (os.getenv("A_LIME_LLM_BACKEND") or "").lower() == "openrouter":
+            # As in flows/alime_flow.py, vision follows an OpenRouter text backend.
+            from libs.llm.openrouter import vlm_id
+            vlm_model = vlm_id(vlm_model)
+        args += ["--vlm-model", vlm_model]
     else:
         raise ToolInputError(
             f"A_LIME_MCP_BACKEND={backend!r} is not supported; use 'claude-code' or 'env'.")

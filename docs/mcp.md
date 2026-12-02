@@ -13,7 +13,7 @@ read from `.env` when a paper is downloaded by DOI.
 
 ## Install
 
-Set up the project once (see [Installation](../README.md#installation)), then
+Set up the project once (see [Installation](https://github.com/IE2Lab/A-LiME#installation)), then
 register the server.
 
 **Only in this repository.** The repository's `.mcp.json` already defines the
@@ -74,7 +74,7 @@ Set these in the `env` block of the MCP config, or in `.env`:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `A_LIME_MCP_BACKEND` | `claude-code` | `claude-code` uses the signed-in Claude Code CLI. `env` uses whatever `A_LIME_LLM_*` configures (OpenAI, Ollama, …), and the vision model then comes from `A_LIME_VLM_MODEL`. |
+| `A_LIME_MCP_BACKEND` | `claude-code` | `claude-code` uses the signed-in Claude Code CLI. `env` uses whatever `A_LIME_LLM_*` configures (OpenAI, Ollama, OpenRouter, …), and the vision model then comes from `A_LIME_VLM_MODEL` (an OpenRouter id such as `google/gemini-2.5-flash` when `A_LIME_LLM_BACKEND=openrouter`). |
 | `A_LIME_CLAUDE_MODEL` | CLI default | Model used for extraction calls, e.g. `sonnet` or `haiku`. A tool call's `model` argument overrides it. |
 | `A_LIME_CLAUDE_BIN` | auto | Path to `claude`. Otherwise the server looks on `PATH`, then `~/.claude/local/claude`, then the binary bundled with the VS Code extension. |
 | `A_LIME_MCP_MAX_JOBS` | `1` | Number of jobs that run at once. |

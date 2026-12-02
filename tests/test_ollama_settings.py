@@ -147,3 +147,56 @@ def test_kg_ask_bounds_ollama_and_reports_thinking_only_reply(monkeypatch):
 def test_reasoning_models_get_fixed_temperature(model, expected):
     from libs.llm.client import _is_reasoning_model
     assert _is_reasoning_model(model) is expected
+
+
+# ── --llm-backend switching in build_knowledge_graph.py ─────────────────────
+
+def test_switching_ask_backend_drops_the_env_ollama_url():
+    """An Ollama .env must not send an OpenAI request to localhost:11434 (404)."""
+    from build_knowledge_graph import apply_llm_overrides
+
+    env = {"A_LIME_LLM_BACKEND": "ollama", "A_LIME_LLM_MODEL": "qwen3.8:27b",
+           "A_LIME_LLM_BASE_URL": "http://localhost:11434"}
+    dropped = apply_llm_overrides("openai-compatible", "gpt-6-sol", None, env=env)
+    assert env == {"A_LIME_LLM_BACKEND": "openai-compatible", "A_LIME_LLM_MODEL": "gpt-6-sol"}
+    assert dropped == ["A_LIME_LLM_BASE_URL"]
+
+
+def test_switching_ask_backend_without_a_model_drops_the_ollama_tag_too():
+    from build_knowledge_graph import apply_llm_overrides
+
+    env = {"A_LIME_LLM_BACKEND": "ollama", "A_LIME_LLM_MODEL": "qwen3.8:27b",
+           "A_LIME_LLM_BASE_URL": "http://localhost:11434"}
+    apply_llm_overrides("openai", env=env)
+    assert env == {"A_LIME_LLM_BACKEND": "openai"}
+
+
+def test_explicit_base_url_and_same_family_switch_are_kept():
+    from build_knowledge_graph import apply_llm_overrides
+
+    env = {"A_LIME_LLM_BACKEND": "ollama", "A_LIME_LLM_BASE_URL": "http://localhost:11434"}
+    apply_llm_overrides("openai-compatible", "local", "http://localhost:11434/v1", env=env)
+    assert env["A_LIME_LLM_BASE_URL"] == "http://localhost:11434/v1"
+
+    env = {"A_LIME_LLM_BACKEND": "openai", "A_LIME_LLM_MODEL": "m", "A_LIME_LLM_BASE_URL": "http://h/v1"}
+    assert apply_llm_overrides("openai-compatible", env=env) == []
+    assert env == {"A_LIME_LLM_BACKEND": "openai-compatible", "A_LIME_LLM_MODEL": "m",
+                   "A_LIME_LLM_BASE_URL": "http://h/v1"}
+
+    env = {"A_LIME_LLM_BACKEND": "ollama", "A_LIME_LLM_BASE_URL": "http://gpu-box:11434"}
+    apply_llm_overrides(None, "llama3.1", None, env=env)   # no backend switch: .env URL stays
+    assert env["A_LIME_LLM_BASE_URL"] == "http://gpu-box:11434"
+
+
+def test_ask_error_names_the_endpoint(monkeypatch):
+    from rdflib import Graph
+    from build_knowledge_graph import run_ask
+
+    monkeypatch.setattr("build_knowledge_graph.open_corpus", lambda *a, **kw: Graph())
+    monkeypatch.setattr("build_knowledge_graph.ask", lambda q, g: {
+        "sparql": "", "rows": [], "attempts": 1, "error": "SPARQL generation failed: 404 page not found"})
+    monkeypatch.setenv("A_LIME_LLM_BACKEND", "openai-compatible")
+    monkeypatch.setenv("A_LIME_LLM_MODEL", "gpt-6-sol")
+    monkeypatch.setenv("A_LIME_LLM_BASE_URL", "http://localhost:11434")
+    with pytest.raises(SystemExit, match="gpt-6-sol at http://localhost:11434: SPARQL generation failed"):
+        run_ask("list out all entries with viscosity data collected")

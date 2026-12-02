@@ -217,6 +217,44 @@ says `Ollama stopped <model> after num_predict=... tokens`, the leading part
 of the answer is kept with a "response was cut off" warning on the figure,
 and raising the cap recovers the missing series.
 
+### Hosted models via OpenRouter
+
+[OpenRouter](https://openrouter.ai) serves many vendors' models (OpenAI,
+Anthropic, Google, Qwen, …) behind one API key. Every model call in the
+pipeline can use it: text mining, figure and table digitization, chemical-name
+repair (`--repair llm`) and unit repair (`--repair-units llm`). Set:
+
+```
+OPENROUTER_API_KEY=sk-or-...
+A_LIME_LLM_BACKEND=openrouter
+A_LIME_LLM_MODEL=anthropic/claude-sonnet-4.5          # text model (vendor/model)
+A_LIME_VLM_MODEL=openrouter/google/gemini-2.5-flash   # vision model
+A_LIME_OPENROUTER_REASONING=medium    # optional: minimal|low|medium|high|none
+A_LIME_OPENROUTER_MAX_TOKENS=         # optional output cap; default is the model's own
+A_LIME_OPENROUTER_RETRIES=2           # retries after a 429 or 5xx
+```
+
+Model ids are the ones listed at <https://openrouter.ai/models>. On the
+command line:
+
+```bash
+python download_and_extract.py --doi 10.1038/... \
+    --llm-backend openrouter --llm-model anthropic/claude-sonnet-4.5 \
+    --digitization-method vlm --vlm-model openrouter/google/gemini-2.5-flash
+
+python flows/alime_flow.py --once --llm-backend openrouter \
+    --llm-model anthropic/claude-sonnet-4.5 --vlm-model google/gemini-2.5-flash
+```
+
+The flow, `run_search_and_extract.py` and the MCP server (`A_LIME_MCP_BACKEND=env`)
+send the vision model to OpenRouter when the text backend is `openrouter`, so
+the `openrouter/` prefix is optional there; `ollama/<tag>` still keeps vision
+local. Elsewhere (`download_and_extract.py`, `digitize_image.py`) only an
+`openrouter/...` vision model goes to OpenRouter. The backend reads only
+`OPENROUTER_API_KEY` (never `OPENAI_API_KEY`) and ignores `A_LIME_LLM_BASE_URL`,
+so a `.env` written for Ollama does not leak into it. `--repair-model` and
+`--repair-units-model` take OpenRouter ids too.
+
 ## Usage
 
 ### Single paper
@@ -667,7 +705,7 @@ uv run python digitize_image.py fig.png --method ocr --ocr-method markers
 #### Options:
 
 - `--method`: `vlm` (the default), `calibrated` or `ocr`.
-- `--vlm-model`: any litellm id, such as `openai/...`, `gemini/...`, `anthropic/...`, `ollama/<tag>` or `claude-code`. If you leave it out, it uses A_LIME_VLM_MODEL, then openai/gpt-4o. API keys are read from .env.
+- `--vlm-model`: any litellm id, such as `openai/...`, `gemini/...`, `anthropic/...`, `ollama/<tag>`, `openrouter/<vendor>/<model>` or `claude-code`. If you leave it out, it uses A_LIME_VLM_MODEL, then openai/gpt-4o. API keys are read from .env.
 Context: --caption, --caption-file and --context-file pass in the caption and paper text.
 - What to extract: `--panels a-d` limits it to some panels, and `--max-points` caps points per series.
 - Fewer model calls: `--no-inventory` saves one call, and `--no-right-axis` skips the extra call for dual-axis plots. `--no-crop` sends the whole figure instead of per-panel crops.
@@ -677,6 +715,8 @@ Context: --caption, --caption-file and --context-file pass in the caption and pa
 
 - VLM methods: one `<stem>_vlm.json` (the same layout the pipeline produces) plus one CSV per series.
 - OCR: MatGD's JSON, CSVs and debug overlay.
+
+### Other functionalities
 
 #### Paper-local electrolyte shorthand
 
@@ -1090,6 +1130,14 @@ SELECT ?cell ?v ?unit WHERE {
 }
 ```
 
+Python script for finding all viscosity measurements extracted (without using an LLM model call):
+```python
+uv run python build_knowledge_graph.py --query "SELECT ?doi ?kind ?source ?value ?unit WHERE {
+  ?o a alime:Observation ; alime:measuresProperty prop:viscosity ; alime:inPaper/dcterms:identifier ?doi ;
+     alime:observationKind ?kind ; alime:extractionSource ?source ; alime:value ?value .
+  OPTIONAL { ?o alime:unitLabel ?unit } } ORDER BY ?doi"
+```
+
 #### Asking in plain language
 
 ```bash
@@ -1169,6 +1217,13 @@ literal properties as attributes, one typed edge per relationship.
 ## Building the documentation
 
 Edit the Markdown articles in `docs/` and list new pages in `docs/_toc.yml`.
+Running `python corpus_stats.py` also refreshes the **Extracted data summary**
+in the documentation. With `--out reports/corpus_stats_YYYYMMDD`, the report
+directory receives the same HTML plus the other local outputs. If you pass
+individual paper files, the summary reflects that selection. To publish the
+latest snapshot, include `docs/_static/corpus-stats/index.html` in your commit
+and push to `main`.
+
 From the repository root, run the following in a Python virtual environment.
 
 ```bash

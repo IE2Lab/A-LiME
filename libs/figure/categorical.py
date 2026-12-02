@@ -34,7 +34,9 @@ def expand_series(raw, panel, index):
 ``sample`` on a point supplies its metadata. Its electrolyte, when present,
 is a complete formulation, so empty categories must not inherit alternatives
 from the series/shared block. Multi-category metadata without point-specific
-samples is retained for review, but never assigned to every sample.
+samples is retained for review, but never assigned to every sample. A series
+with a single bar is one sample, so its own metadata stays with it even when
+the bar's category label was not read.
     """
     points = raw.get("data_points") or []
     categorical = (panel.get("x_quantity") == "category"
@@ -45,6 +47,9 @@ samples is retained for review, but never assigned to every sample.
     points = [p for p in points if isinstance(p, dict)]
     labels = [category_label(p, panel) for p in points]
     multiple = len(set(labels)) > 1 or (None in labels and len(points) > 1)
+    # One bar per series (the legend names the sample): the series' own
+    # metadata can only describe that bar, even when its x tick is unread.
+    single = len(points) == 1
     out = []
     for position, (point, label) in enumerate(zip(points, labels), 1):
         series = deepcopy(raw)
@@ -55,7 +60,7 @@ samples is retained for review, but never assigned to every sample.
         series["x_quantity"] = "category"
         series["sample_metadata_status"] = raw.get("sample_metadata_status", "specified")
         series["sample_warnings"] = list(raw.get("sample_warnings") or [])
-        ambiguous = multiple or label is None
+        ambiguous = multiple or (label is None and not single)
         if ambiguous:
             # Metadata describing alternatives cannot be inherited as a mixture.
             series["unresolved_sample_metadata"] = {
@@ -86,7 +91,8 @@ samples is retained for review, but never assigned to every sample.
             if not series["unresolved_sample_metadata"]:
                 series.pop("unresolved_sample_metadata")
         if label is None:
-            series["sample_metadata_status"] = "unresolved"
+            if not single:
+                series["sample_metadata_status"] = "unresolved"
             series["sample_warnings"].append(
                 "Categorical x label is missing; numeric x is retained only as x_index.")
         numeric_x = point.get("x") if isinstance(point.get("x"), (int, float)) else None
