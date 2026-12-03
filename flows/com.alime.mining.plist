@@ -6,24 +6,31 @@
     <key>Label</key>
     <string>com.alime.mining</string>
 
-    <!-- Every 3rd day from the start date: 2026-11-29, 12-02, 12-05, …
+    <!-- Weekly from the start date: 2026-12-03, 12-10, 12-17, … (Thursdays)
          Extra alime_flow.py flags go after the date, one <string> each. -->
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
         <string>(<path/to/alime>)/A-LiME/flows/run_every_n_days.sh</string>
-        <string>3</string>
-        <string>2026-11-29</string>
+        <string>7</string>
+        <string>2026-12-03</string>
     </array>
 
     <key>WorkingDirectory</key>
     <string>(<path/to/alime>)/A-LiME</string>
 
-    <!-- Checked daily at 18:45; the script decides whether today is a run day. -->
+    <!-- launchd's minimal PATH leaves out Homebrew, where tesseract (OCR) lives. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <!-- Checked daily at 14:40; the script decides whether today is a run day. -->
     <key>StartCalendarInterval</key>
     <dict>
-        <key>Hour</key><integer>18</integer>
-        <key>Minute</key><integer>45</integer>
+        <key>Hour</key><integer>14</integer>
+        <key>Minute</key><integer>40</integer>
     </dict>
 
     <key>StandardOutPath</key>
