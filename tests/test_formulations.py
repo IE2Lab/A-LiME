@@ -128,26 +128,35 @@ def test_registry_blocks_role_conflicts_without_polluting_sidecar(table):
     assert not remember_density('TMP',TMP,'salt',1.2,'PubChem CID 1',table=table)
 
 
+E1_TEXT='The electrolyte named E1 comprises 1 M KFSI in pure TMP.'
+
+
+def e1_recipe(**change):
+    raw={'labels':['E1'],'components':[{'name':'KFSI','role':'salt','amount':1,'unit':'M'},
+                                       {'name':'TMP','role':'solvent','amount':None,'unit':None}],
+         'evidence':[{'role':'label','passage_id':'R1','quote':E1_TEXT}]}
+    return {**raw,**change}
+
+
 def test_unusual_convention_can_use_grounded_model_result(table):
-    text='The electrolyte named E1 comprises 1 M KFSI in pure TMP.'
-    model=Mock(predict=Mock(return_value=json.dumps({'definitions':[{'label':'E1','quote':text,
-        'salts':[{'name':'KFSI','concentration':1,'unit':'M'}],
-        'solvents':[{'name':'TMP','amount':1,'unit':'v:v'}]}]})))
-    context=scan_formulations([text],doi=DOI,llm=model)
-    assert len(context['definitions'])==1
+    model=Mock(predict=Mock(return_value=json.dumps({'recipes':[e1_recipe()]})))
+    context=scan_formulations([E1_TEXT],doi=DOI,llm=model)
+    assert len(context['definitions'])==1 and model.predict.call_count==1
     output=doc('E1',label='E1');apply_formulations(output,context,table=table)
     assert row(output)['electrolyte']['salts'][0]['name']=='KFSI'
+    assert [(s['name'],s['amount'],s['unit']) for s in row(output)['electrolyte']['solvents']]==[('TMP',1.0,'v:v')]
 
 
-@pytest.mark.parametrize('change',[{'quote':'Invented 1 M KFSI in TMP, labeled E1.'},
-                                  {'solvents':[{'name':'DME','amount':1,'unit':'v:v'}]},
-                                  {'salts':[{'name':'KFSI','concentration':2,'unit':'M'}]}])
+@pytest.mark.parametrize('change',[{'evidence':[{'role':'label','passage_id':'R1','quote':'Invented 1 M KFSI in TMP, labeled E1.'}]},
+                                  {'components':[{'name':'KFSI','role':'salt','amount':1,'unit':'M'},
+                                                 {'name':'DME','role':'solvent','amount':None,'unit':None}]},
+                                  {'components':[{'name':'KFSI','role':'salt','amount':2,'unit':'M'},
+                                                 {'name':'TMP','role':'solvent','amount':None,'unit':None}]}])
 def test_model_cannot_invent_evidence_ingredients_or_amounts(change):
-    text='The electrolyte named E1 comprises 1 M KFSI in pure TMP.'
-    raw={'label':'E1','quote':text,'salts':[{'name':'KFSI','concentration':1,'unit':'M'}],
-         'solvents':[{'name':'TMP','amount':1,'unit':'v:v'}],**change}
-    model=Mock(predict=Mock(return_value=json.dumps({'definitions':[raw]})))
-    assert not scan_formulations([text],doi=DOI,llm=model)['definitions']
+    model=Mock(predict=Mock(return_value=json.dumps({'recipes':[e1_recipe(**change)]})))
+    context=scan_formulations([E1_TEXT],doi=DOI,llm=model)
+    assert model.predict.call_count==1 and not context['definitions']
+    assert sum(context['registry']['rejected'].values())==1
 
 
 def test_legacy_parallel_schema_is_also_resolved(table):

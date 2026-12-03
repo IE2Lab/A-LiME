@@ -274,3 +274,29 @@ def test_partial_context_retry_invalidates_downstream_fingerprint(tmp_path):
     cache.write_text('broken JSON')
     rebuilt = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
     assert rebuilt['fingerprint'] == complete['fingerprint']
+
+
+def test_recipe_excerpts_are_stored_and_backfilled_without_model_calls(tmp_path):
+    path = tmp_path / 'si.docx'
+    with ZipFile(path, 'w') as z:
+        z.writestr('word/document.xml', '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+<w:p><w:r><w:t>The baseline is 1 M LiPF6 in EC/DMC (1:1 by volume), denoted as LP30.</w:t></w:r></w:p>
+<w:p><w:r><w:t>Cells were cycled at 25 °C.</w:t></w:r></w:p>
+</w:body></w:document>''')
+    asset = {'id': 'si1', 'parent_doi': DOI, 'eligible': True, 'status': 'downloaded', 'format': 'docx',
+             'role': 'supplementary_information', 'path': path.name, 'sha256': checksum(path), 'bytes': path.stat().st_size}
+    save(tmp_path / 'manifest.json', {'doi': DOI, 'assets': [asset]})
+    summary = {'manifest_path': str(tmp_path / 'manifest.json')}
+    llm = Mock(predict=Mock(return_value=json.dumps({'facts': []})))
+    context = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert [e['source']['location'] for e in context['recipe_passages']] == ['block1']
+    # The conventional definition is read without a model; only the fact scan called it.
+    assert context['formulation_context']['definitions'][0]['label'] == 'LP30'
+    assert llm.predict.call_count == 1
+    # A context cached before the registry gains the excerpts on reuse, deterministically.
+    cache = next((tmp_path / 'context').glob('*/context.json'))
+    stale = json.loads(cache.read_text())
+    del stale['recipe_passages']
+    save(cache, stale)
+    reused = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert reused['recipe_passages'] == context['recipe_passages'] and llm.predict.call_count == 1

@@ -258,3 +258,10 @@ def test_full_name_wins_over_same_batch_alias_and_can_upgrade_scoped_name(tmp_pa
     update_registry([candidate('ethanol')],table=table,write=True)
     assert rows(table)[0]['name']=='ethanol'
     assert len(rows(table))==1
+
+
+def test_legacy_doi_scoped_name_is_moved_to_abbr_on_next_write(tmp_path):
+    table=csv_table(tmp_path,[{'name':'AMPS [10.1016/j.x.2026.1]','category':'solvent','smiles':'CCO'},
+                              {'name':'tri[2]ene','category':'solvent','smiles':'CCC'}])
+    update_registry([candidate('propanol','CCCO')],table=table,write=True)
+    assert [(r['abbr'],r['name']) for r in rows(table)][:2]==[('AMPS',''),('','tri[2]ene')]
