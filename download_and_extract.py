@@ -642,7 +642,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 "title": title, "output_path": output_path,
                 "kg_path": kg_path, "kg_triples": kg_triples,
                 **({"warnings": list(warnings)} if warnings else {}),
-                **({"formulation_context": formulation_scan} if formulation_scan.get("definitions") else {})}
+                # Also without definitions: the SI pipeline then skips the
+                # recipe call for passages this scan has already seen.
+                **({"formulation_context": formulation_scan}
+                   if formulation_scan.get("definitions") or (formulation_scan.get("registry") or {}).get("signals")
+                   else {})}
 
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
@@ -661,10 +665,13 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
 
     from libs.formulations import scan_formulations, apply_formulations
     from libs.formulations import prompt_context as formulation_prompt
+    # One registry call composes labels in this text with recipes in the SI
+    # excerpts gated during SI context preparation (libs/recipes.py).
     formulation_scan = scan_formulations(
         pp.texts, doi=doi, llm=text_llm,
         asset_id='main' if provider != 'supplementary' else f'si:{Path(content_path).name}',
-        inherited=[formulation_context, (supplementary_context or {}).get('formulation_context')])
+        inherited=[formulation_context, (supplementary_context or {}).get('formulation_context')],
+        supplementary=(supplementary_context or {}).get('recipe_passages'))
     pp.formulation_context_text = formulation_prompt(formulation_scan)
 
     # Composition sentences and the experimental section ground every

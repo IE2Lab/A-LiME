@@ -139,6 +139,22 @@ def _passages(path, asset):
     return result
 
 
+def _read_passages(directory, assets, budget=80000):
+    """The passages ``build_context`` scans, read again without preparing documents."""
+    passages = []
+    for asset in assets:
+        try:
+            chunks = _passages(directory / asset['path'], asset)
+        except Exception:
+            continue
+        for passage in chunks:
+            if len(passage['text']) > budget:
+                break
+            passages.append(passage)
+            budget -= len(passage['text'])
+    return passages
+
+
 def build_context(doi, summary, *, prepare_pdf, llm_factory):
     """Verify and prepare attachments, then cache a bounded, grounded fact scan."""
     empty = {'documents': [], 'facts': [], 'diagnostics': [], 'fingerprint': ''}
@@ -166,6 +182,12 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
             try:
                 cached = json.loads(cache.read_text())
                 if cached.get('status') == 'complete' and all(Path(d['directory']).is_dir() for d in cached['documents']):
+                    if 'recipe_passages' not in cached:
+                        # Contexts cached before the recipe registry: the gate is
+                        # deterministic, so add it without another model call.
+                        from libs.recipes import excerpts as recipe_excerpts
+                        cached['recipe_passages'] = recipe_excerpts(_read_passages(manifest_path.parent, assets))
+                        save(cache, cached)
                     return cached
             except (ValueError, KeyError, TypeError):
                 pass
@@ -219,8 +241,11 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
             except Exception as exc:
                 context['diagnostics'].append({'stage': 'context_model', 'error': type(exc).__name__})
         from libs.formulations import scan_formulations
-        context['formulation_context'] = scan_formulations(
-            passages, doi=doi, llm=llm)
+        from libs.recipes import excerpts as recipe_excerpts
+        # Conventional definitions only. Recipes that need a model are composed
+        # once per paper, with the main text, from these gated excerpts.
+        context['formulation_context'] = scan_formulations(passages, doi=doi)
+        context['recipe_passages'] = recipe_excerpts(passages)
         context['diagnostics'].extend({'stage':'formulations', **d} for d in context['formulation_context']['diagnostics'])
         context['status'] = 'partial' if context['diagnostics'] else 'complete'
         # A partial scan can gain facts on retry without changing input bytes.

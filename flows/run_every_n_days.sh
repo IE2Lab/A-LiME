@@ -33,6 +33,10 @@ every=$1
 start=$2
 shift 2
 
+# launchd starts jobs with PATH=/usr/bin:/bin:/usr/sbin:/sbin, which hides
+# Homebrew tools such as tesseract (used for figure panel location).
+export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
+
 project_root=${0:A:h:h}
 cd "$project_root" || exit 1
 python=$project_root/.venv/bin/python

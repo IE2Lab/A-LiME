@@ -508,6 +508,17 @@
    "2.44 @25 °C"
   ]
  },
+ "WCUXLLCKKVVCTQ-UHFFFAOYSA-M": {
+  "cid": 4873,
+  "density": 1.982,
+  "temperature_c": 15.0,
+  "texts": [
+   "1.984 (NTP, 1992) - Denser than water; will sink",
+   "1.988 g/cu cm",
+   "Density of saturated aq soln at 15 °C: 1.172",
+   "1.98 g/cm³"
+  ]
+ },
  "WEVYAHXRMPXWCK-UHFFFAOYSA-N": {
   "cid": 6342,
   "density": 0.7865,
@@ -606,6 +617,12 @@
  },
  "ZUHZGEOKBKGPSW-UHFFFAOYSA-N": {
   "cid": 8925,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "ZWBYRDGUXVDRLR-UHFFFAOYSA-N": {
+  "cid": null,
   "density": null,
   "temperature_c": null,
   "texts": []

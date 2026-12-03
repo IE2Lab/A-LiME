@@ -15,6 +15,7 @@ import csv
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -142,6 +143,16 @@ def _observation(candidate, key):
     return observation, {'abbr': abbr, 'name': csv_name, 'category': candidate['category'], 'smiles': key}
 
 
+_LEGACY_SCOPED = re.compile(r'^(?P<abbr>.+?) \[10\.[^\]\s]+\]$')
+
+
+def _fix_legacy_scoped_name(row):
+    """Older versions wrote a paper-local label as name="ABBR [doi]"; move it to abbr."""
+    match = _LEGACY_SCOPED.match(row.get('name') or '')
+    if match and not row.get('abbr'):
+        row['abbr'], row['name'] = match['abbr'], ''
+
+
 def _names(observation):
     if observation.get('global_name', True):
         for field in ('name', 'abbr'):
@@ -214,14 +225,15 @@ def update_registry(candidates, *, table=None, write=False):
             key = standardized_smiles(row.get('smiles'))
             if not key:
                 raise ValueError(f"Existing CSV has invalid SMILES for {row.get('name') or row.get('abbr')}; fix it before automatic registration")
-            for token in (row.get('name'), row.get('abbr')):
+            # Index the first row for incoming identity checks, without merging
+            # or removing curated alias rows such as LiFSI and LiFSA.
+            existing = deepcopy(row)
+            _fix_legacy_scoped_name(existing)
+            for token in (existing.get('name'), existing.get('abbr')):
                 if token:
                     names[('', name_key(token))].add(key)
             if row.get('category') in ('solvent','salt'):
                 roles[key].add(row['category'])
-            # Index the first row for incoming identity checks, without merging
-            # or removing curated alias rows such as LiFSI and LiFSA.
-            existing = deepcopy(row)
             rows.append(existing)
             identities.setdefault(key, existing)
         for key, entry in state['identities'].items():

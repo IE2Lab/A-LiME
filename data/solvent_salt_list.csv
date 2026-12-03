@@ -947,3 +947,7 @@ Zn(ClO4)2,Zinc perchlorate,salt,[O-][Cl+3]([O-])([O-])[O-].[O-][Cl+3]([O-])([O-]
 HFMTFP,"1,1,1,3,3,3-hexafluoro-2-(2-methoxyethoxy)-2-(trifluoromethyl)propane",solvent,COCCOC(C(F)(F)F)(C(F)(F)F)C(F)(F)F,1.4680225,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
 EmimFSI,,solvent,CCn1cc[n+](C)c1.O=S(=O)(F)[N-]S(=O)(=O)F,,,,
 EmimTFSI,,solvent,CCn1cc[n+](C)c1.O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F,,,,
+AMPS,,solvent,C=CC(=O)NC(C)(C)S(=O)(=O)O,,,,
+,KCl,salt,[Cl-].[K+],1.982,15,PubChem CID 4873; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/4873/JSON?heading=Density,
+AES,,solvent,CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC,0.84187023,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,
+Zn(OTf)2,,salt,O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Zn+2],,,,
