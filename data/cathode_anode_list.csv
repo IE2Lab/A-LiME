@@ -451,3 +451,4 @@ NaNMO,Sodium nickel manganese oxide,cathode,Na0.7Ni0.33Mn0.67O2,,,,https://doi.o
 ,Sodium nickel iron manganese oxide,cathode,Na0.6Ni0.22Fe0.11Mn0.66O2,,,,https://doi.org/10.1039/c5ra06336a,Na,P2,"Imported from d5ma00004a2_suppl.xlsx, DB rows 943, 944, 945, 946, 947. Raw composition(s): Na0.6Ni0.22Fe0.11Mn0.66O2. Crystal field(s) reported by mining database: P2. Literature-mined assignment, not independently verified against the original paper."
 NCM90,,cathode,LiNi0.9Co0.05Mn0.05O2,,,,,,,
 LNMO,,cathode,LiNi0.5Mn1.5O4,,,,,,,
+NFM,,cathode,NaNi0.333333333333Fe0.333333333333Mn0.333333333333O2,,,,,,,
