@@ -13,7 +13,7 @@ read from `.env` when a paper is downloaded by DOI.
 
 ## Install
 
-Set up the project once (see [Installation](https://github.com/IE2Lab/A-LiME#installation)), then
+Set up the project once (see [Install and configure](installation.md)), then
 register the server.
 
 **Only in this repository.** The repository's `.mcp.json` already defines the
@@ -79,6 +79,7 @@ Set these in the `env` block of the MCP config, or in `.env`:
 | `A_LIME_CLAUDE_BIN` | auto | Path to `claude`. Otherwise the server looks on `PATH`, then `~/.claude/local/claude`, then the binary bundled with the VS Code extension. |
 | `A_LIME_MCP_MAX_JOBS` | `1` | Number of jobs that run at once. |
 | `A_LIME_MCP_JOBS_DIR` | `mcp_jobs/` | Where each job's `job.json`, `log.txt` and `result.json` are kept. |
+| `A_LIME_MCP_LOG_LEVEL` | `WARNING` | Log level of the server itself. |
 | `A_LIME_VLM_MAX_POINTS` | `0` | A positive value caps visual readings per series. Sampling retains endpoints and abrupt changes. |
 | `A_LIME_PANEL_CROP` | `on` | Crop each flagged panel out of its figure and read it in a call of its own. Needs Tesseract to find the panel letters; panels it cannot find are read from the whole figure. `off` disables it. |
 | `A_LIME_LLM_TIMEOUT`, `A_LIME_VLM_TIMEOUT` | `1800` | Seconds allowed per text or vision call. |

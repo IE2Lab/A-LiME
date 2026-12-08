@@ -1,34 +1,44 @@
-# Getting started with A-LiME
+# A-LiME
 
-A-LiME turns battery research papers into structured measurements. Give it a DOI
-or a local PDF to extract data from figures, tables, and text. Each run produces
-a per-paper JSON file, and the knowledge graph lets you query across papers.
+A-LiME (Autonomous Literature Mining Engine) turns battery research papers into
+structured measurements. Give it a DOI or a PDF and it reads the paper's
+figures, tables and text, and returns one JSON file per paper. It also builds a
+knowledge graph so you can query results across papers.
+
+```mermaid
+flowchart LR
+    A["DOI or PDF"] --> B["Acquire manuscript<br/>and SI"]
+    B --> C["Read figures,<br/>tables, text"]
+    C --> D["Normalise names,<br/>units, structures"]
+    D --> E["extracted_data.json"]
+    E --> F["Knowledge graph<br/>and observations"]
+```
 
 ## Run your first paper
 
-From the repository root, install the Python 3.10 environment with `uv sync`.
-Follow the [installation guide](https://github.com/IE2Lab/A-LiME#installation)
-to configure your model provider and any publisher credentials. To process a
-PDF you already have, replace the example path with your own.
+After [installing A-LiME](installation.md) and [choosing a model
+backend](model_backends.md), run this from the repository root:
 
 ```bash
-uv run python download_and_extract.py --pdf path/to/paper.pdf
+uv run python download_and_extract.py 10.1002/adma.202515906 \
+    --digitization-method vlm --sources all
 ```
 
-Open `local_LMB_image/paper/extracted_data.json` to inspect the results.
-The [output reference](https://github.com/IE2Lab/A-LiME#output-format) describes
-the fields in each record.
+To use a PDF you already have, pass `--pdf path/to/paper.pdf` in place of
+the DOI. The results go to `<provider>_LMB_image/<paper>/extracted_data.json`.
+[Extract one paper](extract_paper.md) explains each option, and
+[extracted_data.json](output_format.md) describes the output.
 
-## Follow the data
+## Find your way
 
-The [extracted data summary](corpus-summary/index.md) shows how many papers
-contributed data and which chemistries, solvents, and salts they cover.
-
-1. [Collect supplementary materials](supplementary_materials.md) alongside the manuscript. The [validation report](supplementary_validation.md) shows which attachments the collector found in a ten-paper pilot.
-2. [Interpret a solubility record](solubility.md), then [query unified observations](unified_observations.md) to compare measurements across sources.
-3. [Schedule extraction runs](automation.md) to find new papers and add them to your corpus.
-
-The [pipeline walkthroughs](walkthrough_wiley.md) trace how publisher downloads,
-figure filtering, and electrolyte extraction were implemented. The
-[implementation plans](implementation_plan_wiley.md) record design decisions
-and earlier proposals.
+| If you want to… | Read |
+|---|---|
+| See what the corpus holds right now | [Extracted data summary](corpus-summary/index.md) |
+| Process many papers from a literature search | [Search and extract in bulk](bulk_search.md) |
+| Keep a corpus growing without supervision | [Schedule extraction runs](automation.md) |
+| Ask an agent to run extractions for you | [Use from Claude Code (MCP)](mcp.md) |
+| Query results across papers | [Knowledge graph](knowledge_graph.md), [Unified observations](unified_observations.md) |
+| Understand what happens to a paper | [Pipeline architecture](architecture.md) |
+| Check how accurate figure digitization is | [Source-data benchmark](benchmark.md) |
+| Bring older results up to the current schema | [Upgrade existing extractions](upgrading.md) |
+| Work on the code | [Developer guide](development.md) |

@@ -48,8 +48,8 @@ also gives credit for a correct numerical curve paired within the broader
 capacity family. Only papers with an output for the selected route enter
 the run. Predictions are assessed in panels with workbook ground truth.
 
-Published runs are available for the [Qwen digitizer](results/ollama_qwen3.8_27b/summary.md)
-and the [full pipeline](results/pipeline/summary.md).
+Published runs are available for the [Qwen digitizer](https://github.com/IE2Lab/A-LiME/blob/main/benchmarks/source_data/results/ollama_qwen3.8_27b/summary.md)
+and the [full pipeline](https://github.com/IE2Lab/A-LiME/blob/main/benchmarks/source_data/results/pipeline/summary.md).
 
 ## Run
 
@@ -76,6 +76,46 @@ figure recovery and CaptionMiner's panel selection to what is measured.
 Downloads live in `benchmarks/source_data/data/<doi>/` (git-ignored);
 results in `benchmarks/source_data/results/<model>/` as one JSON per paper,
 `summary.json` and a readable `summary.md`.
+
+## Comparing local models
+
+The benchmark is the quickest way to check whether a new or updated local
+model reads figures better than the one you use now. Run `collect` once; a new
+model then only needs the digitize, score and report steps, and nothing is
+downloaded again.
+
+```bash
+model=ollama/<tag>
+python -m benchmarks.source_data digitize --strategy panel --vlm-model "$model"
+python -m benchmarks.source_data score    --strategy panel --vlm-model "$model"
+python -m benchmarks.source_data report   --strategy panel --vlm-model "$model"
+```
+
+Each model's predictions are stored under its own name, both in each paper's
+`pred/` folder and in `benchmarks/source_data/results/`, so results from
+different models sit side by side. Figures that already have a prediction are
+skipped; use `--force` to redo them after changing prompts or the reader.
+
+For a fair comparison, keep everything fixed except the model:
+
+- **Thinking level.** Vision requests use `xhigh` when the model offers it,
+  and otherwise fall back to a lower level without stopping. Run
+  `ollama show <tag>` to see which levels a model offers.
+- **Context and output limits.** `A_LIME_OLLAMA_NUM_CTX` and
+  `A_LIME_VLM_NUM_PREDICT` count reasoning tokens too, so a lower limit can
+  cut off long answers, which shows up as a "response was cut off" warning on
+  the figure. Lowering the context to fit a larger model in memory changes the
+  conditions of the comparison.
+- **Strategy and papers.** Compare the same `--strategy` on the same
+  `--papers`. A different set of papers changes the reference curves.
+- **Model version.** Ollama tags such as `latest` move when you pull again.
+  Note the model ID from `ollama list`.
+
+`digitize` saves the model name with each prediction, but not the thinking
+level or token limits, so write those down next to the results. For a fully
+controlled run, use `compare-thinking` (below). Local runs are slow: one
+figure at `xhigh` can take several minutes. Interrupted runs reuse completed
+figures when started again.
 
 ## Comparing Qwen thinking levels
 

@@ -1,27 +1,26 @@
 # Supplementary-material collection
 
 A-LiME can discover and download supplementary files independently of main-paper
-extraction. The DOI/search command-line entry points now **download and extract
+extraction. The DOI/search command-line entry points **download and extract
 SI PDFs and DOCX by default**. They download the main document and SI before
 mining, scan SI for supporting chemistry and experimental context, then extract
 the main manuscript followed by each SI document. Raw attachments and provenance
 are retained. Workbooks, CSV, legacy DOC and archive contents are not yet mined;
 those receive an explicit `unsupported_format` extraction outcome.
 
-The collector implements the acquisition portion of
-[the implementation plan](implementation_plan_supplementary_materials.md),
-including resumable downloads, CLI/backfill, and optional direct/search/Prefect
-integration. Publisher support now includes these routes:
+Supplementary files are discovered through these routes:
 
 | Publisher | Discovery route | Coverage limits |
 | --- | --- | --- |
-| Nature | DOI-verified article HTML and linked supplement indexes | Existing live pilot; layouts can change. |
+| Nature | DOI-verified article HTML and linked supplement indexes | Page layouts can change. |
 | ACS | Exact parent-DOI search in the public Figshare API, verified record details, then HTML fallback | Does not depend on access to `pubs.acs.org` when a public deposit exists. |
 | Wiley | Same Figshare route for `10.1002`/`10.1111`, then supporting-information HTML links | Figshare coverage is incomplete; publisher blocks can still prevent discovery. |
 | Elsevier | Existing article XML, then the documented object metadata API, then HTML | API requires `ELSEVIER_API_KEY`; availability depends on API entitlements and published attachments. |
-| Springer/BMC, RSC | DOI-verified HTML with publisher-specific supplementary link recognition | Requires accessible article HTML; no browser challenge bypass. |
+| Springer/BMC | Springer Nature Open Access API (JATS lists each supplementary file), then HTML | Open-access articles only; `link.springer.com` disallows crawlers. Uses `SPRINGER_API_KEY`. |
+| RSC | DOI-verified HTML with publisher-specific supplementary link recognition | Requires accessible article HTML; no browser challenge bypass. |
 | MDPI, IOP, PNAS | DOI-verified HTML, supplementary sections and explicit asset patterns | Parser support; not a publisher-wide live coverage claim. |
 | Others | Conservative generic HTML fallback | Requires explicit supplement labels and verified article identity. |
+| Any publisher (last resort) | Europe PMC: articles deposited in PubMed Central, served as one ZIP per article and unpacked into separate files | Open-access PMC deposits only. Also used when a publisher lists files but refuses to serve them. |
 
 Beautiful Soup handles HTML; structured repository/API routes cover cases where
 publisher HTML is blocked. A Figshare title match alone is never accepted:
@@ -350,50 +349,6 @@ unsupported markup and access failures. External supplement index pages require
 their own matching DOI evidence; identity can be inherited only for explicitly
 linked same-host indexes. Figshare relationships and Elsevier metadata supply
 structured identity evidence. JavaScript rendering is not part of this release.
-
-## Validation and remaining rollout work
-
-Offline tests cover labeled Nature fixtures, multiple formats, URL handling,
-identity checks, retries, content substitution, corruption, budgets, locking,
-backfill and orchestration isolation. Publisher tests also cover exact-parent
-repository matching, API limits, XML attachment filtering, credential scoping,
-alternative downloads and unavailable robots files. The fixture README distinguishes synthetic
-markup from actual publisher pages. The [ten-paper live pilot](supplementary_validation.md)
-matched all 40 reviewed eligible attachment links; all five eligible files on
-the reference DOI were downloaded and validated. This is a small pilot, not a
-publisher-wide recall measurement. SI extraction is now enabled by default in the three DOI/search command lines.
-
-```bash
-.venv/bin/python -m pytest tests/test_supplementary.py tests/test_supplementary_publishers.py tests/test_supplementary_extraction.py tests/test_supplementary_integration.py tests/test_supplementary_context.py
-```
-
-The acquisition-only tests do not need the extraction models. Integration tests
-import the existing pipeline and therefore need its normal dependencies/model
-cache. Collection currently targets macOS/Linux (`fcntl` locks); Windows support
-would require a portable lock implementation.
-
-## Why SI downloads were failing (as of 13 Oct
-26)
-Before the changes, 75 of 103 papers in data/supplementary/ were failing:
-
-Publisher	Failing	Real cause
-Wiley (10.1002)	46 / 46	Every Wiley web URL returns 403 to scripts, whether or not the paper is OA. Figshare has almost no Wiley deposits.
-Elsevier	7	A bug, not a block. Elsevier's attachment listing (its META API) shows these papers have no SI at all, only figure images. They were reported as failed and re-tried every hour.
-ECS (10.1149)	6	IOPscience's robots.txt disallows crawlers.
-Springer (10.1007)	2	link.springer.com's robots.txt disallows everything.
-MDPI, PNAS, ACS, ChemRxiv	6	403 responses. ACS also moved to a new URL scheme.
-Small publishers	8	Page layouts the generic parser doesn't recognise.
-
-## What still can't be reached (~57 papers)
-Most of these are subscription Wiley papers (~40) and ECS papers (6). There is no API or repository copy for them, and the only automated way in would be getting around Wiley's bot protection. I didn't build that: it breaks Wiley's terms and could get your institution's TDM access blocked.
-
-The workable fallback is a manual import: you download the SI in your browser and run `python -m libs.supplementary import --doi X file.pdf`. That checks the file and attaches it to the paper's manifest so extraction picks it up. ChemRxiv has a public API and would be the next adapter worth adding. Recent ACS papers should start succeeding once ACS deposits their SI on Figshare, since failed papers are re-checked periodically.
-
-To apply the changes to your existing data once Europe PMC is back, run the line below. It will take about an hour, because Europe PMC asks for 10 seconds between requests.
-
-```bash
-uv run --no-sync python -m libs.supplementary --refresh-discovery --dois $(python3 -c "import json,glob;print(' '.join(json.load(open(p))['doi'] for p in glob.glob('data/supplementary/*/manifest.json')))")
-```
 
 ## Adding SI by hand
 

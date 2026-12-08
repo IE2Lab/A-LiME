@@ -1,45 +1,61 @@
 format: jb-book
 root: index
 parts:
-- caption: User guides
+- caption: Get started
   chapters:
-  - file: corpus-summary/index
-    title: Extracted data summary
-  - file: supplementary_materials
-    title: Collect supplementary materials
-  - file: supplementary_validation
-    title: Check supplementary coverage
-  - file: solubility
-    title: Interpret solubility records
-  - file: unified_observations
-    title: Query unified observations
+  - file: installation
+    title: Install and configure
+  - file: model_backends
+    title: Choose a model backend
+  - file: configuration
+    title: Configuration reference
+- caption: Run A-LiME
+  chapters:
+  - file: extract_paper
+    title: Extract one paper
+  - file: bulk_search
+    title: Search and extract in bulk
   - file: automation
     title: Schedule extraction runs
   - file: mcp
     title: Use from Claude Code (MCP)
-- caption: Pipeline walkthroughs
+  - file: digitize_image
+    title: Digitize a single image
+  - file: download_only
+    title: Download papers without extracting
+- caption: How it works
   chapters:
-  - file: walkthrough_wiley
-    title: Publisher detection and downloads
-  - file: walkthrough_vlm
-    title: PDF figures and relevance filtering
-  - file: walkthrough_elec_prop
-    title: Electrolyte property extraction
-- caption: Implementation plans
-  chapters:
-  - file: implementation_plan_wiley
-    title: Publisher support
-  - file: implementation_plan_supplementary_materials
+  - file: architecture
+    title: Pipeline architecture
+  - file: supplementary_materials
     title: Supplementary materials
-  - file: implementation_plan_vlm
-    title: Figure extraction and filtering
-  - file: implementation_plan_elec_prop
-    title: Electrolyte properties
-  - file: implementation_plan_elec_info
-    title: Per-figure metadata (superseded)
-  - file: implementation_plan_tables
-    title: Tables and in-text values
-  - file: implementation_plan_unit_repair
-    title: Unit repair
-  - file: implementation_plan_knowledge_graph
-    title: Knowledge graph export
+  - file: chemical_identity
+    title: Chemical names and structures
+  - file: electrolyte_composition
+    title: Electrolyte compositions
+  - file: data_quality
+    title: Repair and review
+- caption: Data
+  chapters:
+  - file: corpus-summary/index
+    title: Extracted data summary
+  - file: output_format
+    title: extracted_data.json
+  - file: solubility
+    title: Solubility records
+  - file: knowledge_graph
+    title: Knowledge graph
+  - file: unified_observations
+    title: Unified observations
+  - file: paper_registry
+    title: Paper registry and run database
+- caption: Evaluation
+  chapters:
+  - file: benchmark
+    title: Source-data benchmark
+- caption: Maintenance
+  chapters:
+  - file: upgrading
+    title: Upgrade existing extractions
+  - file: development
+    title: Developer guide

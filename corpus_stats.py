@@ -14,16 +14,18 @@ Each successful run refreshes the interactive summary in the documentation.
     python corpus_stats.py --top 15                # bars per histogram (default 20)
     python corpus_stats.py path/to/extracted_data.json ...   # just these files
 
-Three schema generations are on disk and all are read:
+Every figure schema on disk is read (``vlm_digitizer.SCHEMA_VERSION`` is
+currently 8):
 
-* ``schema_version`` 5 - per-series chemistry / components / electrolyte /
-  ``property_fom``; panels carry ``property_fom`` too.
-* ``schema_version`` 4 - same, minus ``property_fom`` (inferred from the
-  panel's axis label/unit via ``normalize_property_fom``).
+* ``schema_version`` 4 and newer - per-series chemistry / components /
+  electrolyte. Series from version 5 on carry ``property_fom`` (panels
+  too); for version 4 it is inferred from the panel's axis label/unit via
+  ``normalize_property_fom``. Later versions add fields these histograms
+  do not count, so they are read the same way.
 * no ``schema_version`` (legacy) - only ``metadata.electrolyte_details`` and
   ``axes``; contributes solvents/salts/additives and an inferred FoM, but
   no chemistry or electrodes.
-""" 
+"""
 
 from __future__ import annotations
 

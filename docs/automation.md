@@ -33,8 +33,9 @@ python flows/alime_flow.py --once --llm-backend openrouter \
     --llm-model anthropic/claude-sonnet-4.5 --vlm-model google/gemini-2.5-flash
 ```
 
-Search topics, journals, and year range still come from
-`libs/search-paper/config.py`; API keys come from `.env`.
+Search topics, journals, and year range come from
+`libs/search-paper/config.py` (see [Search and extract in bulk](bulk_search.md));
+API keys come from `.env`.
 
 Every per-paper option of `download_and_extract.py` is available on the flow
 under the same name — `--llm-backend`, `--llm-model`, `--llm-base-url`,
@@ -382,7 +383,7 @@ rm data/alime.db
 too — running it twice will not re-download anything.
 
 The `papers` table also records each paper's knowledge graph (`kg_path`,
-`kg_triples`, see the README "Knowledge graph" section). After every run that
+`kg_triples`, see [Knowledge graph](knowledge_graph.md)). After every run that
 extracted something, the flow rebuilds the merged corpus graph
 `data/alime_kg.ttl` from all per-paper `knowledge_graph.ttl` files; it is a
 derived artifact, so deleting it is harmless and
@@ -409,8 +410,10 @@ each run the agent (`libs/monitor/agent.py`) reads them and produces a report in
 
 1. A deterministic digest, always produced: failures grouped by kind, the papers
    affected, and — for SMILES specifically — the aggregated chemical names that
-   failed, with counts. That list is directly actionable: those are the names to
-   add to `libs/SMILES/smiles_dict.json`.
+   failed, with counts. That list is directly actionable: add those names to
+   `data/solvent_salt_list.csv` (or, as a direct override, to an optional
+   `libs/SMILES/smiles_dict.json`), or try `python -m libs.repair` on the run
+   (see [Repair and review](data_quality.md#chemical-name-repair)).
 2. An LLM triage paragraph, best effort: the digest goes to whichever text model
    `A_LIME_LLM_*` already points at (OpenAI or a local Ollama model), which
    judges severity and suggests next steps. If no model is reachable the digest

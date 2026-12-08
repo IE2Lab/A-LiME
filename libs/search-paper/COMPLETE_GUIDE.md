@@ -1,334 +1,141 @@
-# 🎓 Open Access Paper Pipeline
+# Search stage guide
 
-**Complete solution to find Open Access papers from Crossref + Unpaywall**
+This folder is the first stage of A-LiME's bulk pipeline. It searches the
+literature for battery papers, removes off-topic hits, checks which papers are
+open access, and hands the list to extraction.
 
 ```
-Search Crossref (any journal)
-    ↓ Get DOIs
-    ↓ Check with Unpaywall API
-    ↓ Filter: Year, OA Status
-    ↓ Output: OA DOIs + metadata
+Search OpenAlex (or Crossref) per topic
+    ↓ drop unwanted work types, review-like titles, off-topic papers (SPECTER2)
+    ↓ check open-access status and PDF locations (Unpaywall + OpenAlex)
+    ↓ write CSVs to processed/ and return the papers
 ```
 
-## 📋 What This Does
+You normally do not run it on its own. `run_search_and_extract.py` and the
+Prefect flow (`flows/alime_flow.py`) import `oa_pipeline.py`, run it with this
+folder as the working directory, and send each open-access paper on to
+extraction. Papers already in `data/alime.db` are skipped there.
 
-1. **Searches Crossref** for papers on your topics
-2. **Filters by journals** and year range
-3. **Checks each paper's OA status** using Unpaywall API
-4. **Outputs 3 files:**
-   - ✅ `open_access_papers.csv` - Full OA papers with metadata
-   - ✅ `oa_dois_only.txt` - Just the DOIs (one per line)
-   - ✅ `all_papers_checked.csv` - All papers + OA status
+| File | Role |
+|---|---|
+| `config.py` | Every setting, as the `CONFIG` dict; edit this file |
+| `oa_pipeline.py` | Search, filtering, open-access check and output |
+| `relevance.py` | SPECTER2 relevance filter |
+| `test_oa_pipeline.py`, `test_relevance.py` | Tests, collected by the project's pytest run |
+| `processed/` | CSV outputs (below) |
+| `raw_json/` | Raw API responses, one file per topic and provider, for debugging |
 
----
-
-## 🚀 Quick Start
-
-### Step 1: Get Unpaywall Email API Key
-
-**The Unpaywall API requires your email address:**
-
-1. Visit: https://unpaywall.org/products/api
-2. Enter your email address
-3. They'll send you confirmation (check spam folder too!)
-4. You now have access to the free API
-
-**Why email?** Unpaywall uses it to track usage and ensure fair use.
-
-### Step 2: Update `config_complete.py`
-
-```python
-CONFIG = {
-    "topics": [
-        "machine learning",
-        "deep learning",
-        "neural networks"
-    ],
-    
-    "journals": [
-        "Neural Networks",
-        "Machine Learning",
-        "Deep Learning"
-        # Leave empty [] to search ALL journals
-    ],
-    
-    "start_year": 2018,
-    "end_year": 2024,
-    
-    # 🔴 IMPORTANT: Add your email here!
-    "unpaywall_email": "your.email@example.com",
-    
-    "filter_only_oa": True  # Only output OA papers
-}
-```
-
-### Step 3: Run the Pipeline
+## Run it
 
 ```bash
-# Use the complete config
-cp config_complete.py config.py
+# Normal use: search, then extract every open-access hit
+uv run python run_search_and_extract.py
 
-# Run the pipeline
-python3 oa_pipeline.py
+# Search only, writing the CSVs below without extracting anything
+cd libs/search-paper && uv run python oa_pipeline.py
 ```
 
-### Step 4: Check Results
+## Configure it (`config.py`)
+
+### Where and what to search
+
+| Key | Default | Meaning |
+|---|---|---|
+| `search_provider` | `"openalex"` | `"openalex"` or `"crossref"` |
+| `topics` | `[LIQUID_ELECTROLYTE_QUERY]` | One search per entry; results are pooled and each DOI is extracted once |
+| `openalex_search_fields` | `"title_and_abstract"` | Where topics are matched. `"all"` also searches full text and brings in many papers that only mention the words. |
+| `openalex_title_terms` | electrolyte words | Additionally require one of these in the title (OpenAlex boolean syntax, no outer parentheses). `""` turns it off. |
+| `journals` | `[]` | Restrict to these journal names; empty means every journal |
+| `openalex_api_key` | `None` | Prefer the `OPENALEX_API_KEY` environment variable |
+| `openalex_email`, `unpaywall_email` | — | Your contact email. Unpaywall requires it, and OpenAlex gives faster service to identified clients. |
+
+Topics use OpenAlex boolean syntax: `AND`, `OR`, `NOT`, parentheses and quoted
+phrases. `config.py` builds the default topic from named pieces (`_BATTERY`,
+`_LIQUID`, `_FIGURES_OF_MERIT`, `_NOT_SOLID`): it asks for a battery term, a
+liquid-electrolyte term and a figure of merit, and excludes solid and polymer
+electrolytes. Combine the same pieces to write your own.
+
+### Which papers come back
+
+| Key | Default | Meaning |
+|---|---|---|
+| `search_mode` | `"incremental"` | `"incremental"`: papers published in the last `lookback_days`, newest first. `"backfill"`: the `start_year`–`end_year` catalogue, ranked by relevance. |
+| `lookback_days` | `30` | Window for incremental mode. Make it longer than your schedule interval so a missed run leaves no gap. |
+| `start_year`, `end_year` | `2000`, `2026` | Range for backfill mode |
+| `rows_per_topic` | `300` | Cap on hits per topic |
+
+Use `backfill` once to seed a corpus, then `incremental` for every scheduled
+run. Relevance ranking has no recency bias, so a scheduled run left in
+backfill mode fetches the same top papers every time and never finds new ones.
+
+In incremental mode `rows_per_topic` keeps the **newest** N papers and drops
+the rest for good, because those older papers rank lower on every later run
+too. When the window holds more papers than the cap, a warning is logged and
+a `search_window_truncated` issue is recorded. Raise the cap, shorten the
+window, or narrow the topic. The
+[scheduling guide](https://ie2lab.github.io/A-LiME/automation/) has more
+detail.
+
+### Filters
+
+Three filters run before the open-access check, so dropped papers cost no API
+calls or downloads:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `work_types` | article, conference paper, preprint, SI | [OpenAlex work types](https://help.openalex.org/data/work-types/) to keep. Sent with the search, so excluded types do not use up `rows_per_topic`. `[]` keeps every type. |
+| `exclude_title_pattern` | reviews, perspectives, errata, … | Case-insensitive regex on the title. OpenAlex types most reviews as `article`, so this is what removes them. `None` turns it off. |
+| `relevance_filter` | `True` | Score each hit's title and abstract with SPECTER2 against one prototype paper per battery chemistry |
+| `relevance_threshold` | `0.87` | Minimum best-match score. Lower it if relevant papers are dropped; raise it (for example to `0.91`) to be stricter. |
+| `relevance_chemistries` | `[]` | Limit the prototypes to some chemistries (names from `BATTERY_CHEMISTRIES`); empty means any |
+
+The SPECTER2 model (about 440 MB) is downloaded from the Hugging Face Hub on
+first use. `relevance.py` explains the method.
+
+### Open-access check and output
+
+| Key | Default | Meaning |
+|---|---|---|
+| `api_timeout` | `30` | Seconds per API request |
+| `request_delay` | `0.5` | Seconds between requests |
+| `filter_only_oa` | `True` | Only open-access papers in the final output |
+| `output_*` | see below | Output file names |
+| `supplementary` | `mode: "extract"` | SI defaults for `run_search_and_extract.py`; its `--supplementary` flags override them |
+
+## Outputs (`processed/`)
+
+| File | Contents |
+|---|---|
+| `filtered_search_hits.csv` | Every search hit, kept or dropped, with `drop_reason`, `relevance_score` and `relevance_chemistry`. Use it to tune the filters. |
+| `all_papers_checked.csv` | Every hit that passed the filters, with its open-access status |
+| `open_access_papers.csv` | Open-access papers only |
+| `oa_dois_only.txt` | Their DOIs, one per line |
+
+Rows carry `doi`, `title`, `journal`, `year`, `publication_date`, `publisher`,
+`authors`, `type`, `abstract`, `is_oa`, `oa_status`, `oa_url`, `oa_urls` (every
+known PDF location, Unpaywall's first, then OpenAlex's), and
+`article_locations` (landing pages, used later to find supplementary files).
+
+`oa_status` is Unpaywall's classification: `gold` (open-access journal),
+`hybrid` (open article in a subscription journal), `bronze` (free to read,
+license unclear), `green` (repository or preprint copy) or `closed`.
+
+## Tests
 
 ```bash
-# View OA papers
-cat processed/open_access_papers.csv
-
-# View just DOIs
-cat processed/oa_dois_only.txt
-
-# Count OA papers
-wc -l processed/oa_dois_only.txt
+PYTHONPATH=. uv run --with pytest python -m pytest -q libs/search-paper
 ```
 
----
+The relevance tests use a fake embedder. Set `A_LIME_RUN_MODEL_TESTS=1` to
+also run them against the real SPECTER2 model.
 
-## 📊 Output Files
+## Troubleshooting
 
-### 1. `open_access_papers.csv`
-
-Complete data for OA papers:
-
-```
-topic,title,journal,year,doi,publisher,authors,is_oa,oa_status,oa_url
-machine learning,Paper Title,Neural Networks,2022,10.1234/xyz,Publisher,Author1; Author2,true,gold,https://...
-```
-
-### 2. `oa_dois_only.txt`
-
-Just the DOIs (great for bulk downloads):
-
-```
-10.1234/abc
-10.1234/def
-10.1234/ghi
-```
-
-Use with:
-```bash
-# Download using Unpaywall URLs
-while read doi; do
-    curl -s "https://api.unpaywall.org/v2/$doi?email=YOUR_EMAIL" | jq '.best_oa_location.url'
-done < oa_dois_only.txt
-```
-
-### 3. `all_papers_checked.csv`
-
-All papers including closed access:
-
-```
-is_oa,oa_status
-true,gold
-false,closed
-true,hybrid
-```
-
----
-
-## 🔍 Understanding OA Status
-
-Unpaywall returns these statuses:
-
-| Status | Meaning | Free? |
-|--------|---------|-------|
-| `gold` | In open access journal | ✅ Yes |
-| `hybrid` | Open access in subscription journal | ✅ Yes |
-| `bronze` | Free but may have restrictions | ⚠️ Maybe |
-| `green` | Free via preprint/repository | ✅ Yes |
-| `closed` | Behind paywall | ❌ No |
-
----
-
-## 📈 Example Results
-
-```
-[2024-06-12 14:00:00] OPEN ACCESS PAPER PIPELINE
-
-STEP 1: Search Crossref for papers
-STEP 2: Check Unpaywall for Open Access status
-STEP 3: Filter and output results
-
-================================================================================
-OPEN ACCESS STATUS
-================================================================================
-✓ Open Access: 28 papers (57%)
-✗ Closed Access: 15 papers (31%)
-? Unknown/Error: 5 papers (12%)
-
-================================================================================
-SAVING RESULTS
-================================================================================
-✓ All papers CSV: processed/all_papers_checked.csv
-✓ OA papers CSV: processed/open_access_papers.csv
-✓ OA DOIs list: processed/oa_dois_only.txt
-
-================================================================================
-STATISTICS
-================================================================================
-
-OA Status Summary:
-  gold: 15
-  hybrid: 8
-  green: 5
-  closed: 15
-  unknown: 5
-
-OA Papers by Journal:
-  Neural Networks: 8
-  Machine Learning: 6
-  Deep Learning: 5
-  Natural Language Processing: 4
-
-OA Papers by Year:
-  2024: 7
-  2023: 6
-  2022: 8
-  2021: 4
-  2020: 3
-```
-
----
-
-## 🎯 Use Cases
-
-### Find OA papers in top journals
-```python
-"journals": [
-    "Nature",
-    "Science",
-    "Neural Networks",
-    "Machine Learning"
-]
-```
-
-### Search all journals for a topic
-```python
-"journals": []  # Empty = search all journals
-```
-
-### Find recent OA papers only
-```python
-"start_year": 2023,
-"end_year": 2024
-```
-
-### Exclude closed access papers
-```python
-"filter_only_oa": True
-```
-
----
-
-## ⚙️ Advanced Options
-
-### Rate Limiting
-Adjust the delay between API calls:
-```python
-"request_delay": 1.0  # More delay = safer
-```
-
-### Timeout
-Increase if API is slow:
-```python
-"api_timeout": 60  # Seconds
-```
-
-### Number of Results
-Get more papers per topic:
-```python
-"rows_per_topic": 200  # Max is usually 1000
-```
-
----
-
-## 🐛 Troubleshooting
-
-### "Unpaywall check failed"
-- Make sure you added your email to config
-- Check your internet connection
-- Unpaywall API might be temporarily down
-
-### "No papers found"
-- Check journal names match Crossref exactly
-- Try with `"journals": []` (all journals)
-- Increase `rows_per_topic`
-
-### Slow performance
-- Too many papers? Reduce `rows_per_topic`
-- Too many topics? Remove some
-- Increase `request_delay` slightly if API rate limits
-
-### DOI not in Unpaywall
-- Not all DOIs in Crossref are in Unpaywall database
-- These show as `oa_status: not_found`
-
----
-
-## 📚 References
-
-### APIs Used
-- **Crossref API**: https://github.com/CrossRef/rest-api-doc
-- **Unpaywall API**: https://unpaywall.org/products/api
-
-### Test Commands
-```bash
-# Test Crossref
-curl "https://api.crossref.org/works?query=machine+learning&rows=1"
-
-# Test Unpaywall
-curl "https://api.unpaywall.org/v2/10.1371/journal.pone.0000000?email=your@email.com"
-```
-
----
-
-## 💡 Tips & Tricks
-
-### Combine with Other Tools
-
-**Download all OA PDFs:**
-```bash
-# Using Unpaywall OA URLs
-while read doi; do
-    url=$(curl -s "https://api.unpaywall.org/v2/$doi?email=YOUR_EMAIL" | jq -r '.best_oa_location.url')
-    if [ ! -z "$url" ]; then
-        curl -o "$doi.pdf" "$url"
-    fi
-done < oa_dois_only.txt
-```
-
-**Search OA papers offline:**
-```bash
-grep "machine learning" processed/open_access_papers.csv
-```
-
-**Get statistics:**
-```bash
-python3 << 'PYTHON'
-import pandas as pd
-df = pd.read_csv('processed/open_access_papers.csv')
-print(df.groupby('oa_status')['doi'].count())
-print(f"\nTotal OA papers: {len(df)}")
-PYTHON
-```
-
----
-
-## 📝 License
-
-Free to use for research and educational purposes.
-
----
-
-## 🤝 Support
-
-If you find issues:
-1. Check the API documentation links
-2. Run `find_journals.py` to verify journal names
-3. Test Unpaywall API directly with your email
-4. Check log messages for error details
-
-Happy researching! 🎓
+| Symptom | Check |
+|---|---|
+| No new papers on scheduled runs | `search_mode` must be `"incremental"` |
+| A `search_window_truncated` warning | Raise `rows_per_topic`, shorten `lookback_days`, or narrow the topic |
+| Relevant papers missing | Look up their `drop_reason` in `filtered_search_hits.csv`; lower `relevance_threshold` or relax `exclude_title_pattern` |
+| Many off-topic papers | Keep `openalex_search_fields` at `"title_and_abstract"`, set `openalex_title_terms`, or raise `relevance_threshold` |
+| `429` responses from OpenAlex | Set `OPENALEX_API_KEY`, or raise `request_delay` |
+| Papers found but not extracted | Only open-access papers are routed by default; the flow's `--include-closed` also tries closed papers through Elsevier and Wiley keys |
