@@ -460,6 +460,21 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1016/j.ensm.2025.104733": {
+  "NaODFB": {
+   "evidence": {
+    "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+    "source": "si_alias"
+   },
+   "full_name": "sodium-difluoro(oxalato)borate",
+   "method": "definition",
+   "pubchem_cid": 155293661,
+   "resolver": "pubchem:155293661",
+   "smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-03T16:52:35+05:30"
+  }
+ },
  "10.1016/j.esci.2026.100644": {
   "IC": {
    "evidence": {

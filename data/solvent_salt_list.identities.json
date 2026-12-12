@@ -6442,6 +6442,58 @@
           "source": "local",
           "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
           "location": "graph_digitization.Figure7.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "TTE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure2.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "TTE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure2.series[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "TTE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure2.series[22].electrolyte.solvents[1]"
+        },
+        {
+          "name": "TTE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "TTE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)C(F)(F)COC(F)(F)C(F)F",
+          "location": "graph_digitization.Figure2.series[32].electrolyte.solvents[0]"
         }
       ]
     },
@@ -10319,6 +10371,266 @@
           "source": "local",
           "original_smiles": "COCCOC",
           "location": "graph_digitization.Figure7.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[20].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[21].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[22].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[23].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[24].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[25].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[26].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[27].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[28].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DME",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DME"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "COCCOC",
+          "location": "graph_digitization.Figure2.series[29].electrolyte.solvents[0]"
         }
       ]
     },
@@ -13521,6 +13833,684 @@
           "source": "local",
           "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
           "location": "graph_digitization.Figure3.series[29].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[12].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[14].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[15].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[19].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[20].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure2.series[21].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[10].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[12].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[14].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure3.series[15].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[5].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[6].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[7].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure4.series[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "F[P-](F)(F)(F)(F)F.[Na+]",
+          "pubchem_cid": 5147921,
+          "location": "text_measurements.rows[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "F[P-](F)(F)(F)(F)F.[Na+]",
+          "pubchem_cid": 5147921,
+          "location": "text_measurements.rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS10.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS10.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS11.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS11.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS11.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS11.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS11.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS1.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS1.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS1.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS1.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS1.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS10.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS10.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS14.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS14.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium hexafluorophosphate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.FigureS17.series[0].electrolyte.salts[0]"
         }
       ]
     },
@@ -20116,6 +21106,58 @@
           "source": "local",
           "original_smiles": "FC(F)(F)COCC(F)(F)F",
           "location": "table_extraction[0].rows[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "BTFE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "BTFE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)(F)COCC(F)(F)F",
+          "location": "graph_digitization.Figure2.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "BTFE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "BTFE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)(F)COCC(F)(F)F",
+          "location": "graph_digitization.Figure2.series[14].electrolyte.solvents[0]"
+        },
+        {
+          "name": "BTFE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "BTFE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)(F)COCC(F)(F)F",
+          "location": "graph_digitization.Figure2.series[24].electrolyte.solvents[1]"
+        },
+        {
+          "name": "BTFE",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "BTFE"
+          ],
+          "doi": "10.1016/j.joule.2026.102634",
+          "source": "local",
+          "original_smiles": "FC(F)(F)COCC(F)(F)F",
+          "location": "graph_digitization.Figure2.series[34].electrolyte.solvents[0]"
         }
       ]
     },
@@ -23612,6 +24654,255 @@
           "source": "local",
           "original_smiles": "O=C1OCCO1",
           "location": "graph_digitization.Figure3.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure3.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure3.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure3.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure3.series[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure3.series[13].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure4.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "C1COC(=O)O1",
+          "pubchem_cid": 7303,
+          "location": "text_measurements.rows[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "C1COC(=O)O1",
+          "pubchem_cid": 7303,
+          "location": "text_measurements.rows[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS11.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS11.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS11.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS11.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS11.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.FigureS14.series[1].electrolyte.solvents[0]"
         }
       ]
     },
@@ -24253,6 +25544,435 @@
           "source": "local",
           "original_smiles": "CC1COC(=O)O1",
           "location": "graph_digitization.Figure6.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[8].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[9].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[11].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[14].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[15].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[19].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[20].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure2.series[21].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[2].electrolyte.solvents[2]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[3].electrolyte.solvents[2]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[4].electrolyte.solvents[2]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[7].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[9].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[11].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[14].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure3.series[15].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure4.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure4.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure4.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure4.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS10.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS1.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS1.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS1.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS1.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS10.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS16.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS16.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "propylene carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.FigureS16.series[2].electrolyte.solvents[0]"
         }
       ]
     },
@@ -24270,6 +25990,526 @@
           "source": "local",
           "original_smiles": "CCOP(=O)(OCC)OCC",
           "location": "table_extraction[0].rows[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[7].electrolyte.solvents[1]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[10].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[13].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[14].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[15].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[19].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[20].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure2.series[21].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[6].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[7].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[9].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[11].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[14].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure3.series[15].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure4.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure4.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure4.series[4].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.Figure4.series[5].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS10.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS10.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS1.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS1.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS1.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS1.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS10.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS10.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS14.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS16.series[2].electrolyte.solvents[2]"
+        },
+        {
+          "name": "triethyl phosphate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "TEP"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOP(=O)(OCC)OCC",
+          "location": "graph_digitization.FigureS17.series[0].electrolyte.solvents[0]"
         }
       ]
     },
@@ -25370,6 +27610,281 @@
           "source": "local",
           "original_smiles": "COC(=O)OC",
           "location": "graph_digitization.Figure5.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure3.series[5].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure3.series[8].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure3.series[10].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure3.series[12].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure3.series[13].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[6].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[7].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[8].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.Figure4.series[9].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DMC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "COC(=O)OC",
+          "pubchem_cid": 12021,
+          "location": "text_measurements.rows[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DMC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "pubchem",
+          "original_smiles": "COC(=O)OC",
+          "pubchem_cid": 12021,
+          "location": "text_measurements.rows[4].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS11.shared.electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS11.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS11.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS11.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS11.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS14.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS16.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "dimethyl carbonate",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "DMC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "COC(=O)OC",
+          "location": "graph_digitization.FigureS16.series[2].electrolyte.solvents[1]"
         }
       ]
     },
@@ -25387,6 +27902,240 @@
           "source": "local",
           "original_smiles": "[Na+].[B-]1(OC(=O)C(=O)O1)(F)F",
           "location": "table_extraction[0].rows[11].electrolyte.salts[0]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "repair",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "source": "si_alias",
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt"
+          },
+          "location": "graph_digitization.FigureS10.series[0].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "repair",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "source": "si_alias",
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt"
+          },
+          "location": "graph_digitization.FigureS10.series[1].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS1.shared.electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS1.series[0].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS1.series[1].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS1.series[2].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS1.series[3].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS10.series[0].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS10.series[1].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS10.series[2].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS10.series[3].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS14.series[0].electrolyte.salts[1]"
+        },
+        {
+          "name": "sodium-difluoro(oxalato)borate",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaODFB"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "paper_resolution",
+          "original_smiles": "O=C1O[B-](F)(F)OC1=O.[Na+]",
+          "pubchem_cid": 155293661,
+          "smiles_evidence": {
+            "quote": "sodium-difluoro(oxalato)borate (NaODFB) salt",
+            "source": "si_alias"
+          },
+          "location": "graph_digitization.FigureS17.series[0].electrolyte.salts[1]"
         }
       ]
     },
@@ -30580,6 +33329,19 @@
           "source": "local",
           "original_smiles": "CCOC(=O)OCC",
           "location": "graph_digitization.Figure6.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ensm.2025.104733",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.FigureS16.series[1].electrolyte.solvents[2]"
         }
       ]
     },
