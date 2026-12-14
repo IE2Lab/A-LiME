@@ -374,4 +374,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Read .env as the other entry points do. Loading it here, not in main(),
+    # keeps a local .env out of tests that call main() directly.
+    from dotenv import load_dotenv
+
+    load_dotenv()
     main()

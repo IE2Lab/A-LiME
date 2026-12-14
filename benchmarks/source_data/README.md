@@ -32,7 +32,12 @@ Coulombic efficiency and retention.
 
 For each existing panel-level curve pairing, a **property TP** requires both
 the correct property label and a curve that meets the configured error and
-coverage thresholds. A wrong label contributes one FP to the reported
+coverage thresholds. A generic capacity name (`capacity`, `specific_capacity`)
+is not a wrong label for a `charge_capacity` or `discharge_capacity` reference,
+or the reverse: the name states no direction, so the prediction is counted
+under the reference property. This holds unless the two units (or the mass
+basis that "specific" implies) disagree; charge versus discharge, or a
+different basis, remains a wrong label. A wrong label contributes one FP to the reported
 property and one FN to the reference property. A missing curve contributes
 one FN, including when a scored paper has no predictions in any reference
 panel. Each prediction contributes to one row. For a dual-axis prediction,
@@ -214,7 +219,29 @@ but skipped, since the pipeline never sees supplementary images.
   cycle-number column. Blocks can sit side by side in one header row; a
   units row and a series-label row may follow; `(a). …` marker rows name the
   panel. Numbers stored as text are read; sheets whose "data" is an embedded
-  graph object yield nothing.
+  graph object yield nothing. A column with a blank header that carries its
+  own series label takes the header of the named column to its left (one
+  merged "Discharge capacity" cell over several samples). A capacity column
+  that starts at 0, rises, and is followed by a Voltage column is the axis of
+  a voltage profile, not a cycling series.
+- **Reviewed corrections** (`reviewed_panels.json`, keyed by DOI). A workbook
+  is not the figure: authors often supply a charge and a discharge column
+  where the panel draws one, efficiency columns for a capacity-only panel,
+  rows past the drawn axis, or leave out a curve the panel draws. Each entry
+  records what the published figure shows, with its evidence:
+  - `sheets.<sheet>.panel` moves a sheet to another panel;
+  - `sheets.<sheet>.y_columns.<column>` retypes a workbook column (1-based),
+    or marks it `not_plotted` so it is neither ground truth nor a miss;
+  - `sheets.<sheet>.labels.<column>` names the sample of a column whose
+    workbook gives none (or puts the name where the parser does not look),
+    so a prediction pairs with its own curve rather than the closest one;
+  - `x_limits.<figure><panel>` gives the drawn x range, used for coverage
+    and the fixed fidelity grid;
+  - `absent.<figure><panel>.series` lists curves (`label`, `family`) the panel
+    draws but the workbook omits; predictions of them are set aside rather
+    than counted as spurious.
+
+  The report states how many columns and predictions were excluded this way.
 - **Matching** (`score.py`): per figure panel, a ground-truth curve may pair
   only with a prediction of the same kind (capacity-like / Coulombic
   efficiency / retention). Among those the assignment minimises normalised
@@ -227,7 +254,8 @@ but skipped, since the pipeline never sees supplementary images.
   records workbook columns and the predicted panel for inspection. The reviewed
   limits and sheet corrections in `reviewed_panels.json` apply only at scoring time.
 - The existing strict score measures numerical error at the predicted cycles and
-  uses their x-span for coverage. Full-curve fidelity separately reconstructs on
+  uses their x-span for coverage, measured against the reviewed plot limits
+  intersected with the workbook range when the panel has them. Full-curve fidelity separately reconstructs on
   101 evenly spaced x values across the reviewed plot limits intersected with the
   workbook range. Elsewhere it uses the workbook extent and records that choice.
   It interpolates only within predicted support and reports grid coverage and
@@ -256,8 +284,10 @@ but skipped, since the pipeline never sees supplementary images.
   curve involved (ground truth ∪ predicted) that came out right. Both views
   are given overall and per quantity. Every miss is attributed to a cause:
   figure not predicted, panel not predicted, dual-axis collapsed, rejected
-  as implausible (a candidate existed but was too far off), or no
-  prediction of that kind.
+  as implausible (a candidate existed but was too far off), candidate
+  matched elsewhere (a plausible reading went to another workbook curve,
+  typically an unplotted twin column that needs review), or no prediction
+  of that kind.
 - A predicted series carrying capacity and efficiency is counted under
   `pred_series_multi_fom`. The scorer assigns it to efficiency if all its
   y values are above 60 and at most 102, and to capacity otherwise. A

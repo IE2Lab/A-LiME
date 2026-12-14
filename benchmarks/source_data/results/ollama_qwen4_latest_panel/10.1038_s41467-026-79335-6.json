@@ -1,0 +1,441 @@
+{
+ "doi": "10.1038/s41467-026-79335-6",
+ "figures_with_gt": [
+  5
+ ],
+ "figures_without_image": [],
+ "figures_predicted": [
+  5
+ ],
+ "n_gt_series": 4,
+ "n_gt_series_no_image": 0,
+ "n_gt_series_not_plotted": 0,
+ "n_pred_without_reference": 0,
+ "n_pred_series_in_gt_panels": 4,
+ "n_pred_other_quantity": 39,
+ "n_matched": 4,
+ "n_pred_multi_fom": 0,
+ "n_pred_fragments_merged": 0,
+ "miss_reasons": {
+  "figure_not_predicted": 0,
+  "panel_not_predicted": 0,
+  "dual_axis_collapsed": 0,
+  "rejected_implausible": 0,
+  "candidate_matched_elsewhere": 0,
+  "no_prediction_of_that_kind": 0
+ },
+ "panels": [
+  {
+   "figure": 5,
+   "panel": null,
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 4,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "unreferenced_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "NiCo2-N/rGO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Fig.5",
+      "file": "41467_2026_79335_MOESM5_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       3,
+       5
+      ]
+     },
+     "pred": {
+      "label": "NiCo2-N/rGO",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "a",
+      "axis": "right",
+      "unit": "mAh g−1",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       177.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": true,
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      177.0
+     ],
+     "initial_gt": 500.0,
+     "initial_pred": 500.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 500.0,
+     "final_pred": 500.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 177.0,
+     "cycles_pred": 177.0,
+     "n_gt": 177,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1.0
+    },
+    {
+     "gt": {
+      "label": "Co-N/rGO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Fig.5",
+      "file": "41467_2026_79335_MOESM5_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       9,
+       11
+      ]
+     },
+     "pred": {
+      "label": "Co-N/rGO",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "a",
+      "axis": "right",
+      "unit": "mAh g−1",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       76.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 3,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": true,
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 0,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      76.0
+     ],
+     "initial_gt": 500.0,
+     "initial_pred": 500.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 500.0,
+     "final_pred": 500.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 76.0,
+     "cycles_pred": 76.0,
+     "n_gt": 76,
+     "n_pred": 3,
+     "label_match": "exact",
+     "unit_factor": 1.0
+    },
+    {
+     "gt": {
+      "label": "NiCo2-N/rGO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Fig.5",
+      "file": "41467_2026_79335_MOESM5_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       15,
+       17
+      ]
+     },
+     "pred": {
+      "label": "NiCo2-N/rGO",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "b",
+      "axis": "right",
+      "unit": "mAh g−1",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       2076.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 6,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 6,
+        "grid_coverage": 0.9603960396039604,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": true,
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.9633734939759037,
+     "coverage_range": [
+      1.0,
+      2076.0
+     ],
+     "initial_gt": 500.0,
+     "initial_pred": 500.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 500.0,
+     "final_pred": 500.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 2076.0,
+     "cycles_pred": 2000.0,
+     "n_gt": 2076,
+     "n_pred": 6,
+     "label_match": "exact",
+     "unit_factor": 1.0
+    },
+    {
+     "gt": {
+      "label": "Co-N/rGO",
+      "quantity": "specific_capacity",
+      "y_name": "Specific Capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Fig.5",
+      "file": "41467_2026_79335_MOESM5_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       20,
+       22
+      ]
+     },
+     "pred": {
+      "label": "Co-N/rGO",
+      "property_fom": [
+       "specific_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "b",
+      "axis": "right",
+      "unit": "mAh g−1",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       794.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.0,
+        "grid_mape": 0.0,
+        "initial_abs": 0.0,
+        "final_abs": 0.0,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": true,
+     "quantity_class": "capacity",
+     "point_mae": 0.0,
+     "point_mape": 0.0,
+     "nmae": 0.0,
+     "points_outside_gt_range": 1,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      794.0
+     ],
+     "initial_gt": 500.0,
+     "initial_pred": 500.0,
+     "initial_err_pct": 0.0,
+     "final_gt": 500.0,
+     "final_pred": 500.0,
+     "final_err_pct": 0.0,
+     "retention_gt": 1.0,
+     "retention_pred": 1.0,
+     "retention_err_pp": 0.0,
+     "cycles_gt": 794.0,
+     "cycles_pred": 794.0,
+     "n_gt": 794,
+     "n_pred": 5,
+     "label_match": "exact",
+     "unit_factor": 1.0
+    }
+   ]
+  }
+ ]
+}

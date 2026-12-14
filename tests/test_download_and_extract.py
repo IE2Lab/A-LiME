@@ -1662,3 +1662,112 @@ class TestCliPdfArguments:
     def test_plain_doi_still_works(self, monkeypatch):
         args = self._parse(monkeypatch, ["10.1016/j.est.2023.108706"])
         assert args.doi == "10.1016/j.est.2023.108706" and args.pdf is None
+
+
+# ══════════════════════════════════════════════════════════════════
+# ───────────── REUSED FIGURES (--figures-from) ──────────────────
+# ══════════════════════════════════════════════════════════════════
+
+def _prediction(panel="a"):
+    return {"schema_version": 8, "method": "vlm", "model": "ollama/qwen3.8:27b",
+            "panels": {panel: {"property_fom": ["coulombic_efficiency"]}},
+            "series": [{"label": "DME", "panel": panel, "data_points": [{"x": 1, "y": 99}],
+                        "electrolyte": {"solvents": [{"name": "DME"}], "salts": [{"name": "LiFSI"}]}}]}
+
+
+@pytest.fixture
+def benchmark_paper(tmp_path):
+    """A Source Data benchmark paper: predictions under pred/<run>/, images beside pred/."""
+    paper = tmp_path / "bench" / "10.1038_x"
+    run = paper / "pred" / "run"
+    run.mkdir(parents=True)
+    for n, panel in ((10, "b"), (5, "a")):
+        (run / f"Fig{n}_vlm.json").write_text(json.dumps(_prediction(panel)))
+        (paper / f"Fig{n}.png").write_bytes(b"png")
+    (run / "Fig5_vlm.raw.json").write_text("{}")      # not a prediction file
+    return run
+
+
+class TestLoadExistingFigures:
+    def test_benchmark_predictions_become_graph_digitization(self, benchmark_paper, tmp_path):
+        import download_and_extract as D
+        out = tmp_path / "paper"; out.mkdir()
+        (out / "Figure10.png").write_bytes(b"from the pdf")
+        figures = D.load_existing_figures(benchmark_paper, out)
+        assert list(figures) == ["Figure5", "Figure10"]
+        assert figures["Figure5"]["target_panels"] == ["a"] and figures["Figure5"]["source"] == "Figure5.png"
+        assert figures["Figure5"]["series"][0]["label"] == "DME" and figures["Figure5"]["model"] == "ollama/qwen3.8:27b"
+        assert (out / "Figure5.png").read_bytes() == b"png"
+        assert (out / "Figure10.png").read_bytes() == b"from the pdf"     # the paper's own image is kept
+
+    def test_an_extracted_data_json_is_reused_as_is(self, tmp_path):
+        import download_and_extract as D
+        doc = tmp_path / "old" / "extracted_data.json"
+        doc.parent.mkdir()
+        doc.write_text(json.dumps({"graph_digitization": {"Figure2": _prediction(), "junk": None}}))
+        assert list(D.load_existing_figures(doc)) == ["Figure2"]
+        assert list(D.load_existing_figures(doc.parent)) == ["Figure2"]
+
+    def test_an_empty_directory_gives_nothing(self, tmp_path):
+        import download_and_extract as D
+        assert D.load_existing_figures(tmp_path) == {}
+
+
+class TestFiguresFromPipeline:
+    @patch('download_and_extract.detect_provider', return_value='elsevier')
+    @patch('download_and_extract._download_elsevier')
+    @patch('download_and_extract.Preprocessing')
+    @patch('download_and_extract.build_text_llm')
+    @patch('download_and_extract.CaptionMiner')
+    @patch('download_and_extract.ResultMiner')
+    @patch('download_and_extract.digitize_figure')
+    @patch('download_and_extract.digitize_figure_vlm')
+    def test_reused_figures_skip_mining_and_digitization(
+            self, mock_vlm, mock_ocr, mock_rm, mock_cm, mock_llm, mock_pp, mock_download, mock_detect,
+            temp_workspace, api_keys, sample_preprocessing_output, benchmark_paper):
+        xml_file = temp_workspace['xml_dir'] / "test.xml"
+        xml_file.write_text("<article/>")
+        mock_download.return_value = (str(xml_file), temp_workspace['image_dir'])
+        mock_pp.return_value = sample_preprocessing_output
+        mock_llm.return_value = MagicMock()
+
+        outcome = run_download_and_extraction(
+            "10.1016/j.x.2026.1", api_keys, openai_api_key="k", digitization_method="vlm",
+            use_vlm_filter=False, sources=("tables",), figures_from=str(benchmark_paper))
+
+        mock_cm.assert_not_called(); mock_rm.assert_not_called()
+        mock_vlm.assert_not_called(); mock_ocr.assert_not_called()
+        output = json.loads((temp_workspace['image_dir'] / "extracted_data.json").read_text())
+        assert list(output["graph_digitization"]) == ["Figure5", "Figure10"]
+        assert output["figures_from"] == str(benchmark_paper)
+        assert output["sources"] == ["tables", "figures"]
+        assert outcome["status"] == "extracted"
+
+    def test_si_extraction_never_gets_the_reused_figures(self, monkeypatch):
+        import download_and_extract as D
+        seen = {}
+        monkeypatch.setattr(D, "_extract_one", lambda doi, keys, **kw: seen.setdefault("main", kw) and
+                            {"status": "extracted", "output_path": None})
+        def fake_si(paper, keys, mode, options, extraction_options, **kw):
+            seen["si"] = extraction_options
+            return None, []
+        monkeypatch.setattr(D, "run_supplementary_extraction", fake_si)
+        D._run_download_and_extraction("10.1/x", {}, sources=("tables",), figures_from="pred/run")
+        assert seen["main"]["figures_from"] == "pred/run"
+        assert "figures_from" not in seen["si"]
+
+
+class TestCliFiguresFrom:
+    def _parse(self, monkeypatch, argv):
+        import sys
+        import download_and_extract as D
+        monkeypatch.setattr(sys, "argv", ["download_and_extract.py", *argv])
+        return D.parse_args()
+
+    def test_existing_path_is_accepted(self, monkeypatch, benchmark_paper):
+        args = self._parse(monkeypatch, ["10.1038/x", "--figures-from", str(benchmark_paper)])
+        assert args.figures_from == str(benchmark_paper)
+
+    def test_missing_path_exits(self, monkeypatch, tmp_path):
+        with pytest.raises(SystemExit):
+            self._parse(monkeypatch, ["10.1038/x", "--figures-from", str(tmp_path / "nope")])

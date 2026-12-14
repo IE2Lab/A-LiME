@@ -1,470 +1,409 @@
 ## Source-Data benchmark — ollama_qwen3.8_27b
 
-- papers: 17, figures with ground truth: 23 (predicted for 23), panels: 49 (40 with ≥1 matched curve)
-- curves: 258 ground truth, 264 predicted in those panels, 179 matched
-- detection (matched, i.e. found and plausibly read): recall 69%, precision 68%, F1 69%
-- strict (correct within 5% MAPE over ≥80% of the curve): TP 86, FP 178, FN 172 → precision 33%, recall 33%, F1 33%, accuracy 20% (correct ÷ ground truth ∪ predicted); 48% of matched curves are correct
-- predicted series carrying two y-quantities (dual axis collapsed): 0; same-label fragments merged before matching: 0; non-cycling series ignored: 134
-- misses by cause: figure not predicted 0, panel not predicted 32, dual axis collapsed 0, rejected implausible 41, no prediction of that kind 6
+- papers: 17, figures with ground truth: 22 (predicted for 22), panels: 69 (66 with ≥1 matched curve)
+- curves: 222 ground truth, 223 predicted in those panels, 193 matched
+- detection (matched, i.e. found and plausibly read): recall 87%, precision 87%, F1 87%
+- strict (correct within 5% MAPE over ≥80% of the curve): TP 119, FP 104, FN 103 → precision 53%, recall 54%, F1 53%, accuracy 37% (correct ÷ ground truth ∪ predicted); 62% of matched curves are correct
+- predicted series carrying two y-quantities (dual axis collapsed): 0; same-label fragments merged before matching: 0; non-cycling series ignored: 259
+- misses by cause: figure not predicted 0, panel not predicted 0, dual axis collapsed 0, rejected implausible 16, candidate matched elsewhere 6, no prediction of that kind 7
 - not benchmarkable (no figure image on disk): 0 figure(s), 0 curve(s) — excluded from the numbers above
+- reviewed exclusions (`reviewed_panels.json`): 19 workbook column(s) the figure does not draw; 5 predicted curve(s) the figure draws but the workbook omits — excluded from the numbers above
 
 ### Per-property extraction
 
-Each true positive has the correct property label and passes the strict curve criteria. The micro-average pools curve counts across properties.
+Each true positive has the correct property label and passes the strict curve criteria. A generic capacity name (capacity, specific capacity) counts as the charge or discharge capacity it was paired with, unless the units put them on different bases. The micro-average pools curve counts across properties.
 
 | Property | Ground truth | Predicted | TP | FP | FN | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Capacity retention | 14 | 11 | 4 | 7 | 10 | 36.4% | 28.6% | 32.0% |
-| Charge capacity | 10 | 0 | 0 | 0 | 10 | – | 0.0% | 0.0% |
-| Coulombic efficiency | 79 | 82 | 36 | 46 | 43 | 43.9% | 45.6% | 44.7% |
-| Discharge capacity | 20 | 66 | 6 | 60 | 14 | 9.1% | 30.0% | 14.0% |
-| Specific capacity | 135 | 105 | 23 | 82 | 112 | 21.9% | 17.0% | 19.2% |
-| Micro-average | 258 | 264 | 69 | 195 | 189 | 26.1% | 26.7% | 26.4% |
+| Areal capacity | 1 | 8 | 0 | 8 | 1 | 0.0% | 0.0% | 0.0% |
+| Capacity | 14 | 13 | 8 | 5 | 6 | 61.5% | 57.1% | 59.3% |
+| Capacity retention | 10 | 6 | 5 | 1 | 5 | 83.3% | 50.0% | 62.5% |
+| Charge capacity | 2 | 1 | 1 | 0 | 1 | 100.0% | 50.0% | 66.7% |
+| Coulombic efficiency | 84 | 84 | 56 | 28 | 28 | 66.7% | 66.7% | 66.7% |
+| Discharge capacity | 16 | 19 | 10 | 9 | 6 | 52.6% | 62.5% | 57.1% |
+| Specific capacity | 95 | 92 | 39 | 53 | 56 | 42.4% | 41.1% | 41.7% |
+| Volumetric capacity | 0 | 0 | 0 | 0 | 0 | – | – | – |
+| Micro-average | 222 | 223 | 119 | 104 | 103 | 53.4% | 53.6% | 53.5% |
 
 ### Curve-family results
 
 | quantity | GT | predicted | matched | correct (TP) | strict precision | strict recall | strict F1 | accuracy |
 |---|---|---|---|---|---|---|---|---|
-| all | 258 | 264 | 179 | 86 | 33% | 33% | 33% | 20% |
-| capacity | 165 | 171 | 115 | 46 | 27% | 28% | 27% | 16% |
-| efficiency | 79 | 82 | 57 | 36 | 44% | 46% | 45% | 29% |
-| retention | 14 | 11 | 7 | 4 | 36% | 29% | 32% | 19% |
+| all | 222 | 223 | 193 | 119 | 53% | 54% | 53% | 37% |
+| capacity | 128 | 133 | 114 | 58 | 44% | 45% | 44% | 29% |
+| efficiency | 84 | 84 | 73 | 56 | 67% | 67% | 67% | 50% |
+| retention | 10 | 6 | 6 | 5 | 83% | 50% | 62% | 45% |
 
 Value errors over matched curves:
 
 | quantity | matched | median MAPE | ≤5% | ≤10% | median NMAE | initial err | final err | retention err (pp) | x coverage | label exact | pts/series |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| all | 179 | 4.5% | 55% | 70% | 0.041 | 5.3% | 3.0% | 6.7 | 100% | 0% | 6 |
-| capacity | 115 | 6.4% | 44% | 60% | 0.041 | 4.2% | 4.1% | 4.7 | 100% | 0% | 6 |
-| efficiency | 57 | 0.9% | 75% | 91% | 0.031 | 8.9% | 0.9% | 11.7 | 100% | 0% | 4 |
-| retention | 7 | 1.6% | 57% | 57% | 0.105 | 5.0% | 0.5% | 4.5 | 100% | 0% | 9 |
+| all | 193 | 3.3% | 62% | 80% | 0.065 | 5.0% | 1.8% | 7.2 | 100% | 69% | 6 |
+| capacity | 114 | 4.8% | 52% | 71% | 0.073 | 4.0% | 2.3% | 4.2 | 100% | 74% | 6 |
+| efficiency | 73 | 1.4% | 77% | 95% | 0.057 | 8.2% | 1.5% | 10.4 | 100% | 63% | 5 |
+| retention | 6 | 1.8% | 83% | 83% | 0.045 | 0.0% | 0.0% | 0.4 | 100% | 67% | 6 |
+
+### Full-curve fidelity
+
+Panel recall 100%. Fixed-grid scores available for 193 matches (35 with reviewed plot limits). 0 unscorable. 12 pairings flagged for review.
+
+| Point budget | Median points used | Median grid coverage | Median grid MAPE |
+|---|---:|---:|---:|
+| 6 | 6.0 | 100% | 2.7% |
+| 24 | 6.0 | 100% | 2.6% |
+| all | 6.0 | 100% | 2.6% |
+
+Median absolute errors in reference units. Parentheses give contributing curves.
+
+| Unit | Grid | First | Last | Abrupt transitions | Near zero |
+|---|---:|---:|---:|---:|
+| mah/g | 4.666 (38) | 3.725 (35) | 1.442 (20) | 11.311 (30) | – (0) |
+| % | 1.102 (67) | 5.704 (67) | 1.103 (44) | 2.272 (65) | 12.000 (1) |
+| mahg-1 | 9.818 (46) | 19.710 (39) | 2.056 (28) | 32.031 (40) | 14.490 (3) |
+| ah | 0.326 (8) | 0.224 (8) | 0.315 (6) | 0.351 (7) | – (0) |
+| mahcm-2 | 0.104 (1) | 0.012 (1) | 0.122 (1) | 0.034 (1) | – (0) |
+| mah | 0.178 (1) | 0.048 (1) | – (0) | 0.156 (1) | – (0) |
 
 
 
-### 10.1038/s41467-026-74094-w  —  15/15 curves matched, 5 correct, 1/1 figures predicted
-
-| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | – | Specific capacity | capacity | PVC-24h capacity | ✓ | 1.3% | 0.004 | 167.4→167.0 | 165.1→165.0 | 0.2 | 92% | 13 |
-| 5 | – | Coulombic efficiency | efficiency | LE CE 5C | ✓ | 4.0% | 0.144 | 93.8→90.0 | 99.1→30.0 | 72.4 | 100% | 5 |
-| 5 | – | Specific capacity | capacity | 0.2C | ✗ | 69.2% | 0.022 | 0.3→3.5 | 18.4→2.5 | 6430.2 | 100% | 7 |
-| 5 | – | Specific capacity | capacity | PVC-24h capacity 1C | ✓ | 1.6% | 0.006 | 159.3→155.0 | 141.5→141.0 | 2.2 | 98% | 11 |
-| 5 | – | Coulombic efficiency | efficiency | PVC-24h CE | ✗ | 4.5% | 0.453 | 99.7→98.0 | 99.9→97.0 | 1.3 | 6% | 13 |
-| 5 | – | Specific capacity | capacity | 5C | ✗ | 77.4% | 0.040 | 0.0→3.5 | 31.4→2.5 | – | 13% | 6 |
-| 5 | – | cycle1 | efficiency | PVC-24h CE 1C | ✗ | 1.6% | 0.082 | 95.3→95.0 | 96.8→99.0 | 2.6 | 25% | 11 |
-| 5 | – | cycle1 | capacity | PVC capacity 10C | ✗ | 12.2% | 0.036 | 164.1→155.0 | 116.5→107.0 | 2.0 | 100% | 11 |
-| 5 | – | cycle1 | capacity | PVC capacity 5C | ✓ | 3.0% | 0.010 | 156.3→125.0 | 106.7→107.0 | 17.3 | 100% | 9 |
-| 5 | – | cycle1 | capacity | 10C | ✗ | 89.8% | 0.108 | 0.0→3.5 | 18.9→2.5 | – | 58% | 6 |
-| 5 | – | LE% | efficiency | PVC CE 10C | ✓ | 2.2% | 0.082 | 93.0→90.0 | 92.9→83.0 | 7.7 | 100% | 11 |
-| 5 | – | LE% | capacity | LE capacity 10C | ✗ | 20.1% | 0.059 | 176.4→120.0 | 81.7→35.0 | 17.1 | 100% | 8 |
-| 5 | – | cycle1 | efficiency | PVC CE 5C | ✗ | 1.1% | 0.061 | 95.7→95.0 | 94.0→94.0 | 0.7 | 70% | 9 |
-| 5 | – | cycle1 | capacity | LE capacity 5C | ✗ | 13.7% | 0.040 | 163.7→125.0 | 101.4→78.0 | 0.5 | 35% | 5 |
-| 5 | – | cycle1 | capacity | 1C | ✗ | 92.7% | 0.143 | 0.0→3.5 | 107.1→2.5 | – | 100% | 7 |
-| 5 | – | – | capacity | 1st cycle (spurious) | | | | | | | | |
-| 5 | – | – | capacity | 1000th cycle (spurious) | | | | | | | | |
-| 5 | – | – | efficiency | LE CE 10C (spurious) | | | | | | | | |
-
-### 10.1038/s41467-026-74573-0  —  14/27 curves matched, 3 correct, 1/1 figures predicted
+### 10.1038/s41467-026-74094-w  —  9/10 curves matched, 6 correct, 1/1 figures predicted (excluded after review: 2 unplotted workbook column(s), 1 prediction(s) without a workbook column)
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | a | Specific Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP | ✓ | 0.9% | 0.008 | 156.1→155.0 | 113.8→114.0 | 0.6 | 93% | 5 |
-| 5 | a | Specific Capacity (mAh g-1) | capacity | PUDA-50@LATP | ✗ | 37.4% | 0.031 | 150.5→155.0 | 1.8→0.0 | 1.2 | 93% | 4 |
-| 5 | a | Coulombic efficiency (%) | efficiency | PEO@LATP | ✗ | 15.8% | 0.028 | 99.7→83.9 | 99.7→83.9 | 0.0 | 0% | 1 |
-| 5 | a | Specific Capacity (mAh g-1) | capacity | PEO@LATP | ✗ | 53.8% | 0.059 | 149.1→155.0 | 9.3→0.0 | 6.3 | 93% | 3 |
-| 5 | a | Coulombic efficiency (%) | efficiency | PUDA-50@LATP | ✗ | 9.3% | 0.139 | 99.4→90.2 | 75.6→65.3 | 3.6 | 29% | 2 |
-| 5 | a | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | a | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-| 5 | a | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | a | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | a | – | efficiency | Tri-PUDA-x@LATP (spurious) | | | | | | | | |
-| 5 | c | Specific Capacity (mAh g-1) | capacity | PEO@LATP | ✗ | 21.3% | 0.033 | 161.1→170.0 | 0.0→0.0 | 0.0 | 50% | 6 |
-| 5 | c | Specific Capacity (mAh g-1) | capacity | PUDA-50@LATP | ✗ | 7.0% | 0.024 | 169.0→170.0 | 4.0→5.0 | 0.6 | 50% | 6 |
-| 5 | c | Specific Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP | ✗ | 4.6% | 0.038 | 170.3→170.0 | 118.5→115.0 | 1.9 | 50% | 6 |
-| 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | c | – | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | c | – | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | c | – | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | e | Specific Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP | ✓ | 1.7% | 0.009 | 117.9→110.0 | 84.8→85.0 | 5.4 | 94% | 5 |
-| 5 | e | Coulombic efficiency (%) | efficiency | Tri-PUDA-x@LATP | ✗ | 13.2% | 0.178 | 95.9→95.0 | 99.5→80.0 | 19.5 | 94% | 5 |
-| 5 | e | Specific Capacity (mAh g-1) | capacity | PUDA-50@LATP | ✗ | 19577.3% | 0.035 | 150.0→110.0 | 0.0→0.0 | 0.0 | 100% | 5 |
-| 5 | e | Coulombic efficiency (%) | efficiency | PUDA-50@LATP | ✗ | 48.8% | 0.342 | 86.0→90.0 | 1805.7→20.0 | 2077.6 | 100% | 4 |
-| 5 | e | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | e | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | f | Discharge Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP | ✗ | 7.8% | 0.084 | 209.9→155.0 | 104.7→115.0 | 24.3 | 98% | 7 |
-| 5 | f | Coulombic efficiency (%) | efficiency | Tri-PUDA-x@LATP | ✓ | 0.9% | 0.044 | 77.2→95.0 | 95.7→95.0 | 24.1 | 98% | 7 |
-| 5 | f | – | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | a | Specific capacity | capacity | PVC | ✓ | 1.9% | 0.058 | 165.8→167.0 | 165.1→165.0 | 0.8 | 95% | 18 |
+| 5 | a | Coulombic efficiency | efficiency | PVC | ✓ | 1.5% | 0.056 | 93.8→99.0 | 101.6→99.0 | 8.3 | 92% | 7 |
+| 5 | c | Specific capacity | capacity | PVC | ✓ | 0.4% | 0.030 | 159.3→160.0 | 141.5→140.0 | 1.3 | 98% | 7 |
+| 5 | c | Coulombic efficiency | efficiency | PVC | ✓ | 0.5% | 0.053 | 98.8→99.0 | 99.4→99.5 | 0.2 | 98% | 6 |
+| 5 | e | PVC | efficiency | PVC | ✓ | 1.5% | 0.075 | 95.3→99.0 | 91.6→91.0 | 4.2 | 100% | 5 |
+| 5 | e | PVC | capacity | PVC | ✓ | 4.8% | 0.078 | 156.3→122.0 | 106.7→107.0 | 19.4 | 100% | 6 |
+| 5 | e | LE | efficiency | LE | ✗ | 8.5% | 0.306 | 93.0→99.0 | 92.7→80.0 | 18.9 | 97% | 5 |
+| 5 | e | LE | capacity | LE | ✗ | 5.5% | 0.092 | 164.0→128.0 | 76.6→75.0 | 11.9 | 97% | 5 |
+| 5 | f | PVC | capacity | PVC | ✗ | 22.6% | 0.306 | 163.7→158.0 | 93.2→107.0 | 10.8 | 100% | 6 |
+| 5 | f | PVC | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
+| 5 | f | – | capacity | LE (not in workbook; excluded) | | | | | | | | |
 
-### 10.1038/s41467-026-76058-6  —  3/3 curves matched, 3 correct, 1/1 figures predicted
+### 10.1038/s41467-026-74573-0  —  14/15 curves matched, 7 correct, 1/1 figures predicted (excluded after review: 12 unplotted workbook column(s))
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | a | Capacity (Ah) | capacity | 13.5 Ah cell capacity | ✓ | 4.9% | 0.245 | 12.9→13.5 | 10.6→11.0 | 1.0 | 100% | 6 |
-| 4 | a | – | efficiency | 13.5 Ah cell CE (spurious) | | | | | | | | |
-| 4 | b | Capacity (Ah) | capacity | 27 Ah module capacity | ✓ | 1.5% | 0.067 | 26.8→27.0 | 21.1→22.0 | 2.5 | 100% | 6 |
-| 4 | b | – | efficiency | 27 Ah module CE (spurious) | | | | | | | | |
-| 4 | c | Capacity (Ah) | capacity | 27 Ah module no-FPMC capacity | ✓ | 1.5% | 0.144 | 27.0→27.5 | 24.4→25.0 | 0.8 | 100% | 5 |
-| 4 | c | – | efficiency | 27 Ah module no-FPMC CE (spurious) | | | | | | | | |
+| 5 | a | Tri-PUDA-x@LATP | capacity | Tri-PUDA-x@LATP | ✓ | 0.1% | 0.001 | 156.1→154.0 | 113.8→114.0 | 1.1 | 100% | 5 |
+| 5 | a | Tri-PUDA-x@LATP | efficiency | Tri-PUDA-x@LATP | ✓ | 2.6% | 0.255 | 97.6→100.0 | 99.7→95.0 | 7.1 | 100% | 5 |
+| 5 | a | PUDA-50@LATP | capacity | PUDA-50@LATP | ✗ | 784.9% | 0.161 | 150.5→143.0 | 1.9→0.0 | 1.3 | 91% | 5 |
+| 5 | a | PUDA-50@LATP | efficiency | PUDA-50@LATP | ✗ | 9.2% | 0.016 | 100.8→100.0 | 68.1→70.0 | 2.4 | 89% | 4 |
+| 5 | a | PEO@LATP | capacity | PEO@LATP | ✗ | 38.6% | 0.186 | 149.1→131.0 | 9.3→5.0 | 2.4 | 93% | 4 |
+| 5 | a | PEO@LATP | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | a | – | efficiency | PEO@LATP (spurious) | | | | | | | | |
+| 5 | c | PEO@LATP | capacity | PEO@LATP | ✗ | 33284.4% | 0.190 | 158.5→175.0 | 139.4→35.0 | 67.9 | 84% | 8 |
+| 5 | c | PUDA-50@LATP | capacity | PUDA-50@LATP | ✗ | 376.5% | 0.228 | 166.7→175.0 | 150.6→5.0 | 87.5 | 84% | 8 |
+| 5 | c | Tri-PUDA-x@LATP | capacity | Tri-PUDA-x@LATP | ✓ | 4.3% | 0.039 | 168.6→175.0 | 152.8→150.0 | 4.9 | 84% | 8 |
+| 5 | e | Tri-PUDA-x@LATP | capacity | Tri-PUDA-x@LATP | ✓ | 2.3% | 0.013 | 117.9→105.0 | 84.8→85.0 | 9.1 | 100% | 5 |
+| 5 | e | Tri-PUDA-x@LATP | efficiency | Tri-PUDA-x@LATP | ✓ | 2.4% | 0.033 | 95.9→100.0 | 99.5→95.0 | 8.7 | 100% | 5 |
+| 5 | e | PUDA-50@LATP | capacity | PUDA-50@LATP | ✗ | 277779.5% | 0.188 | 174.4→100.0 | 0.0→10.0 | 10.0 | 100% | 5 |
+| 5 | e | PUDA-50@LATP | efficiency | PUDA-50@LATP | ✗ | 44.2% | 0.261 | 86.0→100.0 | 1805.7→20.0 | 2079.8 | 100% | 5 |
+| 5 | f | Charge Capacity (mAh g-1) | capacity | Tri-PUDA-x@LATP | ✓ | 1.5% | 0.031 | 162.0→155.0 | 100.2→100.0 | 2.6 | 98% | 5 |
+| 5 | f | Coulombic efficiency (%) | efficiency | Tri-PUDA-x@LATP | ✓ | 1.7% | 0.082 | 77.2→100.0 | 95.7→94.0 | 30.1 | 98% | 5 |
 
-### 10.1038/s41467-026-76060-y  —  4/6 curves matched, 2 correct, 1/1 figures predicted
-
-| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 6 | – | Capacity (mAh g-1) | capacity | AMI | ✗ | 14.8% | 0.123 | 147.6→180.0 | 147.0→174.0 | 2.9 | 100% | 6 |
-| 6 | – | Capacity (mAh g-1) | capacity | OIP | ✓ | 2.9% | 0.016 | 151.8→150.0 | 85.6→82.0 | 1.7 | 100% | 5 |
-| 6 | – | Capacity (mAh g-1) | capacity | AMI | ✓ | 3.4% | 0.032 | 187.8→190.0 | 167.9→178.0 | 4.3 | 94% | 6 |
-| 6 | – | Capacity (mAh g-1) | capacity | OIP | ✗ | 9.0% | 0.066 | 177.8→190.0 | 100.8→100.0 | 4.0 | 100% | 6 |
-| 6 | – | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | – | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | – | – | efficiency | AMI (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | OIP (spurious) | | | | | | | | |
-| 6 | – | – | retention | AMI (spurious) | | | | | | | | |
-| 6 | – | – | retention | OIP (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | AMI (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | OIP (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | AMI (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | OIP (spurious) | | | | | | | | |
-| 6 | – | – | retention | AMI (spurious) | | | | | | | | |
-
-### 10.1038/s41467-026-76381-y  —  17/21 curves matched, 8 correct, 2/2 figures predicted
+### 10.1038/s41467-026-76058-6  —  4/6 curves matched, 4 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | – | mA·h/g | capacity | PDOL-PLMT | ✗ | 2.6% | 0.023 | 201.9→205.0 | 172.6→174.0 | 0.6 | 74% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PLMT | ✓ | 0.8% | 0.008 | 201.3→200.0 | 182.7→181.0 | 0.3 | 99% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE | ✓ | 2.9% | 0.021 | 194.2→200.0 | 101.9→105.0 | 0.0 | 99% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE/LATP | ✗ | 5.6% | 0.039 | 194.4→195.0 | 138.7→162.0 | 11.7 | 97% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PLMT | ✓ | 4.7% | 0.036 | 198.9→195.0 | 149.8→175.0 | 14.4 | 97% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE | ✗ | 14.3% | 0.055 | 187.2→195.0 | 57.2→78.0 | 9.4 | 97% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE/LATP | ✓ | 4.2% | 0.032 | 202.7→205.0 | 124.5→126.0 | 0.1 | 96% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE/LATP | ✓ | 1.2% | 0.011 | 201.3→200.0 | 165.0→163.0 | 0.5 | 100% | 6 |
-| 5 | – | mA·h/g | capacity | PDOL-PE | ✗ | 20.5% | 0.046 | 208.1→205.0 | 24.1→24.0 | 0.1 | 96% | 5 |
-| 5 | – | mA·h/g | capacity | PDOL-PE | ✗ | 6.3% | 0.038 | 193.2→185.0 | 152.7→160.0 | 7.5 | 93% | 7 |
-| 5 | – | mA·h/g | capacity | PDOL-PLMT | ✗ | 5.1% | 0.034 | 192.4→195.0 | 180.8→185.0 | 0.9 | 93% | 7 |
-| 5 | – | mA·h/g | capacity | PDOL-PE/LATP | ✓ | 4.4% | 0.026 | 180.2→185.0 | 166.5→170.0 | 0.5 | 93% | 7 |
-| 5 | – | mA·h/g | retention | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | – | mA·h/g | retention | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | – | mA·h/g | retention | **missing** (no prediction of that kind) | | | | | | | | |
-| 5 | – | mA·h/g | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | – | Capacity retention | retention | PDOL-PLMT | ✓ | 1.6% | 0.105 | 100.0→100.0 | 85.9→85.9 | 0.0 | 100% | 9 |
-| 6 | – | Capacity retention | retention | PDOL-PE | ✗ | 44.5% | 0.127 | 100.0→95.0 | 0.0→15.0 | 15.8 | 100% | 10 |
-| 6 | – | Capacity retention | retention | PDOL-PLMT | ✓ | 0.3% | 0.018 | 100.0→95.0 | 85.5→85.5 | 4.5 | 100% | 7 |
-| 6 | – | Capacity retention | retention | Temperature | ✗ | 27.2% | 0.370 | 100.0→60.2 | 73.0→101.3 | 95.3 | 10% | 7 |
-| 6 | – | Capacity retention | retention | PDOL-PE | ✗ | 66.5% | 0.332 | 100.0→95.0 | 32.9→44.2 | 13.7 | 100% | 8 |
-| 6 | – | – | efficiency | PDOL-PLMT (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | PDOL-PE (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | PDOL-PLMT (spurious) | | | | | | | | |
-| 6 | – | – | efficiency | PDOL-PE (spurious) | | | | | | | | |
-| 6 | – | – | retention | Current rate (spurious) | | | | | | | | |
+| 4 | a | Capacity (Ah) | capacity | 13.5 Ah cell, 0.3 C / 0.5 C | ✓ | 2.5% | 0.130 | 12.9→13.5 | 10.6→11.0 | 1.0 | 100% | 11 |
+| 4 | a | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 4 | a | – | efficiency | 13.5 Ah cell, 0.3 C / 0.5 C (spurious) | | | | | | | | |
+| 4 | b | Capacity (Ah) | capacity | 27 Ah module, 0.3 C / 0.5 C | ✓ | 1.1% | 0.044 | 26.8→27.0 | 21.1→22.0 | 2.5 | 100% | 13 |
+| 4 | b | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 4 | b | – | efficiency | 27 Ah module, 0.3 C / 0.5 C (spurious) | | | | | | | | |
+| 4 | c | Capacity (Ah) | capacity | 27 Ah module without FPMC | ✓ | 1.4% | 0.135 | 27.0→27.0 | 24.4→25.0 | 2.4 | 100% | 8 |
+| 4 | c | CE (%) | efficiency | 27 Ah module without FPMC | ✓ | 3.2% | 0.319 | 97.8→100.0 | 92.6→90.0 | 4.7 | 100% | 8 |
 
-### 10.1038/s41467-026-76505-4  —  15/15 curves matched, 2 correct, 2/2 figures predicted
+### 10.1038/s41467-026-76060-y  —  3/6 curves matched, 0 correct, 1/1 figures predicted (excluded after review: 4 prediction(s) without a workbook column)
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | – | Discharge capacity(mAh g-1) | capacity | AlC-LPSC/NCM83 | ✗ | 6.4% | 0.152 | 174.9→205.0 | 161.1→155.0 | 16.5 | 91% | 32 |
-| 4 | – | Coulombic efficiency(%) | efficiency | LPSC/NCM83 | ✗ | 5.6% | 0.187 | 81.9→95.0 | 99.7→115.0 | 0.6 | 91% | 32 |
-| 4 | – | Discharge capacity(mAh g-1) | capacity | LPSC/NCM83 | ✗ | 6.4% | 0.139 | 173.0→210.0 | 148.0→135.0 | 21.3 | 91% | 32 |
-| 4 | – | Coulombic efficiency(%) | efficiency | AlC-LPSC/NCM83 | ✗ | 5.4% | 0.179 | 85.8→95.0 | 99.5→118.0 | 8.1 | 91% | 32 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | LPSC | ✗ | 12.6% | 0.096 | 165.1→125.0 | 107.8→90.0 | 6.7 | 8% | 4 |
-| 5 | – | Coulombic efficiency (%) | efficiency | LPSC | ✗ | 7.3% | 0.031 | 69.0→99.0 | 99.9→100.0 | 43.8 | 67% | 6 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | AlC-LPSC | ✓ | 4.5% | 0.041 | 176.1→146.0 | 125.6→125.0 | 14.3 | 100% | 6 |
-| 5 | – | Coulombic efficiency (%) | efficiency | AlC-LPSC | ✓ | 4.1% | 0.152 | 79.4→99.0 | 100.0→100.0 | 25.0 | 100% | 6 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | LPSC | ✗ | 15.5% | 0.134 | 176.4→175.0 | 83.1→82.0 | 0.3 | 100% | 11 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | AlC-LPSC | ✗ | 14.9% | 0.136 | 175.8→175.0 | 119.7→120.0 | 0.5 | 100% | 11 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | AlC-LPSC | ✗ | 110.8% | 0.467 | 0.0→110.0 | 66.4→97.0 | – | 100% | 6 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | LPSC | ✗ | 19.3% | 0.192 | 176.1→210.0 | 85.9→210.0 | 51.2 | 100% | 6 |
-| 5 | – | Coulombic efficiency (%) | efficiency | LPSC | ✗ | 7.2% | 0.096 | 77.7→98.0 | 100.0→99.0 | 27.6 | 97% | 4 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | AlC-LPSC | ✗ | 6.3% | 0.059 | 172.1→125.0 | 107.2→107.0 | 23.3 | 100% | 5 |
-| 5 | – | Coulombic efficiency (%) | efficiency | AlC-LPSC | ✗ | 5.0% | 0.151 | 79.3→99.0 | 100.0→100.0 | 25.1 | 100% | 5 |
-| 5 | – | – | capacity | LPSC (spurious) | | | | | | | | |
-| 5 | – | – | efficiency | LPSC (spurious) | | | | | | | | |
-| 5 | – | – | efficiency | AlC-LPSC (spurious) | | | | | | | | |
+| 6 | h | Capacity (mAh cm-2) | capacity | AMI 12.6 mg cm-2 | ✗ | 6.6% | 0.490 | 1.5→1.5 | 1.7→1.6 | 7.2 | 100% | 4 |
+| 6 | h | – | capacity | **missing** (no prediction of that kind) | | | | | | | | |
+| 6 | h | – | capacity | AMI 0.3C N/P=0.7 (spurious) | | | | | | | | |
+| 6 | i | AMI | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 6 | i | OIP | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 6 | i | – | capacity | AMI (spurious) | | | | | | | | |
+| 6 | i | – | capacity | OIP (spurious) | | | | | | | | |
+| 6 | i | – | efficiency | AMI (not in workbook; excluded) | | | | | | | | |
+| 6 | i | – | efficiency | OIP (not in workbook; excluded) | | | | | | | | |
+| 6 | j | AMI | capacity | AMI | ✗ | 6.1% | 0.124 | 187.8→190.0 | 167.9→185.0 | 8.0 | 100% | 5 |
+| 6 | j | OIP | capacity | OIP | ✗ | 11.7% | 0.180 | 177.8→180.0 | 100.8→95.0 | 3.9 | 100% | 5 |
+| 6 | j | – | efficiency | AMI (not in workbook; excluded) | | | | | | | | |
+| 6 | j | – | efficiency | OIP (not in workbook; excluded) | | | | | | | | |
+
+### 10.1038/s41467-026-76381-y  —  20/20 curves matched, 11 correct, 2/2 figures predicted
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | c | PDOL-PE/LATP | capacity | PDOL-PE/LATP | ✓ | 2.0% | 0.035 | 201.9→200.0 | 164.5→163.0 | 0.0 | 99% | 6 |
+| 5 | c | PDOL-PLMT | capacity | PDOL-PLMT | ✓ | 1.6% | 0.030 | 201.3→200.0 | 182.7→181.0 | 0.3 | 99% | 6 |
+| 5 | c | PDOL-PE | capacity | PDOL-PE | ✓ | 4.2% | 0.061 | 194.2→200.0 | 101.9→105.0 | 0.0 | 99% | 6 |
+| 5 | d | PDOL-PE/LATP | capacity | PDOL-PE/LATP | ✗ | 15.2% | 0.161 | 194.4→200.0 | 138.7→166.0 | 11.7 | 97% | 6 |
+| 5 | d | PDOL-PLMT | capacity | PDOL-PLMT | ✗ | 15.2% | 0.168 | 198.9→200.0 | 149.8→180.0 | 14.6 | 97% | 6 |
+| 5 | d | PDOL-PE | capacity | PDOL-PE | ✗ | 20.3% | 0.125 | 187.2→200.0 | 57.2→78.0 | 8.4 | 97% | 6 |
+| 5 | e | PDOL-PE/LATP | capacity | PDOL-PE/LATP | ✓ | 2.2% | 0.018 | 202.7→205.0 | 124.5→125.0 | 0.4 | 96% | 6 |
+| 5 | e | PDOL-PLMT | capacity | PDOL-PLMT | ✓ | 1.5% | 0.016 | 201.3→205.0 | 170.9→170.0 | 2.0 | 95% | 6 |
+| 5 | e | PDOL-PE | capacity | PDOL-PE | ✗ | 8.3% | 0.030 | 208.1→205.0 | 24.1→24.0 | 0.1 | 91% | 5 |
+| 5 | g | PDOL-PE | capacity | PDOL-PE | ✗ | 11.3% | 0.127 | 193.2→185.0 | 152.7→165.0 | 10.2 | 93% | 9 |
+| 5 | g | PDOL-PLMT | capacity | PDOL-PLMT | ✗ | 8.4% | 0.111 | 192.4→195.0 | 180.8→185.0 | 0.9 | 93% | 9 |
+| 5 | g | PDOL-PE/LATP | capacity | PDOL-PE/LATP | ✗ | 8.0% | 0.094 | 180.2→185.0 | 166.5→170.0 | 0.5 | 93% | 9 |
+| 6 | c | PDOL-PLMT | retention | PDOL-PLMT | ✓ | 0.6% | 0.041 | 100.0→100.0 | 85.9→85.9 | 0.0 | 100% | 6 |
+| 6 | c | PDOL-PE | retention | PDOL-PE | ✗ | 72.5% | 0.188 | 100.0→100.0 | 0.0→12.0 | 12.0 | 100% | 5 |
+| 6 | c | PDOL-PLMT | efficiency | PDOL-PLMT | ✓ | 0.1% | 0.005 | 100.0→99.5 | 99.5→99.5 | 0.6 | 100% | 2 |
+| 6 | c | PDOL-PE | efficiency | PDOL-PE | ✗ | 9.4% | 0.168 | 92.2→90.0 | 58.8→40.0 | 19.4 | 100% | 4 |
+| 6 | d | PDOL-PLMT | retention | PDOL-PLMT | ✓ | 0.1% | 0.004 | 100.0→100.0 | 85.5→85.5 | 0.0 | 100% | 4 |
+| 6 | d | PDOL-PE | retention | PDOL-PE | ✓ | 4.0% | 0.050 | 100.0→100.0 | 44.2→44.0 | 0.2 | 100% | 5 |
+| 6 | d | PDOL-PLMT | efficiency | PDOL-PLMT | ✓ | 0.5% | 0.049 | 99.1→99.5 | 100.0→99.5 | 0.9 | 100% | 2 |
+| 6 | d | PDOL-PE | efficiency | PDOL-PE | ✓ | 0.0% | 0.002 | 98.5→99.5 | 99.5→99.5 | 1.0 | 100% | 2 |
+
+### 10.1038/s41467-026-76505-4  —  14/14 curves matched, 6 correct, 2/2 figures predicted
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | j | AlC-LPSC | capacity | AlC-LPSC/NCM83 | ✗ | 10.2% | 0.274 | 174.3→248.0 | 161.5→160.0 | 28.1 | 85% | 7 |
+| 4 | j | AlC-LPSC | efficiency | AlC-LPSC/NCM83 | ✓ | 1.4% | 0.048 | 81.9→85.0 | 111.2→115.0 | 0.4 | 88% | 8 |
+| 4 | j | LPSC | capacity | LPSC/NCM83 | ✗ | 7.8% | 0.213 | 172.3→248.0 | 149.4→145.0 | 28.2 | 85% | 7 |
+| 4 | j | LPSC | efficiency | LPSC/NCM83 | ✓ | 1.3% | 0.038 | 85.8→92.0 | 115.3→115.0 | 9.4 | 88% | 8 |
+| 5 | a | LPSC | capacity | LPSC | ✗ | 6.2% | 0.082 | 164.0→175.0 | 83.1→82.0 | 3.8 | 99% | 11 |
+| 5 | a | AlC-LPSC | capacity | AlC-LPSC | ✓ | 3.4% | 0.050 | 167.1→175.8 | 119.7→119.0 | 3.9 | 99% | 11 |
+| 5 | d | LPSC | capacity | LPSC | ✗ | 20.3% | 0.331 | 176.1→120.0 | 102.6→80.0 | 8.4 | 97% | 7 |
+| 5 | d | LPSC | efficiency | LPSC | ✗ | 5.8% | 0.080 | 77.7→95.0 | 100.0→97.0 | 26.5 | 97% | 5 |
+| 5 | d | AlC-LPSC | capacity | AlC-LPSC | ✗ | 11.6% | 0.198 | 172.1→125.0 | 107.2→110.0 | 25.7 | 100% | 9 |
+| 5 | d | AlC-LPSC | efficiency | AlC-LPSC | ✓ | 3.4% | 0.101 | 79.3→98.0 | 100.0→100.0 | 24.1 | 100% | 7 |
+| 5 | g | Figure.5g | capacity | AlC-LPSC | ✗ (review pairing) | 12.1% | 0.180 | 165.1→110.0 | 87.6→100.0 | 37.9 | 100% | 5 |
+| 5 | g | Figure.5g | efficiency | AlC-LPSC | ✗ (review pairing) | 8.4% | 0.036 | 69.0→98.0 | 100.1→100.0 | 43.0 | 100% | 5 |
+| 5 | h | Figure.5h | capacity | AlC-LPSC | ✓ (review pairing) | 5.0% | 0.158 | 176.1→146.0 | 125.6→125.0 | 14.3 | 100% | 5 |
+| 5 | h | Figure.5h | efficiency | AlC-LPSC | ✓ (review pairing) | 4.7% | 0.173 | 79.4→98.0 | 100.0→100.0 | 23.9 | 100% | 5 |
 
 ### 10.1038/s41467-026-76535-y  —  2/6 curves matched, 2 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | c | Capacity Retention(%)-CCCV cell1 | retention | CC-CV charging | ✓ | 1.3% | 0.057 | 100.0→100.0 | 80.6→80.0 | 0.6 | 100% | 11 |
-| 4 | c | Capacity Retention(%)-Smart cell3 | retention | Smart charging | ✓ | 1.5% | 0.057 | 100.0→100.0 | 80.3→80.0 | 0.3 | 99% | 9 |
-| 4 | c | – | retention | **missing** (rejected implausible) | | | | | | | | |
-| 4 | c | – | retention | **missing** (rejected implausible) | | | | | | | | |
-| 4 | c | – | retention | **missing** (rejected implausible) | | | | | | | | |
-| 4 | c | – | retention | **missing** (rejected implausible) | | | | | | | | |
+| 4 | c | CCCV cell2 | retention | CC-CV charging | ✓ (review pairing) | 0.3% | 0.015 | 100.0→100.0 | 80.5→80.0 | 0.5 | 100% | 7 |
+| 4 | c | Smart cell2 | retention | Smart charging | ✓ (review pairing) | 3.0% | 0.108 | 100.0→102.0 | 80.0→80.0 | 1.6 | 100% | 10 |
+| 4 | c | CCCV cell1 | retention | **missing** (candidate matched elsewhere) | | | | | | | | |
+| 4 | c | CCCV cell3 | retention | **missing** (candidate matched elsewhere) | | | | | | | | |
+| 4 | c | Smart cell1 | retention | **missing** (candidate matched elsewhere) | | | | | | | | |
+| 4 | c | Smart cell3 | retention | **missing** (candidate matched elsewhere) | | | | | | | | |
 
-### 10.1038/s41467-026-76953-y  —  9/9 curves matched, 4 correct, 2/2 figures predicted
+### 10.1038/s41467-026-76953-y  —  10/10 curves matched, 4 correct, 2/2 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | d | Specific Capacity (mAh g-1) | capacity | S/LSPS0.45 | ✗ | 12.2% | 0.104 | 1358.9→1423.0 | 869.7→1272.0 | 25.4 | 69% | 6 |
-| 4 | d | Specific Capacity (mAh g-1) | capacity | S/LPSC | ✗ | 3.7% | 0.036 | 1279.1→1320.0 | 298.8→300.0 | 0.6 | 69% | 6 |
-| 4 | e | Specific Capacity (mAh g-1) | capacity | S/LSPS0.45 | ✓ | 0.3% | 0.004 | 1097.0→1180.0 | 958.6→958.0 | 6.2 | 100% | 3 |
-| 4 | e | Coulombic Efficiency (%) | efficiency | S/LSPS0.45 | ✓ | 0.2% | 0.016 | 96.7→99.5 | 99.9→99.8 | 3.1 | 100% | 3 |
-| 4 | e | Specific Capacity (mAh g-1) | capacity | S/LPSC | ✗ | 16.5% | 0.123 | 842.5→700.0 | 399.4→400.0 | 9.7 | 100% | 3 |
+| 4 | d | S/LSPS0.45 | capacity | S/LSPS0.45 | ✗ | 13.8% | 0.153 | 1358.9→1420.0 | 1080.5→1272.0 | 10.1 | 52% | 6 |
+| 4 | d | S/LPSC | capacity | S/LPSC | ✗ | 19.8% | 0.162 | 1279.1→1320.0 | 713.6→300.0 | 33.1 | 52% | 6 |
+| 4 | e | S/LSPS0.45 | capacity | S/LSPS0.45 | ✓ | 2.5% | 0.035 | 1097.0→1180.0 | 958.6→958.0 | 6.2 | 100% | 5 |
+| 4 | e | S/LSPS0.45 | efficiency | S/LSPS0.45 | ✓ | 0.6% | 0.062 | 96.7→99.5 | 99.9→99.9 | 3.0 | 100% | 5 |
+| 4 | e | S/LPSC | capacity | S/LPSC | ✗ | 8.0% | 0.073 | 842.5→700.0 | 399.4→400.0 | 9.7 | 100% | 6 |
 | 4 | e | – | efficiency | S/LPSC (spurious) | | | | | | | | |
-| 4 | f | Specific Capacity (mAh g-1) | capacity | S/LSPS0.45 | ✓ | 2.0% | 0.020 | 907.8→800.0 | 804.5→800.0 | 11.4 | 100% | 4 |
-| 4 | f | Coulombic Efficiency (%) | efficiency | S/LSPS0.45 | ✓ | 0.1% | 0.012 | 89.2→99.5 | 99.9→99.8 | 11.7 | 100% | 3 |
-| 4 | f | Specific Capacity (mAh g-1) | capacity | S/LPSC | ✗ | 33.9% | 0.053 | 402.9→250.0 | 101.1→150.0 | 34.9 | 100% | 3 |
+| 4 | f | S/LSPS0.45 | capacity | S/LSPS0.45 | ✓ | 4.9% | 0.051 | 907.8→800.0 | 804.5→800.0 | 11.4 | 100% | 4 |
+| 4 | f | S/LSPS0.45 | efficiency | S/LSPS0.45 | ✓ | 2.9% | 0.234 | 89.2→99.5 | 99.9→99.9 | 11.6 | 100% | 4 |
+| 4 | f | S/LPSC | capacity | S/LPSC | ✗ | 19.4% | 0.082 | 402.9→200.0 | 101.1→100.0 | 24.9 | 100% | 3 |
 | 4 | f | – | efficiency | S/LPSC (spurious) | | | | | | | | |
-| 5 | l | Specific Capacity (mAh g-1) | capacity | Discharge capacity | ✗ | 8.0% | 0.201 | 1018.0→1260.0 | 1139.2→1140.0 | 21.4 | 100% | 3 |
-| 5 | l | – | efficiency | Coulombic efficiency (spurious) | | | | | | | | |
+| 5 | l | Specific Capacity (mAh g-1) | capacity | Discharge capacity | ✗ | 5.3% | 0.134 | 1018.0→1260.0 | 1139.2→1150.0 | 20.6 | 100% | 5 |
+| 5 | l | CE% | efficiency | Coulombic efficiency | ✗ | 6.3% | 0.191 | 137.7→98.0 | 99.7→99.0 | 28.6 | 100% | 5 |
 
-### 10.1038/s41467-026-77095-x  —  15/34 curves matched, 12 correct, 2/2 figures predicted
+### 10.1038/s41467-026-77095-x  —  29/34 curves matched, 18 correct, 2/2 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | a | Specific capacity (mAh g-1) | capacity | BE | ✓ | 3.6% | 0.038 | 300.0→230.0 | 124.2→120.0 | 10.8 | 100% | 8 |
-| 5 | a | Coulombic efficiency (%) | efficiency | BE | ✓ | 0.1% | 0.002 | 88.0→99.0 | 99.2→99.0 | 12.8 | 99% | 4 |
-| 5 | a | Specific capacity (mAh g-1) | capacity | TFFE | ✗ | 40.8% | 0.434 | 300.0→310.0 | 155.9→150.0 | 3.6 | 100% | 7 |
-| 5 | a | Coulombic efficiency (%) | efficiency | TFFE | ✓ | 0.1% | 0.008 | 93.3→99.5 | 99.9→99.8 | 6.8 | 100% | 7 |
-| 5 | a | Specific capacity (mAh g-1) | capacity | TFE | ✗ | 8.8% | 0.092 | 300.0→310.0 | 150.9→135.0 | 6.8 | 100% | 7 |
-| 5 | a | Coulombic efficiency (%) | efficiency | TFE | ✓ | 0.8% | 0.017 | 84.8→99.0 | 96.8→99.0 | 14.1 | 99% | 4 |
-| 5 | a | Specific capacity (mAh g-1) | capacity | FFE | ✓ | 4.4% | 0.044 | 300.0→230.0 | 146.0→140.0 | 12.2 | 89% | 6 |
-| 5 | a | Coulombic efficiency (%) | efficiency | FFE | ✓ | 0.2% | 0.019 | 93.8→99.0 | 99.4→99.0 | 6.0 | 89% | 4 |
-| 5 | e | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | e | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | e | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | e | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | f | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | f | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | f | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | f | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | g | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | g | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | g | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | g | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | h | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | h | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 5 | h | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 5 | h | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 6 | b | Capacity (Ah) | capacity | BE | ✗ | 15.0% | 0.351 | 10.4→10.0 | 6.5→4.5 | 17.6 | 100% | 13 |
-| 6 | b | Capacity (Ah) | capacity | TFFE | ✓ | 1.4% | 0.032 | 10.4→10.0 | 8.0→8.0 | 2.8 | 94% | 11 |
-| 6 | b | Coulombic efficiency (%) | efficiency | TFFE | ✓ | 1.6% | 0.162 | 97.1→100.0 | 99.1→96.0 | 6.0 | 94% | 11 |
-| 6 | b | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-| 6 | b | – | efficiency | BE (spurious) | | | | | | | | |
-| 6 | c | Capacity (Ah) | capacity | BE | ✓ | 4.5% | 0.068 | 9.9→10.0 | 6.3→6.0 | 3.3 | 100% | 5 |
-| 6 | c | Coulombic efficiency (%) | efficiency | TFFE | ✓ | 0.3% | 0.029 | 98.2→100.0 | 100.3→96.0 | 6.2 | 100% | 10 |
-| 6 | c | Capacity (Ah) | capacity | TFFE | ✓ | 4.8% | 0.098 | 10.9→10.0 | 8.0→8.0 | 6.4 | 100% | 10 |
-| 6 | c | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | a | BE | capacity | BE | ✓ | 4.4% | 0.041 | 300.0→220.0 | 125.4→120.0 | 12.8 | 99% | 6 |
+| 5 | a | BE | efficiency | BE | ✗ | 5.9% | 0.102 | 88.0→99.0 | 99.2→90.0 | 21.9 | 99% | 6 |
+| 5 | a | TFFE | capacity | TFFE | ✗ | 45.3% | 0.470 | 300.0→310.0 | 155.9→155.0 | 2.0 | 100% | 6 |
+| 5 | a | TFFE | efficiency | TFFE | ✓ | 0.1% | 0.012 | 93.3→99.0 | 99.9→99.8 | 6.3 | 100% | 6 |
+| 5 | a | FFE | capacity | FFE | ✗ | 7.5% | 0.072 | 300.0→230.0 | 153.3→135.0 | 7.6 | 99% | 6 |
+| 5 | a | FFE | efficiency | FFE | ✓ | 3.1% | 0.065 | 84.8→99.0 | 96.8→94.0 | 19.2 | 99% | 6 |
+| 5 | a | TFE | capacity | TFE | ✓ | 3.5% | 0.033 | 300.0→240.0 | 136.7→140.0 | 12.8 | 100% | 6 |
+| 5 | a | TFE | efficiency | TFE | ✓ | 3.1% | 0.306 | 93.8→99.0 | 99.3→93.0 | 11.9 | 100% | 6 |
+| 5 | e | BE | capacity | BE+1000 ppm H2O | ✗ | 5.7% | 0.083 | 300.0→230.0 | 181.2→175.0 | 15.7 | 100% | 6 |
+| 5 | e | BE | efficiency | BE+1000 ppm H2O | ✓ | 3.4% | 0.113 | 90.2→99.0 | 97.2→90.0 | 16.9 | 100% | 6 |
+| 5 | e | TFFE | efficiency | TFFE+1000 ppm H2O | ✓ | 0.1% | 0.006 | 78.8→99.0 | 99.7→99.8 | 25.7 | 100% | 6 |
+| 5 | e | TFFE | capacity | **missing** (candidate matched elsewhere) | | | | | | | | |
+| 5 | e | – | capacity | TFFE+1000 ppm H2O (spurious) | | | | | | | | |
+| 5 | f | BE | capacity | BE | ✓ | 2.9% | 0.063 | 200.0→180.0 | 123.2→120.0 | 5.1 | 100% | 7 |
+| 5 | f | TFFE | efficiency | TFFE | ✓ | 0.2% | 0.023 | 89.6→99.0 | 99.7→99.8 | 10.4 | 100% | 6 |
+| 5 | f | BE | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | TFFE | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | – | capacity | TFFE (spurious) | | | | | | | | |
+| 5 | f | – | efficiency | BE (spurious) | | | | | | | | |
+| 5 | g | BE | capacity | BE | ✗ | 12.9% | 0.106 | 200.0→110.0 | 66.7→70.0 | 30.3 | 100% | 7 |
+| 5 | g | BE | efficiency | BE | ✗ | 9.3% | 0.457 | 80.4→99.0 | 100.1→84.0 | 39.7 | 100% | 7 |
+| 5 | g | TFFE | capacity | TFFE | ✗ | 21.4% | 0.246 | 200.0→210.0 | 164.2→160.0 | 5.9 | 90% | 6 |
+| 5 | g | TFFE | efficiency | TFFE | ✓ | 0.2% | 0.011 | 79.8→99.0 | 99.5→99.8 | 23.9 | 90% | 6 |
+| 5 | h | BE | capacity | BE | ✓ | 4.1% | 0.110 | 200.0→200.0 | 139.4→140.0 | 0.3 | 100% | 6 |
+| 5 | h | TFFE | capacity | TFFE | ✗ | 14.8% | 0.445 | 200.0→230.0 | 162.6→160.0 | 11.7 | 97% | 6 |
+| 5 | h | TFFE | efficiency | TFFE | ✓ | 0.3% | 0.021 | 109.0→99.0 | 99.3→99.8 | 9.7 | 97% | 6 |
+| 5 | h | BE | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | h | – | efficiency | BE (spurious) | | | | | | | | |
+| 6 | b | BE | capacity | BE | ✓ | 4.0% | 0.093 | 10.4→10.2 | 6.5→6.5 | 1.2 | 100% | 6 |
+| 6 | b | BE | efficiency | BE | ✓ | 1.4% | 0.114 | 97.3→98.0 | 98.0→90.0 | 8.9 | 100% | 6 |
+| 6 | b | TFFE | capacity | TFFE | ✗ | 6.4% | 0.147 | 10.4→10.2 | 8.0→8.2 | 3.2 | 94% | 6 |
+| 6 | b | TFFE | efficiency | TFFE | ✓ | 0.8% | 0.081 | 97.1→98.0 | 99.1→98.0 | 2.0 | 94% | 6 |
+| 6 | c | BE | capacity | BE | ✗ | 5.0% | 0.084 | 9.9→10.3 | 6.3→6.5 | 0.2 | 100% | 5 |
+| 6 | c | TFFE | capacity | TFFE | ✓ | 4.1% | 0.087 | 10.9→10.4 | 8.0→8.0 | 3.3 | 100% | 6 |
+| 6 | c | TFFE | efficiency | TFFE | ✓ | 0.6% | 0.057 | 97.6→98.0 | 99.5→98.0 | 1.9 | 100% | 6 |
+| 6 | c | BE | efficiency | **missing** (rejected implausible) | | | | | | | | |
 | 6 | c | – | efficiency | BE (spurious) | | | | | | | | |
-| 6 | d | Coulombic efficiency (%) | efficiency | TFFE | ✓ | 2.4% | 0.090 | 97.5→100.0 | 96.9→96.0 | 3.3 | 98% | 7 |
-| 6 | d | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | d | – | capacity | TFFE (spurious) | | | | | | | | |
+| 6 | d | TFFE | capacity | TFFE | ✓ | 4.1% | 0.143 | 4.5→4.5 | 3.8→3.9 | 2.2 | 98% | 6 |
+| 6 | d | TFFE | efficiency | TFFE | ✗ | 6.6% | 0.207 | 97.5→95.0 | 96.9→98.0 | 3.8 | 98% | 6 |
 
-### 10.1038/s41467-026-77604-y  —  1/20 curves matched, 0 correct, 1/1 figures predicted
-
-| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | g | Specific capacity | capacity | NHEA | ✗ | 0.0% | 0.000 | 1000.0→1000.0 | 1000.0→1000.0 | 0.0 | 37% | 5 |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | g | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 4 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | j | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | j | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | j | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 4 | j | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-
-### 10.1038/s41467-026-77650-6  —  10/20 curves matched, 5 correct, 1/1 figures predicted
+### 10.1038/s41467-026-77604-y  —  5/5 curves matched, 5 correct, 1/1 figures predicted (excluded after review: 5 unplotted workbook column(s))
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 6 | d | Specific capacity (mAh g-1) | capacity | PLPA | ✓ | 4.8% | 0.025 | 195.9→130.0 | 81.2→85.0 | 23.9 | 100% | 8 |
-| 6 | d | Coulombic efficiency (%) | efficiency | PVPL | ✗ | 0.3% | 0.012 | 74.3→95.0 | 98.8→99.5 | 28.2 | 50% | 6 |
-| 6 | d | Specific capacity (mAh g-1) | capacity | PVPL | ✗ | 11.2% | 0.031 | 196.4→130.0 | 21.5→23.0 | 6.7 | 100% | 7 |
-| 6 | d | Coulombic efficiency (%) | efficiency | PLPA | ✓ | 0.4% | 0.027 | 96.0→95.0 | 100.0→99.5 | 0.5 | 100% | 7 |
-| 6 | e | Specific capacity (mAh g-1) | capacity | 1.8 mAh cm⁻² at 0.5C | ✗ | 14.2% | 0.253 | 195.4→160.0 | 123.4→152.0 | 31.8 | 94% | 6 |
-| 6 | e | Coulombic efficiency (%) | efficiency | 1.8 mAh cm⁻² at 0.5C | ✓ | 0.2% | 0.012 | 85.7→95.0 | 99.7→99.5 | 11.7 | 94% | 6 |
-| 6 | e | Coulombic efficiency (%) | efficiency | 3.2 mAh cm⁻² at 0.1C/0.33C | ✓ | 0.3% | 0.016 | 83.7→95.0 | 99.4→99.5 | 14.0 | 94% | 6 |
-| 6 | e | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | e | – | capacity | 3.2 mAh cm⁻² at 0.1C/0.33C (spurious) | | | | | | | | |
-| 6 | f | Specific capacity (mAh g-1) | capacity | PLPA | ✗ | 15.5% | 0.047 | 203.5→110.0 | 81.0→80.0 | 32.9 | 100% | 10 |
-| 6 | f | Specific capacity (mAh g-1) | capacity | PVPL | ✗ | 16.7% | 0.022 | 213.2→110.0 | 7.5→8.0 | 3.8 | 87% | 6 |
-| 6 | f | Coulombic efficiency (%) | efficiency | PLPA | ✓ | 0.2% | 0.010 | 84.0→95.0 | 99.0→99.5 | 13.1 | 100% | 5 |
-| 6 | f | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-| 6 | h | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 6 | h | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 6 | h | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 6 | h | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 6 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 6 | i | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
-| 6 | i | – | capacity | **missing** (panel not predicted) | | | | | | | | |
-| 6 | i | – | efficiency | **missing** (panel not predicted) | | | | | | | | |
+| 4 | g | NHEA@CeOx | capacity | NHEA@CeOx | ✓ | 0.0% | 0.001 | 1000.0→1000.0 | 1000.1→1000.0 | 0.0 | 99% | 3 |
+| 4 | g | Pt | capacity | Pt | ✓ | 0.0% | 0.000 | 1000.0→1000.0 | 1000.0→1000.0 | 0.0 | 100% | 3 |
+| 4 | g | NHEA | capacity | NHEA | ✓ | 0.0% | 0.000 | 1000.0→1000.0 | 1000.0→1000.0 | 0.0 | 98% | 3 |
+| 4 | i | Specific capacity | capacity | NHEA@CeOx | ✓ | 0.0% | 0.000 | 600.0→600.0 | 600.0→600.0 | 0.0 | 100% | 3 |
+| 4 | j | Specific capacity | capacity | NHEA@CeOx | ✓ | 0.0% | 0.000 | 600.0→600.0 | 600.0→600.0 | 0.0 | 100% | 3 |
 
-### 10.1038/s41467-026-77667-x  —  7/10 curves matched, 4 correct, 1/1 figures predicted
+### 10.1038/s41467-026-77650-6  —  20/20 curves matched, 15 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | a | Capacity (mAh) | capacity | TTE | ✗ | 18.0% | 0.370 | 222.4→180.0 | 139.0→110.0 | 1.4 | 100% | 8 |
-| 5 | a | Coulombic efficiency (%) | efficiency | TTE | ✗ | 6.3% | 0.430 | 85.0→98.0 | 98.9→85.0 | 29.5 | 100% | 6 |
-| 5 | a | Capacity (mAh) | capacity | TFME | ✗ | 12.7% | 0.261 | 227.5→180.0 | 140.9→122.0 | 5.9 | 100% | 8 |
-| 5 | a | Coulombic efficiency (%) | efficiency | TFME | ✓ | 0.2% | 0.013 | 85.9→99.0 | 99.6→99.5 | 15.4 | 100% | 5 |
-| 5 | c | Coulombic efficiency (%) | efficiency | TFME | ✓ | 0.0% | 0.001 | 84.0→99.5 | 99.9→99.9 | 18.5 | 100% | 5 |
-| 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | c | – | capacity | TFME (spurious) | | | | | | | | |
-| 5 | d | Specific capacity (mAh g-1) | capacity | TFME | ✓ | 1.1% | 0.022 | 207.2→205.0 | 209.6→208.0 | 0.3 | 100% | 13 |
-| 5 | d | Specific capacity (mAh g-1) | capacity | TTE | ✓ | 3.2% | 0.043 | 199.8→200.0 | 205.8→205.0 | 0.5 | 100% | 13 |
-| 5 | e | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 5 | e | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-| 5 | e | – | capacity | Specific energy (spurious) | | | | | | | | |
-| 5 | e | – | capacity | Capacity (spurious) | | | | | | | | |
-| 5 | e | – | efficiency | Coulombic efficiency (spurious) | | | | | | | | |
+| 6 | d | PLPA | capacity | PLPA | ✓ | 4.4% | 0.022 | 195.9→130.0 | 81.2→85.0 | 23.9 | 100% | 5 |
+| 6 | d | PLPA | efficiency | PLPA | ✓ | 0.4% | 0.014 | 74.3→98.0 | 99.7→99.0 | 33.2 | 100% | 5 |
+| 6 | d | PVPL | capacity | PVPL | ✗ | 19.3% | 0.082 | 196.4→130.0 | 21.5→25.0 | 8.3 | 100% | 5 |
+| 6 | d | PVPL | efficiency | PVPL | ✓ | 0.7% | 0.043 | 96.0→98.0 | 100.0→99.0 | 3.2 | 100% | 4 |
+| 6 | e | 3.2 mAh cm-2 | capacity | 3.2 mAh cm-2 at 0.1C/0.33C | ✓ | 2.4% | 0.044 | 195.4→160.0 | 123.4→125.0 | 14.9 | 94% | 5 |
+| 6 | e | 3.2 mAh cm-2 | efficiency | 3.2 mAh cm-2 at 0.1C/0.33C | ✓ | 0.1% | 0.009 | 85.7→99.0 | 99.7→99.5 | 15.9 | 94% | 5 |
+| 6 | e | 1.8 mAh cm-2 | capacity | 1.8 mAh cm-2 at 0.5C | ✓ | 2.2% | 0.044 | 178.2→160.0 | 145.7→150.0 | 12.0 | 94% | 5 |
+| 6 | e | 1.8 mAh cm-2 | efficiency | 1.8 mAh cm-2 at 0.5C | ✓ | 0.2% | 0.009 | 83.7→99.0 | 99.4→99.5 | 18.3 | 94% | 5 |
+| 6 | f | PLPA | capacity | PLPA | ✓ | 3.0% | 0.010 | 203.5→110.0 | 81.1→85.0 | 37.4 | 92% | 6 |
+| 6 | f | PLPA | efficiency | PLPA | ✓ | 0.4% | 0.015 | 78.7→99.0 | 99.9→99.5 | 26.4 | 92% | 5 |
+| 6 | f | PVPL | capacity | PVPL | ✗ | 19.6% | 0.018 | 213.2→110.0 | 4.9→5.0 | 2.2 | 100% | 5 |
+| 6 | f | PVPL | efficiency | PVPL | ✓ | 0.4% | 0.018 | 84.0→99.0 | 99.0→99.5 | 17.3 | 100% | 5 |
+| 6 | h | PVPL | capacity | PVPL | ✓ | 1.3% | 0.016 | 201.8→180.0 | 103.3→100.0 | 4.4 | 100% | 6 |
+| 6 | h | PVPL | efficiency | PVPL | ✗ | 14.0% | 0.134 | 77.6→99.0 | 47.7→80.0 | 19.3 | 100% | 6 |
+| 6 | h | PLPA | capacity | PLPA | ✗ | 16.8% | 0.266 | 211.2→225.0 | 151.6→150.0 | 5.1 | 100% | 6 |
+| 6 | h | PLPA | efficiency | PLPA | ✓ | 1.1% | 0.052 | 78.6→99.0 | 97.4→99.5 | 23.4 | 100% | 6 |
+| 6 | i | PVPL | capacity | PVPL | ✗ | 6.1% | 0.073 | 108.3→110.0 | 80.9→70.0 | 11.1 | 96% | 6 |
+| 6 | i | PVPL | efficiency | PVPL | ✓ | 1.2% | 0.041 | 72.1→99.0 | 98.1→99.5 | 35.6 | 96% | 6 |
+| 6 | i | PLPA | capacity | PLPA | ✓ | 1.9% | 0.033 | 142.9→140.0 | 133.3→140.0 | 6.7 | 100% | 6 |
+| 6 | i | PLPA | efficiency | PLPA | ✓ | 0.9% | 0.089 | 99.7→99.0 | 96.3→99.5 | 4.0 | 100% | 6 |
 
-### 10.1038/s41467-026-78041-7  —  32/32 curves matched, 19 correct, 1/1 figures predicted
-
-| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | – | Specific capacity | capacity | HNT-SPE | ✗ | 8.2% | 0.045 | 171.5→150.0 | 114.6→100.0 | 0.2 | 20% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | PNT-SPE | ✓ | 0.0% | 0.001 | 87.1→100.0 | 97.3→100.0 | 11.7 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | NCM811 coin cell | ✓ | 0.8% | 0.007 | 207.9→196.0 | 164.6→165.0 | 5.0 | 97% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | HNT-SPE | ✓ | 0.9% | 0.010 | 96.3→100.0 | 11.4→98.0 | 86.2 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | LCO coin cell | ✓ | 0.2% | 0.002 | 208.7→175.0 | 149.8→150.0 | 13.9 | 96% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | HNT-SPE | ✓ | 1.9% | 0.001 | 92.5→100.0 | 99.9→96.0 | 12.0 | 100% | 3 |
-| 5 | – | capacity | capacity | PNT-SPE | ✓ | 1.9% | 0.000 | 2.9→2.5 | 2.4→2.5 | 13.8 | 99% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | NCM811 coin cell | ✓ | 0.1% | 0.013 | 96.2→100.0 | 99.8→99.0 | 4.8 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | HNT-SPE | ✗ | 8.8% | 0.055 | 159.1→158.0 | 155.9→155.0 | 0.1 | 98% | 10 |
-| 5 | – | Specific capacity | capacity | CNT-SPE | ✗ | 10.9% | 0.073 | 167.4→160.0 | 162.2→158.0 | 1.9 | 98% | 10 |
-| 5 | – | Specific capacity | capacity | PNT-SPE | ✗ | 7.0% | 0.048 | 167.7→165.0 | 165.7→165.0 | 1.2 | 98% | 10 |
-| 5 | – | Specific capacity | capacity | 0.1 C | ✗ | 50.7% | 0.018 | 0.0→3.5 | 7.5→4.2 | – | 100% | 4 |
-| 5 | – | Specific capacity | capacity | PNT-SPE | ✓ | 1.7% | 0.011 | 153.7→150.0 | 126.9→125.0 | 0.7 | 100% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | PNT-SPE | ✓ | 0.0% | 0.003 | 91.7→100.0 | 100.0→100.0 | 9.0 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | CNT-SPE | ✓ | 2.6% | 0.014 | 142.4→150.0 | 111.2→115.0 | 1.4 | 100% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | CNT-SPE | ✓ | 0.1% | 0.008 | 91.3→100.0 | 99.9→100.0 | 9.5 | 90% | 3 |
-| 5 | – | Specific capacity | capacity | PV-SPE | ✗ | 23.5% | 0.102 | 122.7→100.0 | 80.7→60.0 | 5.7 | 40% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | PNT-SPE | ✗ | 0.5% | 0.049 | 91.8→100.0 | 99.8→99.0 | 9.7 | 25% | 3 |
-| 5 | – | Specific capacity | capacity | PNT-SPE | ✗ | 8.9% | 0.033 | 146.7→110.0 | 73.5→85.0 | 27.2 | 90% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | LCO coin cell | ✗ | 0.5% | 0.050 | 91.4→100.0 | 99.9→99.0 | 10.3 | 50% | 3 |
-| 5 | – | Specific capacity | capacity | PV-SPE | ✓ | 4.1% | 0.019 | 106.8→150.0 | 55.0→50.0 | 18.1 | 100% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | CNT-SPE | ✓ | 1.0% | 0.002 | 98.4→100.0 | 0.0→98.0 | 98.0 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | PNT-SPE | ✗ | 30.7% | 0.119 | 81.2→110.0 | 81.1→103.0 | 6.3 | 100% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | 28 °C 193/580 mA | ✓ | 3.3% | 0.024 | 100.2→100.0 | 116.4→99.0 | 17.2 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | 0.2 C | ✗ | 65.0% | 0.032 | 10.5→3.5 | 10.3→4.2 | 23.5 | 100% | 4 |
-| 5 | – | Coulombic efficiency | efficiency | -20 °C 185 mA | ✓ | 0.3% | 0.020 | 85.0→100.0 | 99.5→98.0 | 19.1 | 100% | 3 |
-| 5 | – | Specific capacity | capacity | -20 °C 185 mA | ✗ | 3316.7% | 0.005 | 0.3→1.1 | 0.0→1.0 | 80.2 | 11% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | PV-SPE | ✓ | 0.4% | 0.004 | 89.0→100.0 | 97.3→92.0 | 17.3 | 100% | 3 |
-| 5 | – | capacity | capacity | 28 °C 193/580 mA | ✓ | 0.4% | 0.000 | 2.0→2.0 | 1.9→1.9 | 2.2 | 97% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | PV-SPE | ✓ | 3.9% | 0.038 | 93.0→100.0 | 0.0→92.0 | 92.0 | 100% | 3 |
-| 5 | – | capacity | capacity | NCM811 pouch cells | ✗ | 79.4% | 0.004 | 2.0→2.0 | 1.1→1.9 | 39.1 | 100% | 3 |
-| 5 | – | Coulombic efficiency | efficiency | NCM811 pouch cells | ✓ | 0.1% | 0.001 | 72.1→100.0 | 27.2→99.0 | 61.2 | 100% | 3 |
-| 5 | – | – | capacity | 0.5 C (spurious) | | | | | | | | |
-| 5 | – | – | capacity | 1 C (spurious) | | | | | | | | |
-| 5 | – | – | capacity | 2 C (spurious) | | | | | | | | |
-| 5 | – | – | capacity | 5 C (spurious) | | | | | | | | |
-| 5 | – | – | capacity | This work (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S1 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S2 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S3 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S4 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S5 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S6 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S7 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S8 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S9 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S10 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S11 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S12 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S13 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S14 (spurious) | | | | | | | | |
-| 5 | – | – | efficiency | PNT-SPE (spurious) | | | | | | | | |
-| 5 | – | – | capacity | CNT-SPE (spurious) | | | | | | | | |
-| 5 | – | – | capacity | HNT-SPE (spurious) | | | | | | | | |
-| 5 | – | – | capacity | This work (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S1 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S4 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S15 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S16 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S17 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S18 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S19 (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Ref.S20 (spurious) | | | | | | | | |
-
-### 10.1038/s41467-026-78048-0  —  10/12 curves matched, 3 correct, 1/1 figures predicted
+### 10.1038/s41467-026-77667-x  —  4/10 curves matched, 3 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | a | Capacity (mAh/g) | capacity | PTS-PVHL | ✗ | 13.4% | 0.121 | 67.1→70.0 | 159.9→160.0 | 9.8 | 100% | 9 |
-| 5 | a | Coulombic efficiency (%) | efficiency | PTS-PVHL | ✓ | 4.5% | 0.445 | 100.8→95.0 | 97.8→95.0 | 2.9 | 100% | 3 |
-| 5 | b | Capacity (mAh/g) | capacity | PTS-PVHL | ✗ | 10.6% | 0.088 | 258.7→145.0 | 101.2→110.0 | 36.7 | 100% | 6 |
-| 5 | b | Coulombic efficiency (%) | efficiency | PTS-PVHL | ✗ | 5.6% | 0.231 | 89.7→95.0 | 101.0→95.0 | 12.6 | 100% | 3 |
-| 5 | b | Capacity (mAh/g) | capacity | PVHL | ✗ | 41.6% | 0.118 | 180.4→80.0 | 24.3→0.0 | 13.5 | 44% | 5 |
-| 5 | b | Coulombic efficiency (%) | efficiency | PVHL | ✗ | 18.6% | 0.114 | 89.5→95.0 | 99.8→60.0 | 48.3 | 44% | 3 |
-| 5 | c | Capacity (mAh/g) | capacity | PTS-PVHL | ✓ | 4.1% | 0.140 | 145.9→130.0 | 127.5→135.0 | 16.4 | 100% | 5 |
-| 5 | c | Coulombic efficiency (%) | efficiency | PTS-PVHL | ✗ | 29.6% | 0.335 | 52.7→99.0 | 99.7→99.0 | 89.2 | 100% | 3 |
-| 5 | c | Coulombic efficiency (%) | efficiency | PVHL | ✗ | 9.0% | 0.074 | 99.7→95.0 | 52.2→60.0 | 10.8 | 91% | 3 |
-| 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | a | TTE | efficiency | TTE | ✓ | 0.7% | 0.047 | 85.0→98.0 | 98.9→98.0 | 16.3 | 100% | 4 |
+| 5 | a | TFME | efficiency | TFME | ✓ | 0.3% | 0.024 | 85.9→99.0 | 99.6→99.9 | 15.0 | 100% | 5 |
+| 5 | a | TTE | capacity | **missing** (no prediction of that kind) | | | | | | | | |
+| 5 | a | TFME | capacity | **missing** (no prediction of that kind) | | | | | | | | |
+| 5 | a | – | capacity | TTE (spurious) | | | | | | | | |
+| 5 | a | – | capacity | TFME (spurious) | | | | | | | | |
+| 5 | c | TFME | capacity | TFME | ✗ | 17.4% | 0.357 | 207.2→190.0 | 209.6→155.0 | 19.6 | 100% | 6 |
+| 5 | c | TTE | capacity | **missing** (candidate matched elsewhere) | | | | | | | | |
+| 5 | c | – | efficiency | TFME (spurious) | | | | | | | | |
+| 5 | d | – | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | d | – | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
+| 5 | d | – | capacity | TTE (spurious) | | | | | | | | |
+| 5 | d | – | capacity | TFME (spurious) | | | | | | | | |
+| 5 | e | Coulombic efficiency (%) | efficiency | Li||NCM811 | ✓ | 0.2% | 0.019 | 93.9→99.0 | 99.6→99.5 | 5.6 | 100% | 5 |
+| 5 | e | – | capacity | **missing** (no prediction of that kind) | | | | | | | | |
+
+### 10.1038/s41467-026-78041-7  —  27/31 curves matched, 15 correct, 1/1 figures predicted
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | a | HNT-SPE | capacity | HNT-SPE | ✓ | 2.4% | 0.041 | 159.1→160.0 | 156.8→160.0 | 1.4 | 91% | 11 |
+| 5 | a | CNT-SPE | capacity | CNT-SPE | ✓ | 2.1% | 0.040 | 167.4→163.0 | 163.2→163.0 | 2.5 | 91% | 11 |
+| 5 | a | PNT-SPE | capacity | PNT-SPE | ✓ | 1.1% | 0.022 | 167.7→165.0 | 166.7→165.0 | 0.6 | 91% | 11 |
+| 5 | c | PNT-SPE | capacity | PNT-SPE | ✗ | 26.8% | 0.305 | 153.7→150.0 | 126.9→75.0 | 32.6 | 100% | 3 |
+| 5 | c | PNT-SPE | efficiency | PNT-SPE | ✓ | 0.0% | 0.003 | 91.7→100.0 | 100.0→100.0 | 9.0 | 100% | 3 |
+| 5 | c | CNT-SPE | capacity | CNT-SPE | ✗ | 6.8% | 0.070 | 142.4→150.0 | 111.2→120.0 | 1.9 | 100% | 3 |
+| 5 | c | CNT-SPE | efficiency | CNT-SPE | ✓ | 0.5% | 0.050 | 91.3→100.0 | 99.9→99.0 | 10.5 | 100% | 3 |
+| 5 | c | PV-SPE | capacity | PV-SPE | ✗ | 6.4% | 0.039 | 122.7→120.0 | 39.9→40.0 | 0.8 | 100% | 3 |
+| 5 | c | PV-SPE | efficiency | PV-SPE | ✓ | 4.8% | 0.481 | 91.8→100.0 | 99.9→93.0 | 15.8 | 100% | 3 |
+| 5 | c | HNT-SPE | capacity | HNT-SPE | ✗ | 20.0% | 0.131 | 146.7→150.0 | 68.0→90.0 | 13.7 | 100% | 3 |
+| 5 | c | HNT-SPE | efficiency | HNT-SPE | ✓ | 1.4% | 0.135 | 91.4→100.0 | 99.9→98.0 | 11.3 | 100% | 3 |
+| 5 | d | Specific capacity | capacity | PNT-SPE | ✗ | 7.0% | 0.110 | 171.5→103.0 | 105.8→103.0 | 38.3 | 100% | 3 |
+| 5 | d | Coulombic efficiency | efficiency | PNT-SPE | ✓ | 0.0% | 0.001 | 87.1→100.0 | 97.3→92.0 | 19.7 | 100% | 3 |
+| 5 | f | PNT-SPE | capacity | PNT-SPE | ✓ | 4.2% | 0.035 | 106.8→100.0 | 80.4→77.0 | 1.8 | 99% | 3 |
+| 5 | f | PNT-SPE | efficiency | PNT-SPE | ✗ | 6.0% | 0.012 | 98.4→100.0 | 100.0→92.0 | 9.6 | 99% | 3 |
+| 5 | f | PV-SPE | capacity | PV-SPE | ✗ | 55581.8% | 0.467 | 0.3→80.0 | 0.1→40.0 | 10.7 | 99% | 3 |
+| 5 | f | PV-SPE | efficiency | PV-SPE | ✗ | 6.0% | 0.077 | 89.0→100.0 | 97.3→88.0 | 21.3 | 99% | 3 |
+| 5 | f | CNT-SPE | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | CNT-SPE | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | HNT-SPE | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | HNT-SPE | efficiency | **missing** (rejected implausible) | | | | | | | | |
+| 5 | f | – | capacity | CNT-SPE (spurious) | | | | | | | | |
+| 5 | f | – | efficiency | CNT-SPE (spurious) | | | | | | | | |
+| 5 | f | – | capacity | HNT-SPE (spurious) | | | | | | | | |
+| 5 | f | – | efficiency | HNT-SPE (spurious) | | | | | | | | |
+| 5 | h | NCM811 | capacity | LCO coin cell, 4.5 V, 100 mA·g⁻¹ | ✗ (review pairing) | 50.3% | 0.428 | 207.9→260.0 | 164.6→260.0 | 20.9 | 97% | 3 |
+| 5 | h | NCM811 | efficiency | NCM811 coin cell, 4.4 V, 90 mA·g⁻¹ | ✓ | 1.4% | 0.015 | 96.3→100.0 | 99.9→98.0 | 5.8 | 97% | 3 |
+| 5 | h | LCO | capacity | NCM811 coin cell, 4.4 V, 90 mA·g⁻¹ | ✗ (review pairing) | 13.0% | 0.101 | 208.7→200.0 | 149.8→170.0 | 13.2 | 96% | 3 |
+| 5 | h | LCO | efficiency | LCO coin cell, 4.5 V, 100 mA·g⁻¹ | ✓ | 0.1% | 0.000 | 92.5→100.0 | 99.9→100.0 | 8.0 | 96% | 3 |
+| 5 | i | capacity | capacity | PNT-SPE | ✓ | 3.0% | 0.142 | 2.9→2.5 | 2.4→2.5 | 15.8 | 99% | 3 |
+| 5 | i | Coulombic efficiency | efficiency | PNT-SPE | ✓ | 1.2% | 0.118 | 96.2→100.0 | 99.9→97.9 | 5.9 | 99% | 3 |
+| 5 | j | 28℃ | capacity | 28 °C 193/580 mA | ✓ | 0.4% | 0.004 | 2.0→2.0 | 1.9→1.9 | 2.2 | 97% | 3 |
+| 5 | j | 28℃ | efficiency | 28 °C 193/580 mA | ✓ | 2.8% | 0.028 | 93.0→100.0 | 99.8→95.2 | 12.2 | 97% | 3 |
+| 5 | j | -20℃ | capacity | -20 °C 185 mA | ✗ | 5.4% | 0.032 | 2.0→1.1 | 1.1→1.0 | 35.4 | 97% | 3 |
+| 5 | j | -20℃ | efficiency | -20 °C 185 mA | ✗ | 6.3% | 0.086 | 72.1→100.0 | 99.9→91.6 | 46.9 | 97% | 3 |
+
+### 10.1038/s41467-026-78048-0  —  11/12 curves matched, 6 correct, 1/1 figures predicted
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | a | Capacity (mAh/g) | capacity | PTS-PVHL | ✓ | 4.4% | 0.052 | 67.1→60.0 | 159.9→165.0 | 36.7 | 100% | 30 |
+| 5 | a | Coulombic efficiency (%) | efficiency | PTS-PVHL | ✓ | 2.2% | 0.222 | 100.8→95.0 | 97.8→99.0 | 7.1 | 100% | 7 |
+| 5 | b | PTS-PVHL | capacity | PTS-PVHL | ✗ | 7.2% | 0.058 | 258.7→150.0 | 101.2→100.0 | 27.5 | 100% | 10 |
+| 5 | b | PTS-PVHL | efficiency | PTS-PVHL | ✓ | 2.1% | 0.086 | 89.7→95.0 | 101.0→99.0 | 8.4 | 100% | 6 |
+| 5 | b | PVHL | capacity | PVHL | ✗ | 29.3% | 0.053 | 180.4→80.0 | 2.4→0.0 | 1.3 | 89% | 9 |
+| 5 | b | PVHL | efficiency | PVHL | ✓ | 4.2% | 0.026 | 89.5→90.0 | 101.3→97.0 | 5.4 | 89% | 5 |
+| 5 | c | PTS-PVHL | capacity | PTS-PVHL | ✗ | 5.4% | 0.189 | 145.9→120.0 | 127.5→135.0 | 25.1 | 100% | 9 |
+| 5 | c | PTS-PVHL | efficiency | PTS-PVHL | ✗ | 16.5% | 0.189 | 52.7→95.0 | 99.7→99.0 | 85.0 | 100% | 5 |
+| 5 | c | PVHL | efficiency | PVHL | ✗ | 28.8% | 0.214 | 99.7→90.0 | 52.2→97.0 | 55.5 | 91% | 4 |
+| 5 | c | PVHL | capacity | **missing** (rejected implausible) | | | | | | | | |
 | 5 | c | – | capacity | PVHL (spurious) | | | | | | | | |
-| 5 | d | Capacity (mAh/g) | capacity | PTS-PVHL | ✓ | 2.2% | 0.061 | 194.9→190.0 | 134.7→135.0 | 2.0 | 100% | 4 |
-| 5 | d | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-| 5 | d | – | efficiency | PTS-PVHL (spurious) | | | | | | | | |
+| 5 | d | Capacity (mAh/g) | capacity | PTS-PVHL | ✓ | 3.2% | 0.085 | 194.9→190.0 | 134.7→135.0 | 2.0 | 100% | 7 |
+| 5 | d | Coulombic efficiency (%) | efficiency | PTS-PVHL | ✓ | 4.2% | 0.311 | 87.8→95.0 | 96.1→99.0 | 5.3 | 100% | 4 |
 
-### 10.1038/s41467-026-78129-0  —  11/13 curves matched, 8 correct, 1/1 figures predicted
-
-| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 6 | – | Discharge capacity (mAh/g) | capacity | Bare SPE | ✗ | 7.1% | 0.038 | 154.5→155.0 | 160.5→160.0 | 0.7 | 96% | 24 |
-| 6 | – | Discharge capacity (mAh/g) | capacity | Layered SPE | ✓ | 3.7% | 0.029 | 169.4→170.0 | 166.4→168.0 | 0.6 | 96% | 24 |
-| 6 | – | Coulombic efficiency (%) | efficiency | Li|Bare SPE|LFP | ✓ | 0.6% | 0.063 | 94.0→99.0 | 99.6→99.0 | 6.0 | 83% | 4 |
-| 6 | – | Discharge capacity (mAh/g) | capacity | Li|Layered SPE|LFP | ✓ | 2.9% | 0.020 | 136.7→135.0 | 112.6→110.0 | 0.9 | 100% | 6 |
-| 6 | – | Capacity (mAh/g) | capacity | Li|Bare SPE|LFP | ✓ | 4.5% | 0.025 | 0.0→112.0 | 136.7→60.0 | – | 100% | 4 |
-| 6 | – | Discharge capacity (mAh/g) | capacity | Li|Bare SPE|LFP | ✗ | 6.2% | 0.044 | 86.8→85.0 | 114.7→115.0 | 3.2 | 100% | 8 |
-| 6 | – | Coulombic efficiency (%) | efficiency | Li|Layered SPE|LFP pouch cell | ✗ | 2.5% | 0.070 | 89.7→99.0 | 102.7→99.0 | 14.6 | 72% | 3 |
-| 6 | – | Discharge capacity (mAh/g) | capacity | Li|Layered SPE|LFP | ✓ | 2.5% | 0.021 | 159.4→160.0 | 134.7→140.0 | 3.0 | 100% | 6 |
-| 6 | – | Coulombic efficiency (%) | efficiency | Li|Layered SPE|LFP | ✓ | 0.6% | 0.059 | 99.6→99.0 | 99.5→99.0 | 0.1 | 100% | 5 |
-| 6 | – | Discharge capacity (mAh) | capacity | Li|Layered SPE|LFP pouch cell | ✓ | 2.5% | 0.001 | 6.3→6.3 | 5.4→5.4 | 1.2 | 99% | 6 |
-| 6 | – | Coulombic efficiency (%) | efficiency | Li|Layered SPE|LFP | ✓ | 0.0% | 0.004 | 99.0→99.0 | 99.0→99.0 | 0.0 | 100% | 6 |
-| 6 | – | – | capacity | **missing** (rejected implausible) | | | | | | | | |
-| 6 | – | – | efficiency | **missing** (rejected implausible) | | | | | | | | |
-
-### 10.1038/s41467-026-78701-8  —  3/4 curves matched, 3 correct, 2/2 figures predicted
+### 10.1038/s41467-026-78129-0  —  12/12 curves matched, 9 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 | b | Discharge capacity (mAh g−1) | capacity | EF51 | ✓ | 0.5% | 0.026 | 215.0→213.0 | 176.4→175.0 | 0.1 | 100% | 6 |
+| 6 | a | Bare SPE | capacity | Bare SPE | ✓ | 0.9% | 0.010 | 154.5→155.0 | 160.3→161.0 | 0.1 | 100% | 25 |
+| 6 | a | Layered SPE | capacity | Layered SPE | ✓ | 1.6% | 0.026 | 169.4→170.0 | 166.4→168.0 | 0.6 | 100% | 25 |
+| 6 | b | Bare SPE | capacity | Li|Bare SPE|LFP | ✗ | 19.5% | 0.173 | 111.8→112.0 | 56.1→60.0 | 3.4 | 100% | 10 |
+| 6 | b | Bare SPE | efficiency | Li|Bare SPE|LFP | ✓ | 1.8% | 0.175 | 94.0→95.0 | 99.7→98.0 | 2.9 | 100% | 10 |
+| 6 | b | Layered SPE | capacity | Li|Layered SPE|LFP | ✓ | 3.2% | 0.045 | 136.7→135.0 | 112.6→110.0 | 0.9 | 100% | 11 |
+| 6 | b | Layered SPE | efficiency | Li|Layered SPE|LFP | ✓ | 0.9% | 0.089 | 99.5→98.0 | 97.2→99.0 | 3.3 | 100% | 6 |
+| 6 | d | Bare SPE | capacity | Li|Bare SPE|LFP | ✗ | 8.6% | 0.121 | 86.8→85.0 | 114.7→118.0 | 6.7 | 100% | 15 |
+| 6 | d | Bare SPE | efficiency | Li|Bare SPE|LFP | ✗ | 5.2% | 0.138 | 89.7→100.0 | 99.4→101.0 | 9.8 | 100% | 8 |
+| 6 | d | Layered SPE | capacity | Li|Layered SPE|LFP | ✓ | 3.4% | 0.062 | 159.4→160.0 | 134.7→138.0 | 1.8 | 100% | 9 |
+| 6 | d | Layered SPE | efficiency | Li|Layered SPE|LFP | ✓ | 0.4% | 0.041 | 99.6→100.0 | 99.5→100.0 | 0.1 | 100% | 5 |
+| 6 | e | Discharge capacity (mAh) | capacity | Li|Layered SPE|LFP pouch cell | ✓ | 3.3% | 0.190 | 6.3→6.3 | 5.4→5.4 | 1.2 | 99% | 11 |
+| 6 | e | Coulombic efficiency (%) | efficiency | Li|Layered SPE|LFP pouch cell | ✓ | 0.1% | 0.006 | 99.0→99.0 | 99.0→99.0 | 0.0 | 99% | 6 |
+
+### 10.1038/s41467-026-78701-8  —  5/7 curves matched, 5 correct, 2/2 figures predicted
+
+| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | b | EF51 | capacity | EF51 | ✓ | 0.7% | 0.036 | 215.0→213.0 | 176.4→175.0 | 0.1 | 100% | 6 |
+| 3 | b | SEF541 | capacity | SEF541 | ✓ | 0.7% | 0.040 | 215.1→216.0 | 194.8→195.0 | 0.3 | 100% | 6 |
 | 3 | b | – | capacity | SEF541 (spurious) | | | | | | | | |
-| 5 | c | Coulombic efficiency (%) | efficiency | SEF541 | ✓ | 0.0% | 0.002 | 99.8→99.8 | 100.0→99.9 | 0.1 | 100% | 12 |
+| 3 | b | – | capacity | EF51 (spurious) | | | | | | | | |
 | 5 | c | – | capacity | **missing** (rejected implausible) | | | | | | | | |
+| 5 | c | – | efficiency | **missing** (no prediction of that kind) | | | | | | | | |
 | 5 | c | – | capacity | SEF541 (spurious) | | | | | | | | |
-| 5 | e | Discharge capacity (mAh g–1) | capacity | BE | ✓ | 1.7% | 0.063 | 202.6→200.0 | 156.6→155.0 | 0.2 | 100% | 11 |
+| 5 | c | – | capacity | SEF541 (spurious) | | | | | | | | |
+| 5 | e | BE | capacity | BE | ✓ | 1.1% | 0.042 | 202.6→200.0 | 156.6→155.0 | 0.2 | 100% | 6 |
+| 5 | e | EF51 | capacity | EF51 | ✓ | 0.5% | 0.019 | 204.5→205.0 | 180.9→182.0 | 0.3 | 100% | 6 |
+| 5 | e | SEF541 | capacity | SEF541 | ✓ | 1.2% | 0.047 | 204.0→205.0 | 187.5→190.0 | 0.8 | 100% | 6 |
+| 5 | e | – | capacity | BE (spurious) | | | | | | | | |
 | 5 | e | – | capacity | EF51 (spurious) | | | | | | | | |
 | 5 | e | – | capacity | SEF541 (spurious) | | | | | | | | |
 
-### 10.1038/s41467-026-79335-6  —  11/11 curves matched, 3 correct, 2/2 figures predicted
+### 10.1038/s41467-026-79335-6  —  4/4 curves matched, 3 correct, 1/1 figures predicted
 
 | fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | – | Terminal Voltage-discharge (V) | capacity | NiCo3-N/rGO | ✗ | 12.9% | 0.061 | 2.8→2.8 | 2.7→2.0 | 23.6 | 100% | 2 |
-| 4 | – | Terminal Voltage-charge (V) | capacity | NiCo4-N/rGO | ✗ | 36.7% | 0.267 | 3.7→2.8 | 4.3→2.2 | 37.2 | 100% | 2 |
-| 4 | – | Terminal Voltage-discharge (V) | capacity | NiCo2-N/rGO | ✗ | 8.7% | 0.041 | 2.8→2.8 | 2.6→2.2 | 14.5 | 100% | 2 |
-| 4 | – | Terminal Voltage-charge (V) | capacity | NiCo2-N/rGO | ✗ | 26.7% | 0.208 | 4.2→2.5 | 4.5→4.2 | 61.3 | 82% | 16 |
-| 4 | – | Terminal Voltage-discharge (V) | capacity | Co-N/rGO | ✗ | 12.5% | 0.059 | 2.8→2.8 | 2.6→2.0 | 22.2 | 100% | 2 |
-| 4 | – | Terminal Voltage-charge (V) | capacity | Co-N/rGO | ✗ | 36.4% | 0.282 | 4.2→2.0 | 4.5→4.2 | 103.7 | 82% | 16 |
-| 4 | – | Specific Capacity (mAh/g) | capacity | Ni-N/rGO | ✗ | 103.4% | 0.347 | 0.0→2.0 | 4.6→4.2 | – | 82% | 16 |
-| 4 | – | – | capacity | Ni-N/rGO (spurious) | | | | | | | | |
-| 4 | – | – | capacity | NiCo2-N/rGO 1% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | Co-N/rGO 1% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | NiCo2-N/rGO 3% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | Co-N/rGO 3% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | NiCo2-N/rGO 5% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | Co-N/rGO 5% H2O (spurious) | | | | | | | | |
-| 4 | – | – | capacity | NiCo2-N/rGO (spurious) | | | | | | | | |
-| 4 | – | – | capacity | Co-N/rGO (spurious) | | | | | | | | |
-| 5 | – | Specific Capacity (mAh/g) | capacity | Co-N/rGO | ✓ | 2.7% | 0.267 | 500.0→500.0 | 500.0→470.0 | 6.0 | 100% | 3 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | Co-N/rGO | ✓ | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 99% | 3 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | NiCo2-N/rGO | ✗ | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 9% | 5 |
-| 5 | – | Specific Capacity (mAh/g) | capacity | NiCo2-N/rGO | ✓ | 2.0% | 0.200 | 500.0→500.0 | 500.0→460.0 | 8.0 | 100% | 5 |
-| 5 | – | – | capacity | NiCo2-N/rGO discharge (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Co-N/rGO discharge (spurious) | | | | | | | | |
-| 5 | – | – | capacity | NiCo2-N/rGO charge (spurious) | | | | | | | | |
-| 5 | – | – | capacity | Co-N/rGO charge (spurious) | | | | | | | | |
+| 5 | – | NiCo2-N/rGO | capacity | NiCo2-N/rGO | ✗ (review pairing) | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 56% | 3 |
+| 5 | – | Co-N/rGO | capacity | Co-N/rGO | ✓ (review pairing) | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 100% | 3 |
+| 5 | – | NiCo2-N/rGO | capacity | NiCo2-N/rGO | ✓ (review pairing) | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 96% | 3 |
+| 5 | – | Co-N/rGO | capacity | Co-N/rGO | ✓ (review pairing) | 0.0% | 0.000 | 500.0→500.0 | 500.0→500.0 | 0.0 | 100% | 3 |

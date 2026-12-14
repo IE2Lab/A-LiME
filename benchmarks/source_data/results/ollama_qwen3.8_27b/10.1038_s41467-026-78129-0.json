@@ -7,48 +7,47 @@
  "figures_predicted": [
   6
  ],
- "n_gt_series": 13,
+ "n_gt_series": 12,
  "n_gt_series_no_image": 0,
- "n_pred_series_in_gt_panels": 11,
+ "n_gt_series_not_plotted": 0,
+ "n_pred_without_reference": 0,
+ "n_pred_series_in_gt_panels": 12,
  "n_pred_other_quantity": 2,
- "n_matched": 11,
+ "n_matched": 12,
  "n_pred_multi_fom": 0,
  "n_pred_fragments_merged": 0,
  "miss_reasons": {
   "figure_not_predicted": 0,
   "panel_not_predicted": 0,
   "dual_axis_collapsed": 0,
-  "rejected_implausible": 2,
+  "rejected_implausible": 0,
+  "candidate_matched_elsewhere": 0,
   "no_prediction_of_that_kind": 0
  },
  "panels": [
   {
    "figure": 6,
-   "panel": null,
-   "n_gt": 13,
-   "n_pred": 11,
-   "n_matched": 11,
-   "unmatched_gt": [
-    {
-     "label": null,
-     "quantity": "discharge_capacity",
-     "reason": "rejected_implausible"
-    },
-    {
-     "label": null,
-     "quantity": "coulombic_efficiency",
-     "reason": "rejected_implausible"
-    }
-   ],
+   "panel": "a",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 2,
+   "unmatched_gt": [],
    "unmatched_pred": [],
+   "unreferenced_pred": [],
    "matches": [
     {
      "gt": {
-      "label": null,
+      "label": "Bare SPE",
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh/g)",
       "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       1,
+       2
+      ]
      },
      "pred": {
       "label": "Bare SPE",
@@ -56,36 +55,99 @@
        "discharge_capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "a",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       25.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.698475794059406,
+        "grid_mape": 3.2475641235291723,
+        "initial_abs": 0.5333300000000065,
+        "final_abs": 0.6666700000000105,
+        "near_zero_mae": null,
+        "transition_mae": 6.047223055555554,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "24": {
+        "points": 24,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.887604277227723,
+        "grid_mape": 0.8187644438105204,
+        "initial_abs": 0.5333300000000065,
+        "final_abs": 0.6666700000000105,
+        "near_zero_mae": null,
+        "transition_mae": 0.7416675000000019,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "all": {
+        "points": 25,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.887604277227723,
+        "grid_mape": 0.8187644438105204,
+        "initial_abs": 0.5333300000000065,
+        "final_abs": 0.6666700000000105,
+        "near_zero_mae": null,
+        "transition_mae": 0.7416675000000019,
+        "transition_count": 8,
+        "transition_covered": 8
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 6.469445416666669,
-     "point_mape": 7.073229505911415,
-     "nmae": 0.03819171699215845,
+     "point_mae": 0.9306672000000004,
+     "point_mape": 0.8508671206921866,
+     "nmae": 0.009936591273535378,
      "points_outside_gt_range": 0,
-     "x_coverage": 0.9583333333333334,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      25.0
+     ],
      "initial_gt": 154.46667,
      "initial_pred": 155.0,
      "initial_err_pct": 0.3452718958724277,
-     "final_gt": 160.46667,
-     "final_pred": 160.0,
-     "final_err_pct": 0.29082051743205833,
-     "retention_gt": 1.0388433310564666,
-     "retention_pred": 1.032258064516129,
-     "retention_err_pp": 0.6585266540337642,
+     "final_gt": 160.33333,
+     "final_pred": 161.0,
+     "final_err_pct": 0.41580250344704406,
+     "retention_gt": 1.0379801027626219,
+     "retention_pred": 1.038709677419355,
+     "retention_err_pp": 0.07295746567330674,
      "cycles_gt": 25.0,
-     "cycles_pred": 24.0,
+     "cycles_pred": 25.0,
      "n_gt": 25,
-     "n_pred": 24,
-     "label_match": "none"
+     "n_pred": 25,
+     "label_match": "exact",
+     "unit_factor": 1.0
     },
     {
      "gt": {
-      "label": null,
+      "label": "Layered SPE",
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh/g)",
       "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       3,
+       4
+      ]
      },
      "pred": {
       "label": "Layered SPE",
@@ -93,14 +155,70 @@
        "discharge_capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "a",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       25.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.852907495709569,
+        "grid_mape": 2.6686405504504878,
+        "initial_abs": 0.6060600000000136,
+        "final_abs": 1.6363599999999963,
+        "near_zero_mae": null,
+        "transition_mae": 4.742424166666666,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "24": {
+        "points": 24,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.4923782653465367,
+        "grid_mape": 1.6119529960202117,
+        "initial_abs": 0.6060600000000136,
+        "final_abs": 1.6363599999999963,
+        "near_zero_mae": null,
+        "transition_mae": 2.6212125000000004,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "all": {
+        "points": 25,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.4923782653465367,
+        "grid_mape": 1.6119529960202117,
+        "initial_abs": 0.6060600000000136,
+        "final_abs": 1.6363599999999963,
+        "near_zero_mae": null,
+        "transition_mae": 2.6212125000000004,
+        "transition_count": 8,
+        "transition_covered": 8
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 4.919822916666667,
-     "point_mape": 3.7184760024048655,
-     "nmae": 0.02904367722166842,
+     "point_mae": 2.466059600000001,
+     "point_mape": 1.5922651034749409,
+     "nmae": 0.02632974096581264,
      "points_outside_gt_range": 0,
-     "x_coverage": 0.9583333333333334,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      25.0
+     ],
      "initial_gt": 169.39394,
      "initial_pred": 170.0,
      "initial_err_pct": 0.3577813940687687,
@@ -111,18 +229,137 @@
      "retention_pred": 0.9882352941176471,
      "retention_err_pp": 0.6124363821085055,
      "cycles_gt": 25.0,
-     "cycles_pred": 24.0,
+     "cycles_pred": 25.0,
      "n_gt": 25,
-     "n_pred": 24,
-     "label_match": "none"
+     "n_pred": 25,
+     "label_match": "exact",
+     "unit_factor": 1.0
+    }
+   ]
+  },
+  {
+   "figure": 6,
+   "panel": "b",
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 4,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "unreferenced_pred": [],
+   "matches": [
+    {
+     "gt": {
+      "label": "Bare SPE",
+      "quantity": "discharge_capacity",
+      "y_name": "Discharge capacity (mAh/g)",
+      "unit": "mAh/g",
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       6,
+       7
+      ]
+     },
+     "pred": {
+      "label": "Li|Bare SPE|LFP",
+      "property_fom": [
+       "discharge_capacity"
+      ],
+      "multi_fom": false,
+      "fragments": 1,
+      "panel": "b",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
+     },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       168.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 13.889382178217822,
+        "grid_mape": 18.853638418289663,
+        "initial_abs": 0.0,
+        "final_abs": 4.890000000000001,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 13.889382178217822,
+        "grid_mape": 18.853638418289663,
+        "initial_abs": 0.0,
+        "final_abs": 4.890000000000001,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 13.889382178217822,
+        "grid_mape": 18.853638418289663,
+        "initial_abs": 0.0,
+        "final_abs": 4.890000000000001,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "capacity",
+     "point_mae": 14.3225,
+     "point_mape": 19.45149252463712,
+     "nmae": 0.17290605306999543,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      168.0
+     ],
+     "initial_gt": 111.8,
+     "initial_pred": 112.0,
+     "initial_err_pct": 0.1788908765652977,
+     "final_gt": 56.11,
+     "final_pred": 60.0,
+     "final_err_pct": 6.932810550703976,
+     "retention_gt": 0.5018783542039356,
+     "retention_pred": 0.5357142857142857,
+     "retention_err_pp": 3.3835931510350137,
+     "cycles_gt": 168.0,
+     "cycles_pred": 170.0,
+     "n_gt": 168,
+     "n_pred": 10,
+     "label_match": "partial",
+     "unit_factor": 1.0
     },
     {
      "gt": {
-      "label": null,
+      "label": "Bare SPE",
       "quantity": "coulombic_efficiency",
       "y_name": "Coulombic efficiency (%)",
       "unit": "%",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       6,
+       8
+      ]
      },
      "pred": {
       "label": "Li|Bare SPE|LFP",
@@ -130,36 +367,99 @@
        "coulombic_efficiency"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "b",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       168.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.885560396039605,
+        "grid_mape": 1.8935778314821727,
+        "initial_abs": 1.1199999999999903,
+        "final_abs": 1.7199999999999989,
+        "near_zero_mae": null,
+        "transition_mae": 2.2757142857142845,
+        "transition_count": 7,
+        "transition_covered": 7
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.885560396039605,
+        "grid_mape": 1.8935778314821727,
+        "initial_abs": 1.1199999999999903,
+        "final_abs": 1.7199999999999989,
+        "near_zero_mae": null,
+        "transition_mae": 2.2757142857142845,
+        "transition_count": 7,
+        "transition_covered": 7
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 1.885560396039605,
+        "grid_mape": 1.8935778314821727,
+        "initial_abs": 1.1199999999999903,
+        "final_abs": 1.7199999999999989,
+        "near_zero_mae": null,
+        "transition_mae": 2.2757142857142845,
+        "transition_count": 7,
+        "transition_covered": 7
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "efficiency",
-     "point_mae": 0.6333333333333305,
-     "point_mape": 0.6355918418825441,
-     "nmae": 0.06315649514692166,
-     "points_outside_gt_range": 1,
-     "x_coverage": 0.8323353293413174,
+     "point_mae": 1.7537500000000001,
+     "point_mape": 1.760243664181064,
+     "nmae": 0.17488532110091742,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      168.0
+     ],
      "initial_gt": 93.98,
-     "initial_pred": 99.0,
-     "initial_err_pct": 5.341562034475416,
-     "final_gt": 99.6,
-     "final_pred": 99.0,
-     "final_err_pct": 0.6024096385542111,
-     "retention_gt": 1.0597999574377526,
-     "retention_pred": 1.0,
-     "retention_err_pp": 5.979995743775257,
+     "initial_pred": 95.0,
+     "initial_err_pct": 1.0853373058097424,
+     "final_gt": 99.72,
+     "final_pred": 98.0,
+     "final_err_pct": 1.7248295226634565,
+     "retention_gt": 1.0610768248563525,
+     "retention_pred": 1.0315789473684212,
+     "retention_err_pp": 2.949787748793131,
      "cycles_gt": 168.0,
-     "cycles_pred": 140.0,
+     "cycles_pred": 170.0,
      "n_gt": 168,
-     "n_pred": 4,
-     "label_match": "none"
+     "n_pred": 10,
+     "label_match": "partial",
+     "unit_factor": 1
     },
     {
      "gt": {
-      "label": null,
+      "label": "Layered SPE",
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh/g)",
       "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       6,
+       9
+      ]
      },
      "pred": {
       "label": "Li|Layered SPE|LFP",
@@ -167,14 +467,70 @@
        "discharge_capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "b",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       500.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.9898551815181524,
+        "grid_mape": 2.5306620359107725,
+        "initial_abs": 1.695999999999998,
+        "final_abs": 2.632000000000005,
+        "near_zero_mae": null,
+        "transition_mae": 3.0122922374429217,
+        "transition_count": 73,
+        "transition_covered": 73
+       },
+       "24": {
+        "points": 11,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.004059801980199,
+        "grid_mape": 2.541818749496058,
+        "initial_abs": 1.695999999999998,
+        "final_abs": 2.632000000000005,
+        "near_zero_mae": null,
+        "transition_mae": 3.002520547945205,
+        "transition_count": 73,
+        "transition_covered": 73
+       },
+       "all": {
+        "points": 11,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.004059801980199,
+        "grid_mape": 2.541818749496058,
+        "initial_abs": 1.695999999999998,
+        "final_abs": 2.632000000000005,
+        "near_zero_mae": null,
+        "transition_mae": 3.002520547945205,
+        "transition_count": 73,
+        "transition_covered": 73
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 3.3664000000000045,
-     "point_mape": 2.868340791911143,
-     "nmae": 0.019873202075587855,
+     "point_mae": 3.7280000000000015,
+     "point_mape": 3.192787715375384,
+     "nmae": 0.045005673998599637,
      "points_outside_gt_range": 1,
      "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      500.0
+     ],
      "initial_gt": 136.656,
      "initial_pred": 135.0,
      "initial_err_pct": 1.2118018967334079,
@@ -187,53 +543,135 @@
      "cycles_gt": 500.0,
      "cycles_pred": 500.0,
      "n_gt": 500,
-     "n_pred": 6,
-     "label_match": "none"
+     "n_pred": 11,
+     "label_match": "partial",
+     "unit_factor": 1.0
     },
     {
      "gt": {
-      "label": null,
-      "quantity": "specific_capacity",
-      "y_name": "Capacity (mAh/g)",
-      "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "label": "Layered SPE",
+      "quantity": "coulombic_efficiency",
+      "y_name": "Coulombic efficiency (%)",
+      "unit": "%",
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       6,
+       10
+      ]
      },
      "pred": {
-      "label": "Li|Bare SPE|LFP",
+      "label": "Li|Layered SPE|LFP",
       "property_fom": [
-       "discharge_capacity"
+       "coulombic_efficiency"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "b",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
-     "quantity_class": "capacity",
-     "point_mae": 4.223999999999997,
-     "point_mape": 4.490787665683696,
-     "nmae": 0.024935956976973303,
-     "points_outside_gt_range": 2,
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       500.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.8862495049504961,
+        "grid_mape": 0.8962132045155433,
+        "initial_abs": 1.539999999999992,
+        "final_abs": 1.75,
+        "near_zero_mae": null,
+        "transition_mae": 0.9276719576719578,
+        "transition_count": 189,
+        "transition_covered": 189
+       },
+       "24": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.8862495049504961,
+        "grid_mape": 0.8962132045155433,
+        "initial_abs": 1.539999999999992,
+        "final_abs": 1.75,
+        "near_zero_mae": null,
+        "transition_mae": 0.9276719576719578,
+        "transition_count": 189,
+        "transition_covered": 189
+       },
+       "all": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.8862495049504961,
+        "grid_mape": 0.8962132045155433,
+        "initial_abs": 1.539999999999992,
+        "final_abs": 1.75,
+        "near_zero_mae": null,
+        "transition_mae": 0.9276719576719578,
+        "transition_count": 189,
+        "transition_covered": 189
+       }
+      }
+     },
+     "review_pair": false,
+     "quantity_class": "efficiency",
+     "point_mae": 0.897999999999999,
+     "point_mape": 0.9111705164528374,
+     "nmae": 0.08903430497719601,
+     "points_outside_gt_range": 1,
      "x_coverage": 1.0,
-     "initial_gt": 0.0,
-     "initial_pred": 112.0,
-     "initial_err_pct": null,
-     "final_gt": 136.656,
-     "final_pred": 60.0,
-     "final_err_pct": 56.09413417632596,
-     "retention_gt": null,
-     "retention_pred": 0.5357142857142857,
-     "retention_err_pp": null,
-     "cycles_gt": 136.0,
-     "cycles_pred": 150.0,
-     "n_gt": 135,
-     "n_pred": 4,
-     "label_match": "none"
-    },
+     "coverage_range": [
+      1.0,
+      500.0
+     ],
+     "initial_gt": 99.55,
+     "initial_pred": 98.0,
+     "initial_err_pct": 1.5570065293822173,
+     "final_gt": 97.25,
+     "final_pred": 99.0,
+     "final_err_pct": 1.7994858611825193,
+     "retention_gt": 0.9768960321446509,
+     "retention_pred": 1.010204081632653,
+     "retention_err_pp": 3.3308049488002034,
+     "cycles_gt": 500.0,
+     "cycles_pred": 500.0,
+     "n_gt": 500,
+     "n_pred": 6,
+     "label_match": "partial",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 6,
+   "panel": "d",
+   "n_gt": 4,
+   "n_pred": 4,
+   "n_matched": 4,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "unreferenced_pred": [],
+   "matches": [
     {
      "gt": {
-      "label": null,
+      "label": "Bare SPE",
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh/g)",
       "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       25,
+       26
+      ]
      },
      "pred": {
       "label": "Li|Bare SPE|LFP",
@@ -241,73 +679,199 @@
        "discharge_capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "d",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       138.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 8.972201320132013,
+        "grid_mape": 8.480169527810963,
+        "initial_abs": 0.03333333333333144,
+        "final_abs": 2.5799999999999983,
+        "near_zero_mae": null,
+        "transition_mae": 10.563333333333333,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "24": {
+        "points": 15,
+        "grid_coverage": 1.0,
+        "grid_mae": 8.434366336633662,
+        "grid_mape": 7.874382476291614,
+        "initial_abs": 0.29999999999999716,
+        "final_abs": 2.700000000000003,
+        "near_zero_mae": null,
+        "transition_mae": 9.5,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "all": {
+        "points": 15,
+        "grid_coverage": 1.0,
+        "grid_mae": 8.434366336633662,
+        "grid_mape": 7.874382476291614,
+        "initial_abs": 0.29999999999999716,
+        "final_abs": 2.700000000000003,
+        "near_zero_mae": null,
+        "transition_mae": 9.5,
+        "transition_count": 14,
+        "transition_covered": 14
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 7.45,
-     "point_mape": 6.1735442095353585,
-     "nmae": 0.04398032184622425,
+     "point_mae": 9.53076923076923,
+     "point_mape": 8.607102530189623,
+     "nmae": 0.12117951978091837,
      "points_outside_gt_range": 2,
      "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      138.0
+     ],
      "initial_gt": 86.8,
      "initial_pred": 85.0,
      "initial_err_pct": 2.0737327188940062,
      "final_gt": 114.7,
-     "final_pred": 115.0,
-     "final_err_pct": 0.26155187445509775,
+     "final_pred": 118.0,
+     "final_err_pct": 2.8770706190061004,
      "retention_gt": 1.3214285714285714,
-     "retention_pred": 1.3529411764705883,
-     "retention_err_pp": 3.1512605042016917,
+     "retention_pred": 1.388235294117647,
+     "retention_err_pp": 6.6806722689075615,
      "cycles_gt": 138.0,
      "cycles_pred": 140.0,
      "n_gt": 138,
-     "n_pred": 8,
-     "label_match": "none"
+     "n_pred": 15,
+     "label_match": "partial",
+     "unit_factor": 1.0
     },
     {
      "gt": {
-      "label": null,
+      "label": "Bare SPE",
       "quantity": "coulombic_efficiency",
       "y_name": "Coulombic efficiency (%)",
       "unit": "%",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       25,
+       27
+      ]
      },
      "pred": {
-      "label": "Li|Layered SPE|LFP pouch cell",
+      "label": "Li|Bare SPE|LFP",
       "property_fom": [
        "coulombic_efficiency"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "d",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       138.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.960772277227724,
+        "grid_mape": 5.015251793662736,
+        "initial_abs": 10.590000000000003,
+        "final_abs": 1.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 7.371714285714284,
+        "transition_count": 35,
+        "transition_covered": 35
+       },
+       "24": {
+        "points": 8,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.960772277227724,
+        "grid_mape": 5.015251793662736,
+        "initial_abs": 10.590000000000003,
+        "final_abs": 1.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 7.371714285714284,
+        "transition_count": 35,
+        "transition_covered": 35
+       },
+       "all": {
+        "points": 8,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.960772277227724,
+        "grid_mape": 5.015251793662736,
+        "initial_abs": 10.590000000000003,
+        "final_abs": 1.7299999999999898,
+        "near_zero_mae": null,
+        "transition_mae": 7.371714285714284,
+        "transition_count": 35,
+        "transition_covered": 35
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "efficiency",
-     "point_mae": 2.5899999999999963,
-     "point_mape": 2.5369743577935844,
-     "nmae": 0.07030401737242117,
-     "points_outside_gt_range": 1,
-     "x_coverage": 0.7226277372262774,
+     "point_mae": 5.086666666666666,
+     "point_mape": 5.205118411807928,
+     "nmae": 0.13807455664133186,
+     "points_outside_gt_range": 2,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      138.0
+     ],
      "initial_gt": 89.66,
-     "initial_pred": 99.0,
-     "initial_err_pct": 10.417131385233107,
-     "final_gt": 102.74,
-     "final_pred": 99.0,
-     "final_err_pct": 3.6402569593147702,
-     "retention_gt": 1.1458844523756413,
-     "retention_pred": 1.0,
-     "retention_err_pp": 14.58844523756413,
+     "initial_pred": 100.0,
+     "initial_err_pct": 11.532455944679906,
+     "final_gt": 99.37,
+     "final_pred": 101.0,
+     "final_err_pct": 1.6403341048606173,
+     "retention_gt": 1.1082980147222843,
+     "retention_pred": 1.01,
+     "retention_err_pp": 9.829801472228429,
      "cycles_gt": 138.0,
-     "cycles_pred": 100.0,
+     "cycles_pred": 140.0,
      "n_gt": 138,
-     "n_pred": 3,
-     "label_match": "none"
+     "n_pred": 8,
+     "label_match": "partial",
+     "unit_factor": 1
     },
     {
      "gt": {
-      "label": null,
+      "label": "Layered SPE",
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh/g)",
       "unit": "mAh/g",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       25,
+       28
+      ]
      },
      "pred": {
       "label": "Li|Layered SPE|LFP",
@@ -315,36 +879,99 @@
        "discharge_capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "d",
+      "axis": "left",
+      "unit": "mAh/g",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       400.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.537489946534652,
+        "grid_mape": 3.171961089840383,
+        "initial_abs": 0.5266699999999958,
+        "final_abs": 3.3499999999999943,
+        "near_zero_mae": null,
+        "transition_mae": 4.063334,
+        "transition_count": 20,
+        "transition_covered": 20
+       },
+       "24": {
+        "points": 9,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.537489946534651,
+        "grid_mape": 3.171961089840383,
+        "initial_abs": 0.5266699999999958,
+        "final_abs": 3.3499999999999943,
+        "near_zero_mae": null,
+        "transition_mae": 4.063334,
+        "transition_count": 20,
+        "transition_covered": 20
+       },
+       "all": {
+        "points": 9,
+        "grid_coverage": 1.0,
+        "grid_mae": 4.537489946534651,
+        "grid_mape": 3.171961089840383,
+        "initial_abs": 0.5266699999999958,
+        "final_abs": 3.3499999999999943,
+        "near_zero_mae": null,
+        "transition_mae": 4.063334,
+        "transition_count": 20,
+        "transition_covered": 20
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 3.4833320000000016,
-     "point_mape": 2.4848068539898365,
-     "nmae": 0.02056349831640968,
+     "point_mae": 4.895833749999998,
+     "point_mape": 3.4296199278459865,
+     "nmae": 0.062248363000635694,
      "points_outside_gt_range": 1,
      "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      400.0
+     ],
      "initial_gt": 159.43333,
      "initial_pred": 160.0,
      "initial_err_pct": 0.35542756335829384,
      "final_gt": 134.65,
-     "final_pred": 140.0,
-     "final_err_pct": 3.973264017823984,
+     "final_pred": 138.0,
+     "final_err_pct": 2.487931674712213,
      "retention_gt": 0.8445536450878872,
-     "retention_pred": 0.875,
-     "retention_err_pp": 3.0446354912112783,
+     "retention_pred": 0.8625,
+     "retention_err_pp": 1.7946354912112827,
      "cycles_gt": 400.0,
      "cycles_pred": 400.0,
      "n_gt": 400,
-     "n_pred": 6,
-     "label_match": "none"
+     "n_pred": 9,
+     "label_match": "partial",
+     "unit_factor": 1.0
     },
     {
      "gt": {
-      "label": null,
+      "label": "Layered SPE",
       "quantity": "coulombic_efficiency",
       "y_name": "Coulombic efficiency (%)",
       "unit": "%",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       25,
+       29
+      ]
      },
      "pred": {
       "label": "Li|Layered SPE|LFP",
@@ -352,20 +979,76 @@
        "coulombic_efficiency"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "d",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       400.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.4055306930693074,
+        "grid_mape": 0.4072251334360797,
+        "initial_abs": 0.39000000000000057,
+        "final_abs": 0.5300000000000011,
+        "near_zero_mae": null,
+        "transition_mae": 0.8256250000000005,
+        "transition_count": 16,
+        "transition_covered": 16
+       },
+       "24": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.4055306930693074,
+        "grid_mape": 0.4072251334360797,
+        "initial_abs": 0.39000000000000057,
+        "final_abs": 0.5300000000000011,
+        "near_zero_mae": null,
+        "transition_mae": 0.8256250000000005,
+        "transition_count": 16,
+        "transition_covered": 16
+       },
+       "all": {
+        "points": 5,
+        "grid_coverage": 1.0,
+        "grid_mae": 0.4055306930693074,
+        "grid_mape": 0.4072251334360797,
+        "initial_abs": 0.39000000000000057,
+        "final_abs": 0.5300000000000011,
+        "near_zero_mae": null,
+        "transition_mae": 0.8256250000000005,
+        "transition_count": 16,
+        "transition_covered": 16
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "efficiency",
-     "point_mae": 0.5924999999999976,
-     "point_mape": 0.5948294540383079,
-     "nmae": 0.059285571342805446,
+     "point_mae": 0.4075000000000024,
+     "point_mape": 0.409263177739083,
+     "nmae": 0.04077446467880753,
      "points_outside_gt_range": 1,
      "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      400.0
+     ],
      "initial_gt": 99.61,
-     "initial_pred": 99.0,
-     "initial_err_pct": 0.6123883144262618,
+     "initial_pred": 100.0,
+     "initial_err_pct": 0.391526955124988,
      "final_gt": 99.47,
-     "final_pred": 99.0,
-     "final_err_pct": 0.4725042726450175,
+     "final_pred": 100.0,
+     "final_err_pct": 0.5328239670252348,
      "retention_gt": 0.9985945186226283,
      "retention_pred": 1.0,
      "retention_err_pp": 0.14054813773717312,
@@ -373,30 +1056,105 @@
      "cycles_pred": 400.0,
      "n_gt": 400,
      "n_pred": 5,
-     "label_match": "none"
-    },
+     "label_match": "partial",
+     "unit_factor": 1
+    }
+   ]
+  },
+  {
+   "figure": 6,
+   "panel": "e",
+   "n_gt": 2,
+   "n_pred": 2,
+   "n_matched": 2,
+   "unmatched_gt": [],
+   "unmatched_pred": [],
+   "unreferenced_pred": [],
+   "matches": [
     {
      "gt": {
       "label": null,
       "quantity": "discharge_capacity",
       "y_name": "Discharge capacity (mAh)",
       "unit": "mAh",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       31,
+       32
+      ]
      },
      "pred": {
       "label": "Li|Layered SPE|LFP pouch cell",
       "property_fom": [
-       "discharge_capacity"
+       "capacity"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "e",
+      "axis": "left",
+      "unit": "mAh",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       101.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.1782810000000001,
+        "grid_mape": 3.1544740017815984,
+        "initial_abs": 0.04846000000000039,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.15613999999999995,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "24": {
+        "points": 11,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.1782810000000001,
+        "grid_mape": 3.154474001781598,
+        "initial_abs": 0.04846000000000039,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.15613999999999995,
+        "transition_count": 8,
+        "transition_covered": 8
+       },
+       "all": {
+        "points": 11,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.1782810000000001,
+        "grid_mape": 3.154474001781598,
+        "initial_abs": 0.04846000000000039,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": 0.15613999999999995,
+        "transition_count": 8,
+        "transition_covered": 8
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "capacity",
-     "point_mae": 0.13801000000000005,
-     "point_mape": 2.4640716538447904,
-     "nmae": 0.0008147280829526726,
+     "point_mae": 0.18639200000000003,
+     "point_mape": 3.309102151442404,
+     "nmae": 0.1903066069040155,
      "points_outside_gt_range": 1,
      "x_coverage": 0.99,
+     "coverage_range": [
+      1.0,
+      101.0
+     ],
      "initial_gt": 6.33846,
      "initial_pred": 6.3,
      "initial_err_pct": 0.606771991934959,
@@ -409,8 +1167,9 @@
      "cycles_gt": 101.0,
      "cycles_pred": 100.0,
      "n_gt": 101,
-     "n_pred": 6,
-     "label_match": "none"
+     "n_pred": 11,
+     "label_match": "none",
+     "unit_factor": 1.0
     },
     {
      "gt": {
@@ -418,36 +1177,99 @@
       "quantity": "coulombic_efficiency",
       "y_name": "Coulombic efficiency (%)",
       "unit": "%",
-      "sheet": "Figure 6"
+      "sheet": "Figure 6",
+      "file": "41467_2026_78129_MOESM5_ESM.xlsx",
+      "header_row": 3,
+      "columns": [
+       31,
+       33
+      ]
      },
      "pred": {
-      "label": "Li|Layered SPE|LFP",
+      "label": "Li|Layered SPE|LFP pouch cell",
       "property_fom": [
        "coulombic_efficiency"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "e",
+      "axis": "right",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       101.0
+      ],
+      "extent_source": "workbook_extent",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.06928000000000012,
+        "grid_mape": 0.07004204273965234,
+        "initial_abs": 0.017200000000002547,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "24": {
+        "points": 6,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.06928000000000012,
+        "grid_mape": 0.07004204273965234,
+        "initial_abs": 0.017200000000002547,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       },
+       "all": {
+        "points": 6,
+        "grid_coverage": 0.9900990099009901,
+        "grid_mae": 0.06928000000000012,
+        "grid_mape": 0.07004204273965234,
+        "initial_abs": 0.017200000000002547,
+        "final_abs": null,
+        "near_zero_mae": null,
+        "transition_mae": null,
+        "transition_count": 0,
+        "transition_covered": 0
+       }
+      }
+     },
+     "review_pair": false,
      "quantity_class": "efficiency",
-     "point_mae": 0.03740000000000521,
-     "point_mape": 0.037763511562303946,
-     "nmae": 0.003773097612255223,
-     "points_outside_gt_range": 5,
-     "x_coverage": 1.0,
+     "point_mae": 0.056220000000001845,
+     "point_mape": 0.056825840064700546,
+     "nmae": 0.005671752613929574,
+     "points_outside_gt_range": 1,
+     "x_coverage": 0.99,
+     "coverage_range": [
+      1.0,
+      101.0
+     ],
      "initial_gt": 99.0172,
      "initial_pred": 99.0,
      "initial_err_pct": 0.017370719430566152,
-     "final_gt": 99.0165,
+     "final_gt": 99.0374,
      "final_pred": 99.0,
-     "final_err_pct": 0.01666388935176816,
-     "retention_gt": 0.9999929305211619,
+     "final_err_pct": 0.037763511562303946,
+     "retention_gt": 1.0002040049607543,
      "retention_pred": 1.0,
-     "retention_err_pp": 0.0007069478838106491,
+     "retention_err_pp": 0.020400496075434482,
      "cycles_gt": 101.0,
-     "cycles_pred": 500.0,
+     "cycles_pred": 100.0,
      "n_gt": 101,
      "n_pred": 6,
-     "label_match": "none"
+     "label_match": "none",
+     "unit_factor": 1
     }
    ]
   }

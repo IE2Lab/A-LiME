@@ -1,19 +1,77 @@
 {
+  "10.1038/s41467-026-74094-w": {
+    "x_limits": {"5f": [0, 5000]},
+    "sheets": {
+      "Figure 5": {"y_columns": {"40": "not_plotted", "50": "not_plotted"}, "evidence": "Panel e draws one capacity curve per electrolyte. PVC ends near 107 mAh g-1 at cycle 4000, which is column 41 (106.7), not column 40 (116.5). LE ends near 77 mAh g-1 at cycle 2050, which is the unheaded column 51 labelled discharge (76.6 at cycle 2000), not column 50 (82.7). The panel f axis ends at cycle 5000; the sheet runs to 5730. Samples: the 4000-cycle panel e block is PVC, the 2058-cycle block LE, and the panel f block PVC.", "labels": {"39": "PVC", "41": "PVC", "49": "LE", "51": "LE", "54": "PVC", "55": "PVC"}}
+    },
+    "absent": {
+      "5f": {"series": [{"label": "LE", "family": "capacity"}, {"label": "LE", "family": "efficiency"}], "evidence": "Panel f draws the LE cell (green, to cycle ~3300) beside PVC, but the Figure 5f block holds only the PVC cell (5730 cycles)."}
+    }
+  },
+  "10.1038/s41467-026-74573-0": {
+    "x_limits": {"5a": [0, 1000], "5c": [0, 33], "5e": [0, 700]},
+    "sheets": {
+      "Fig. 5a": {"y_columns": {"4": "not_plotted", "9": "not_plotted", "14": "not_plotted"}, "evidence": "Each block has two Specific Capacity columns and the panel draws one capacity curve per sample. The retention values printed on the panel (Tri-PUDA-x 94.4/91.3/85.3/74.1% at cycles 100/400/700/1000, PUDA-50 90.2/65.3%, PEO 83.9%) are reproduced by columns 3, 8 and 13 relative to cycle 2; columns 4, 9 and 14 are not plotted. The workbook names no samples: the 1071-, 482- and 140-cycle blocks are Tri-PUDA-x, PUDA-50 and PEO, which end near cycles 1000, 450 and 140 in the panel.", "labels": {"3": "Tri-PUDA-x@LATP", "5": "Tri-PUDA-x@LATP", "8": "PUDA-50@LATP", "10": "PUDA-50@LATP", "13": "PEO@LATP", "15": "PEO@LATP"}},
+      "Fig. 5c": {"y_columns": {"5": "not_plotted", "10": "not_plotted", "15": "not_plotted", "7": "not_plotted", "12": "not_plotted", "17": "not_plotted"}, "evidence": "Panel c has no efficiency axis. Its first points (PEO about 161, PUDA-50 and Tri-PUDA-x about 170 mAh g-1) are columns 6, 11 and 16; columns 5, 10 and 15 (152, 163 and 163 at cycle 1) and the efficiency columns are not plotted. The axis ends near cycle 33; the sheet runs to cycle 49. Samples: the first block starts lowest (PEO); of the other two, the one that falls to ~0 at 3C and 5C is PUDA-50 and the one holding 135/120 mAh g-1 is Tri-PUDA-x.", "labels": {"6": "PEO@LATP", "11": "PUDA-50@LATP", "16": "Tri-PUDA-x@LATP"}},
+      "Fig. 5e": {"y_columns": {"3": "not_plotted", "8": "not_plotted"}, "evidence": "The panel draws one capacity curve per sample. The Tri-PUDA-x marker at cycle 1 sits at 117.9 mAh g-1 (column 4), not 113.1 (column 3). For PUDA-50 the image cannot separate columns 8 and 9 because the efficiency triangles overlap; column 9 is kept to follow the same layout as the Tri-PUDA-x block. Samples: the 745-cycle block is Tri-PUDA-x (runs to cycle 700) and the 500-cycle block, which fails near cycle 480, is PUDA-50.", "labels": {"4": "Tri-PUDA-x@LATP", "5": "Tri-PUDA-x@LATP", "9": "PUDA-50@LATP", "10": "PUDA-50@LATP"}},
+      "Fig. 5f": {"y_columns": {"3": "not_plotted"}, "evidence": "The first capacity point is 162 mAh g-1 with 77% Coulombic efficiency, which is the column headed Charge Capacity (4). The Discharge Capacity column (210 at cycle 1) is not plotted."}
+    }
+  },
   "10.1038/s41467-026-76058-6": {
     "x_limits": {"4a": [0, 250], "4b": [0, 250], "4c": [0, 250]}
+  },
+  "10.1038/s41467-026-76060-y": {
+    "x_limits": {"6j": [0, 150]},
+    "absent": {
+      "6i": {"series": [{"label": "AMI", "family": "efficiency"}, {"label": "OIP", "family": "efficiency"}], "evidence": "Panel i draws CE for both cells on the right axis; the Fig. 6i block holds only the two capacity columns."},
+      "6j": {"series": [{"label": "AMI", "family": "efficiency"}, {"label": "OIP", "family": "efficiency"}], "evidence": "Panel j draws CE for both cells on the right axis; the Fig. 6j block holds only the two capacity columns. The axis ends at cycle 150; the AMI column runs to 159."}
+    },
+    "sheets": {
+      "Fig. 6": {"labels": {"23": "AMI", "24": "OIP", "26": "AMI", "27": "OIP"}, "evidence": "The sheet names no samples for panels i and j. The longer column is AMI (1101 and 159 cycles) and the shorter OIP (401 and 82 cycles), as the OIP curves stop near cycles 400 and 85 in the panels."}
+    }
+  },
+  "10.1038/s41467-026-76381-y": {
+    "sheets": {
+      "Figure 5": {"labels": {"26": "PDOL-PE/LATP", "27": "PDOL-PLMT", "28": "PDOL-PE", "33": "PDOL-PE/LATP", "34": "PDOL-PLMT", "35": "PDOL-PE", "40": "PDOL-PE/LATP", "41": "PDOL-PLMT", "42": "PDOL-PE", "54": "PDOL-PE", "55": "PDOL-PLMT", "56": "PDOL-PE/LATP"}, "evidence": "The sheet names no samples for panels c, d, e and g. End values match the printed retention: c 182.8/164.9/101.9 (PLMT 90.7%, PE/LATP 81.5%, PE 52.5%), d 149.8/138.1/56.9, e 165/123.7/24.2 (PE stops at cycle 104), and in g the column ending at 144 is PE, at 180 PLMT, and the one starting at 180 PE/LATP."},
+      "Figure 6": {"labels": {"2": "PDOL-PLMT", "3": "PDOL-PE", "4": "PDOL-PLMT", "5": "PDOL-PE", "10": "PDOL-PLMT", "11": "PDOL-PE", "12": "PDOL-PLMT", "13": "PDOL-PE"}, "evidence": "The sheet names no samples. In panel c the 402-cycle columns (retention 85.9%) are PDOL-PLMT and the 117-cycle columns PDOL-PE; panel d keeps the same order (retention 85.5% and 44.2%)."}
+    }
   },
   "10.1038/s41467-026-76535-y": {
     "x_limits": {"4c": [0, 800]}
   },
   "10.1038/s41467-026-76953-y": {
     "x_limits": {"4d": [0, 30], "4e": [0, 1300], "4f": [0, 2000], "5l": [0, 300]},
-    "sheets": {"Figure 5l": {"y_columns": {"2": "discharge_capacity"}, "evidence": "The filled blue markers in panel l are explicitly labeled Discharge capacity. The y-axis gives the gravimetric basis."}}
+    "sheets": {
+      "Figure 5l": {"y_columns": {"2": "discharge_capacity"}, "evidence": "The filled blue markers in panel l are explicitly labeled Discharge capacity. The y-axis gives the gravimetric basis."}
+    }
+  },
+  "10.1038/s41467-026-77604-y": {
+    "sheets": {
+      "Fig. 4g": {"y_columns": {"5": "not_plotted", "9": "not_plotted", "13": "not_plotted"}, "evidence": "Each sample has a Specific capacity column beside its charge voltage and another beside its discharge voltage, both at the 1000 mAh g-1 limit. The panel draws one row of open circles per sample."},
+      "Fig. 4i": {"y_columns": {"5": "not_plotted"}, "evidence": "Both Specific capacity columns hold the 600 mAh g-1 limit. The panel draws one row of open circles."},
+      "Fig. 4j": {"y_columns": {"5": "not_plotted"}, "evidence": "Both Specific capacity columns hold the 600 mAh g-1 limit. The panel draws one row of open circles."}
+    }
+  },
+  "10.1038/s41467-026-77650-6": {
+    "sheets": {
+      "Fig 6e": {"labels": {"2": "3.2 mAh cm-2", "3": "3.2 mAh cm-2", "5": "1.8 mAh cm-2", "6": "1.8 mAh cm-2"}, "evidence": "The loading names sit above each block's cycle-number column, where the parser does not read them. The 3.2 mAh cm-2 cell ends near 122 mAh g-1 and the 1.8 mAh cm-2 cell near 145, as in the panel."}
+    }
   },
   "10.1038/s41467-026-77667-x": {
     "x_limits": {"5a": [0, 150], "5c": [0, 30.5], "5d": [0, 200], "5e": [0, 120]},
     "sheets": {
       "Fig. 5c": {"panel": "d", "evidence": "The worksheet contains capacity and efficiency through 200 cycles. The published panel d shows those two axes through cycle 200."},
       "Fig. 5d": {"panel": "c", "evidence": "The worksheet contains the TFME and TTE rate-test series through cycle 30. The published panel c shows their rate steps through cycle 30."}
+    }
+  },
+  "10.1038/s41467-026-78129-0": {
+    "sheets": {
+      "Figure 6": {"labels": {"2": "Bare SPE", "4": "Layered SPE", "7": "Bare SPE", "8": "Bare SPE", "26": "Bare SPE", "27": "Bare SPE"}, "evidence": "The sample names sit above each block's cycle-number column, where the parser does not read them."}
+    }
+  },
+  "10.1038/s41467-026-79335-6": {
+    "sheets": {
+      "Fig.5": {"labels": {"5": "NiCo2-N/rGO", "11": "Co-N/rGO", "17": "NiCo2-N/rGO", "22": "Co-N/rGO"}, "evidence": "The sample names sit in the header row left of each cycle-number column, where the parser does not read them."}
     }
   }
 }

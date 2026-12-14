@@ -325,10 +325,12 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
                                 build_kg=True, kg_points=False,
                                 sources=DEFAULT_SOURCES, table_method="auto",
                                 supplementary="off", supplementary_options=None, paper_context=None,
-                                *, local_pdf=None, entry_point="download_and_extract"):
+                                *, local_pdf=None, entry_point="download_and_extract", figures_from=None):
     """Run the extraction pipeline for one paper, tagging failures with its DOI.
 
     ``local_pdf`` supplies the main manuscript while retaining the SI workflow.
+    ``figures_from`` reuses figures digitized earlier for the main manuscript
+    (see ``load_existing_figures``) instead of digitizing them again.
     Every run, successful or not, is recorded in ``data/paper_registry.csv``
     (see ``libs.paper_registry``) under ``entry_point``, and whatever it left
     on disk is mirrored into the content tables of ``data/alime.db`` (see
@@ -338,7 +340,8 @@ def run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=Non
         outcome = _run_download_and_extraction(
             doi, api_keys, openai_api_key, provider, oa_url, use_vlm_filter,
             digitization_method, vlm_model, build_kg, kg_points, sources, table_method,
-            supplementary, supplementary_options, paper_context, local_pdf=local_pdf)
+            supplementary, supplementary_options, paper_context, local_pdf=local_pdf,
+            **({"figures_from": figures_from} if figures_from else {}))
     except Exception as exc:
         _record_in_registry(doi, None, entry_point, supplementary, local_pdf, paper_context, error=exc)
         sync_database(doi)   # SI mined before the failure is still worth keeping
@@ -384,7 +387,7 @@ def _run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=No
                                  build_kg=True, kg_points=False,
                                  sources=DEFAULT_SOURCES, table_method="auto",
                                  supplementary="off", supplementary_options=None, paper_context=None,
-                                 *, local_pdf=None):
+                                 *, local_pdf=None, figures_from=None):
     with run_context(doi=doi):
         extraction_options = dict(openai_api_key=openai_api_key, use_vlm_filter=use_vlm_filter,
                                   digitization_method=digitization_method, vlm_model=vlm_model,
@@ -428,10 +431,13 @@ def _run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=No
                        if outcome and outcome.get('formulation_context') else {})},
                 acquired_summary=summary, already_acquired=True)
         try:
+            # ``figures_from`` belongs to the main manuscript only: SI
+            # documents never get the parent's reused figures.
             main_options = dict(
                 **extraction_options,
                 build_kg=build_kg if supplementary != "extract" else False, kg_points=kg_points,
                 **({"before_extraction": prepare_supplements} if supplementary != "off" else {}),
+                **({"figures_from": figures_from} if figures_from else {}),
             )
             if local_pdf is None:
                 outcome = _extract_one(doi, api_keys, provider=provider, oa_url=oa_url, **main_options)
@@ -501,7 +507,8 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
                  use_vlm_filter=True, digitization_method="ocr",
                  vlm_model="openai/gpt-4o",
                  build_kg=True, kg_points=False,
-                 sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None):
+                 sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None,
+                 figures_from=None):
     """
     Downloads a single paper and runs the full A-LiME extraction pipeline.
 
@@ -558,6 +565,10 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         How a table is read: ``"auto"`` (a PDF table region goes to the
         vision model, publisher XML markup to the text model), ``"vlm"`` or
         ``"text"``.
+    figures_from : str, Path or None
+        Reuse figures digitized earlier instead of digitizing (see
+        ``load_existing_figures``); the manuscript is still downloaded for
+        its text, tables and figure images.
 
     Returns
     -------
@@ -611,6 +622,7 @@ def _extract_one(doi, api_keys, openai_api_key=None, provider=None,
         build_kg=build_kg, kg_points=kg_points,
         sources=sources, table_method=table_method,
         **({"supplementary_context": supplementary_context} if supplementary_context else {}),
+        **({"figures_from": figures_from} if figures_from else {}),
     )
 
 
@@ -619,7 +631,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
                              sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None,
-                             formulation_context=None):
+                             formulation_context=None, figures_from=None):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -631,6 +643,12 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     pipeline and the default; adding ``"tables"`` and/or ``"text"`` runs the
     measurement-record extractors alongside it, writing ``table_extraction``
     and ``text_measurements`` into the output JSON.
+
+    ``figures_from`` reuses figures digitized earlier (see
+    ``load_existing_figures``) in place of CaptionMiner, ResultMiner and
+    digitization, whatever ``sources`` says; every later step (SI context,
+    formulations, cell design, electrodes, structures, SMILES and unit repair,
+    registry update, mole fractions, knowledge graph) still runs on them.
     """
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
@@ -688,7 +706,18 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     rm = None
     graph_digitization = {}
     text_result = []
-    if "figures" in sources:
+    if figures_from:
+        print(f"[4/6] Reusing digitized figures from {figures_from} "
+              "(no CaptionMiner, ResultMiner or digitization) ...")
+        graph_digitization = load_existing_figures(figures_from, paper_image_dir)
+        if graph_digitization:
+            print(f"-> {len(graph_digitization)} figure(s): {', '.join(graph_digitization)}")
+        else:
+            warnings.append(f"No digitized figures found in {figures_from}")
+            print(f"   Warning: no digitized figures found in {figures_from}")
+            report_issue("reused_figures_missing", f"No digitized figures found in {figures_from} for {doi}",
+                         details={"figures_from": str(figures_from)})
+    elif "figures" in sources:
         print(f"[4/6] Running CaptionMiner and ResultMiner ...")
         cm = CaptionMiner(pp.caption, openai_api_key, llm=text_llm)
         caption_error = getattr(cm, "error", None)
@@ -780,11 +809,13 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         "publication_date": resolve_publication_date(doi),
         "extracted_at": now_iso(),
         "cell_design": design_scan,
-        "sources": list(sources),
+        "sources": list(sources) + (["figures"] if figures_from and "figures" not in sources else []),
         "text_extraction": text_result,
         "graph_digitization": graph_digitization,
         "formulation_context": formulation_scan,
     }
+    if figures_from:
+        final_output["figures_from"] = str(figures_from)
     if warnings:
         final_output["warnings"] = list(warnings)
     if "tables" in sources:
@@ -974,6 +1005,47 @@ def _cell_build_block(pp):
     return ("Cell build statements found in the paper (use these for cell format, "
             "anode thickness, cathode loading, N/P ratio and electrolyte amount):\n"
             + "\n".join(f"- {s}" for s in statements))
+
+
+_PREDICTION_FILE_RE = re.compile(r"Fig(\d+)_vlm\.json")
+
+
+def load_existing_figures(source, paper_image_dir=None) -> dict:
+    """``graph_digitization`` from figures digitized earlier, so a re-run need not digitize again.
+
+    ``source`` is either a directory of ``Fig<N>_vlm.json`` predictions (a
+    Source Data benchmark run: ``benchmarks/source_data/data/<doi>/pred/<run>/``)
+    or an ``extracted_data.json`` (or the directory holding one) whose
+    ``graph_digitization`` is reused as is. A benchmark figure image
+    (``Fig<N>.png`` beside ``pred/``) is copied into ``paper_image_dir`` as
+    ``Figure<N>.png`` unless the downloaded paper already has that file.
+    """
+    import shutil
+    source = Path(source)
+    document = source / "extracted_data.json" if source.is_dir() else source
+    if document.is_file():
+        data = json.loads(document.read_text(encoding="utf-8"))
+        figures = data.get("graph_digitization") if isinstance(data, dict) else None
+        return {k: v for k, v in (figures or {}).items() if isinstance(v, dict)}
+    figures = {}
+    for path in source.glob("Fig*_vlm.json"):
+        m = _PREDICTION_FILE_RE.fullmatch(path.name)
+        if not m:
+            continue
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(entry, dict):
+            continue
+        number = int(m.group(1))
+        key = f"Figure{number}"
+        panels = sorted({s.get("panel") for s in entry.get("series") or []
+                         if isinstance(s, dict) and s.get("panel")})
+        figures[number] = (key, {"target_panels": panels, "source": f"{key}.png", **entry})
+        image = source.parent.parent / f"Fig{number}.png"
+        if paper_image_dir is not None and image.is_file():
+            target = Path(paper_image_dir) / f"{key}.png"
+            if not target.exists():
+                shutil.copy2(image, target)
+    return dict(figures[n] for n in sorted(figures))
 
 
 def _digitize_figures(doi, cm, rm, pp, paper_image_dir, use_vlm_filter=True,
@@ -1274,7 +1346,8 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                              vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
                              sources=DEFAULT_SOURCES, table_method="auto",
-                             supplementary="off", supplementary_options=None, api_keys=None):
+                             supplementary="off", supplementary_options=None, api_keys=None,
+                             figures_from=None):
     """Run the extraction pipeline on PDF files that are already on disk.
 
     The main manuscript is not downloaded: figures and captions are pulled from each PDF
@@ -1296,6 +1369,8 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
         raise ValueError("A DOI can only be given together with exactly one --pdf file.")
     if supplementary != "off" and not doi:
         raise ValueError("A DOI is required for supplementary information alongside a local PDF.")
+    if figures_from and len(pdf_paths) != 1:
+        raise ValueError("Reused figures (figures_from) belong to exactly one --pdf file.")
     results = []
     for pdf_path in pdf_paths:
         identifier = doi or pdf_path.stem
@@ -1307,6 +1382,7 @@ def run_local_pdf_extraction(pdf_paths, openai_api_key=None, doi=None,
                 build_kg=build_kg, kg_points=kg_points,
                 sources=sources, table_method=table_method,
                 supplementary=supplementary, supplementary_options=supplementary_options,
+                **({"figures_from": figures_from} if figures_from else {}),
             ))
     return results
 
@@ -1315,7 +1391,8 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
                        use_vlm_filter=True, digitization_method="ocr",
                        vlm_model="openai/gpt-4o",
                        build_kg=True, kg_points=False,
-                       sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None):
+                       sources=DEFAULT_SOURCES, table_method="auto", before_extraction=None,
+                       figures_from=None):
     provider = "local"
 
     def _result(status, title=None, output_path=None):
@@ -1350,6 +1427,7 @@ def _extract_local_pdf(pdf_path, identifier, openai_api_key=None,
         build_kg=build_kg, kg_points=kg_points,
         sources=sources, table_method=table_method,
         **({"supplementary_context": supplementary_context} if supplementary_context else {}),
+        **({"figures_from": figures_from} if figures_from else {}),
     )
 
 
@@ -1444,6 +1522,15 @@ def parse_args(argv=None):
              "'claude-code' (or 'claude-code/sonnet') uses the signed-in Claude Code CLI "
              "instead of an API key.",
     )
+    vlm_group.add_argument(
+        "--figures-from", default=None, metavar="PATH",
+        help="Reuse figures digitized earlier instead of digitizing them again: a directory "
+             "of Fig<N>_vlm.json predictions (e.g. benchmarks/source_data/data/<doi>/pred/<run>) "
+             "or an extracted_data.json whose graph_digitization is kept. CaptionMiner, "
+             "ResultMiner and digitization are skipped for the main manuscript; every later "
+             "step (SI context, repairs, registry, knowledge graph) still runs on these figures. "
+             "Combine with --sources tables,text so SI figures are not digitized either.",
+    )
 
     source_group = parser.add_argument_group("Data sources")
     source_group.add_argument(
@@ -1498,6 +1585,11 @@ def parse_args(argv=None):
         missing = [p for p in args.si if not Path(p).is_file()]
         if missing:
             parser.error("SI file(s) not found: " + ", ".join(missing))
+    if args.figures_from:
+        if not Path(args.figures_from).exists():
+            parser.error(f"--figures-from path not found: {args.figures_from}")
+        if args.pdf and len(args.pdf) != 1:
+            parser.error("--figures-from belongs to exactly one paper: give a single --pdf.")
     if args.pdf:
         if args.supplementary != "off" and not args.doi:
             parser.error("--supplementary requires --doi alongside --pdf.")
@@ -1575,7 +1667,7 @@ def main(argv=None):
                     build_kg=args.build_kg, kg_points=args.kg_points,
                     sources=args.sources, table_method=args.table_method,
                     supplementary=args.supplementary, supplementary_options=supplementary_options,
-                    api_keys=API_KEYS,
+                    api_keys=API_KEYS, figures_from=args.figures_from,
                 )
             else:
                 results = [run_download_and_extraction(
@@ -1588,6 +1680,7 @@ def main(argv=None):
                     build_kg=args.build_kg, kg_points=args.kg_points,
                     sources=args.sources, table_method=args.table_method,
                     supplementary=args.supplementary, supplementary_options=supplementary_options,
+                    figures_from=args.figures_from,
                 )]
     except Exception as exc:
         if len(identifiers) == 1:

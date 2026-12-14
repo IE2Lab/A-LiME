@@ -9,8 +9,10 @@
  ],
  "n_gt_series": 6,
  "n_gt_series_no_image": 0,
+ "n_gt_series_not_plotted": 0,
+ "n_pred_without_reference": 0,
  "n_pred_series_in_gt_panels": 2,
- "n_pred_other_quantity": 6,
+ "n_pred_other_quantity": 8,
  "n_matched": 2,
  "n_pred_multi_fom": 0,
  "n_pred_fragments_merged": 0,
@@ -18,7 +20,8 @@
   "figure_not_predicted": 0,
   "panel_not_predicted": 0,
   "dual_axis_collapsed": 0,
-  "rejected_implausible": 4,
+  "rejected_implausible": 0,
+  "candidate_matched_elsewhere": 4,
   "no_prediction_of_that_kind": 0
  },
  "panels": [
@@ -30,35 +33,42 @@
    "n_matched": 2,
    "unmatched_gt": [
     {
-     "label": null,
+     "label": "CCCV cell1",
      "quantity": "capacity_retention",
-     "reason": "rejected_implausible"
+     "reason": "candidate_matched_elsewhere"
     },
     {
-     "label": null,
+     "label": "CCCV cell3",
      "quantity": "capacity_retention",
-     "reason": "rejected_implausible"
+     "reason": "candidate_matched_elsewhere"
     },
     {
-     "label": null,
+     "label": "Smart cell1",
      "quantity": "capacity_retention",
-     "reason": "rejected_implausible"
+     "reason": "candidate_matched_elsewhere"
     },
     {
-     "label": null,
+     "label": "Smart cell3",
      "quantity": "capacity_retention",
-     "reason": "rejected_implausible"
+     "reason": "candidate_matched_elsewhere"
     }
    ],
    "unmatched_pred": [],
+   "unreferenced_pred": [],
    "matches": [
     {
      "gt": {
-      "label": null,
+      "label": "CCCV cell2",
       "quantity": "capacity_retention",
-      "y_name": "Capacity Retention(%)-CCCV cell1",
-      "unit": null,
-      "sheet": "Fig.4c"
+      "y_name": "Capacity Retention(%)-CCCV cell2",
+      "unit": "%",
+      "sheet": "Fig.4c",
+      "file": "41467_2026_76535_MOESM3_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       1,
+       3
+      ]
      },
      "pred": {
       "label": "CC-CV charging",
@@ -66,36 +76,99 @@
        "capacity_retention"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       57.0
+      ],
+      "extent_source": "reviewed_axis",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.001596190099009,
+        "grid_mape": 2.1896236496660078,
+        "initial_abs": 0.25,
+        "final_abs": 3.2222399999999993,
+        "near_zero_mae": null,
+        "transition_mae": 1.763139999999998,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "24": {
+        "points": 7,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.001596190099009,
+        "grid_mape": 2.1896236496660078,
+        "initial_abs": 0.25,
+        "final_abs": 3.2222399999999993,
+        "near_zero_mae": null,
+        "transition_mae": 1.763139999999998,
+        "transition_count": 14,
+        "transition_covered": 14
+       },
+       "all": {
+        "points": 7,
+        "grid_coverage": 1.0,
+        "grid_mae": 2.001596190099009,
+        "grid_mape": 2.1896236496660078,
+        "initial_abs": 0.25,
+        "final_abs": 3.2222399999999993,
+        "near_zero_mae": null,
+        "transition_mae": 1.763139999999998,
+        "transition_count": 14,
+        "transition_covered": 14
+       }
+      }
+     },
+     "review_pair": true,
      "quantity_class": "retention",
-     "point_mae": 1.1144800000000004,
-     "point_mape": 1.3133347054809874,
-     "nmae": 0.057330191304687785,
-     "points_outside_gt_range": 9,
+     "point_mae": 0.28613,
+     "point_mape": 0.3128639512964358,
+     "nmae": 0.01469425191965588,
+     "points_outside_gt_range": 5,
      "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      57.0
+     ],
      "initial_gt": 100.0,
      "initial_pred": 100.0,
      "initial_err_pct": 0.0,
-     "final_gt": 80.56033,
+     "final_gt": 80.52776,
      "final_pred": 80.0,
-     "final_err_pct": 0.6955408449791521,
-     "retention_gt": 0.8056032999999999,
+     "final_err_pct": 0.6553764813525184,
+     "retention_gt": 0.8052776,
      "retention_pred": 0.8,
-     "retention_err_pp": 0.5603299999999867,
-     "cycles_gt": 44.0,
-     "cycles_pred": 550.0,
-     "n_gt": 44,
-     "n_pred": 11,
-     "label_match": "none"
+     "retention_err_pp": 0.5277599999999993,
+     "cycles_gt": 57.0,
+     "cycles_pred": 120.0,
+     "n_gt": 57,
+     "n_pred": 7,
+     "label_match": "different",
+     "unit_factor": 1
     },
     {
      "gt": {
-      "label": null,
+      "label": "Smart cell2",
       "quantity": "capacity_retention",
-      "y_name": "Capacity Retention(%)-Smart cell3",
-      "unit": null,
-      "sheet": "Fig.4c"
+      "y_name": "Capacity Retention(%)-Smart cell2",
+      "unit": "%",
+      "sheet": "Fig.4c",
+      "file": "41467_2026_76535_MOESM3_ESM.xlsx",
+      "header_row": 1,
+      "columns": [
+       1,
+       6
+      ]
      },
      "pred": {
       "label": "Smart charging",
@@ -103,28 +176,85 @@
        "capacity_retention"
       ],
       "multi_fom": false,
-      "fragments": 1
+      "fragments": 1,
+      "panel": "c",
+      "axis": "left",
+      "unit": "%",
+      "sample": null,
+      "coordinate_source": "vlm"
      },
+     "fidelity": {
+      "status": "ok",
+      "range": [
+       1.0,
+       622.0
+      ],
+      "extent_source": "reviewed_axis",
+      "samples": {
+       "6": {
+        "points": 6,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.2478243788778873,
+        "grid_mape": 3.3797530403465608,
+        "initial_abs": 1.9599999999999937,
+        "final_abs": 4.61215,
+        "near_zero_mae": null,
+        "transition_mae": 1.9055100000000007,
+        "transition_count": 7,
+        "transition_covered": 7
+       },
+       "24": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.0235662930693072,
+        "grid_mape": 3.1335674155010595,
+        "initial_abs": 1.9599999999999937,
+        "final_abs": 4.352150000000009,
+        "near_zero_mae": null,
+        "transition_mae": 1.9055100000000007,
+        "transition_count": 7,
+        "transition_covered": 7
+       },
+       "all": {
+        "points": 10,
+        "grid_coverage": 1.0,
+        "grid_mae": 3.0235662930693072,
+        "grid_mape": 3.1335674155010595,
+        "initial_abs": 1.9599999999999937,
+        "final_abs": 4.352150000000009,
+        "near_zero_mae": null,
+        "transition_mae": 1.9055100000000007,
+        "transition_count": 7,
+        "transition_covered": 7
+       }
+      }
+     },
+     "review_pair": true,
      "quantity_class": "retention",
-     "point_mae": 1.4935624999999995,
-     "point_mape": 1.5231251913371686,
-     "nmae": 0.05678046742416407,
-     "points_outside_gt_range": 1,
-     "x_coverage": 0.990084985835694,
+     "point_mae": 2.88868,
+     "point_mape": 3.025477468500531,
+     "nmae": 0.10797980266177828,
+     "points_outside_gt_range": 3,
+     "x_coverage": 1.0,
+     "coverage_range": [
+      1.0,
+      622.0
+     ],
      "initial_gt": 100.0,
-     "initial_pred": 100.0,
-     "initial_err_pct": 0.0,
-     "final_gt": 80.26088,
+     "initial_pred": 102.0,
+     "initial_err_pct": 2.0,
+     "final_gt": 79.98785,
      "final_pred": 80.0,
-     "final_err_pct": 0.32504004441516243,
-     "retention_gt": 0.8026088,
-     "retention_pred": 0.8,
-     "retention_err_pp": 0.26087999999999667,
-     "cycles_gt": 707.0,
-     "cycles_pred": 700.0,
-     "n_gt": 707,
-     "n_pred": 9,
-     "label_match": "none"
+     "final_err_pct": 0.015189806951937621,
+     "retention_gt": 0.7998784999999999,
+     "retention_pred": 0.7843137254901961,
+     "retention_err_pp": 1.556477450980387,
+     "cycles_gt": 622.0,
+     "cycles_pred": 720.0,
+     "n_gt": 622,
+     "n_pred": 10,
+     "label_match": "different",
+     "unit_factor": 1
     }
    ]
   }

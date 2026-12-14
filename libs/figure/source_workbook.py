@@ -33,7 +33,7 @@ from libs.figure.cycling_axes import CAPACITY_PROPERTIES, capacity_description, 
 
 # Bump when a heuristic below changes, so cached ground_truth.json files
 # written by an older parser are re-read from the workbooks.
-PARSE_VERSION = 5
+PARSE_VERSION = 6
 
 # Header names that mark the x column of a cycling block.
 _CYCLE_X = frozenset({
@@ -208,6 +208,29 @@ def _cell(row: list, j: int):
     return row[j] if j < len(row) else None
 
 
+def _rises_from_zero(rows: list[list], j: int, start: int, stop: int) -> bool:
+    """A voltage profile's capacity axis: starts at 0 and only grows."""
+    values = []
+    for r in rows[start:stop]:
+        v = _num(_cell(r, j))
+        if v is not None:
+            values.append(v)
+            if len(values) == 5:
+                break
+    return len(values) >= 3 and abs(values[0]) < 1e-9 and all(b >= a for a, b in zip(values, values[1:]))
+
+
+def _own_label(rows: list[list], j: int) -> str | None:
+    """A series name written in column ``j`` itself, not carried from a neighbour."""
+    for r in rows:
+        v = _cell(r, j)
+        if (isinstance(v, str) and v.strip() and len(v) < 100 and not _is_unit(v)
+                and not _is_cycle_x(v) and not _PANEL_MARK_RE.match(v)
+                and not re.match(r"\s*(fig|supplement)", v, re.I)):
+            return v.strip()
+    return None
+
+
 def parse_rows(rows: list[list], *, sheet: str, file: str, figure: int | None,
                panel: str | None, supplementary: bool) -> list[GTSeries]:
     """Extract every cycling block from one sheet's cell grid."""
@@ -234,21 +257,40 @@ def parse_rows(rows: list[list], *, sheet: str, file: str, figure: int | None,
                     end = min([end] + [j for j, _ in headings if j > xj])
                     break
             ycols = []
+            # A merged header cell ("Discharge capacity" over EF51 | SEF541)
+            # leaves the cells to its right blank: such a column takes the
+            # header of the named column it follows.
+            header_of: dict[int, int] = {}
+            profile_x = None
             for j in range(xj + 1, end):
                 c = header[j]
                 if not isinstance(c, str) or not c.strip():
+                    if ycols and ycols[-1] == j - 1:
+                        header_of[j] = header_of.get(j - 1, j - 1)
+                        ycols.append(j)
                     continue
                 if _is_other_x(_norm_name(c)):
                     end = j
+                    # "Specific capacity | Voltage" right after a cycling
+                    # block is the axis pair of a voltage profile.
+                    if (ycols and ycols[-1] == j - 1 and j - 1 not in header_of
+                            and _norm_name(c) in {"voltage", "potential"}
+                            and "capacity" in _norm_name(header[j - 1])):
+                        profile_x = j - 1
                     break
                 ycols.append(j)
-            if not ycols:
-                continue
             first_data = next((i for i in range(hi + 1, min(hi + 6, stop))
                                if _num(_cell(rows[i], xj)) is not None), None)
             if first_data is None:
                 continue
             pre = rows[hi + 1:first_data]
+            # A blank-headed column counts only if it names its own series;
+            # otherwise it is a spacer or an unlabelled helper column.
+            ycols = [j for j in ycols
+                     if (j not in header_of or _own_label(pre + above, j))
+                     and not (j == profile_x and _rises_from_zero(rows, j, first_data, stop))]
+            if not ycols:
+                continue
 
             units: dict[int, str] = {}
             labels: dict[int, str] = {}
@@ -320,8 +362,9 @@ def parse_rows(rows: list[list], *, sheet: str, file: str, figure: int | None,
                         row_numbers.append(row_number)
                 if len(pts) < 2:
                     continue
-                y_name = re.sub(r"\s+", " ", str(header[j])).strip()
-                unit = units.get(j) or _unit_in_name(header[j])
+                named = header_of.get(j, j)
+                y_name = re.sub(r"\s+", " ", str(header[named])).strip()
+                unit = units.get(j) or units.get(named) or _unit_in_name(header[named])
                 suffix = re.search(r"[)\]]\s*[-–:]\s*(\S.*)$", y_name)
                 if suffix:
                     labels.setdefault(j, suffix[1])

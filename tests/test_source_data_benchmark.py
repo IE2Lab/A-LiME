@@ -2,6 +2,7 @@
 
 import io
 import json
+from dataclasses import replace
 
 import openpyxl
 import pytest
@@ -109,6 +110,46 @@ class TestParseRows:
                 [1, 150.0, 0.0, 3.2], [2, 149.0, 0.5, 3.3]]
         series = P.parse_rows(rows, sheet="Fig 2a", file="f", figure=2, panel="a", supplementary=False)
         assert [s.y_name for s in series] == ["Discharge Capacity"]
+
+    def test_merged_header_spans_samples_named_above_it(self):
+        # Fig. 5e of 10.1038/s41467-026-78701-8: one "Discharge capacity"
+        # cell over three samples named in the row above the header.
+        # Rows are padded to the sheet width, as openpyxl returns them.
+        rows = [[None] * 5, [None, None, "BE", "EF51", "SEF541"],
+                [None, "Number of cycles", "Discharge capacity (mAh g-1)", None, None],
+                [None, 1, 202.6, 204.5, 204.0], [None, 2, 202.7, 204.5, 203.7]]
+        series = P.parse_rows(rows, sheet="Fig. 5e", file="f", figure=5, panel="e", supplementary=False)
+        assert [(s.label, s.quantity, s.source_columns) for s in series] == [
+            ("BE", "discharge_capacity", (2, 3)), ("EF51", "discharge_capacity", (2, 4)),
+            ("SEF541", "discharge_capacity", (2, 5))]
+        assert len({s.unit for s in series}) == 1 and series[0].unit
+
+    def test_blank_header_column_needs_its_own_label(self):
+        # Figure 5e of 10.1038/s41467-026-74094-w: "Specific capacity" spans
+        # a charge column and a discharge column labelled underneath. An
+        # unlabelled blank-headed column is a helper column, not a series.
+        rows = [["Cycle number", "Coulombic efficiency", "Specific capacity", None, None, "Other"],
+                [None, "%", "mAh/g", None, None, None],
+                [None, "LE%", None, "discharge", None, None],
+                [1, 93.0, 176.4, 164.0, 1.0, 5], [2, 96.3, 171.3, 164.9, 2.0, 6]]
+        series = P.parse_rows(rows, sheet="Figure 5", file="f", figure=5, panel="e", supplementary=False)
+        assert [s.source_columns for s in series] == [(1, 2), (1, 3), (1, 4), (1, 6)]
+        merged = series[2]
+        assert (merged.y_name, merged.unit, merged.quantity) == ("Specific capacity", "mAh/g", "discharge_capacity")
+
+    def test_capacity_axis_of_a_voltage_profile_is_not_a_cycling_series(self):
+        # 10.1038/s41467-026-74094-w: the first-cycle profile's
+        # "Specific capacity | Voltage" pair sits right after the cycling block.
+        rows = [["Cycle number", "Coulombic efficiency", "Specific capacity", "Specific capacity", "Voltage"],
+                [None, "%", "mAh/g", "mAh/g", "V"],
+                [1, 95.3, 156.3, 0.0, 2.73], [2, 99.3, 157.2, 1.18, 3.45], [3, 98.9, 157.3, 2.36, 3.57]]
+        series = P.parse_rows(rows, sheet="Figure 5", file="f", figure=5, panel="e", supplementary=False)
+        assert [s.source_columns for s in series] == [(1, 2), (1, 3)]
+        # A cycling column that happens to precede a voltage column stays.
+        for row, value in zip(rows[2:], (155.0, 154.0, 153.0)):
+            row[3] = value
+        series = P.parse_rows(rows, sheet="Figure 5", file="f", figure=5, panel="e", supplementary=False)
+        assert [s.source_columns for s in series] == [(1, 2), (1, 3), (1, 4)]
 
     def test_unit_folded_into_header(self):
         rows = [["Cycle", "Capacity (mAh/g)", "Coulombic efficiency / %"],
@@ -290,7 +331,7 @@ class TestStrictMetrics:
         assert loose["by_property"]["discharge_capacity"]["tp"] == 2
         assert loose["by_property"]["coulombic_efficiency"]["tp"] == 0
 
-    def test_property_metrics_pool_counts_and_charge_mislabel_to_both_properties(self):
+    def test_property_metrics_pool_counts_and_credit_a_generic_capacity_name(self):
         xs = [1, 100]
         gts = [_gt("A", "discharge_capacity", xs, [150, 150]),
                _gt("B", "charge_capacity", xs, [200, 200]),
@@ -303,11 +344,32 @@ class TestStrictMetrics:
         rows = summary["by_property"]
         assert summary["strict"]["tp"] == 2
         assert rows["discharge_capacity"]["tp"] == rows["discharge_capacity"]["fn"] == 1
-        assert rows["charge_capacity"]["fn"] == rows["specific_capacity"]["fp"] == 1
-        assert rows["charge_capacity"]["precision"] is None and rows["charge_capacity"]["f1"] == 0
+        # "specific capacity" names no direction, so it is the charge curve it was paired with.
+        assert rows["charge_capacity"] == dict(tp=1, fp=0, fn=0, precision=1.0, recall=1.0, f1=1.0)
+        assert rows["specific_capacity"]["fp"] == 0
         assert rows["coulombic_efficiency"]["fn"] == rows["capacity_retention"]["fp"] == 1
-        assert summary["property_micro"] == dict(tp=1, fp=2, fn=3, precision=1/3, recall=1/4, f1=2/7)
-        assert "| Micro-average | 4 | 3 | 1 | 2 | 3 | 33.3% | 25.0% | 28.6% |" in S.render_summary(summary)
+        assert summary["property_micro"] == dict(tp=2, fp=1, fn=2, precision=2/3, recall=1/2, f1=4/7)
+        assert "| Micro-average | 4 | 3 | 2 | 1 | 2 | 66.7% | 50.0% | 57.1% |" in S.render_summary(summary)
+
+    def test_direction_or_basis_conflicts_stay_wrong_labels(self):
+        xs = [1, 100]
+        gts = [_gt("A", "charge_capacity", xs, [150, 150]),
+               replace(_gt("B", "discharge_capacity", xs, [2, 2]), unit="mAh"),
+               replace(_gt("C", "specific_capacity", xs, [140, 140]), unit="mAh g-1")]
+        preds = [_pred("A", ["discharge_capacity"], xs, [150, 150]),
+                 _pred("B", ["specific_capacity"], xs, [2, 2]),              # no unit: "specific" means per gram
+                 _pred("C", ["discharge_capacity"], xs, [140, 140])]
+        summary = S.summarize([S.score_paper(gts, preds)])
+        rows = summary["by_property"]
+        assert summary["strict"]["tp"] == 3
+        assert rows["charge_capacity"]["fn"] == 1                         # discharge is not charge
+        assert rows["specific_capacity"]["fp"] == 1                       # per gram vs an absolute mAh column
+        assert rows["specific_capacity"]["tp"] == 1                       # generic reference, directional name
+        assert rows["discharge_capacity"] == dict(tp=0, fp=1, fn=1, precision=0.0, recall=0.0, f1=0.0)
+        assert S._same_property("discharge_capacity", "capacity", "mAh/g", "mAh g⁻¹")
+        assert not S._same_property("discharge_capacity", "capacity", "mAh g-1", "mAh cm-2")
+        assert S._same_property("discharge_capacity", "specific_capacity", "mAh", "mAh")   # units decide
+        assert not S._same_property("areal_capacity", "capacity")
 
     def test_ambiguous_and_undeclared_properties_stay_in_precision_denominator(self):
         xs = [1, 100]
@@ -389,7 +451,7 @@ class TestScorePaper:
         assert r["n_matched"] == 1
         assert r["miss_reasons"] == {"figure_not_predicted": 1, "panel_not_predicted": 1,
                                      "dual_axis_collapsed": 1, "rejected_implausible": 1,
-                                     "no_prediction_of_that_kind": 1}
+                                     "candidate_matched_elsewhere": 0, "no_prediction_of_that_kind": 1}
         text = S.render_summary(S.summarize([r])) + S.render_paper(r)
         assert "misses by cause" in text and "(rejected implausible)" in text
 
@@ -398,6 +460,77 @@ class TestScorePaper:
                P.GTSeries(figure=20, panel="a", supplementary=True, sheet="s", file="f", y_name="Discharge Capacity",
                           quantity="discharge_capacity", points=[(1, 1), (2, 2)])]
         assert S.score_paper(gts, [])["n_gt_series"] == 0
+
+
+class TestReviewedPanels:
+    DOI = "10.1038/x"
+
+    def _review(self, monkeypatch, entry):
+        monkeypatch.setattr(S, "_reviewed_extents", lambda: {self.DOI: entry})
+
+    def test_not_plotted_columns_are_neither_ground_truth_nor_misses(self, monkeypatch):
+        # Two capacity columns per sample, one drawn (10.1038/s41467-026-74573-0).
+        xs = range(1, 101)
+        plotted = replace(_gt(None, "specific_capacity", xs, _cycling(100, 160, 140)), source_columns=(1, 2))
+        twin = replace(_gt(None, "specific_capacity", xs, _cycling(100, 163, 143)), source_columns=(1, 3))
+        preds = [_pred("A", ["specific_capacity"], [1, 50, 100], [160, 150.1, 140])]
+        before = S.score_paper([plotted, twin], preds, doi=self.DOI)
+        # The twin had a plausible reading; it lost it to the plotted column.
+        assert (before["n_gt_series"], before["miss_reasons"]["candidate_matched_elsewhere"]) == (2, 1)
+        assert before["miss_reasons"]["rejected_implausible"] == 0
+        self._review(monkeypatch, {"sheets": {"s": {"y_columns": {"3": "not_plotted"}}}})
+        r = S.score_paper([plotted, twin], preds, doi=self.DOI)
+        assert (r["n_gt_series"], r["n_matched"], r["n_gt_series_not_plotted"]) == (1, 1, 1)
+        assert tuple(r["panels"][0]["matches"][0]["gt"]["columns"]) == (1, 2)
+        assert S.summarize([r])["gt_series_not_plotted"] == 1
+        assert "1 unplotted workbook column(s)" in S.render_paper(r)
+
+    def test_reviewed_labels_pair_each_prediction_with_its_own_sample(self, monkeypatch):
+        # Fig. 5e of 10.1038/s41467-026-74573-0: an unlabelled workbook; the
+        # model smoothed the failing cell into something closer to the
+        # healthy one, so numbers alone swap the pair.
+        xs = range(1, 101)
+        healthy = replace(_gt(None, "specific_capacity", xs, _cycling(100, 108, 90)), source_columns=(1, 2))
+        failing = replace(_gt(None, "specific_capacity", xs, [110 - (0 if x < 90 else 100) for x in xs]),
+                          source_columns=(5, 6))
+        preds = [_pred("Tri", ["specific_capacity"], [1, 50, 100], [110, 105, 70]),
+                 _pred("PUDA", ["specific_capacity"], [1, 50, 100], [106, 99, 92])]
+        pairs = lambda r: {m["pred"]["label"]: tuple(m["gt"]["columns"]) for m in r["panels"][0]["matches"]}
+        assert pairs(S.score_paper([healthy, failing], preds, doi=self.DOI)) == {"PUDA": (1, 2), "Tri": (5, 6)}
+        self._review(monkeypatch, {"sheets": {"s": {"labels": {"2": "Tri", "6": "PUDA"}}}})
+        assert pairs(S.score_paper([healthy, failing], preds, doi=self.DOI)) == {"Tri": (1, 2), "PUDA": (5, 6)}
+
+    def test_a_reviewer_can_score_a_column_the_parser_left_unscored(self, monkeypatch):
+        g = replace(_gt("A", "other", range(1, 11), [150] * 10), source_columns=(1, 2))
+        assert S.score_paper([g], [], doi=self.DOI)["n_gt_series"] == 0
+        self._review(monkeypatch, {"sheets": {"s": {"y_columns": {"2": "discharge_capacity"}}}})
+        assert S.score_paper([g], [], doi=self.DOI)["n_gt_series"] == 1
+
+    def test_coverage_counts_only_the_plotted_x_range(self, monkeypatch):
+        # The workbook runs to cycle 49; the axis stops at 33.
+        gt = _gt("A", "discharge_capacity", range(1, 50), [150] * 49)
+        pred = _pred("A", ["discharge_capacity"], [1, 33], [150, 150])
+        assert S.compare(gt, pred)["x_coverage"] == pytest.approx(32 / 48)
+        assert S.compare(gt, pred, visible=(0, 33))["x_coverage"] == 1.0
+        # Limits that miss the curve entirely fall back to the workbook extent.
+        assert S.compare(gt, pred, visible=(60, 80))["x_coverage"] == pytest.approx(32 / 48)
+        assert not S.is_correct(S.score_paper([gt], [pred], doi=self.DOI)["panels"][0]["matches"][0])
+        self._review(monkeypatch, {"x_limits": {"4g": [0, 33]}})
+        assert S.is_correct(S.score_paper([gt], [pred], doi=self.DOI)["panels"][0]["matches"][0])
+
+    def test_predictions_of_curves_missing_from_the_workbook_are_set_aside(self, monkeypatch):
+        gts = [_gt("PVC", "discharge_capacity", range(1, 11), [150] * 10)]
+        preds = [_pred("PVC", ["discharge_capacity"], [1, 10], [150, 150]),
+                 _pred("LE", ["discharge_capacity"], [1, 10], [100, 100]),
+                 _pred("LE", ["coulombic_efficiency"], [1, 10], [99, 99])]
+        assert S.score_paper(gts, preds, doi=self.DOI)["n_pred_series_in_gt_panels"] == 3
+        self._review(monkeypatch, {"absent": {"4g": {"series": [{"label": "LE", "family": "capacity"}]}}})
+        r = S.score_paper(gts, preds, doi=self.DOI)
+        assert (r["n_pred_series_in_gt_panels"], r["n_pred_without_reference"]) == (2, 1)
+        summary = S.summarize([r])
+        # The LE efficiency curve was not listed, so it stays spurious.
+        assert summary["pred_series_without_reference"] == 1 and summary["series_precision"] == 0.5
+        assert "LE (not in workbook; excluded)" in S.render_paper(r)
 
 
 class TestGroundTruthCache:

@@ -100,8 +100,14 @@ The full documentation is at **<https://ie2lab.github.io/A-LiME/>**.
 | Evaluation | [Source data benchmark](https://ie2lab.github.io/A-LiME/benchmark/) |
 | Maintenance | [Upgrade existing extractions](https://ie2lab.github.io/A-LiME/upgrading/) · [Developer guide](https://ie2lab.github.io/A-LiME/development/) |
 
-The documentation source is in [`docs/`](docs/). To build it locally, see the
-[developer guide](docs/development.md#documentation).
+The documentation source is in [`docs/`](docs/). To preview it locally with live reload:
+
+```bash
+python -m pip install -r requirements-docs.txt
+sphinx-autobuild -b dirhtml -d site/doctrees docs site/html
+```
+
+Then open the address it prints (by default <http://127.0.0.1:8000>). The [developer guide](docs/development.md#documentation) has the strict build that CI runs.
 
 ## License
 

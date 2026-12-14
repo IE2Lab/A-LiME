@@ -1,0 +1,2047 @@
+{
+  "schema_version": 8,
+  "shared": {
+    "battery_chemistry": [
+      "lithium-sulfur"
+    ],
+    "battery_chemistry_as_stated": [
+      "lithium-sulfur"
+    ],
+    "cell_components": {
+      "cathode": null,
+      "anode": null,
+      "binder": null,
+      "separator": null,
+      "current_collector": null,
+      "counter_or_reference_electrode": null,
+      "other": []
+    },
+    "electrolyte": {
+      "solvents": [],
+      "salts": [],
+      "additives": [],
+      "fillers": []
+    },
+    "conditions": {
+      "C_rate": null,
+      "current_density": null,
+      "voltage_range": null,
+      "temperature": null
+    },
+    "cell_design": {
+      "cell_format": null,
+      "cell_configuration": {
+        "value": "full"
+      },
+      "anode_thickness": null,
+      "cathode_loading": null,
+      "n_p_ratio": null,
+      "electrolyte_amount": null
+    }
+  },
+  "panels": {
+    "d": {
+      "description": "Rate performance: specific capacity vs cycle number with rate steps 0.1-1 C and recovery at 0.3 C",
+      "x_label": "Cycle Number",
+      "x_unit": null,
+      "y_label": "Specific Capacity (mAh g−1)",
+      "y_unit": "mAh g−1",
+      "y2_label": null,
+      "y2_unit": null,
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "property_fom_as_stated": [
+        "specific_capacity"
+      ]
+    },
+    "e": {
+      "description": "Long-term cycling at 0.5 C: specific capacity and Coulombic efficiency vs cycle number",
+      "x_label": "Cycle Number",
+      "x_unit": null,
+      "y_label": "Specific Capacity (mAh g−1)",
+      "y_unit": "mAh g−1",
+      "y2_label": "Coulombic Efficiency (%)",
+      "y2_unit": "%",
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "specific_capacity",
+        "coulombic_efficiency"
+      ],
+      "property_fom_as_stated": [
+        "specific_capacity",
+        "coulombic_efficiency"
+      ]
+    },
+    "f": {
+      "description": "Long-term cycling at 0.5 C, 5 mg cm-2 sulfur, N/P = 3",
+      "x_label": "Cycle Number",
+      "x_unit": null,
+      "y_label": null,
+      "y_unit": null,
+      "y2_label": "Coulombic Efficiency",
+      "y2_unit": "%",
+      "x_quantity": "cycle_number",
+      "property_fom": [
+        "areal_capacity",
+        "coulombic_efficiency"
+      ],
+      "property_fom_as_stated": [
+        "areal_capacity",
+        "coulombic_efficiency"
+      ]
+    }
+  },
+  "series": [
+    {
+      "label": "S/LPSC",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "S/LPSC",
+          "form": "composite",
+          "as_stated": "S/LPSC",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LPSC",
+            "form": "powder",
+            "as_stated": "LPSC"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.1,
+            0.2,
+            0.3,
+            0.5,
+            1.0,
+            0.3
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C",
+          "source": "default"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 7.5,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 880,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 1250,
+          "source": "visual_reading"
+        },
+        {
+          "x": 3,
+          "y": 1290,
+          "source": "visual_reading"
+        },
+        {
+          "x": 4,
+          "y": 1300,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 1321,
+          "source": "visual_reading"
+        },
+        {
+          "x": 6,
+          "y": 1200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 7,
+          "y": 1200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 8,
+          "y": 1200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 9,
+          "y": 1200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 1200,
+          "source": "visual_reading"
+        },
+        {
+          "x": 11,
+          "y": 1100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 12,
+          "y": 1100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 13,
+          "y": 1100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 14,
+          "y": 1100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 15,
+          "y": 1100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 16,
+          "y": 800,
+          "source": "visual_reading"
+        },
+        {
+          "x": 17,
+          "y": 730,
+          "source": "visual_reading"
+        },
+        {
+          "x": 18,
+          "y": 700,
+          "source": "visual_reading"
+        },
+        {
+          "x": 19,
+          "y": 690,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 680,
+          "source": "visual_reading"
+        },
+        {
+          "x": 21,
+          "y": 360,
+          "source": "visual_reading"
+        },
+        {
+          "x": 22,
+          "y": 350,
+          "source": "visual_reading"
+        },
+        {
+          "x": 23,
+          "y": 345,
+          "source": "visual_reading"
+        },
+        {
+          "x": 24,
+          "y": 340,
+          "source": "visual_reading"
+        },
+        {
+          "x": 25,
+          "y": 340,
+          "source": "visual_reading"
+        },
+        {
+          "x": 26,
+          "y": 1050,
+          "source": "visual_reading"
+        },
+        {
+          "x": 27,
+          "y": 1050,
+          "source": "visual_reading"
+        },
+        {
+          "x": 28,
+          "y": 1050,
+          "source": "visual_reading"
+        },
+        {
+          "x": 29,
+          "y": 1050,
+          "source": "visual_reading"
+        },
+        {
+          "x": 30,
+          "y": 1050,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g−1"
+    },
+    {
+      "label": "S/LSPS0.45",
+      "panel": "d",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "S/LSPS0.45",
+          "form": "composite",
+          "as_stated": "S/LSPS0.45",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LSPS0.45",
+            "form": "powder",
+            "as_stated": "LSPS0.45"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": [
+            0.1,
+            0.2,
+            0.3,
+            0.5,
+            1.0,
+            0.3
+          ],
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C",
+          "source": "default"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 7.5,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 1150,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2,
+          "y": 1330,
+          "source": "visual_reading"
+        },
+        {
+          "x": 3,
+          "y": 1400,
+          "source": "visual_reading"
+        },
+        {
+          "x": 4,
+          "y": 1420,
+          "source": "visual_reading"
+        },
+        {
+          "x": 5,
+          "y": 1419,
+          "source": "visual_reading"
+        },
+        {
+          "x": 6,
+          "y": 1385,
+          "source": "visual_reading"
+        },
+        {
+          "x": 7,
+          "y": 1383,
+          "source": "visual_reading"
+        },
+        {
+          "x": 8,
+          "y": 1385,
+          "source": "visual_reading"
+        },
+        {
+          "x": 9,
+          "y": 1383,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 1383,
+          "source": "visual_reading"
+        },
+        {
+          "x": 11,
+          "y": 1266,
+          "source": "visual_reading"
+        },
+        {
+          "x": 12,
+          "y": 1265,
+          "source": "visual_reading"
+        },
+        {
+          "x": 13,
+          "y": 1266,
+          "source": "visual_reading"
+        },
+        {
+          "x": 14,
+          "y": 1265,
+          "source": "visual_reading"
+        },
+        {
+          "x": 15,
+          "y": 1265,
+          "source": "visual_reading"
+        },
+        {
+          "x": 16,
+          "y": 1065,
+          "source": "visual_reading"
+        },
+        {
+          "x": 17,
+          "y": 1065,
+          "source": "visual_reading"
+        },
+        {
+          "x": 18,
+          "y": 1064,
+          "source": "visual_reading"
+        },
+        {
+          "x": 19,
+          "y": 1065,
+          "source": "visual_reading"
+        },
+        {
+          "x": 20,
+          "y": 1065,
+          "source": "visual_reading"
+        },
+        {
+          "x": 21,
+          "y": 854,
+          "source": "visual_reading"
+        },
+        {
+          "x": 22,
+          "y": 853,
+          "source": "visual_reading"
+        },
+        {
+          "x": 23,
+          "y": 854,
+          "source": "visual_reading"
+        },
+        {
+          "x": 24,
+          "y": 853,
+          "source": "visual_reading"
+        },
+        {
+          "x": 25,
+          "y": 854,
+          "source": "visual_reading"
+        },
+        {
+          "x": 26,
+          "y": 1272,
+          "source": "visual_reading"
+        },
+        {
+          "x": 27,
+          "y": 1272,
+          "source": "visual_reading"
+        },
+        {
+          "x": 28,
+          "y": 1272,
+          "source": "visual_reading"
+        },
+        {
+          "x": 29,
+          "y": 1272,
+          "source": "visual_reading"
+        },
+        {
+          "x": 30,
+          "y": 1272,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g−1"
+    },
+    {
+      "label": "S/LPSC",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "sulfur",
+          "form": null,
+          "as_stated": "S",
+          "composition": null,
+          "crystal_system": "orthorhombic",
+          "space_group": "Fddd",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "orthorhombic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Fddd",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": null,
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LPSC",
+            "form": "powder",
+            "as_stated": "LPSC"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [
+          {
+            "name": "LPSC",
+            "concentration": null,
+            "unit": null,
+            "SMILES": null
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": {
+          "value": 1.68,
+          "unit": "mA/cm2"
+        },
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 7.5,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 620,
+          "source": "visual_reading"
+        },
+        {
+          "x": 30,
+          "y": 690,
+          "source": "visual_reading"
+        },
+        {
+          "x": 80,
+          "y": 730,
+          "source": "visual_reading"
+        },
+        {
+          "x": 150,
+          "y": 760,
+          "source": "visual_reading"
+        },
+        {
+          "x": 200,
+          "y": 740,
+          "source": "visual_reading"
+        },
+        {
+          "x": 250,
+          "y": 690,
+          "source": "visual_reading"
+        },
+        {
+          "x": 300,
+          "y": 620,
+          "source": "visual_reading"
+        },
+        {
+          "x": 400,
+          "y": 500,
+          "source": "visual_reading"
+        },
+        {
+          "x": 500,
+          "y": 399.4,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g−1"
+    },
+    {
+      "label": "S/LSPS0.45",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "sulfur",
+          "form": null,
+          "as_stated": "S",
+          "composition": null,
+          "crystal_system": "orthorhombic",
+          "space_group": "Fddd",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "orthorhombic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Fddd",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": null,
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LSPS0.45",
+            "form": "powder",
+            "as_stated": "LSPS0.45"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [
+          {
+            "name": "LSPS0.45",
+            "concentration": null,
+            "unit": null,
+            "SMILES": null
+          }
+        ],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": {
+          "value": 1.68,
+          "unit": "mA/cm2"
+        },
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 7.5,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 1000,
+          "source": "visual_reading"
+        },
+        {
+          "x": 10,
+          "y": 1195,
+          "source": "visual_reading"
+        },
+        {
+          "x": 50,
+          "y": 1160,
+          "source": "visual_reading"
+        },
+        {
+          "x": 100,
+          "y": 1135,
+          "source": "visual_reading"
+        },
+        {
+          "x": 200,
+          "y": 1105,
+          "source": "visual_reading"
+        },
+        {
+          "x": 400,
+          "y": 1050,
+          "source": "visual_reading"
+        },
+        {
+          "x": 600,
+          "y": 1010,
+          "source": "visual_reading"
+        },
+        {
+          "x": 800,
+          "y": 990,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1000,
+          "y": 972,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1300,
+          "y": 958.6,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "specific_capacity"
+      ],
+      "x_quantity": "cycle_number",
+      "property_fom_as_reported": [
+        "specific_capacity"
+      ],
+      "capacity_direction": null,
+      "capacity_basis": "mass",
+      "y_unit": "mAh g−1"
+    },
+    {
+      "label": "Coulombic efficiency",
+      "panel": "e",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": null,
+        "anode": {
+          "name": "Li",
+          "form": null,
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": []
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": {
+          "value": 1.68,
+          "unit": "mA/cm2"
+        },
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 2.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 7.5,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 99.3,
+          "source": "visual_reading"
+        },
+        {
+          "x": 100,
+          "y": 99.7,
+          "source": "visual_reading"
+        },
+        {
+          "x": 300,
+          "y": 99.8,
+          "source": "visual_reading"
+        },
+        {
+          "x": 600,
+          "y": 99.8,
+          "source": "visual_reading"
+        },
+        {
+          "x": 900,
+          "y": 99.8,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1200,
+          "y": 99.8,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1300,
+          "y": 99.6,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "S/LSPS0.45",
+      "panel": "f",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "sulfur",
+          "form": null,
+          "as_stated": "S",
+          "composition": null,
+          "crystal_system": "orthorhombic",
+          "space_group": "Fddd",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "orthorhombic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Fddd",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LSPS0.45",
+            "form": "powder",
+            "as_stated": "LSPS0.45"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": {
+          "value": 4.2,
+          "unit": "mA/cm2"
+        },
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 5.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 3.0,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 4.54,
+          "source": "interpolated"
+        },
+        {
+          "x": 600,
+          "y": 4.97,
+          "source": "interpolated"
+        },
+        {
+          "x": 2000,
+          "y": 4.02,
+          "source": "interpolated"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "areal_capacity"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "Coulombic efficiency",
+      "panel": "f",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "sulfur",
+          "form": null,
+          "as_stated": "S",
+          "composition": null,
+          "crystal_system": "orthorhombic",
+          "space_group": "Fddd",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "orthorhombic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Fddd",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "S-Mg",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d"
+                },
+                {
+                  "abbr": "S-Ca",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://doi.org/10.1002/smll.202001806"
+                },
+                {
+                  "abbr": "S-Li",
+                  "name": "Sulfur",
+                  "composition": "S8",
+                  "structure_type": "Alpha-sulfur molecular crystal",
+                  "reference": "https://pubs.rsc.org/en/content/articlehtml/2023/ra/d3ra03985d | https://www.nature.com/articles/nmat2460"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "anode": {
+          "name": "Li",
+          "form": "foil",
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "LSPS0.45",
+            "form": "powder",
+            "as_stated": "LSPS0.45"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": {
+          "value": 4.2,
+          "unit": "mA/cm2"
+        },
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 5.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 3.0,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 250,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 500,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 750,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1000,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1250,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1500,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1750,
+          "y": 100,
+          "source": "visual_reading"
+        },
+        {
+          "x": 2000,
+          "y": 100,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "right",
+      "property_fom": [
+        "coulombic_efficiency"
+      ],
+      "x_quantity": "cycle_number"
+    },
+    {
+      "label": "S/LPSC",
+      "panel": "f",
+      "battery_chemistry": [
+        "lithium-sulfur"
+      ],
+      "battery_chemistry_as_stated": [
+        "lithium-sulfur"
+      ],
+      "cell_components": {
+        "cathode": {
+          "name": "S/LPSC",
+          "form": null,
+          "as_stated": "S/LPSC",
+          "composition": null,
+          "crystal_system": null,
+          "space_group": null,
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null
+        },
+        "anode": {
+          "name": "Li",
+          "form": null,
+          "as_stated": "Li",
+          "composition": null,
+          "crystal_system": "cubic",
+          "space_group": "Im-3m",
+          "phase": null,
+          "coating": null,
+          "morphology": null,
+          "conductive_additive": null,
+          "binder": null,
+          "active_material_content": null,
+          "conductive_additive_content": null,
+          "binder_content": null,
+          "crystal_system_source": "table:cathode_anode_list.csv",
+          "electrode_lookup": {
+            "crystal_system": {
+              "value": "cubic",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            },
+            "space_group": {
+              "value": "Im-3m",
+              "source": "table:cathode_anode_list.csv",
+              "matches": [
+                {
+                  "abbr": "Li",
+                  "name": "Lithium",
+                  "composition": "Li",
+                  "structure_type": "Body-centered cubic",
+                  "reference": "https://www.webelements.com/lithium/crystal_structure.html"
+                }
+              ]
+            }
+          },
+          "space_group_source": "table:cathode_anode_list.csv"
+        },
+        "binder": null,
+        "separator": null,
+        "current_collector": null,
+        "counter_or_reference_electrode": null,
+        "other": [
+          {
+            "name": "sulfur",
+            "form": null,
+            "as_stated": "S"
+          }
+        ]
+      },
+      "electrolyte": {
+        "solvents": [],
+        "salts": [],
+        "additives": [],
+        "fillers": []
+      },
+      "conditions": {
+        "C_rate": {
+          "value": 0.5,
+          "unit": "C"
+        },
+        "current_density": null,
+        "voltage_range": null,
+        "temperature": {
+          "value": 25.0,
+          "unit": "°C"
+        }
+      },
+      "cell_design": {
+        "cell_format": null,
+        "cell_configuration": {
+          "value": "full"
+        },
+        "anode_thickness": null,
+        "cathode_loading": {
+          "value": 5.0,
+          "unit": "mg/cm2"
+        },
+        "n_p_ratio": {
+          "value": 3.0,
+          "unit": null
+        },
+        "electrolyte_amount": null
+      },
+      "inherited": [
+        "other",
+        "cell_configuration"
+      ],
+      "data_points": [
+        {
+          "x": 1,
+          "y": 4.3,
+          "source": "visual_reading"
+        },
+        {
+          "x": 1000,
+          "y": 3.5,
+          "source": "visual_reading"
+        }
+      ],
+      "y_axis": "left",
+      "property_fom": [
+        "areal_capacity"
+      ],
+      "x_quantity": "cycle_number"
+    }
+  ],
+  "warnings": [
+    "Rate segments inferred from the dashed vertical guides and the 0.1C/0.2C/0.3C/0.5C/1C/0.3C annotations: cycles 1-5 (0.1C), 6-10 (0.2C), 11-15 (0.3C), 16-20 (0.5C), 21-25 (1C), 26-30 (0.3C).",
+    "Charge/discharge direction not stated on the axis; values are the plotted specific capacity per cycle.",
+    "Solid-state catholytes LPSC and LSPS0.45 are listed as 'other' cell components since no liquid electrolyte composition is given.",
+    "Voltage window and temperature not stated in the provided text.",
+    "The single Coulombic-efficiency trace is not attributed in the legend to one of the two electrodes; text states CE >99% for S/LSPS0.45.",
+    "LSPS0.45 and LPSC are solid-state catholytes; their chemical formulas are not given in the provided text, so they are listed by name only.",
+    "Sulfur content of 45 wt% in the composite electrode is stated in the plot annotation but is not a listed field.",
+    "Capacity retention of 87.5% with regard to 1st cycle is annotated for S/LSPS0.45.",
+    "Left y-axis (areal capacity) scale is cropped out of the image, so the S/LSPS0.45 and S/LPSC capacity curves cannot be read numerically from the plot; the S/LSPS0.45 values given are taken from the paper text for this panel (4.54 mAh cm-2 initially, 4.97 mAh cm-2 at 600 cycles, >4.02 mAh cm-2 at 2000 cycles).",
+    "The S/LPSC trace terminates near cycle 1000 and no numeric values are reported for it at this loading.",
+    "Coulombic efficiency band lies at the top of the right axis, essentially constant near 100%."
+  ],
+  "panel_inventory": {
+    "d": {
+      "region": [
+        637,
+        329,
+        1335,
+        787
+      ],
+      "series": [
+        {
+          "label": "S/LPSC",
+          "axis": "left",
+          "color": "#E84C4C",
+          "style": "marker"
+        },
+        {
+          "label": "S/LSPS0.45",
+          "axis": "left",
+          "color": "#2E6FBF",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    },
+    "e": {
+      "region": [
+        1295,
+        0,
+        1993,
+        387
+      ],
+      "series": [
+        {
+          "label": "S/LPSC",
+          "axis": "left",
+          "color": "#E84C4C",
+          "style": "marker"
+        },
+        {
+          "label": "S/LSPS0.45",
+          "axis": "left",
+          "color": "#2E6FBF",
+          "style": "marker"
+        },
+        {
+          "label": "Coulombic efficiency",
+          "axis": "right",
+          "color": "#6FA8DC",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    },
+    "f": {
+      "region": [
+        1295,
+        364,
+        1993,
+        787
+      ],
+      "series": [
+        {
+          "label": "S/LPSC",
+          "axis": "left",
+          "color": "#E84C4C",
+          "style": "marker"
+        },
+        {
+          "label": "S/LSPS0.45",
+          "axis": "left",
+          "color": "#2E6FBF",
+          "style": "marker"
+        },
+        {
+          "label": "Coulombic efficiency",
+          "axis": "right",
+          "color": "#6FA8DC",
+          "style": "marker"
+        }
+      ],
+      "missing_series": []
+    }
+  },
+  "panel_regions": {
+    "d": [
+      460,
+      322,
+      1010,
+      1175
+    ],
+    "e": [
+      968,
+      0,
+      1993,
+      403
+    ],
+    "f": [
+      1191,
+      352,
+      1993,
+      837
+    ]
+  },
+  "method": "vlm",
+  "model": "ollama/qwen4:latest",
+  "thinking_benchmark": {
+    "inputs": {
+      "model": "ollama/qwen4:latest",
+      "model_modified_at": "2026-12-07T19:12:50.311460684+05:30",
+      "strategy": "panel",
+      "panel_crop": "on",
+      "unit_repair": "off",
+      "think": "low",
+      "seed": 42,
+      "num_ctx": 262144,
+      "num_predict": 196608,
+      "temperature": 0.1,
+      "image_sha256": "defd42a60bb00cdab205836f47b4fa35adbdc06d4c38c16219eed71fc66b6ebd",
+      "article_sha256": "453629b3415e86894a415c850d924694d59e95cf0c3da14b3ef27ecd7947958b"
+    },
+    "seconds": 188.8587699589989,
+    "readable": true
+  }
+}

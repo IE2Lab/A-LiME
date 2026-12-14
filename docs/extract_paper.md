@@ -100,6 +100,24 @@ endpoints and sharp changes on crowded traces. `A_LIME_PANEL_CROP=off` sends
 the whole figure instead of one crop per panel, and a positive
 `A_LIME_VLM_MAX_POINTS` caps readings per series.
 
+### Reuse figures digitized earlier
+
+`--figures-from PATH` keeps figures that were already digitized and skips
+CaptionMiner, ResultMiner and digitization for the main manuscript. `PATH` is a
+directory of `Fig<N>_vlm.json` predictions, such as a Source Data benchmark run,
+or an `extracted_data.json` whose `graph_digitization` is kept. The manuscript
+is still downloaded for its text and tables. Every later step runs on the
+reused figures: SI context, formulations, electrodes, SMILES and unit repair,
+the registry update and the knowledge graph. Add `--sources tables,text` so
+that SI figures are not digitized either. The figures' `text_extraction`
+summaries are left empty because ResultMiner does not run.
+
+```bash
+uv run python download_and_extract.py 10.1038/s41467-026-76381-y \
+    --figures-from benchmarks/source_data/data/10.1038_s41467-026-76381-y/pred/ollama_qwen3.8_27b \
+    --sources tables,text --vlm-model ollama/qwen3.8:27b --repair llm --repair-units llm
+```
+
 ## Supplementary information
 
 | `--supplementary` | Effect |

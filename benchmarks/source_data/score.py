@@ -193,10 +193,19 @@ def _scale(gt_points: list[tuple[float, float]], panel_scale: float | None) -> f
     return max(spread, panel_scale or 0.0, magnitude * 0.1, 1e-9)
 
 
-def compare(gt: GTSeries, pred: PredSeries, panel_scale: float | None = None) -> dict:
-    """Errors of ``pred`` against ``gt``; both are sorted by x."""
+def compare(gt: GTSeries, pred: PredSeries, panel_scale: float | None = None,
+            visible: tuple[float, float] | None = None) -> dict:
+    """Errors of ``pred`` against ``gt``; both are sorted by x.
+
+    ``visible`` is the reviewed x range of the plot. Coverage is measured
+    over the part of the workbook curve inside it, because a workbook often
+    runs past the drawn axis.
+    """
     g, p = sorted(gt.points), sorted(pred.points)
     gx0, gx1 = g[0][0], g[-1][0]
+    lo, hi = gx0, gx1
+    if visible is not None and min(gx1, visible[1]) > max(gx0, visible[0]):
+        lo, hi = max(gx0, visible[0]), min(gx1, visible[1])
     px0, px1 = p[0][0], p[-1][0]
     inside = [(x, y) for x, y in p if gx0 - 1e-9 <= x <= gx1 + 1e-9]
     sample = inside or p
@@ -208,8 +217,8 @@ def compare(gt: GTSeries, pred: PredSeries, panel_scale: float | None = None) ->
     nonzero = np.abs(gy) > 1e-9
     mape = float(np.mean(err[nonzero] / np.abs(gy[nonzero])) * 100) if nonzero.any() else None
 
-    overlap = max(0.0, min(px1, gx1) - max(px0, gx0))
-    coverage = overlap / (gx1 - gx0) if gx1 > gx0 else 1.0
+    overlap = max(0.0, min(px1, hi) - max(px0, lo))
+    coverage = overlap / (hi - lo) if hi > lo else 1.0
     g_at_first, g_at_last = float(_interp(g, [px0])[0]), float(_interp(g, [px1])[0])
     p_first, p_last = p[0][1], p[-1][1]
 
@@ -224,6 +233,7 @@ def compare(gt: GTSeries, pred: PredSeries, panel_scale: float | None = None) ->
         "nmae": float(err.mean() / scale),
         "points_outside_gt_range": len(p) - len(inside),
         "x_coverage": coverage,
+        "coverage_range": [lo, hi],
         "initial_gt": g_at_first, "initial_pred": p_first, "initial_err_pct": pct(p_first, g_at_first),
         "final_gt": g_at_last, "final_pred": p_last, "final_err_pct": pct(p_last, g_at_last),
         "retention_gt": ret_gt, "retention_pred": ret_pred,
@@ -267,9 +277,12 @@ def _assign(cost: np.ndarray) -> list[tuple[int, int]]:
 def match_panel(gts: list[GTSeries], preds: list[PredSeries]) -> tuple[list[dict], list[GTSeries], list[PredSeries]]:
     """Pair curves of one panel. Returns (matches, unmatched gt, unmatched pred).
 
-    ``rejected_gt`` (the fourth item of ``match_panel_detailed``) lists the
-    unmatched ground-truth curves that did have a candidate of the right kind
-    but none plausible enough — a badly read curve rather than a missing one.
+    ``rejected_gt`` (the fourth item of ``match_panel_detailed``) maps each
+    unmatched ground-truth curve that had a candidate of the right kind to
+    why it stayed unmatched: ``rejected_implausible`` when no candidate was
+    close enough (a badly read curve rather than a missing one), or
+    ``candidate_matched_elsewhere`` when its plausible candidate went to
+    another workbook curve.
     """
     matches, miss_gt, miss_pred, _ = match_panel_detailed(gts, preds)
     return matches, miss_gt, miss_pred
@@ -297,7 +310,7 @@ def match_panel_detailed(gts: list[GTSeries], preds: list[PredSeries], visible=N
                 continue
             factor = pu[1] / gu[1] if gu and pu else 1
             scaled = replace(p, points=[(x, y * factor) for x, y in p.points]) if factor != 1 else p
-            m = compare(g, scaled, scales.get(unit_key(g.unit)) if p.quantity == "capacity" else None)
+            m = compare(g, scaled, scales.get(unit_key(g.unit)) if p.quantity == "capacity" else None, visible)
             lm = label_match(g.label, p.label)
             sample_match = label_match(g.label, p.sample)
             if sample_match == "exact" or (sample_match == "partial" and lm != "exact"):
@@ -336,9 +349,12 @@ def match_panel_detailed(gts: list[GTSeries], preds: list[PredSeries], visible=N
         used_g.add(i); used_p.add(j)
     had_candidate = {i for (i, _j) in detail}
     rejected |= {i for i in had_candidate if i not in used_g}
+    # A curve whose only plausible reading went to another workbook curve was
+    # not misread: it lost the assignment (often an unplotted twin column).
     return (matches, [g for i, g in enumerate(gts) if i not in used_g],
             [p for j, p in enumerate(preds) if j not in used_p],
-            {id(gts[i]) for i in rejected})
+            {id(gts[i]): "candidate_matched_elsewhere" if np.any(cost[i, :] < big) else "rejected_implausible"
+             for i in rejected})
 
 
 def _panel_key(figure: int, panel: str | None) -> tuple[int, str | None]:
@@ -374,12 +390,25 @@ def merge_fragments(preds: list[PredSeries]) -> list[PredSeries]:
 
 
 MISS_REASONS = ("figure_not_predicted", "panel_not_predicted", "dual_axis_collapsed",
-                "rejected_implausible", "no_prediction_of_that_kind")
+                "rejected_implausible", "candidate_matched_elsewhere", "no_prediction_of_that_kind")
 
 
 @lru_cache(maxsize=1)
 def _reviewed_extents():
     return json.loads(Path(__file__).with_name("reviewed_panels.json").read_text())
+
+
+# A reviewed workbook column that the figure does not draw (a charge column
+# beside the plotted discharge column, an efficiency column for a
+# capacity-only panel). It is neither ground truth nor a miss.
+NOT_PLOTTED = "not_plotted"
+
+
+def _names_absent_curve(p: PredSeries, absent: list[dict]) -> bool:
+    """A prediction of a curve the figure draws but the workbook leaves out."""
+    return any(p.quantity == a["family"] and
+               {label_match(a["label"], p.label), label_match(a["label"], p.sample)} & {"exact", "partial"}
+               for a in absent)
 
 
 def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
@@ -394,16 +423,26 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
     Only cycling-type predictions (capacity, efficiency, retention) take part:
     a CV curve or voltage profile the model also read in that figure is not a
     spurious cycling curve.
+
+    ``reviewed_panels.json`` corrects the workbook before scoring: a sheet's
+    panel, a column's quantity or sample label, or ``not_plotted`` for a
+    column the figure does not draw; ``absent`` lists curves the figure draws
+    but the workbook omits, whose predictions are then neither matched nor
+    spurious.
     """
-    gts = [g for g in gts if g.quantity in SCORED_QUANTITIES and not g.supplementary and g.figure]
     review = _reviewed_extents().get(doi, {})
     corrected = []
     for g in gts:
+        if g.supplementary or not g.figure:
+            continue
         entry = review.get("sheets", {}).get(g.sheet, {})
         column = str(g.source_columns[1]) if g.source_columns else ""
         corrected.append(replace(g, panel=entry.get("panel", g.panel),
-                                 quantity=entry.get("y_columns", {}).get(column, g.quantity)))
-    gts = corrected
+                                 quantity=entry.get("y_columns", {}).get(column, g.quantity),
+                                 label=entry.get("labels", {}).get(column, g.label)))
+    n_not_plotted = sum(1 for g in corrected if g.quantity == NOT_PLOTTED
+                        and (figures_available is None or g.figure in figures_available))
+    gts = [g for g in corrected if g.quantity in SCORED_QUANTITIES]
     all_figures = sorted({g.figure for g in gts})
     without_image = ([f for f in all_figures if f not in figures_available]
                      if figures_available is not None else [])
@@ -421,7 +460,7 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
         pred_by_fig.setdefault(p.figure, []).append(p)
 
     panels = []
-    all_matches, n_gt, n_pred_in_gt_panels = [], 0, 0
+    all_matches, n_gt, n_pred_in_gt_panels, n_unreferenced = [], 0, 0, 0
     reasons: dict[str, int] = {r: 0 for r in MISS_REASONS}
     for (figure, panel), panel_gts in sorted(gt_by_panel.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
         fig_preds = pred_by_fig.get(figure, [])
@@ -431,6 +470,10 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
         panel_preds = [p for p in fig_preds
                        if p.panel == panel or (panel is None and p.panel not in gt_panels)
                        or (len(gt_panels) == 1 and p.panel in (None, "main"))]
+        absent = review.get("absent", {}).get(f"{figure}{panel or ''}", {}).get("series", [])
+        unreferenced = [p for p in panel_preds if _names_absent_curve(p, absent)]
+        panel_preds = [p for p in panel_preds if not any(p is u for u in unreferenced)]
+        n_unreferenced += len(unreferenced)
         visible = review.get("x_limits", {}).get(f"{figure}{panel or ''}")
         matches, miss_gt, miss_pred, rejected = match_panel_detailed(panel_gts, panel_preds, visible)
         n_gt += len(panel_gts)
@@ -444,7 +487,7 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
             elif not panel_preds:
                 reason = "panel_not_predicted"
             elif id(g) in rejected:
-                reason = "rejected_implausible"
+                reason = rejected[id(g)]
             elif quantity_class(g.quantity) == "efficiency" and multi_in_panel:
                 reason = "dual_axis_collapsed"
             else:
@@ -456,6 +499,8 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
             "n_matched": len(matches),
             "unmatched_gt": unmatched,
             "unmatched_pred": [{"label": p.label, "quantity": p.quantity, "property_fom": p.property_fom} for p in miss_pred],
+            "unreferenced_pred": [{"label": p.label, "quantity": p.quantity, "property_fom": p.property_fom}
+                                  for p in unreferenced],
             "matches": matches,
         })
     figures_with_gt = sorted({f for f, _ in gt_by_panel})
@@ -466,6 +511,8 @@ def score_paper(gts: list[GTSeries], preds: list[PredSeries], doi: str = "",
         "figures_predicted": sorted(f for f in pred_by_fig if f in figures_with_gt),
         "n_gt_series": n_gt,
         "n_gt_series_no_image": n_gt_no_image,
+        "n_gt_series_not_plotted": n_not_plotted,
+        "n_pred_without_reference": n_unreferenced,
         "n_pred_series_in_gt_panels": n_pred_in_gt_panels,
         "n_pred_other_quantity": n_pred_other,
         "n_matched": len(all_matches),
@@ -520,6 +567,33 @@ def _predicted_property(pred: dict, family: str) -> str:
     return candidates.pop() if len(candidates) == 1 else "unresolved"
 
 
+# A generic capacity name ("capacity", "specific capacity") states no direction,
+# so it does not contradict a charge or discharge reference, nor the reverse.
+GENERIC_CAPACITY = frozenset({"capacity", "specific_capacity"})
+DIRECTIONAL_CAPACITY = frozenset({"charge_capacity", "discharge_capacity"})
+
+
+def _capacity_basis(prop: str, unit) -> str | None:
+    parsed = capacity_unit(unit)
+    if parsed:
+        return parsed[0]
+    return "mass" if prop == "specific_capacity" else None
+
+
+def _same_property(actual: str, reported: str, actual_unit=None, reported_unit=None) -> bool:
+    """True when the reported name is the reference property or a generic name for it.
+
+    A generic name pairs with a directional one only when neither unit (nor the
+    mass basis that "specific" implies) puts them on different bases."""
+    if actual == reported:
+        return True
+    if not ((actual in GENERIC_CAPACITY and reported in DIRECTIONAL_CAPACITY) or
+            (actual in DIRECTIONAL_CAPACITY and reported in GENERIC_CAPACITY)):
+        return False
+    a, r = _capacity_basis(actual, actual_unit), _capacity_basis(reported, reported_unit)
+    return a is None or r is None or a == r
+
+
 def _property_metrics(panels: list[dict], tolerance_pct: float, min_coverage: float) -> tuple[dict, dict]:
     gt, pred, tp = Counter(), Counter(), Counter()
     for panel in panels:
@@ -528,6 +602,8 @@ def _property_metrics(panels: list[dict], tolerance_pct: float, min_coverage: fl
         for m in panel["matches"]:
             actual = m["gt"]["quantity"]
             reported = _predicted_property(m["pred"], m["quantity_class"])
+            if _same_property(actual, reported, m["gt"].get("unit"), m["pred"].get("unit")):
+                reported = actual
             gt[actual] += 1
             pred[reported] += 1
             if actual == reported and is_correct(m, tolerance_pct, min_coverage):
@@ -643,6 +719,8 @@ def summarize(papers: list[dict], tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
         "figures_with_gt": sum(len(p["figures_with_gt"]) for p in papers),
         "figures_without_image": total_if_recorded("figures_without_image", lambda groups: sum(map(len, groups))),
         "gt_series_no_image": total_if_recorded("n_gt_series_no_image"),
+        "gt_series_not_plotted": total_if_recorded("n_gt_series_not_plotted"),
+        "pred_series_without_reference": total_if_recorded("n_pred_without_reference"),
         "figures_predicted": sum(len(p["figures_predicted"]) for p in papers),
         "miss_reasons": reasons,
         "pred_series_other_quantity": total_if_recorded("n_pred_other_quantity"),
@@ -679,6 +757,8 @@ def _property_table(summary: dict) -> list[str]:
         "### Per-property extraction",
         "",
         "Each true positive has the correct property label and passes the strict curve criteria. "
+        "A generic capacity name (capacity, specific capacity) counts as the charge or discharge "
+        "capacity it was paired with, unless the units put them on different bases. "
         "The micro-average pools curve counts across properties.",
         "",
         "| Property | Ground truth | Predicted | TP | FP | FN | Precision | Recall | F1 |",
@@ -716,6 +796,9 @@ def render_summary(summary: dict, title: str = "") -> str:
             f"{k.replace('_', ' ')} {v}" for k, v in s.get("miss_reasons", {}).items()),
         (f"- not benchmarkable (no figure image on disk): {_fmt(s['figures_without_image'], digits=0)} figure(s), "
          f"{_fmt(s['gt_series_no_image'], digits=0)} curve(s) — excluded from the numbers above"),
+        (f"- reviewed exclusions (`reviewed_panels.json`): {_fmt(s.get('gt_series_not_plotted'), digits=0)} "
+         f"workbook column(s) the figure does not draw; {_fmt(s.get('pred_series_without_reference'), digits=0)} "
+         f"predicted curve(s) the figure draws but the workbook omits — excluded from the numbers above"),
         "",
         *_property_table(s),
         "",
@@ -767,8 +850,12 @@ def render_paper(result: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
                  min_coverage: float = DEFAULT_MIN_COVERAGE) -> str:
     matches = [m for panel in result["panels"] for m in panel["matches"]]
     n_ok = sum(1 for m in matches if is_correct(m, tolerance_pct, min_coverage))
+    excluded = [f"{n} {what}" for n, what in ((result.get("n_gt_series_not_plotted"), "unplotted workbook column(s)"),
+                                              (result.get("n_pred_without_reference"), "prediction(s) without a workbook column"))
+                if n]
     lines = [f"### {result['doi']}  —  {result['n_matched']}/{result['n_gt_series']} curves matched, "
-             f"{n_ok} correct, {len(result['figures_predicted'])}/{len(result['figures_with_gt'])} figures predicted"]
+             f"{n_ok} correct, {len(result['figures_predicted'])}/{len(result['figures_with_gt'])} figures predicted"
+             + (f" (excluded after review: {', '.join(excluded)})" if excluded else "")]
     lines.append("")
     lines.append("| fig | panel | GT label | curve family | prediction | curve ok | MAPE | NMAE | initial | final | ret. err (pp) | coverage | pts |")
     lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -791,6 +878,9 @@ def render_paper(result: dict, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
         for u in panel["unmatched_pred"]:
             lines.append(f"| {panel['figure']} | {panel['panel'] or '–'} | – | {u['quantity']} | "
                          f"{u['label'] or '–'} (spurious) | | | | | | | | |")
+        for u in panel.get("unreferenced_pred", []):
+            lines.append(f"| {panel['figure']} | {panel['panel'] or '–'} | – | {u['quantity']} | "
+                         f"{u['label'] or '–'} (not in workbook; excluded) | | | | | | | | |")
     return "\n".join(lines)
 
 
