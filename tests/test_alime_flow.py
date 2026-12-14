@@ -193,7 +193,8 @@ class TestCommandLine:
         assert options == dict(
             only_oa=True, use_vlm_filter=False, sources=None, table_method=None,
             digitization_method="vlm", llm_backend=None, llm_model=None,
-            llm_base_url=None, vlm_model=None, max_papers=None, max_attempts=3,
+            llm_base_url=None, vlm_model=None, max_papers=None, backlog_per_run=10,
+            max_attempts=3,
             report_with_llm=True, build_kg=True, kg_points=False,
             supplementary="extract", supplementary_options={"root": "data/supplementary", "policy": {}},
         )
@@ -215,7 +216,8 @@ class TestCommandLine:
             sources=("figures", "tables", "text"), table_method="text",
             digitization_method="ocr", llm_backend="openai", llm_model="gpt-5-mini",
             llm_base_url="http://proxy/v1", vlm_model="openai/gpt-5-mini",
-            max_papers=5, max_attempts=2, report_with_llm=False, build_kg=False,
+            max_papers=5, backlog_per_run=10, max_attempts=2,
+            report_with_llm=False, build_kg=False,
             kg_points=True,
             supplementary="extract", supplementary_options={"root": "data/supplementary", "policy": {}},
             repair="llm", repair_model="qwen3.8:27b",
@@ -267,3 +269,177 @@ class TestServeSchedule:
             _parse_args(["--every-days", "3", "--anchor", "next tuesday"])
         with pytest.raises(SystemExit):
             _parse_args(["--anchor", "2026-11-29"])  # anchor without --every-days
+
+
+# ── One-off search mode and the backlog of earlier searches ───────────────
+
+from unittest.mock import Mock  # noqa: E402
+
+import run_search_and_extract  # noqa: E402
+from libs.monitor.store import Store  # noqa: E402
+
+
+class TestSearchModeAndBacklogOptions:
+    def test_search_mode_and_backlog_reach_the_flow(self):
+        options = _flow_options(_parse_args(
+            ["--once", "--search-mode", "backfill", "--max-papers", "20",
+             "--backlog-per-run", "0"]))
+        assert options["search_mode"] == "backfill"
+        assert options["backlog_per_run"] == 0
+        assert options["max_papers"] == 20
+
+    def test_search_mode_is_left_to_config_by_default(self):
+        assert "search_mode" not in _flow_options(_parse_args([]))
+
+    def test_backfill_cannot_be_served_but_incremental_can(self):
+        with pytest.raises(SystemExit):
+            _parse_args(["--serve", "--search-mode", "backfill"])
+        assert _parse_args(["--serve", "--search-mode", "incremental"]).search_mode == "incremental"
+
+    def test_bad_values_fail_early(self):
+        with pytest.raises(SystemExit):
+            _parse_args(["--search-mode", "everything"])
+        with pytest.raises(SystemExit):
+            _parse_args(["--backlog-per-run", "-1"])
+
+
+class TestSearchStageOverride:
+    @pytest.fixture
+    def fake_pipeline(self, monkeypatch):
+        """A stand-in for libs/search-paper/oa_pipeline that records its mode."""
+        module = Mock(SEARCH_MODE="incremental")
+        seen = []
+
+        def main():
+            seen.append(module.SEARCH_MODE)
+            return [{"doi": "10.1/a", "is_oa": True}, {"doi": " ", "is_oa": True},
+                    {"doi": "10.1/closed", "is_oa": False}]
+
+        module.main = main
+        monkeypatch.setitem(sys.modules, "oa_pipeline", module)
+        return module, seen
+
+    def test_override_applies_to_one_search_and_is_restored(self, fake_pipeline):
+        module, seen = fake_pipeline
+        papers = run_search_and_extract.search_papers_stage(search_mode="Backfill")
+        assert seen == ["backfill"]
+        assert module.SEARCH_MODE == "incremental"
+        assert [p["doi"] for p in papers] == ["10.1/a"]
+        run_search_and_extract.search_papers_stage()
+        assert seen == ["backfill", "incremental"]
+
+    def test_restored_even_when_the_search_fails(self, fake_pipeline):
+        module, _ = fake_pipeline
+        module.main = Mock(side_effect=RuntimeError("OpenAlex down"))
+        with pytest.raises(RuntimeError):
+            run_search_and_extract.search_papers_stage(search_mode="backfill")
+        assert module.SEARCH_MODE == "incremental"
+
+    def test_unknown_mode_is_refused_before_searching(self, fake_pipeline):
+        _, seen = fake_pipeline
+        with pytest.raises(ValueError, match="search_mode"):
+            run_search_and_extract.search_papers_stage(search_mode="all-time")
+        assert seen == []
+
+
+class TestStoreBacklog:
+    def test_never_attempted_first_then_failed_with_attempts_left(self):
+        store = Store()
+        store.record_attempt("10.1/failed-once", "failed")
+        store.register_paper("10.1/old", title="Old")
+        store.register_paper("10.1/new", title="New")
+        store.record_attempt("10.1/done", "extracted")
+        store.record_attempt("10.1/empty", "no_data_extracted")
+        for _ in range(3):
+            store.record_attempt("10.1/hopeless", "failed")
+
+        backlog = store.backlog(10, max_attempts=3)
+        assert [p["doi"] for p in backlog] == ["10.1/old", "10.1/new", "10.1/failed-once"]
+        assert backlog[0] == {"doi": "10.1/old", "title": "Old", "backlog": True}
+
+    def test_limit_exclude_and_off(self):
+        store = Store()
+        for doi in ("10.1/a", "10.1/b", "10.1/c"):
+            store.register_paper(doi)
+        assert [p["doi"] for p in store.backlog(1)] == ["10.1/a"]
+        assert [p["doi"] for p in store.backlog(5, exclude=[" 10.1/A ", None])] == ["10.1/b", "10.1/c"]
+        assert store.backlog(0) == []
+
+
+class TestFlowRunWithBacklog:
+    """Run the flow body with the search and extraction stubbed out."""
+
+    @pytest.fixture
+    def flow(self, monkeypatch):
+        from flows import alime_flow as flow
+        monkeypatch.setattr(flow, "get_run_logger", Mock(return_value=Mock()))
+        monkeypatch.setattr(flow, "resolve_llm_config", Mock(return_value={
+            "backend": "ollama", "text_model": "m", "base_url": None}))
+        monkeypatch.setattr(flow, "apply_llm_config", Mock(return_value="ollama/m"))
+        # The real selection tasks, against the per-test database.
+        monkeypatch.setattr(flow, "select_new_task", flow.select_new_task.fn)
+        monkeypatch.setattr(flow, "backlog_task", flow.backlog_task.fn)
+        for name in ("sync_database_task", "merge_kg_task", "report_task"):
+            monkeypatch.setattr(flow, name, Mock(return_value=None))
+
+        submitted = []
+
+        def submit(paper, run_id, **kwargs):
+            # The real task records each outcome in the database.
+            Store().record_attempt(paper["doi"], "extracted", run_id=run_id)
+            submitted.append(paper["doi"])
+            future = Mock()
+            future.result.return_value = {"doi": paper["doi"], "status": "extracted"}
+            return future
+
+        monkeypatch.setattr(flow, "extract_paper_task", Mock(submit=submit))
+        flow.submitted = submitted
+        return flow
+
+    def _search(self, flow, monkeypatch, dois):
+        calls = []
+
+        def search(only_oa=True, search_mode=None):
+            calls.append(search_mode)
+            return [{"doi": d, "title": d} for d in dois]
+
+        monkeypatch.setattr(flow, "search_task", search)
+        return calls
+
+    def test_capped_backfill_papers_come_back_in_later_runs(self, flow, monkeypatch):
+        store = Store()
+        store.record_attempt("10.1/known", "extracted")
+        calls = self._search(flow, monkeypatch, ["10.1/known", "10.1/a", "10.1/b", "10.1/c"])
+
+        summary = flow.alime_flow.fn(search_mode="backfill", max_papers=1,
+                                     backlog_per_run=0, report_with_llm=False)
+        assert calls == ["backfill"]
+        assert flow.submitted == ["10.1/a"]
+        assert (summary["searched"], summary["already_known"], summary["new_papers"]) == (4, 1, 1)
+        assert summary["search_mode"] == "backfill"
+        assert "from_backlog" not in summary
+        assert store.get_paper("10.1/b").status == "discovered"
+
+        # A later incremental run finds only a new paper, and takes one held-back
+        # backfill paper from the backlog on top of it.
+        flow.submitted.clear()
+        calls = self._search(flow, monkeypatch, ["10.1/fresh"])
+        summary = flow.alime_flow.fn(backlog_per_run=1, report_with_llm=False)
+        assert calls == [None]
+        assert flow.submitted == ["10.1/fresh", "10.1/b"]
+        assert (summary["new_papers"], summary["from_backlog"], summary["extracted"]) == (1, 1, 2)
+        assert "search_mode" not in summary
+
+        flow.submitted.clear()
+        self._search(flow, monkeypatch, [])
+        flow.alime_flow.fn(backlog_per_run=5, report_with_llm=False)
+        assert flow.submitted == ["10.1/c"]
+
+    def test_backlog_skips_papers_this_search_already_returned(self, flow, monkeypatch):
+        store = Store()
+        store.register_paper("10.1/waiting")
+        self._search(flow, monkeypatch, ["10.1/waiting"])
+        summary = flow.alime_flow.fn(backlog_per_run=5, report_with_llm=False)
+        assert flow.submitted == ["10.1/waiting"]
+        assert summary["new_papers"] == 1
+        assert "from_backlog" not in summary

@@ -403,6 +403,39 @@ class Store:
             (already_done if self.is_done(doi, max_attempts) else to_process).append(paper)
         return to_process, already_done
 
+    def backlog(self, limit: int, max_attempts: int = 3, exclude=()) -> list[dict]:
+        """Papers found by an earlier search that still await extraction.
+
+        A run processes only what its own search returns, so a paper left over
+        by ``--max-papers`` (or found by a one-off backfill search) would never
+        come back once it falls outside the incremental window. This returns up
+        to ``limit`` of them as ``{"doi", "title"}`` dicts: never-attempted
+        ``discovered`` papers first, then ``failed`` ones with attempts left,
+        oldest first within each (in the order a search
+        found them). Papers that ran but yielded nothing
+        (``no_data_extracted`` …) are left out: re-running them costs model
+        calls for the same result. DOIs in ``exclude`` (case-insensitive) are
+        skipped.
+        """
+        if limit <= 0:
+            return []
+        excluded = {d.strip().lower() for d in exclude if d}
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT doi, title FROM papers "
+                "WHERE status IN ('discovered', 'failed') AND attempts < ? "
+                "ORDER BY attempts, first_seen_at, rowid",
+                (max_attempts,),
+            ).fetchall()
+        papers = []
+        for row in rows:
+            if row["doi"].strip().lower() in excluded:
+                continue
+            papers.append({"doi": row["doi"], "title": row["title"], "backlog": True})
+            if len(papers) >= limit:
+                break
+        return papers
+
     def register_paper(self, doi: str, title=None, provider=None,
                        search_provider=None, run_id=None, publication_date=None) -> None:
         """Insert a newly discovered paper, keeping any existing history."""

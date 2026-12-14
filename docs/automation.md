@@ -41,8 +41,8 @@ Every per-paper option of `download_and_extract.py` is available on the flow
 under the same name — `--llm-backend`, `--llm-model`, `--llm-base-url`,
 `--vlm-model`, `--sources`, `--table-method`, `--digitization-method`,
 `--use-vlm-filter`, `--no-knowledge-graph`, `--kg-points` — plus the run-level
-`--max-papers`, `--max-attempts`, `--max-workers`, `--include-closed` and
-`--no-report-llm`. `python flows/alime_flow.py --help` lists them all.
+`--max-papers`, `--backlog-per-run`, `--search-mode`, `--max-attempts`,
+`--max-workers`, `--include-closed` and `--no-report-llm`. `python flows/alime_flow.py --help` lists them all.
 
 The LLM backend and models default to `A_LIME_LLM_BACKEND`, `A_LIME_LLM_MODEL`,
 `A_LIME_VLM_MODEL` and `A_LIME_LLM_BASE_URL` in `.env`, so a scheduled run
@@ -316,7 +316,8 @@ If you see that, pick one: raise `rows_per_topic`, shorten `lookback_days`, or
 narrow the topic. Note that `rows_per_topic` controls how many papers are
 *found*; use the flow's `--max-papers` to bound how many are *extracted* per
 run, which is where the real cost is. Papers found but not extracted stay in
-the database as `discovered` and are picked up by later runs.
+the database as `discovered`, and later runs take them from the backlog (see
+below), even once they have left the search window.
 
 Check the volume for a topic before committing to a schedule:
 
@@ -325,6 +326,34 @@ curl -s "https://api.openalex.org/works?search=YOUR+TOPIC\
 &filter=from_publication_date:2026-06-28,has_doi:true&per_page=1&mailto=you@example.com" \
   | python -c "import json,sys; print(json.load(sys.stdin)['meta']['count'], 'papers')"
 ```
+
+### Seeding the database with older papers
+
+Incremental runs never look further back than `lookback_days`. To pull in the
+`start_year`–`end_year` catalogue once, run the flow in backfill mode for a
+single run. `--search-mode` overrides `search_mode` in `config.py` for that run
+only, so there is nothing to switch back:
+
+```bash
+python flows/alime_flow.py --once --search-mode backfill --max-papers 20
+python flows/alime_flow.py --serve --every-days 3 --anchor 2026-11-29T03:00
+```
+
+Backfill returns the `rows_per_topic` most relevant papers of the whole range,
+not every paper in it: raise `rows_per_topic` for a deeper seed. The run log
+warns when more papers match than the cap allows, and says how many. Papers
+over `--max-papers` are recorded as `discovered`. `--search-mode backfill` is
+refused with `--serve`: a schedule on it would fetch the same top-ranked
+papers every time.
+
+**The backlog.** Each run's own search only returns its window, so on top of
+its new papers every run also takes up to `--backlog-per-run` papers (default
+10) that earlier runs left waiting: never-attempted `discovered` papers first,
+oldest first, then `failed` papers with attempts left. Papers that ran but
+yielded nothing (`no_data_extracted` …) are not retried this way. The backlog
+counts apart from `--max-papers`; `--backlog-per-run 0` turns it off. The run
+summary reports `from_backlog`. So after one backfill run, a 3-day schedule
+works through the seed 10 papers at a time alongside new publications.
 
 ## What makes repeated runs cheap
 
@@ -338,7 +367,7 @@ state:
 | `extracted` | No — the data is already in the database |
 | `no_target_figures` | No — the paper genuinely has no cycling figures |
 | `unsupported_provider` | No — the publisher will not become supported by waiting (older records only; every publisher now has the direct-OA route) |
-| `failed`, `download_failed` | Yes, up to `max_attempts` (default 3) runs |
+| `failed`, `download_failed` | Yes, up to `max_attempts` (default 3) runs; `failed` also from the backlog once out of the search window |
 | `skipped_no_oa_url` | Yes, up to `max_attempts` runs — an OA copy may appear later (embargo ends, repository deposit) |
 | `skipped_no_key` | Yes — a missing API key is a local gap, not a property of the paper |
 

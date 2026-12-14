@@ -40,7 +40,10 @@ def _working_directory(path):
         os.chdir(prev)
 
 
-def search_papers_stage(only_oa=True):
+SEARCH_MODES = ("incremental", "backfill")
+
+
+def search_papers_stage(only_oa=True, search_mode=None):
     """
     Run the search + Open-Access stage in-process and return its papers.
 
@@ -52,7 +55,16 @@ def search_papers_stage(only_oa=True):
     ----------
     only_oa : bool
         If True (default), keep only papers flagged Open Access by Unpaywall.
+    search_mode : str or None
+        ``"incremental"`` or ``"backfill"`` for this call only, overriding
+        ``search_mode`` in config.py, which is left untouched. ``None`` keeps
+        the configured mode.
     """
+    if search_mode is not None:
+        search_mode = search_mode.strip().lower()
+        if search_mode not in SEARCH_MODES:
+            raise ValueError(f"search_mode must be one of {', '.join(SEARCH_MODES)}, "
+                             f"not {search_mode!r}")
     if str(SEARCH_DIR) not in sys.path:
         sys.path.insert(0, str(SEARCH_DIR))
 
@@ -60,7 +72,15 @@ def search_papers_stage(only_oa=True):
     # raw_json / processed outputs land in the right place.
     with _working_directory(SEARCH_DIR):
         import oa_pipeline  # noqa: E402  (deferred: needs sys.path + cwd set)
-        papers = oa_pipeline.main()
+        configured = oa_pipeline.SEARCH_MODE
+        if search_mode is not None:
+            # oa_pipeline reads the module global at call time; restore it so a
+            # later search in this process (a served flow) uses config.py again.
+            oa_pipeline.SEARCH_MODE = search_mode
+        try:
+            papers = oa_pipeline.main()
+        finally:
+            oa_pipeline.SEARCH_MODE = configured
 
     papers = papers or []
     if only_oa:

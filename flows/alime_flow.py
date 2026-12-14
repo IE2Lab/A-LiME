@@ -27,6 +27,12 @@ Choose the models and what to read from each paper (the same flags as
     python flows/alime_flow.py --once --llm-backend openrouter \
         --llm-model anthropic/claude-sonnet-4.5 --vlm-model google/gemini-2.5-flash
 
+Seed the database once from the whole start_year-end_year catalogue (papers
+over --max-papers wait in the backlog; later runs take --backlog-per-run of
+them each)::
+
+    python flows/alime_flow.py --once --search-mode backfill --max-papers 20
+
 Serve it on a schedule (long-running process; Ctrl-C to stop)::
 
     python flows/alime_flow.py --serve --cron "0 3 * * *"     # 03:00 daily
@@ -71,12 +77,18 @@ from run_search_and_extract import (  # noqa: E402
     extract_one,
     parse_sources,
     plan_route,
+    SEARCH_MODES,
     search_papers_stage,
 )
 
 # Load .env from the project root explicitly: python-dotenv's search starts at
 # the *calling file's* directory, and this module lives one level down.
 load_dotenv(PROJECT_ROOT / ".env")
+
+
+# Backlog papers (found by earlier searches, not yet extracted) added to each
+# run on top of its own new papers. See alime_flow's ``backlog_per_run``.
+DEFAULT_BACKLOG_PER_RUN = 10
 
 
 # ── LLM backend and model selection ──────────────────────────────────────
@@ -232,13 +244,16 @@ def _retry_unless_permanent(task, task_run, state) -> bool:
 # ── Tasks ────────────────────────────────────────────────────────────────
 
 @task(retries=2, retry_delay_seconds=[30, 120], log_prints=True)
-def search_task(only_oa: bool = True) -> list[dict]:
+def search_task(only_oa: bool = True, search_mode: str | None = None) -> list[dict]:
     """Search the configured index and return candidate papers.
 
-    Topics, journals, and year range come from ``libs/search-paper/config.py``.
+    Topics, journals, and year range come from ``libs/search-paper/config.py``;
+    ``search_mode`` overrides its ``search_mode`` for this search only.
     """
     logger = get_run_logger()
-    papers = search_papers_stage(only_oa=only_oa)
+    if search_mode:
+        logger.info("Search mode for this run: %s (overrides config.py)", search_mode)
+    papers = search_papers_stage(only_oa=only_oa, search_mode=search_mode)
     logger.info("Search returned %d paper(s) with a usable DOI", len(papers))
     return papers
 
@@ -263,6 +278,16 @@ def select_new_task(papers: list[dict], max_attempts: int = 3) -> list[dict]:
         len(to_process), len(already_done),
     )
     return to_process
+
+
+@task
+def backlog_task(limit: int, max_attempts: int = 3, exclude=()) -> list[dict]:
+    """Papers found by earlier searches and still waiting, up to ``limit``."""
+    logger = get_run_logger()
+    papers = Store().backlog(limit, max_attempts=max_attempts, exclude=exclude)
+    if papers:
+        logger.info("Adding %d paper(s) from the backlog of earlier searches", len(papers))
+    return papers
 
 
 @task(log_prints=True)
@@ -458,6 +483,8 @@ def alime_flow(only_oa: bool = True,
                llm_base_url: str | None = None,
                vlm_model: str | None = None,
                max_papers: int | None = None,
+               backlog_per_run: int = DEFAULT_BACKLOG_PER_RUN,
+               search_mode: str | None = None,
                max_attempts: int = 3,
                report_with_llm: bool = True,
                build_kg: bool = True,
@@ -508,7 +535,17 @@ def alime_flow(only_oa: bool = True,
         ``resolve_llm_config`` for how these interact with ``.env``.
     max_papers : int or None
         Cap how many new papers one run will process. Useful to bound cost
-        when a new topic first matches hundreds of results.
+        when a new topic first matches hundreds of results. Papers over the
+        cap stay ``discovered`` and join the backlog.
+    backlog_per_run : int
+        Also process up to this many papers left waiting by earlier runs —
+        over ``max_papers``, found by a backfill search, or failed with
+        attempts left — never-attempted first. Counted apart from
+        ``max_papers``. ``0`` turns the backlog off. See ``Store.backlog``.
+    search_mode : str or None
+        ``"incremental"`` or ``"backfill"`` for this run only, overriding
+        ``search_mode`` in ``libs/search-paper/config.py``. ``None`` keeps
+        the configured mode.
     max_attempts : int
         Stop retrying a paper after this many failed runs.
     report_with_llm : bool
@@ -559,8 +596,9 @@ def alime_flow(only_oa: bool = True,
     run_id = store.start_run(trigger="prefect")
     logger.info("Started run %s (database: %s)", run_id, store.path)
 
-    papers = search_task(only_oa=only_oa)
+    papers = search_task(only_oa=only_oa, search_mode=search_mode)
     new_papers = select_new_task(papers, max_attempts=max_attempts)
+    found_new = len(new_papers)
     rerun = []
     if supplementary == "extract":
         queued = {p["doi"].strip().lower() for p in new_papers}
@@ -571,6 +609,14 @@ def alime_flow(only_oa: bool = True,
         logger.info("Capping this run at %d of %d new paper(s)",
                     max_papers, len(new_papers))
         new_papers = new_papers[:max_papers]
+
+    # Papers an earlier run found but did not finish; the search above only
+    # returns its own window, so they would otherwise never come back.
+    backlog = backlog_task(
+        backlog_per_run, max_attempts=max_attempts,
+        exclude=[p["doi"] for p in new_papers] + [p["doi"] for p in papers],
+    ) if backlog_per_run > 0 else []
+    new_papers = new_papers + backlog
 
     # Submit all papers up front; the thread pool bounds real concurrency, and
     # one paper's failure cannot cancel the others.
@@ -622,7 +668,8 @@ def alime_flow(only_oa: bool = True,
     not_extracted = len(outcomes) - extracted   # skipped, no figures, no key …
     # Re-extractions with imported SI are known papers, but not search results.
     reextracted = sum(p in rerun for p in new_papers)
-    already_known = len(papers) - (len(new_papers) - reextracted)
+    # Counted before the --max-papers cap: papers it held back are new, not known.
+    already_known = len(papers) - found_new
 
     store.finish_run(
         run_id,
@@ -660,8 +707,10 @@ def alime_flow(only_oa: bool = True,
         "run_id": run_id,
         "searched": len(papers),
         "already_known": already_known,
-        "new_papers": len(new_papers) - reextracted,
+        "new_papers": len(new_papers) - reextracted - len(backlog),
         **({"reextracted_with_si": reextracted} if reextracted else {}),
+        **({"from_backlog": len(backlog)} if backlog else {}),
+        **({"search_mode": search_mode} if search_mode else {}),
         "extracted": extracted,
         "not_extracted": not_extracted,
         "failed": failed,
@@ -716,6 +765,18 @@ def _parse_args(argv=None):
                            help="Cap new papers processed per run. Papers found "
                                 "but not extracted stay 'discovered' and are "
                                 "picked up by later runs.")
+    run_group.add_argument("--backlog-per-run", type=int, default=DEFAULT_BACKLOG_PER_RUN,
+                           help="Also process up to this many papers left waiting "
+                                "by earlier runs (over --max-papers, found by a "
+                                "backfill search, or failed with attempts left), "
+                                "on top of --max-papers. 0 turns the backlog off.")
+    run_group.add_argument("--search-mode", choices=SEARCH_MODES, default=None,
+                           help="Override search_mode in libs/search-paper/config.py "
+                                "for this run: 'backfill' searches start_year-end_year "
+                                "by relevance (once, to seed the database; papers "
+                                "over --max-papers join the backlog), 'incremental' "
+                                "the last lookback_days. Not with --serve and "
+                                "'backfill'. Default: config.py.")
     run_group.add_argument("--max-attempts", type=int, default=3,
                            help="Stop retrying a paper after this many failed runs.")
     run_group.add_argument("--max-workers", type=int, default=DEFAULT_MAX_WORKERS,
@@ -807,6 +868,12 @@ def _parse_args(argv=None):
             parser.error(str(e))
     if args.max_workers < 1:
         parser.error("--max-workers must be at least 1.")
+    if args.backlog_per_run < 0:
+        parser.error("--backlog-per-run must be 0 or more.")
+    if args.serve and args.search_mode == "backfill":
+        parser.error("--search-mode backfill is for one run: a schedule on it would "
+                     "fetch the same top-ranked papers every time. Run it with "
+                     "--once, then --serve without --search-mode.")
     if args.every_days is not None and args.every_days < 1:
         parser.error("--every-days must be at least 1.")
     if args.anchor is not None:
@@ -853,6 +920,8 @@ def _flow_options(args) -> dict:
         llm_base_url=args.llm_base_url,
         vlm_model=args.vlm_model,
         max_papers=args.max_papers,
+        backlog_per_run=args.backlog_per_run,
+        **({"search_mode": args.search_mode} if args.search_mode else {}),
         max_attempts=args.max_attempts,
         report_with_llm=not args.no_report_llm,
         build_kg=not args.no_knowledge_graph,

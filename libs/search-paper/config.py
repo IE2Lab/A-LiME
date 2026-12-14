@@ -106,8 +106,11 @@ CONFIG = {
     #       newest first. This is what a periodic run needs.
     #
     #   "backfill" — the historical catalogue for the year range below, ranked
-    #       by relevance. Use this once to seed the database, then switch back
-    #       to "incremental".
+    #       by relevance. Use this once to seed the database. Rather than
+    #       editing this setting, run the flow once with
+    #       `--search-mode backfill` (it overrides this value for that run
+    #       only); see "Seeding the database with older papers" in
+    #       docs/automation.md.
     #
     # Why it matters: in backfill mode OpenAlex ranks by relevance, which has
     # no recency bias and is stable between runs. Left on "backfill", a weekly
@@ -139,7 +142,7 @@ CONFIG = {
     # not a target — the window itself decides how many papers come back.
     # The liquid-electrolyte query above returns ~8 papers/day, so a 30-day
     # window needs ~250; 50 would silently cap the run (a warning is logged).
-    "rows_per_topic": 300,
+    "rows_per_topic": 250,
 
     # =====================
     # SEARCH-HIT FILTERS
