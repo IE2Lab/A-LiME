@@ -379,7 +379,7 @@ class TestFlowRunWithBacklog:
         # The real selection tasks, against the per-test database.
         monkeypatch.setattr(flow, "select_new_task", flow.select_new_task.fn)
         monkeypatch.setattr(flow, "backlog_task", flow.backlog_task.fn)
-        for name in ("sync_database_task", "merge_kg_task", "report_task"):
+        for name in ("sync_database_task", "corpus_growth_task", "merge_kg_task", "report_task"):
             monkeypatch.setattr(flow, name, Mock(return_value=None))
 
         submitted = []
@@ -417,6 +417,7 @@ class TestFlowRunWithBacklog:
         assert flow.submitted == ["10.1/a"]
         assert (summary["searched"], summary["already_known"], summary["new_papers"]) == (4, 1, 1)
         assert summary["search_mode"] == "backfill"
+        flow.corpus_growth_task.assert_called_once_with(summary["run_id"])
         assert "from_backlog" not in summary
         assert store.get_paper("10.1/b").status == "discovered"
 

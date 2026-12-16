@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dataset growth · A-LiME</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f39;--muted:#506976;--rule:#d8e2e6;--accent:#036b65}
+body{margin:0;background:#f3f6f6;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1290px;margin:auto;padding:26px 4% 48px}
+header,.row,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #cfdcde;padding-bottom:15px}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:end;gap:3px;height:24px}
+.logo i{width:6px;background:var(--accent);border-radius:2px;height:40%}
+.logo i:nth-child(2){height:70%}.logo i:last-child{height:100%}
+.small,label,th{font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:1px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,39px);line-height:1.2;letter-spacing:-1.4px}
+h2{font-size:20px;letter-spacing:-.5px}p,footer,.note{color:var(--muted);font-size:13px}
+.intro{margin:25px 0 20px}.intro p{margin-top:5px}
+select,button,a{border:1px solid #c6d5d9;background:white;font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 11px;border-radius:7px;color:var(--ink);cursor:pointer;text-decoration:none}
+select{display:block;margin-top:4px;width:100%}button,a{color:var(--accent);font-size:13px;font-weight:600}
+button:hover,a:hover,select:hover{border-color:var(--accent)}
+.metrics,section{border:1px solid var(--rule);border-radius:13px;background:white;margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:19px 0}
+.metric{padding:0 20px;border-left:1px solid var(--rule)}.metric:first-child{border:0}
+.metric b{font-size:30px;letter-spacing:-1px;display:block;line-height:1.35}.metric:first-child b{color:var(--accent)}
+section{padding:20px 24px}.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:16px}
+.legend{justify-content:flex-start;margin:12px 0;gap:6px 16px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{height:10px;width:10px;border-radius:2px}
+.scroll{overflow-x:auto}.plot{display:flex;gap:8px;position:relative;padding:30px 0 0 48px}
+.tick{position:absolute;left:0;width:100%;border-top:1px solid #e2eaec;height:0}
+.tick span{position:absolute;top:-10px;font-size:12px;text-align:right;width:45px;background:white;padding-right:7px;color:var(--muted)}
+.column{flex:1;text-align:center;position:relative;min-width:0}
+.well{height:225px;display:flex;flex-direction:column-reverse;max-width:64px;width:75%;margin:auto}
+.well b{font-size:13px;padding-bottom:3px}.piece{min-height:0;flex-shrink:0;cursor:help;box-shadow:inset 0 1px #ffffff50}
+.piece:nth-last-child(2){border-radius:4px 4px 0 0}.piece:hover{outline:2px solid var(--ink)}
+.caption{font-size:12px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:10px 0}
+.detail{padding:9px 12px;border-radius:6px;background:#eff6f5;color:#285752;font-size:13px;min-height:37px}
+table{border-collapse:collapse;width:100%;margin-top:12px;white-space:nowrap}
+td,th{padding:9px 12px;border-bottom:1px solid #e7edef;text-align:right}
+th{background:#f4f8f8;font-size:11px;letter-spacing:.5px}td:first-child,th:first-child{text-align:left}
+td:first-child{font-weight:540}tbody tr:hover{background:#f6fafa}tfoot{font-weight:700;color:var(--accent)}
+details{margin-top:13px}summary{cursor:pointer;color:var(--accent);font-weight:600}
+svg{display:block;width:100%;min-width:590px;margin-top:10px}svg text{fill:var(--muted);font-size:12px}
+svg circle:hover{stroke-width:4px}footer{display:grid;gap:6px}
+@media(max-width:800px){main{padding:18px 3%}section{padding:16px}.controls{grid-template-columns:1fr 1fr;gap:10px}.controls label{min-width:0}.metrics{grid-template-columns:repeat(2,1fr);gap:12px 0}.metric{border:0;padding:0 14px}.metric:first-child{grid-column:1/-1}.metric b{font-size:25px}header{gap:6px}.small{font-size:10px}}
+.downloads,.formats{display:inline-flex;gap:6px;flex-wrap:wrap}
+button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>A-LiME</div><span class="small" id="stamp"></span></header>
+<div class="row intro"><div><h1>Dataset growth</h1><p id="summary"></p></div>
+<label>Document coverage<select id="scope"><option value="all">Main articles + SI</option><option value="main">Main articles</option><option value="supplementary">Supplementary information</option></select></label></div>
+<div class="metrics" id="metrics"></div>
+<section>
+<div class="controls">
+<label>Group by<select id="dim"></select></label>
+<label>Record type<select id="origin"><option value="all">All types</option><option value="figure">Figures</option><option value="table">Tables</option><option value="text">Text</option></select></label>
+<label>Count<select id="level"><option value="4">Papers</option><option value="5">Source units</option><option value="6">Records</option></select></label>
+<label>Period<select id="period"><option value="month">Month</option><option value="week" selected>Week</option><option value="day">Day</option><option value="run">Run / snapshot</option></select></label>
+</div>
+<div class="row"><div><h2 id="heading"></h2><p id="subtitle"></p></div>
+<div class="downloads"><span class="formats" id="barFormats"></span><button id="export">Download counts ↓</button></div></div>
+<div class="legend" id="legend"></div>
+<div class="scroll"><div class="plot" id="plot"></div></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+<details><summary>Explore all categories and net changes</summary><div class="scroll" id="changes"></div></details>
+</section>
+<section>
+<div class="row"><div><h2 id="timeline"></h2><p>Running total across all categories. Periods with observations are shown in sequence.</p></div>
+<span class="formats" id="trendFormats"></span></div>
+<div class="scroll" id="trend"></div>
+<details><summary>View period totals</summary><div class="scroll" id="periods"></div></details>
+</section>
+<section>
+<div class="row"><div><h2>Publisher coverage</h2><p>Current totals for the selected document coverage, across all record types.</p></div><button id="byPublisher">Plot publishers ↑</button></div>
+<div class="scroll" id="publishers"></div>
+<p id="attribution" style="margin-top:14px"></p>
+</section>
+<footer>
+<p id="history"></p>
+<p>Each record is one figure series, table row or in-text statement. A source unit is a figure, table or text block with records. Counts include cited rows and exclude benchmark predictions. A paper or record may carry several chemistry labels.</p>
+<p>Separator, binder and current collector counts require a named material. Binders include both electrode recipes. A blend such as CMC/SBR counts once for each binder, even when the cell and electrode report the same binder.</p>
+<p>SI means supplementary information. A paper present in both document types counts once in the combined view. Dates use UTC. Weeks start on Monday.</p>
+</footer>
+</main>
+<script>__EXPORT_SCRIPT__</script>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const fmt=n=>n.toLocaleString('en-US'), signed=n=>n>0?'+'+fmt(n):fmt(n);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const dateLabel=(day,month=false)=>new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',
+  {day:month?undefined:'numeric',month:'short',year:month?'numeric':undefined,timeZone:'UTC'});
+const palette=['#233f58','#386184','#5283af','#5ea9bf','#2e9993','#11746d','#77aa68','#d8a444','#df7742','#965377'];
+const baseline=data.frames.find(f=>f.type==='baseline');
+const last=data.frames.at(-1);
+$('stamp').textContent='Last snapshot  ·  '+last.at.slice(0,16).replace('T',' ')+' UTC';
+$('history').textContent='The first snapshot on '+baseline.at.slice(0,10)+' reconstructs earlier periods from surviving extraction and SI manifest dates. Later snapshots report observed net changes, including corrections. Run view combines reconstructed data into one baseline.';
+for(const [key,name] of Object.entries(data.dimensions)) $('dim').add(new Option(name,key));
+$('dim').value='battery_chemistry';
+
+function groups(period){
+  const result=new Map();
+  for(const [index,f] of data.frames.entries()){
+    let day=f.at.slice(0,10), key=day, label='Undated';
+    if(period==='run'){
+      key=f.type==='snapshot'?index:'base';
+      label=key==='base'?'Baseline':f.run!=null?'Run '+f.run:'Manual '+f.at.slice(0,16).replace('T',' ');
+    }else if(day){
+      if(period==='week'){
+        const d=new Date(day+'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+        key=d.toISOString().slice(0,10);
+      }
+      if(period==='month') key=day.slice(0,7);
+      label=dateLabel(period==='month'?day:key,period==='month');
+      if(period!=='month' && day.slice(0,4)!==last.at.slice(0,4)) label+=' '+key.slice(0,4);
+    }
+    if(!result.has(key)) result.set(key,{label,rows:[],key});
+    for(const row of f.rows) if(row[0]===$('scope').value) result.get(key).rows.push(row);
+  }
+  return [...result.values()];
+}
+function table(id,header,rows,foot){
+  const tr=(row,tag='td')=>'<tr>'+row.map(v=>'<'+tag+'>'+esc(typeof v==='number'?fmt(v):v)+'</'+tag+'>').join('')+'</tr>';
+  $(id).innerHTML='<table><thead>'+tr(header,'th')+'</thead><tbody>'+rows.map(r=>tr(r)).join('')+'</tbody>'+
+    (foot?'<tfoot>'+tr(foot)+'</tfoot>':'')+'</table>';
+}
+function totals(periods){
+  const pubs=new Map();
+  for(const {rows} of periods) for(const [,origin,dim,name,p,u,r] of rows){
+    if(dim!=='publisher') continue;
+    if(!pubs.has(name)) pubs.set(name,[0,0,0,0,0,0,0,0]);
+    const v=pubs.get(name), i={figure:1,table:3,text:5}[origin];
+    if(origin==='all'){v[0]+=p;v[7]+=r}else{v[i]+=u;v[i+1]+=r}
+  }
+  const rows=[...pubs].filter(([,v])=>v[0]).sort((a,b)=>b[1][0]-a[1][0]).map(([n,v])=>[n,...v]);
+  const sum=Array.from({length:8},(_,i)=>rows.reduce((n,r)=>n+r[i+1],0));
+  const [p,f,s,t,r,b,x,total]=sum;
+  const metrics=[['Records',total,'Across all types'],['Papers',p,'With extracted data'],['Figure series',s,fmt(f)+' figures'],['Table rows',r,fmt(t)+' tables'],['Statements',x,fmt(b)+' text blocks']];
+  $('metrics').innerHTML=metrics.map(([k,v,h])=>'<div class="metric"><span class="small">'+k+'</span><b>'+fmt(v)+'</b><p>'+h+'</p></div>').join('');
+  $('summary').textContent=fmt(p)+' contributing papers across '+rows.length+' publisher groups in this view.';
+  table('publishers',['Publisher','Papers','Figures','Series','Tables','Rows','Text blocks','Statements','Records'],rows,['Total',...sum]);
+  $('attribution').textContent='Across the full corpus, '+data.documents+' papers have files. Publisher names use local metadata where available and DOI prefix estimates for '+data.inferred+' contributing papers. Springer Nature includes Nature Portfolio. ECS is separate from IOP. See papers.csv for attribution by DOI.';
+}
+function exportOptions(key,title){
+  const selection=id=>$(id).selectedOptions[0].text;
+  const unit={day:'Daily',week:'Weekly',month:'Monthly',run:'By snapshot'}[$('period').value];
+  const date=baseline.at.slice(0,10);
+  return {
+    title,
+    file:[key,$('scope').value,$('origin').value,selection('level'),$('period').value,last.at.slice(0,10)].join('_'),
+    subtitle:[selection('scope'),selection('origin'),unit+' (UTC)','As of '+last.at.slice(0,10)].join('  ·  '),
+    note:$('period').value==='run'?'Baseline on '+date+'. Subsequent snapshots show observed totals.':
+      'Dates before '+date+' are estimated from retained extractions.'
+  };
+}
+function bars(periods,rows){
+  const shown=rows.filter(r=>r.total>0).slice(0,12), n=periods.length;
+  const offset=Math.max(0,n-10), idx=i=>Math.max(0,i-offset);
+  const labels=periods.slice(offset).map(g=>g.label);
+  if(offset) labels[0]='Through '+labels[0];
+  const color=i=>palette[Math.round(i*9/Math.max(1,labels.length-1))];
+  $('legend').innerHTML=labels.map((label,i)=>'<span><i class="swatch" style="background:'+color(i)+'"></i>'+esc(label)+'</span>').join('');
+  const axis=Math.max(4,Math.ceil((shown[0]?.total||0)/4)*4);
+  const hint='Hover over a layer or focus it to see its count. Each total is shown above the bar.';
+  const reductions=rows.some(r=>r.values.some(x=>x<0));
+  $('detail').textContent=hint;
+  const timing=$('period').value==='run'?'Earlier extractions form the baseline.':
+    'Dates before '+baseline.at.slice(0,10)+' are estimates.';
+  $('subtitle').textContent=(shown.length?'Top '+shown.length+' by current count. ':'')+(reductions?
+    'Reductions trim the newest layers first for display. See signed changes below. ':'Oldest additions at the bottom, newest at the top. ')+timing;
+  const plot=$('plot');
+  plot.style.minWidth=shown.length?Math.max(550,shown.length*84+48)+'px':'0';
+  plot.innerHTML=shown.length?Array.from({length:5},(_,i)=>'<div class="tick" style="top:'+(30+i*225/4)+'px"><span>'+fmt(axis*(4-i)/4)+'</span></div>').join(''):'<p>No matching records in this view.</p>';
+  const chartRows=[];
+  for(const {name,total,values} of shown){
+    const layers=labels.map(()=>0);
+    values.forEach((v,i)=>{
+      if(v>=0) layers[idx(i)]+=v;
+      else for(let j=idx(i);j>=0 && v<0;j--){const d=Math.min(layers[j],-v);layers[j]-=d;v+=d}
+    });
+    chartRows.push({name,total,layers});
+    const col=document.createElement('div');col.className='column';
+    col.innerHTML='<div class="well"></div><div class="caption" title="'+esc(name)+'">'+esc(name)+'</div>';
+    const well=col.firstChild;
+    layers.forEach((v,i)=>{
+      if(!v) return;
+      const piece=document.createElement('div'), tip=name+' · '+labels[i]+' · '+fmt(v)+' of '+fmt(total);
+      piece.className='piece';piece.tabIndex=0;piece.style.background=color(i);piece.style.height=100*v/axis+'%';
+      piece.setAttribute('aria-label',tip);
+      piece.onmouseenter=piece.onfocus=piece.onclick=()=>$('detail').textContent=tip;
+      piece.onmouseleave=piece.onblur=()=>$('detail').textContent=hint;
+      well.append(piece);
+    });
+    const count=document.createElement('b');count.textContent=fmt(total);well.append(count);
+    plot.append(col);
+  }
+  const options=exportOptions($('dim').value,$('heading').textContent);
+  if(reductions) options.note+=' Reductions trim the newest layers first.';
+  ChartExport.bind($('barFormats'),{...options,kind:'bars',rows:chartRows,
+    legend:labels.map((label,i)=>({label,color:color(i)}))});
+}
+function trend(periods,values){
+  let sum=0;
+  const points=values.map(v=>sum+=v), max=Math.max(...points,1);
+  const width=Math.max(630,$('trend').clientWidth), x=i=>55+i*(width-110)/Math.max(1,points.length-1);
+  const y=v=>155-v*130/max, step=Math.ceil(points.length/Math.floor(width/110));
+  const coords=points.map((v,i)=>x(i)+','+y(v)).join(' ');
+  let svg='<svg viewBox="0 0 '+width+' 190" role="img" aria-label="Cumulative totals by period">';
+  for(const v of [0,Math.round(max/2),max]) svg+='<path d="M50 '+y(v)+'H'+(width-30)+'" stroke="#dae5e5"/><text x="43" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';
+  svg+='<polygon points="55,155 '+coords+' '+x(points.length-1)+',155" fill="#05897b" opacity=".08"/><polyline points="'+coords+'" fill="none" stroke="#077970" stroke-width="2.5"/>';
+  points.forEach((v,i)=>{
+    const label=esc(periods[i].label);
+    svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="white" stroke="#077970" stroke-width="2"><title>'+label+' · '+fmt(v)+' ('+signed(values[i])+')</title></circle>';
+    if((points.length-1-i)%step===0) svg+='<text x="'+x(i)+'" y="178" text-anchor="middle">'+label.split('Manual ').at(-1).slice(0,10)+'</text>';
+  });
+  $('trend').innerHTML=svg+'</svg>';
+  const options=exportOptions('cumulative','Cumulative '+$('level').selectedOptions[0].text.toLowerCase());
+  options.note+=' Periods with observations are spaced equally.';
+  ChartExport.bind($('trendFormats'),{...options,
+    kind:'trend',rows:periods.map((g,i)=>({name:g.label,total:points[i]}))});
+  table('periods',['Period','Net change','Total'],periods.map((g,i)=>[g.label,signed(values[i]),points[i]]));
+}
+function draw(){
+  const dim=$('dim').value,origin=$('origin').value,level=Number($('level').value);
+  const periods=groups($('period').value), series=new Map(), values=periods.map(()=>0);
+  periods.forEach(({rows},i)=>{
+    for(const row of rows){
+      if(row[1]!==origin) continue;
+      if(row[2]==='total') values[i]+=row[level];
+      if(row[2]!==dim) continue;
+      if(!series.has(row[3])) series.set(row[3],periods.map(()=>0));
+      series.get(row[3])[i]+=row[level];
+    }
+  });
+  const rows=[...series].map(([name,values])=>({name,values,total:values.reduce((a,b)=>a+b,0)}))
+    .filter(r=>r.values.some(Boolean)).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  const count=$('level').selectedOptions[0].text;
+  $('heading').textContent=data.dimensions[dim]+' · '+count.toLowerCase();
+  $('timeline').textContent='Cumulative '+count.toLowerCase()+' · '+$('origin').selectedOptions[0].text.toLowerCase();
+  totals(periods);bars(periods,rows);trend(periods,values);
+  const header=[data.dimensions[dim],'Current',...periods.map(g=>g.label)];
+  table('changes',header,rows.map(r=>[r.name,r.total,...r.values.map(signed)]));
+  $('export').onclick=()=>{
+    const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+    const csv=[header,...rows.map(r=>[r.name,r.total,...r.values])].map(row=>row.map(quote).join(',')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download=dim+'_'+$('scope').value+'_'+origin+'_'+count+'_'+$('period').value+'.csv';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+for(const el of document.querySelectorAll('select')) el.onchange=draw;
+$('byPublisher').onclick=()=>{$('dim').value='publisher';$('origin').value='all';$('level').value='4';draw();$('dim').focus();$('dim').scrollIntoView({block:'center'})};
+draw();
+</script>
+</body>
+</html>

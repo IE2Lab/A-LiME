@@ -220,9 +220,11 @@ class TestLoadAndCount:
     def test_duplicates_collapse_and_counts_are_per_level(self, tmp_path):
         # Same DOI in two spellings: the v5 copy should win over the legacy one.
         for sub, doi, fig in (("openalex", "10.1/x", _legacy_figure()), ("local", "10.1_x", _v5_figure())):
-            d = tmp_path / sub; d.mkdir()
+            d = tmp_path / sub
+            d.mkdir()
             (d / "extracted_data.json").write_text(json.dumps({"doi": doi, "graph_digitization": {"F": fig}}))
-        other = tmp_path / "other"; other.mkdir()
+        other = tmp_path / "other"
+        other.mkdir()
         (other / "extracted_data.json").write_text(json.dumps({"doi": "10.1/y", "graph_digitization": {"F": _v5_figure(), "G": _v5_figure()}}))
 
         papers = cs.load_papers(sorted(str(p) for p in tmp_path.glob("*/extracted_data.json")), tracked=set())
@@ -244,7 +246,8 @@ class TestLoadAndCount:
     def test_tracked_path_wins_the_dedupe(self, tmp_path):
         paths = []
         for sub in ("a", "b"):
-            d = tmp_path / sub; d.mkdir()
+            d = tmp_path / sub
+            d.mkdir()
             p = d / "extracted_data.json"
             p.write_text(json.dumps({"doi": "10.1/z", "graph_digitization": {"F": _v5_figure()}}))
             paths.append(str(p))
@@ -419,3 +422,34 @@ class TestTablesAndText:
         html = cs.render_html(cs.compute_stats([self._paper()], {}), top=5)
         for view in ("all", "figure", "table", "text"):
             assert f'value="{view}"' in html
+
+
+def test_materials_across_series_tables_and_text():
+    figure = _v5_figure()
+    figure["shared"] = {"cell_components": {"separator": "Celgard 2400", "current_collector": "Cu foil"}}
+    cell = figure["series"][0]["cell_components"]
+    cell.update(binder={"name": "PVDF"}, current_collector={"name": "Al", "form": "foil"})
+    cell["cathode"]["binder"] = "poly(vinylidene fluoride)"
+    cell["anode"]["binder"] = "CMC/SBR"
+    table = _table("Table 1", [{"cell_components": {"anode": {"binder": "PVDF 5130"}}},
+                               {"subject": {"type": "material"}}])
+    table["shared"] = figure["shared"]
+    text = _text([{"cell_components": {"separator": "PP", "binder": "CMC, SBR",
+                                       "current_collector": "copper"}, "is_this_work": False}])
+    paper = {"doi": "10.1/demo", "data": {"graph_digitization": {"Figure1": figure},
+                                           "table_extraction": [table], "text_measurements": text}}
+    stats = cs.compute_stats([paper], {})["histograms"]
+    assert stats["separator"]["views"]["all"]["records"] == {"Celgard": 2, "PP": 1}
+    assert stats["current_collector"]["views"]["all"]["records"] == {"Al": 1, "Cu": 2}
+    assert stats["binder"]["views"]["all"]["records"] == {"PVDF": 2, "CMC": 2, "SBR": 2}
+    assert stats["binder"]["views"]["all"]["papers"] == {"PVDF": 1, "CMC": 1, "SBR": 1}
+    uncited = cs.compute_stats([paper], {}, include_cited=False)["histograms"]
+    assert uncited["current_collector"]["views"]["all"]["sources"] == {"Al": 1, "Cu": 1}
+    assert uncited["binder"]["views"]["text"]["records"] == {}
+
+
+def test_missing_materials_and_generic_labels_are_ignored():
+    row = {"cell_components": {"separator": "separator", "binder": {"name": "binder"},
+                               "current_collector": "unspecified"}}
+    for record in cs._row_records(_text([{}, row])):
+        assert record["separator"] == record["binder"] == record["current_collector"] == []

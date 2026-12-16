@@ -4,7 +4,8 @@ Runs offline: no model, no network. ``data/alime.db`` tracks pipeline status
 per DOI; the extracted content itself lives in each paper's
 ``extracted_data.json``. This walks every extraction on disk (see
 ``discover_paths``), merges the copies of one paper, and counts battery
-chemistries, cathodes, anodes, electrolyte classes, solvents, salts, salt
+chemistries, cathodes, anodes, separators, binders, current collectors,
+electrolyte classes, solvents, salts, salt
 anion families and cations, additives, figures of merit and x quantities.
 
 What is read, per paper (``load_papers``):
@@ -27,6 +28,7 @@ Each successful run refreshes the interactive summary in the documentation.
 
     python corpus_stats.py                         # Markdown to stdout and HTML to docs/
     python corpus_stats.py --out reports/corpus_stats   # + stats.json, stats.md, index.html, one PNG per histogram
+    python corpus_stats.py --out reports/corpus_stats --format pdf png --dpi 600
     python corpus_stats.py --top 15                # bars per histogram (default 20)
     python corpus_stats.py --exclude-cited         # leave out rows the paper cites from other work
     python corpus_stats.py path/to/extracted_data.json ...   # just these files
@@ -54,7 +56,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from libs.figure.component_names import normalize_component  # noqa: E402
 from libs.figure.property_names import normalize_property_fom, normalize_x_quantity  # noqa: E402
+from libs.monitor.figure_export import export_script  # noqa: E402
+from libs.records.subjects import is_standalone  # noqa: E402
 
 DB_PATH = PROJECT_ROOT / "data" / "alime.db"
 IMAGE_DIR_GLOB = "*_LMB_image/*/extracted_data.json"
@@ -78,6 +83,9 @@ HISTOGRAMS = (
     ("battery_chemistry", "Battery chemistry", "records"),
     ("cathode", "Cathode", "records"),
     ("anode", "Anode", "records"),
+    ("separator", "Separator", "records"),
+    ("binder", "Binder", "records"),
+    ("current_collector", "Current collector", "records"),
     ("electrolyte_class", "Electrolyte class (per formulation)", "records"),
     ("solvent_class", "Solvent class (per solvent mention)", "records"),
     ("solvent", "Solvent", "records"),
@@ -751,8 +759,12 @@ def _doc_units(doc: dict):
         yield "text", "TextS" if kind == "supplementary" else "Text", text
 
 
-def load_papers(paths: list[str], tracked: set[str]) -> list[dict]:
+def load_papers(paths: list[str], tracked: set[str], *, include_benchmarks: bool = True,
+                strict: bool = False) -> list[dict]:
     """Read every file and merge the copies of each paper, one unit per figure / table / text block.
+
+    Growth snapshots use strict loading to avoid recording spurious removals
+    and exclude benchmark documents before ranking the remaining copies.
 
     Each paper: ``doi``, ``title``, ``provider``, ``path`` (its main file),
     ``data`` (that file's document), ``units`` / ``unit_kinds`` /
@@ -762,7 +774,12 @@ def load_papers(paths: list[str], tracked: set[str]) -> list[dict]:
     """
     by_doi: dict[str, list[dict]] = collections.defaultdict(list)
     for path in paths:
-        for doc in _documents(path, tracked):
+        documents = _documents(path, tracked)
+        if strict and not documents:
+            raise ValueError(f"Missing or unreadable extraction document: {path}")
+        for doc in documents:
+            if not include_benchmarks and doc["kind"] == "benchmark":
+                continue
             by_doi[doc["doi"]].append(doc)
 
     papers = []
@@ -797,7 +814,10 @@ def load_papers(paths: list[str], tracked: set[str]) -> list[dict]:
         files = []
         for i, d in enumerate(docs):
             context = d["data"].get("supplementary_context")
+            source = d["data"].get("source_document") or {}
             files.append({"path": d["path"], "kind": d["kind"], "provider": d["data"].get("provider"),
+                          "publisher": d["data"].get("publisher"), "extracted_at": d["data"].get("extracted_at"),
+                          "asset_id": source.get("asset_id") if isinstance(source, dict) else None,
                           "title": _real_title(d["data"].get("title")), "mtime": d["mtime"],
                           "used": won[i] > 0,
                           "context_fingerprint": context.get("fingerprint") if isinstance(context, dict) else None})
@@ -850,6 +870,36 @@ def _fill_chemistry(record: dict, electrolyte: dict, doi) -> None:
     record["additive"] = _names(electrolyte.get("additives"))
 
 
+def _material_label(value) -> str | None:
+    """Use the extractor's canonical material name, excluding bare role labels."""
+    name = _component_name(value)
+    if not name or _is_placeholder(name) or name.lower().replace("_", " ") in {
+            "separator", "binder", "current collector"}:
+        return None
+    if isinstance(value, dict) and name.lower() == "carbon" and value.get("form") in ("paper", "cloth"):
+        name += " " + value["form"]
+    normalized = normalize_component(name)
+    return normalized["name"] if normalized else None
+
+
+def _binder_labels(value) -> list[str]:
+    """Electrode recipes also contain free-text grades and mixtures of binders."""
+    name = _component_name(value)
+    if not name:
+        return []
+    if re.fullmatch(r"PVDF\s*\d+", name, re.I):
+        return ["PVDF"]
+    if re.fullmatch(r"lithiated poly\(acrylic acid\) \(PAALi\)", name, re.I):
+        return ["PAALi"]
+    # Only split known blends. A slash can also be part of a product name.
+    parts = re.split(r"\s*/\s*|,\s*(?=SBR\b)", name, flags=re.I)
+    labels = [_material_label(part) for part in parts]
+    if len(labels) > 1 and all(v in {"PVDF", "PTFE", "CMC", "SBR", "PAA", "PEO"} for v in labels):
+        return labels
+    label = _material_label(name)
+    return [label] if label else []
+
+
 def _fill_cell(record: dict, chemistry, components) -> None:
     record["battery_chemistry"] = [c for c in chemistry or [] if isinstance(c, str) and c.strip()]
     components = components if isinstance(components, dict) else {}
@@ -859,9 +909,30 @@ def _fill_cell(record: dict, chemistry, components) -> None:
             record[key] = [name]
 
 
+def _fill_materials(record: dict, item: dict, shared: dict) -> None:
+    """Read individual components, including both electrodes' binder recipes."""
+    if isinstance(item.get("subject"), dict) and is_standalone(item):
+        return
+    components = item.get("cell_components")
+    components = components if isinstance(components, dict) else {}
+    shared = shared.get("cell_components")
+    shared = shared if isinstance(shared, dict) else {}
+    for key in ("separator", "current_collector"):
+        label = _material_label(components.get(key) or shared.get(key))
+        if label:
+            record[key] = [label]
+    binders = _binder_labels(components.get("binder") or shared.get("binder"))
+    for key in ("cathode", "anode"):
+        electrode = components.get(key) or shared.get(key)
+        if isinstance(electrode, dict):
+            binders.extend(_binder_labels(electrode.get("binder")))
+    record["binder"] = list(dict.fromkeys(binders))
+
+
 def _figure_records(unit: dict, doi=None) -> list[dict]:
     """One flat record per series (dict) of a figure, in order."""
     version = unit.get("schema_version")
+    shared = unit.get("shared") if isinstance(unit.get("shared"), dict) else {}
     panels = unit.get("panels") if isinstance(unit.get("panels"), dict) else {}
     panel_fom = {p: _panel_fom(pd) for p, pd in panels.items() if isinstance(pd, dict)}
     legacy_fom = legacy_electrolyte = None
@@ -875,6 +946,7 @@ def _figure_records(unit: dict, doi=None) -> list[dict]:
         if not isinstance(series, dict):
             continue
         record = _empty_record(version)
+        _fill_materials(record, series, shared)
         if version:
             _fill_cell(record, series.get("battery_chemistry"), series.get("cell_components"))
             fom, xq = panel_fom.get(series.get("panel"), ([], None))
@@ -908,6 +980,7 @@ def _row_records(unit: dict, doi=None) -> list[dict]:
             continue
         record = _empty_record(version)
         _fill_cell(record, _merged(row, shared, "battery_chemistry"), _merged(row, shared, "cell_components"))
+        _fill_materials(record, row, shared)
         _fill_chemistry(record, _merged(row, shared, "electrolyte") or {}, doi)
         measurements = [m for m in row.get("measurements") or [] if isinstance(m, dict)]
         foms = []
@@ -1142,6 +1215,11 @@ _HTML = """<title>A-LiME Corpus Readout</title>
   @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
   .card { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px 16px; display: grid; gap: 12px; align-content: start; }
   .card h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  .card-title, .formats { display: flex; align-items: center; gap: 6px; }
+  .card-title { justify-content: space-between; flex-wrap: wrap; }
+  .formats button { border: 1px solid var(--rule); background: var(--card); color: var(--accent-ink); border-radius: 5px; padding: 5px 9px; font: 500 13px var(--sans); cursor: pointer; }
+  .formats button:hover { background: var(--bar-track); }
+  .formats button:disabled { opacity: .45; cursor: default; }
   .card .meta { font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
   .rows { display: grid; gap: 7px; }
   .row { display: grid; grid-template-columns: minmax(120px, 42%) 1fr; align-items: center; gap: 12px; }
@@ -1179,6 +1257,7 @@ _HTML = """<title>A-LiME Corpus Readout</title>
   <section class="grid" id="grid"></section>
   <footer id="foot"></footer>
 </main>
+<script>__EXPORT_SCRIPT__</script>
 <script id="stats" type="application/json">__STATS__</script>
 <script>
 (function () {
@@ -1209,9 +1288,9 @@ _HTML = """<title>A-LiME Corpus Readout</title>
   var cards = Object.keys(stats.histograms).map(function (key) {
     var card = document.createElement("article");
     card.className = "card";
-    card.innerHTML = '<h2>' + esc(stats.histograms[key].title) + '</h2><div class="meta"></div><div class="rows"></div><div class="more"></div>';
+    card.innerHTML = '<div class="card-title"><h2>' + esc(stats.histograms[key].title) + '</h2><span class="formats"></span></div><div class="meta"></div><div class="rows"></div><div class="more"></div>';
     grid.appendChild(card);
-    return { card: card, h: stats.histograms[key] };
+    return { card: card, h: stats.histograms[key], key: key };
   });
 
   var state = { view: "all", level: "papers" };
@@ -1223,6 +1302,16 @@ _HTML = """<title>A-LiME Corpus Readout</title>
       var all = Object.keys(c.h.views.all.papers);
       var values = all.filter(function (x) { return v.papers[x]; }).slice(0, TOP);
       var counts = values.map(function (x) { return v[state.level][x] || 0; });
+      ChartExport.bind(c.card.querySelector(".formats"), {
+        kind: "histogram", title: c.h.title,
+        file: [c.key, state.view, state.level, __GENERATED__].join("_"),
+        subtitle: [{all:"All types",figure:"Figures",table:"Tables",text:"Text"}[state.view],
+                   {papers:"Papers",sources:"Source units",records:"Records"}[state.level],
+                   corpus.include_cited ? "Cited rows included" : "Cited rows excluded",
+                   corpus.papers_by_source.benchmark ? "Includes benchmarks" : "No benchmarks",
+                   __GENERATED__].join("  ·  "),
+        rows: values.map(function (name,i) { return {name:name,total:counts[i]}; })
+      });
       var max = Math.max.apply(null, counts.concat([1]));
       var total = all.filter(function (x) { return v.papers[x]; }).length;
       c.card.querySelector(".meta").textContent = applies
@@ -1253,18 +1342,19 @@ def render_html(stats: dict, top: int) -> str:
     """Self-contained report page: totals, pipeline funnel, one card per histogram, switchable views."""
     import datetime as dt
     payload = json.dumps(stats, ensure_ascii=False).replace("</", "<\\/")
-    return (_HTML.replace("__STATS__", payload).replace("__TOP__", str(top))
-            .replace("__GENERATED__", json.dumps(dt.date.today().isoformat())))
+    labels = (label for h in stats["histograms"].values() for label in h["views"]["all"]["papers"])
+    return (_HTML.replace("__TOP__", str(top)).replace("__GENERATED__", json.dumps(dt.date.today().isoformat()))
+            .replace("__EXPORT_SCRIPT__", export_script(labels)).replace("__STATS__", payload))
 
 
-def plot_histograms(stats: dict, out_dir: Path, top: int) -> list[Path]:
-    """One PNG per histogram: papers and records (all origins) as two single-hue panels."""
+def plot_histograms(stats: dict, out_dir: Path, top: int, formats=("png",), dpi=600) -> list[Path]:
+    """Export the paper and record panels together for each histogram."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     surface, ink, ink_2, grid, bar = "#fcfcfb", "#0b0b0b", "#52514e", "#e5e4e0", "#2a78d6"
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 10,
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "pdf.fonttype": 42,
                          "axes.edgecolor": grid, "axes.labelcolor": ink_2,
                          "xtick.color": ink_2, "ytick.color": ink,
                          "figure.facecolor": surface, "axes.facecolor": surface})
@@ -1293,25 +1383,31 @@ def plot_histograms(stats: dict, out_dir: Path, top: int) -> list[Path]:
             ax.tick_params(axis="y", length=0)
         fig.suptitle(h["title"], x=0.01, ha="left", fontsize=13, color=ink, fontweight="semibold")
         fig.tight_layout(rect=(0, 0, 1, 0.95))
-        path = out_dir / f"{key}.png"
-        fig.savefig(path, dpi=160)
+        for fmt in dict.fromkeys(formats):
+            path = out_dir / f"{key}.{fmt}"
+            fig.savefig(path, dpi=dpi)
+            written.append(path)
         plt.close(fig)
-        written.append(path)
     return written
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", help="extraction files (default: everything discover_paths finds)")
-    parser.add_argument("--out", type=Path, help="directory for stats.json, stats.md and PNGs")
+    parser.add_argument("--out", type=Path, help="directory for stats.json, stats.md, index.html and figures")
     parser.add_argument("--top", type=int, default=20, help="bars per histogram (default 20)")
-    parser.add_argument("--no-plots", action="store_true", help="skip the PNGs")
+    parser.add_argument("--no-plots", action="store_true", help="skip batch figure export")
+    parser.add_argument("--format", nargs="+", choices=("pdf", "png"), default=["png"],
+                        help="figure formats for --out (default png)")
+    parser.add_argument("--dpi", type=int, default=600, help="PNG resolution for --out (default 600)")
     parser.add_argument("--exclude-cited", action="store_true",
                         help="leave out table/text rows the paper cites from other work")
     parser.add_argument("--no-supplementary", action="store_true", help="skip the SI runs under data/supplementary/")
     parser.add_argument("--benchmark-run", default=BENCHMARK_RUN,
                         help=f"benchmark prediction run to include (default {BENCHMARK_RUN}; 'none' to skip)")
     args = parser.parse_args(argv)
+    if args.dpi < 1:
+        parser.error("--dpi must be positive")
 
     benchmark_run = None if str(args.benchmark_run).lower() in ("", "none", "off") else args.benchmark_run
     paths = args.files or discover_paths(supplementary=not args.no_supplementary, benchmark_run=benchmark_run)
@@ -1333,9 +1429,9 @@ def main(argv=None) -> int:
         (args.out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
         (args.out / "stats.md").write_text(markdown, encoding="utf-8")
         (args.out / "index.html").write_text(html, encoding="utf-8")
-        written = [] if args.no_plots else plot_histograms(stats, args.out, args.top)
+        written = [] if args.no_plots else plot_histograms(stats, args.out, args.top, args.format, args.dpi)
         print(f"\nwrote {args.out / 'stats.json'}, {args.out / 'stats.md'}, {args.out / 'index.html'}"
-              + (f" and {len(written)} PNGs" if written else ""), file=sys.stderr)
+              + (f" and {len(written)} figures" if written else ""), file=sys.stderr)
 
     docs_report = Path(PROJECT_ROOT) / "docs" / "_static" / "corpus-stats" / "index.html"
     docs_report.parent.mkdir(parents=True, exist_ok=True)

@@ -395,6 +395,50 @@ once. Skips without an attempt record only appear in the final totals, and a
 later attempt in another run can supersede an open run's record for that DOI.
 An interrupted run can also appear open. The Prefect UI shows the flow state.
 
+### Track dataset growth
+
+Open `reports/corpus_growth/index.html` in a browser. Prefect updates this
+offline report after each extraction pass. To create the first report now
+or capture changes made outside Prefect, run the following command.
+
+```bash
+python corpus_growth.py
+```
+
+Choose **Publisher** under **Group by** to compare publishers over time.
+Use the **PDF** or **PNG** buttons beside either chart to download the
+current view. PDF preserves vector graphics and embeds the font. PNG is
+4,200 pixels wide at 600 dpi. Both formats use a seven-inch print width.
+The category chart includes the displayed bars and period legend. The
+cumulative chart covers all categories for the selected record type.
+
+Use **Document coverage** to isolate main articles or supplementary
+information (SI). **Record type** separates figure series, table rows and
+in-text statements. **Count** switches between distinct papers, source
+units (figures, tables and text blocks) and records.
+
+The report uses the same merge rules as `corpus_stats.py`, with benchmark
+predictions excluded before merging. It includes cited rows. Only papers
+with records contribute to the plots. A DOI with both main and SI records
+counts once in the combined view. A record can contribute to multiple
+chemistry categories.
+
+The first report estimates earlier growth from the retained copies' UTC
+extraction timestamps, falling back to SI manifest dates or an undated
+group. Re-extraction may have replaced earlier data. **Run / snapshot**
+therefore shows one initial baseline followed by observed changes. Each
+snapshot covers the whole corpus on disk, including any manual edits since
+the previous snapshot. The changes table and CSV preserve negative
+corrections. Stacked bars trim the newest layers first if a count falls.
+
+Keep `history.json` alongside the report to preserve the timeline. This
+directory is ignored by Git. Use `--out PATH` for an independent history.
+The report also writes `publishers.csv` with current counts and `papers.csv`
+with each DOI's record count and attribution method. Publisher names come
+from document metadata, the local search export or a DOI prefix estimate.
+Prefixes can survive a journal transfer. Unknown publishers remain visible.
+Springer Nature includes Nature Portfolio. ECS has its own group.
+
 ### Inspect or reset the database
 
 ```bash

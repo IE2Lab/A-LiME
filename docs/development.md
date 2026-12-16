@@ -15,6 +15,7 @@
 | `build_knowledge_graph.py` | Build, merge, query and export the knowledge graph |
 | `corpus_stats.py` | Corpus histograms and the documentation's data summary |
 | `flow_stats.py` | Extraction outcomes per Prefect run |
+| `corpus_growth.py` | [Dataset growth and publisher coverage](automation.md#track-dataset-growth) |
 | `backfill_extracted_data.py`, `backfill_paper_registry.py`, `resolve_structure_smiles.py`, `fill_solvent_densities.py` | Maintenance; see [Upgrade existing extractions](upgrading.md) |
 
 **Library** (`libs/`):

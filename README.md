@@ -72,6 +72,12 @@ uv run python run_search_and_extract.py
 # The same as a scheduled Prefect flow (one run now, capped at 10 papers)
 uv run python flows/alime_flow.py --once --max-papers 10
 
+# Refresh the offline growth and publisher dashboard in reports/corpus_growth/index.html
+uv run python corpus_growth.py
+
+# Plot extracted values in reports/corpus_distributions/ (PDF, PNG and source CSVs)
+uv run python corpus_distributions.py --plot violin+swarm
+
 # Query the corpus
 uv run python build_knowledge_graph.py --merge
 uv run python build_knowledge_graph.py --query salts

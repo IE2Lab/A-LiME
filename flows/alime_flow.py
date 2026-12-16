@@ -398,6 +398,13 @@ def extract_paper_task(paper: dict, run_id: int | None,
     return outcome
 
 
+@task(log_prints=True, persist_result=False)
+def corpus_growth_task(run_id: int) -> str:
+    """Save the observed corpus totals even when extraction yielded no new DOI."""
+    from corpus_growth import refresh
+    return str(refresh(run_id=run_id))
+
+
 @task(log_prints=True)
 def sync_database_task() -> dict | None:
     """Mirror every extraction on disk into data/alime.db's content tables.
@@ -690,6 +697,14 @@ def alime_flow(only_oa: bool = True,
             report_issue("extraction_sync_failed", f"Corpus-wide database sync failed: {e}",
                          details={"error": str(e)})
 
+    try:
+        growth_report = corpus_growth_task(run_id)
+    except Exception as e:
+        growth_report = None
+        logger.warning("Corpus growth report not refreshed: %s", e)
+        with run_context(run_id=run_id):
+            report_issue("corpus_growth_failed", f"Could not refresh corpus growth: {e}")
+
     kg_summary = None
     if build_kg and extracted:
         try:
@@ -717,6 +732,7 @@ def alime_flow(only_oa: bool = True,
         "by_status": dict(by_status),
         "knowledge_graph": kg_summary,
         "database": database_summary,
+        "corpus_growth": growth_report,
         **({"supplementary": supplementary_results} if supplementary != "off" else {}),
     }
     logger.info("Run %s summary: %s", run_id, summary)

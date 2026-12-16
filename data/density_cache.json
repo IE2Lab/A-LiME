@@ -8,6 +8,12 @@
    "1.081 @25 °C"
   ]
  },
+ "ANFWGAAJBJPAHX-UHFFFAOYSA-N": {
+  "cid": 87098478,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "BAJRVYFABMRJEO-UHFFFAOYSA-N": {
   "cid": 12106456,
   "density": null,
@@ -45,6 +51,18 @@
   "temperature_c": null,
   "texts": []
  },
+ "CITILBVTAYEWKR-UHFFFAOYSA-L": {
+  "cid": 104671,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "CUNYTRQQXKCRTJ-UHFFFAOYSA-N": {
+  "cid": 2769348,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "DFEYYRMXOJXZRJ-UHFFFAOYSA-N": {
   "cid": 5206,
   "density": null,
@@ -64,6 +82,24 @@
    "Specific heat = solid, 55 °C: 1.30 kJ/kg; heat of solution in water: -148 kJ/kg; heat of fusion: 381 kJ/kg; density of melt, at 150 °C: 1.19 g/cu cm",
    "1.4 g/cm³",
    "1.4 @25 °C"
+  ]
+ },
+ "DKNRELLLVOYIIB-UHFFFAOYSA-N": {
+  "cid": 25171607,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "DLFVBJFMPXGRIB-UHFFFAOYSA-N": {
+  "cid": 178,
+  "density": 1.159,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.159 at 68 °F (NTP, 1992) - Denser than water; will sink",
+   "1.159 at 20 °C/4 °C",
+   "1.16 g/cm³",
+   "1.159",
+   "1.159 @ 20°C"
   ]
  },
  "DMFBPGIDUUNBRU-UHFFFAOYSA-N": {
@@ -160,6 +196,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "HSLXOARVFIWOQF-UHFFFAOYSA-N": {
+  "cid": 11048104,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "IAHFWCOBPZCAEA-UHFFFAOYSA-N": {
   "cid": 8062,
   "density": 1.005,
@@ -199,11 +241,37 @@
    "1.065 @ 17°C"
   ]
  },
+ "IFYCAQIXDKZDTB-UHFFFAOYSA-N": {
+  "cid": 79124,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "IIHIJFJSXPDTNO-UHFFFAOYSA-N": {
   "cid": 78365,
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "INDFXCHYORWHLQ-UHFFFAOYSA-N": {
+  "cid": 11258643,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "JBKVHLHDHHXQEQ-UHFFFAOYSA-N": {
+  "cid": 7768,
+  "density": 1.05,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.02 at 170.6 °F (USCG, 1999) - Denser than water; will sink",
+   "Specific gravity: 1.02 at 75 °C/4 °C (liq)",
+   "Density: 1.05 @ 25 °C/4 °C /70% aq soln/",
+   "Relative density (water = 1): 1.02",
+   "1.02",
+   "1.02 @ 75°C in Liquid form",
+   "1.01"
+  ]
  },
  "JBTWLSYIZRCDFO-UHFFFAOYSA-N": {
   "cid": 522046,
@@ -221,6 +289,12 @@
    "Relative density (water = 1): 1.0",
    "1.01 @ 15°C"
   ]
+ },
+ "JIAARYAFYJHUJI-UHFFFAOYSA-L": {
+  "cid": 3007855,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "KGJZTOFHXCFQIV-UHFFFAOYSA-N": {
   "cid": 4343483,
@@ -292,8 +366,42 @@
    "0.93"
   ]
  },
+ "LFQSCWFLJHTTHZ-UHFFFAOYSA-N": {
+  "cid": 702,
+  "density": 0.7893,
+  "temperature_c": 20.0,
+  "texts": [
+   "0.79 at 68 °F (USCG, 1999) - Less dense than water; will float",
+   "0.7893 g/cu cm at 20 °C",
+   "Relative density (water = 1): 0.79",
+   "< 0.810",
+   "0.79",
+   "0.7893 @ 20°C",
+   "0.79"
+  ]
+ },
  "LSPKYLAFTPBWIL-UHFFFAOYSA-N": {
   "cid": 302428,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "LYCAIKOWRPUZTN-UHFFFAOYSA-N": {
+  "cid": 174,
+  "density": 1.1135,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.115 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.1135 g/cu cm AT 20 °C",
+   "Bulk density: 9.31 lb/gal (15/15C)",
+   "Relative density (water = 1): 1.1",
+   "1.11",
+   "1.1135 @ 20°C",
+   "1.11"
+  ]
+ },
+ "MFXMOUUKFMDYLM-UHFFFAOYSA-L": {
+  "cid": 11253952,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -361,6 +469,14 @@
   "temperature_c": null,
   "texts": []
  },
+ "OHLUUHNLEMFGTQ-UHFFFAOYSA-N": {
+  "cid": 6582,
+  "density": 0.9371,
+  "temperature_c": 25.0,
+  "texts": [
+   "0.9371 @ 25 °C/4 °C"
+  ]
+ },
  "OIFBSDVPJOWBCH-UHFFFAOYSA-N": {
   "cid": 7766,
   "density": 0.9752,
@@ -427,6 +543,12 @@
  },
  "PTEJYVYUYAYURT-UHFFFAOYSA-N": {
   "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "QEORIOGPVTWFMH-UHFFFAOYSA-N": {
+  "cid": 25178006,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -554,6 +676,16 @@
   "temperature_c": null,
   "texts": []
  },
+ "SQQMAOCOWKFBNP-UHFFFAOYSA-L": {
+  "cid": 24580,
+  "density": 3.25,
+  "temperature_c": 25.0,
+  "texts": [
+   "3.25",
+   "Translucent, pale-rose-red, efflorescent prisms; density 2.107 g/cu cm; MP 30 °C; decomposes at 850 °C; soluble in water; insoluble in alcohol. /Tetrahydrate/",
+   "3.25 @25 °C"
+  ]
+ },
  "UFXJWFBILHTTET-UHFFFAOYSA-N": {
   "cid": 4298216,
   "density": null,
@@ -591,6 +723,12 @@
    "2.44 g/cm³",
    "2.44 @25 °C"
   ]
+ },
+ "VYIJUSLARPNOCH-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "WCUXLLCKKVVCTQ-UHFFFAOYSA-M": {
   "cid": 4873,
@@ -716,6 +854,19 @@
    "0.87",
    "0.8623 @25 °C",
    "0.87"
+  ]
+ },
+ "ZHNUHDYFZUAESO-UHFFFAOYSA-N": {
+  "cid": 713,
+  "density": 1.1334,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.1334 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.1334 @ 20 °C/4 °C",
+   "Relative density (water = 1): 1.13",
+   "1.13",
+   "1.134 @ 20°C",
+   "1.13"
   ]
  },
  "ZUHZGEOKBKGPSW-UHFFFAOYSA-N": {
