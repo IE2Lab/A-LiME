@@ -29,7 +29,13 @@ Environment variables:
   bundled with the newest Claude Code VS Code extension.
 - ``A_LIME_CLAUDE_MODEL``: model alias or id (``sonnet``, ``haiku``,
   ``opus``, a full id). Unset means the CLI's own default model.
+- ``A_LIME_CLAUDE_EFFORT``: thinking effort passed as ``--effort`` (``low``,
+  ``medium``, ``high``, ``xhigh``, ``max``). Unset means the CLI default.
 - ``A_LIME_CLAUDE_SYSTEM_PROMPT``: overrides the extraction system prompt.
+
+A model may also carry its effort as a suffix, ``claude-sonnet-5-5:high``, so
+callers that only pass a model string (the MCP tools' ``model`` argument)
+can choose it too; the suffix wins over ``A_LIME_CLAUDE_EFFORT``.
 """
 
 from __future__ import annotations
@@ -105,10 +111,30 @@ def build_command(cli: str, model: str | None = None,
         "--setting-sources", "",
         "--system-prompt", system_prompt or _env("A_LIME_CLAUDE_SYSTEM_PROMPT") or DEFAULT_SYSTEM_PROMPT,
     ]
-    model = model or _env("A_LIME_CLAUDE_MODEL")
+    model, effort = split_effort(model or _env("A_LIME_CLAUDE_MODEL"))
+    effort = effort or _env("A_LIME_CLAUDE_EFFORT")
     if model:
         command += ["--model", model]
+    if effort:
+        command += ["--effort", effort]
     return command
+
+
+EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
+
+
+def split_effort(model: str | None) -> tuple[str | None, str | None]:
+    """``claude-sonnet-5-5:high`` -> (``claude-sonnet-5-5``, ``high``).
+
+    Only a known effort level counts as a suffix, so ids with other colons
+    (Bedrock's ``...-v1:0``) pass through unchanged.
+    """
+    if not model:
+        return model, None
+    base, sep, suffix = model.rpartition(":")
+    if sep and base and suffix.lower() in EFFORT_LEVELS:
+        return base, suffix.lower()
+    return model, None
 
 
 def build_message(prompt: str, image_b64: str | None = None,

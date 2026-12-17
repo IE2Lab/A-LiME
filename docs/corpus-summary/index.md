@@ -3,6 +3,8 @@
 Use the counting controls to see how often each chemistry, material, or
 measured property appears across the extracted papers.
 
+See [Dataset growth](../corpus-growth/index.md) for changes over time and publisher coverage.
+
 Select **PDF** or **PNG** on any histogram to export the visible categories
 with the current record and counting options. PDFs use embedded fonts and
 vector bars. PNGs are 4,200 pixels wide at 600 dpi. For the two-panel

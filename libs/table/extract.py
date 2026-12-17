@@ -41,11 +41,27 @@ TABLE_LABEL_RE = re.compile(
     r"^\s*(?i:Supplementary\s+)?(TABLE|Table|table)\s*([Ss]?\d+[A-Za-z]?)\b\s*([.:|]?)\s*(.*)", re.DOTALL)
 _OTHER_LABEL_RE = re.compile(r"^\s*(?:Supplementary\s+)?(FIGURE|Figure|fig\.|Fig\.|SCHEME|Scheme)\s*[Ss]?\d", re.IGNORECASE)
 # A numbered section heading: "3.3. Modification of Local Structures ...".
-_HEADING_RE = re.compile(r"^\s*\d+(?:\.\d+)*\.?\s+[A-Z][A-Za-z]")
+# Number and title share a line; "14 \nEthyl acetate" is a table row whose
+# ID cell and name cell the text layer put in one block.
+_HEADING_RE = re.compile(r"^[ \t]*\d+(?:\.\d+)*\.?[ \t]+[A-Z][A-Za-z]")
 # A footnote under a table: "Note: ...", "aAt 1028 hPa.", "*Measured at ...".
 # The marker is one lower-case letter or symbol glued to a capital or digit;
 # a row that merely starts with two capitals ("PEO/LiTFSI") is not one.
 _FOOTNOTE_RE = re.compile(r"^\s*(?:Note[s]?\s*:|Abbreviations?\s*:|[a-z*†‡§¶][A-Z0-9])")
+
+
+def _is_footnote(text: str) -> bool:
+    """A short note under a table — not a row whose name starts in lower case.
+
+    "tFEP 1.00 2.96 2.96" opens like "aAt 1028 hPa." but is a row of numbers.
+    """
+    if not _FOOTNOTE_RE.match(text) or len(text) >= 400:
+        return False
+    cells = [c.strip() for c in text.split() if c.strip()]
+    if len(cells) < 2:
+        return False                 # one token: a SMILES ("c1coc(=O)o1") or a unit
+    numeric = sum(1 for c in cells if _NUMERIC_CELL_RE.match(c))
+    return numeric * 2 < len(cells) - 1
 
 # Vertical layout thresholds, in points. A row is one or two lines of 7-9 pt
 # type, but a group of sub-rows under one spanning cell ("PEO/LLZO" heading
@@ -72,6 +88,16 @@ class TableSource:
     page: int | None = None
     kind: str = "xml"                       # "xml" | "pdf"
     warnings: list[str] = field(default_factory=list)
+    # A PDF table that runs on over following pages: one image per extra
+    # page, each with the first page's caption and column header stitched
+    # on top so it can be read on its own. ``pages`` lists every page.
+    continuation_images: list[Path] = field(default_factory=list)
+    pages: list[int] = field(default_factory=list)
+
+    @property
+    def images(self) -> list[Path]:
+        """Every image of the table in page order (first page, then continuations)."""
+        return ([self.image_path] if self.image_path else []) + list(self.continuation_images)
 
     def as_text(self, max_rows: int = 200) -> str:
         """The row matrix as a pipe table, for a text prompt. Empty for PDFs."""
@@ -87,10 +113,14 @@ class TableSource:
         return "\n".join(lines)
 
     def provenance(self) -> dict:
-        return {"kind": "table", "label": self.label, "number": self.number,
-                "caption": self.caption, "footnotes": self.footnotes,
-                "page": self.page, "source_kind": self.kind,
-                "image": self.image_path.name if self.image_path else None}
+        provenance = {"kind": "table", "label": self.label, "number": self.number,
+                      "caption": self.caption, "footnotes": self.footnotes,
+                      "page": self.page, "source_kind": self.kind,
+                      "image": self.image_path.name if self.image_path else None}
+        if self.continuation_images:
+            provenance["pages"] = list(self.pages)
+            provenance["images"] = [path.name for path in self.images]
+        return provenance
 
 
 # ── XML: Elsevier (CALS) and JATS ─────────────────────────────────────────
@@ -260,6 +290,11 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
     wider than a row. A table that turns out to span both columns widens the
     walk as soon as one of its full-width rows is accepted, so side-by-side
     single-column tables stay apart and a full-width table is taken whole.
+
+    A table that fills its page and whose rows run on over the next pages
+    (no new caption, the same columns) is followed there: each further page
+    is rendered with the first page's caption and column header stitched on
+    top, and listed in ``continuation_images`` / ``pages``.
     """
     try:
         import pymupdf
@@ -276,20 +311,18 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
     seen: set[str] = set()
 
     with pymupdf.open(str(pdf_path)) as doc:
+        layouts: dict[int, tuple] = {}
+
+        def layout(page_index: int):
+            if page_index not in layouts:
+                layouts[page_index] = _page_layout(doc[page_index])
+            return layouts[page_index]
+
         for page_index in range(len(doc)):
             page = doc[page_index]
-            blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
-            # A searchable caption can sit above a raster-only table. Include
-            # image geometry in the same caption-anchored walk; the VLM reads
-            # the rendered region, so no OCR text is required here.
-            image_rects = {tuple(info["bbox"]) for info in page.get_image_info()}
-            for rect in image_rects:
-                if rect[2] - rect[0] >= 40 and rect[3] - rect[1] >= 20:
-                    blocks.append((*rect, "", -1, 1))
-            blocks.sort(key=lambda b: (round(b[1], 1), b[0]))
+            blocks, columns = layout(page_index)
             if not blocks:
                 continue
-            columns = _page_columns([b for b in blocks if b[6] == 0], page.rect.width)
 
             for index, block in enumerate(blocks):
                 match = _caption_match(block[4])
@@ -312,7 +345,7 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                 footnotes = " ".join(
                     re.sub(r"\s+", " ", blocks[j][4]).strip()
                     for j in accepted[1:]
-                    if _FOOTNOTE_RE.match(blocks[j][4]) and len(blocks[j][4]) < 400
+                    if _is_footnote(blocks[j][4])
                 ).strip()
 
                 left = min(blocks[j][0] for j in accepted) - 6
@@ -328,19 +361,312 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                                    page_index + 1, e)
                     continue
 
+                # Rows that run on over the following pages (no new caption,
+                # the same columns) belong to this table: render each such
+                # page with this page's caption and header stitched on top.
+                region = (left, top, right, bottom)
+                header_bottom = _header_bottom(blocks, index, region)
+                continuation = _continuation_regions(
+                    layout, len(doc), page_index, accepted, region,
+                    max_gap=max(_MAX_ROW_GAP, 1.1 * _row_pitch(blocks, accepted)),
+                    cells=lambda i, rect: _cells(doc[i], rect),
+                    body=(left, header_bottom, right, bottom))
+                continuation_images, pages = [], [page_index + 1]
+                if continuation:
+                    x0 = min([left] + [c[1][0] for c in continuation])
+                    x1 = max([right] + [c[1][2] for c in continuation])
+                    for next_index, next_region, next_accepted in continuation:
+                        stitched = output_dir / f"Table{number}_p{next_index + 1}.png"
+                        try:
+                            _render_stitched(
+                                pymupdf, page, (x0, top, x1, header_bottom),
+                                doc[next_index], (x0, next_region[1], x1, next_region[3]),
+                                stitched, dpi)
+                        except Exception as e:
+                            logger.warning("Could not render the continuation of %s on "
+                                           "page %d: %s", number, next_index + 1, e)
+                            break
+                        continuation_images.append(stitched)
+                        pages.append(next_index + 1)
+                        next_blocks = layout(next_index)[0]
+                        more = " ".join(
+                            re.sub(r"\s+", " ", next_blocks[j][4]).strip()
+                            for j in next_accepted
+                            if _is_footnote(next_blocks[j][4])
+                        ).strip()
+                        footnotes = " ".join(part for part in (footnotes, more) if part)
+
                 warnings = []
-                if bottom >= page.rect.height - 40:
+                last_page = pages[-1] - 1
+                last_bottom = (continuation[len(continuation_images) - 1][1][3]
+                               if continuation_images else bottom)
+                if (last_bottom >= doc[last_page].rect.height - 40
+                        and _continuation_regions(layout, len(doc), last_page,
+                                                  None, None, probe=True)):
                     warnings.append(
                         "The table region reaches the bottom of the page; it may "
                         "continue onto the next page, which is not captured."
                     )
+                if continuation_images:
+                    logger.info("Table %s continues over pages %s.", number,
+                                ", ".join(str(p) for p in pages))
                 tables.append(TableSource(
                     number=number, label=("Supplementary " if re.match(r"\s*Supplementary\b", block[4], re.I) else "") + f"Table {number}", caption=caption,
                     footnotes=footnotes, image_path=image_path,
                     page=page_index + 1, kind="pdf", warnings=warnings,
+                    continuation_images=continuation_images,
+                    pages=pages if continuation_images else [],
                 ))
 
     return sorted(tables, key=lambda t: _sort_key(t.number))
+
+
+# ── PDF: tables that run on over several pages ────────────────────────────
+
+# The start of a new SI section, which no table row ever is.
+_SECTION_START_RE = re.compile(
+    r"^\s*(?:Supplementary\s+(?:Notes?|Methods?|Discussions?|References?|Figures?|Tables?)\b"
+    r"|(?:References?|Bibliography|Acknowledge?ments?)\s*$"
+    r"|Notes?\s+\d)", re.I)
+# A running page number ("59") printed in the top or bottom margin. It is not
+# table content, and left in it would make every table "continue" to it.
+_PAGE_NUMBER_RE = re.compile(r"^\s*(?:(?:Page|p\.)\s*)?\d{1,4}(?:\s*(?:/|of)\s*\d{1,4})?\s*$", re.I)
+# A table cell holding a number ("0.48", "-30.25", "--" for not available).
+_NUMERIC_CELL_RE = re.compile(r"^[-−–+]?(?:\d+(?:[.,]\d+)?%?|--|—|–)$")
+# The same SMILES-or-formula style token that rows of a structure table carry.
+_DIGIT_RE = re.compile(r"\d")
+
+
+def _page_layout(page):
+    """The page's text and image blocks in reading order, and its columns.
+
+    Running page numbers in the margins are dropped: they are never part of
+    a table, and they sit right under the last row of a full page.
+    """
+    height = page.rect.height
+    blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
+    blocks = [b for b in blocks
+              if not (_PAGE_NUMBER_RE.match(b[4]) and (b[1] > 0.85 * height or b[3] < 0.12 * height))]
+    # A searchable caption can sit above a raster-only table. Include
+    # image geometry in the same caption-anchored walk; the VLM reads
+    # the rendered region, so no OCR text is required here.
+    image_rects = {tuple(info["bbox"]) for info in page.get_image_info()}
+    for rect in image_rects:
+        if rect[2] - rect[0] >= 40 and rect[3] - rect[1] >= 20:
+            blocks.append((*rect, "", -1, 1))
+    blocks.sort(key=lambda b: (round(b[1], 1), b[0]))
+    columns = _page_columns([b for b in blocks if b[6] == 0], page.rect.width)
+    return blocks, columns
+
+
+def _horizontal_overlap(a, b) -> float:
+    """Overlap of two x-ranges as a share of the narrower one."""
+    overlap = min(a[1], b[1]) - max(a[0], b[0])
+    narrower = min(a[1] - a[0], b[1] - b[0])
+    return overlap / narrower if narrower > 0 else 0.0
+
+
+def _continuation_regions(layout, n_pages: int, page_index: int, accepted, region,
+                          probe: bool = False, max_pages: int = 40,
+                          max_gap: float = _MAX_ROW_GAP, cells=None, body=None):
+    """The pages a table runs on to: ``[(page_index, (x0, y0, x1, y1), accepted)]``.
+
+    A page continues the table when the table filled its own page to the end
+    (nothing in its columns below it) and the next page *opens* with rows:
+    its first block is no caption, figure label, heading or paragraph, and
+    the rows it starts with lie in the same horizontal band as the table.
+    Each continuation page is tested the same way for the page after it.
+    ``max_gap`` is the largest vertical gap allowed between rows there; a
+    table with a drawn structure in each row is far looser than a journal
+    table, and its first page says how loose (see ``_row_pitch``).
+
+    ``cells(page_index, rect)`` lists the text cells of a page region and
+    ``body`` is the region of the table's rows on its first page: a page
+    whose cells do not line up with those columns (a reference list, a
+    two-column note) is not a continuation, whatever its position.
+
+    With ``probe`` set only the next page is examined, and only for whether
+    it opens with something that could be rows — used to decide whether a
+    table that reaches the bottom of its last page may still be cut off.
+    """
+    found = []
+    blocks, _ = layout(page_index)
+    reference = cells(page_index, body) if cells is not None and body is not None else []
+    if not probe:
+        x_range = (region[0], region[2])
+        taken = set(accepted)
+        if any(b[1] > region[3] - 2 and _horizontal_overlap((b[0], b[2]), x_range) > 0.3
+               for i, b in enumerate(blocks) if i not in taken):
+            return found                       # the table ends on its own page
+    for next_index in range(page_index + 1, min(n_pages, page_index + 1 + max_pages)):
+        next_blocks, next_columns = layout(next_index)
+        if not next_blocks:
+            break
+        first = next_blocks[0]
+        if (_caption_match(first[4]) or _OTHER_LABEL_RE.match(first[4])
+                or _HEADING_RE.match(first[4]) or _SECTION_START_RE.match(first[4])
+                or (first[6] == 0 and (first[3] - first[1] > _MAX_ROW_BLOCK_HEIGHT
+                                       or _looks_like_prose(first[4])))):
+            break
+        if probe:
+            return [(next_index, None, None)]
+        # Walk the page from the top as if a caption sat just above it, in
+        # the table's own horizontal band.
+        anchor = (x_range[0], first[1], x_range[1], first[1], "", -2, 0)
+        walked, _ = _walk_region([anchor, *next_blocks], 0, next_columns,
+                                 span=x_range, max_gap=max_gap)
+        rows = [j - 1 for j in walked[1:]]
+        if not rows or not any(next_blocks[j][6] == 0 for j in rows):
+            break
+        y0 = min(next_blocks[j][1] for j in rows) - 4
+        y1 = max(next_blocks[j][3] for j in rows) + 4
+        x0 = min(next_blocks[j][0] for j in rows) - 6
+        x1 = max(next_blocks[j][2] for j in rows) + 6
+        # Same columns: the run-on rows sit inside the table's band, and
+        # their cells line up with the columns of the rows on the first page.
+        if _horizontal_overlap((x0, x1), x_range) < 0.8:
+            break
+        if reference and not _same_columns(reference, cells(next_index, (x0, y0, x1, y1))):
+            break
+        found.append((next_index, (x0, y0, x1, y1), rows))
+        # Does the table run on once more? Only if it fills this page too.
+        if any(b[1] > y1 - 2 and _horizontal_overlap((b[0], b[2]), x_range) > 0.3
+               for i, b in enumerate(next_blocks) if i not in rows):
+            break
+    return found
+
+
+def _cells(page, rect) -> list[tuple[float, float, float]]:
+    """``(left, centre, right)`` of every text line inside ``rect`` of a page.
+
+    One table cell is one line (or a few stacked lines) of the text layer,
+    so the edges of these lines are where the table's columns are.
+    """
+    lines: dict[tuple[int, int], list[float]] = {}
+    for word in page.get_text("words", clip=rect):
+        key = (word[5], word[6])
+        edges = lines.setdefault(key, [word[0], word[2]])
+        edges[0], edges[1] = min(edges[0], word[0]), max(edges[1], word[2])
+    return [(x0, (x0 + x1) / 2, x1) for x0, x1 in lines.values()]
+
+
+def _same_columns(reference, cells, tolerance: float = 12.0, share: float = 0.6) -> bool:
+    """Do most ``cells`` start, centre or end where a ``reference`` cell does?
+
+    Cells are left-aligned, centred or right-aligned within their column, so
+    a cell is in a known column when any one of its three edges matches.
+    """
+    if not cells:
+        return False
+    known = [sorted(cell[k] for cell in reference) for k in range(3)]
+
+    def aligned(cell) -> bool:
+        return any(any(abs(cell[k] - x) <= tolerance for x in known[k]) for k in range(3))
+
+    return sum(1 for cell in cells if aligned(cell)) >= share * len(cells)
+
+
+def _row_pitch(blocks, accepted) -> float:
+    """Typical distance between the tops of consecutive rows, in points.
+
+    Measured on the left-most column of the table (row labels / IDs), whose
+    cells start one per row. 0 when there are too few rows to tell.
+    """
+    cells = [blocks[j] for j in accepted[1:] if blocks[j][6] == 0]
+    if not cells:
+        return 0.0
+    left = min(b[0] for b in cells)
+    tops = sorted(b[1] for b in cells if b[0] <= left + 15)
+    starts = [tops[0]] if tops else []
+    for top in tops[1:]:
+        if top - starts[-1] > 3:
+            starts.append(top)
+    gaps = sorted(b - a for a, b in zip(starts, starts[1:]))
+    return gaps[len(gaps) // 2] if len(gaps) >= 2 else 0.0
+
+
+def _header_bottom(blocks, label_index: int, region) -> float:
+    """Where the caption and column header of a table end, in points.
+
+    The first *data* line is the first line below the caption in which at
+    least half of the cells hold a number, or a structure/formula token
+    with digits in it, sitting next to a number; the header ends at the gap
+    above that line's row (a row can open with a text line, e.g. the
+    compound name over its ID and SMILES). Without a data line the header
+    is the caption alone. Every text block inside the rendered ``region``
+    counts, not only those the region walk accepted: a header or first row
+    can sit partly outside the column the walk started in.
+    """
+    label = blocks[label_index]
+    inside = [j for j, b in enumerate(blocks)
+              if j != label_index and b[6] == 0 and b[1] >= label[1]
+              and region[0] <= (b[0] + b[2]) / 2 <= region[2] and b[3] <= region[3]]
+    lines = []                                   # [y0, y1, [cells]]
+    for j in sorted(inside, key=lambda j: blocks[j][1]):
+        block = blocks[j]
+        cells = [c.strip() for c in block[4].splitlines() if c.strip()]
+        for line in lines:
+            if block[1] < line[1] - 2 and block[3] > line[0] + 2:   # same visual line
+                line[0], line[1] = min(line[0], block[1]), max(line[1], block[3])
+                line[2].extend(cells)
+                break
+        else:
+            lines.append([block[1], block[3], cells])
+    lines.sort(key=lambda line: line[0])
+
+    def is_data(cells) -> bool:
+        if not cells:
+            return False
+        numeric = sum(1 for c in cells if _NUMERIC_CELL_RE.match(c))
+        if numeric and numeric * 2 >= len(cells):
+            return True
+        # A structure table: "1 | C1COC(=O)O1" — an ID next to a SMILES.
+        return bool(numeric) and any(_DIGIT_RE.search(c) and not _NUMERIC_CELL_RE.match(c)
+                                     and " " not in c for c in cells)
+
+    previous_bottom = label[3]
+    for index, (y0, y1, cells) in enumerate(lines):
+        if y0 <= label[3] + 1:
+            previous_bottom = max(previous_bottom, y1)   # caption continuation
+            continue
+        if is_data(cells):
+            start = y0
+            # Lines touching this one from above belong to the same row.
+            for back in range(index - 1, -1, -1):
+                if start - lines[back][1] < 4 and lines[back][0] > label[3] + 1:
+                    start = lines[back][0]
+                else:
+                    break
+            header = [line for line in lines[:index] if line[1] <= start]
+            bottom = max([previous_bottom] + [line[1] for line in header])
+            return min(bottom + 3, start - 1) if start - bottom > 4 else bottom + 2
+    return previous_bottom + 4
+
+
+def _render_stitched(pymupdf, head_page, head_rect, body_page, body_rect,
+                     path: Path, dpi: int) -> None:
+    """Render ``head_rect`` of one page over ``body_rect`` of another, as one PNG.
+
+    A thin grey rule separates the two, so a reader can tell the repeated
+    header from the rows of the page being read.
+    """
+    from PIL import Image
+
+    def render(page, rect):
+        clip = pymupdf.Rect(max(0, rect[0]), max(0, rect[1]),
+                            min(page.rect.width, rect[2]), min(page.rect.height, rect[3]))
+        pixmap = page.get_pixmap(clip=clip, dpi=dpi)
+        return Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+
+    head, body = render(head_page, head_rect), render(body_page, body_rect)
+    gap = max(4, dpi // 25)
+    width = max(head.width, body.width)
+    stitched = Image.new("RGB", (width, head.height + gap + body.height), "white")
+    stitched.paste(head, (0, 0))
+    rule_y = head.height + gap // 2
+    stitched.paste((150, 150, 150), (0, rule_y - 1, width, rule_y + 1))
+    stitched.paste(body, (0, head.height + gap))
+    stitched.save(str(path))
 
 
 def _caption_match(text: str):
@@ -411,18 +737,20 @@ def _looks_like_prose(text: str) -> bool:
     return numeric / len(words) < 0.1
 
 
-def _walk_region(blocks, label_index: int, columns):
+def _walk_region(blocks, label_index: int, columns, span=None,
+                 max_gap: float = _MAX_ROW_GAP):
     """Indices of the blocks making up the table under ``label_index``.
 
     Returns ``(indices, (x0, x1))`` — the accepted blocks, label first, and
     the column range they were found to occupy. The range starts as the
     column the label sits in and widens to whatever an accepted block spans,
     which is how a full-width table is recognised without any width
-    threshold.
+    threshold. ``span`` starts the walk at a known x-range instead (a table
+    running on from the previous page already knows how wide it is).
     """
     label = blocks[label_index]
     (left, right), column_width = columns[:2], columns[2]
-    x0, x1 = left if label[0] < left[1] else right
+    x0, x1 = span if span else (left if label[0] < left[1] else right)
     accepted = [label_index]
     last_y1 = label[3]
 
@@ -431,13 +759,13 @@ def _walk_region(blocks, label_index: int, columns):
         if not _in_column(block, x0, x1):
             continue
         text = block[4]
-        if block[1] - last_y1 > _MAX_ROW_GAP:
+        if block[1] - last_y1 > max_gap:
             break
         if (TABLE_LABEL_RE.match(text) or _OTHER_LABEL_RE.match(text)
                 or _HEADING_RE.match(text)):
             break
         height = block[3] - block[1]
-        is_footnote = bool(_FOOTNOTE_RE.match(text)) and len(text) < 400
+        is_footnote = _is_footnote(text)
         if not is_footnote and block[6] != 1:
             if height > _MAX_ROW_BLOCK_HEIGHT or _looks_like_prose(text):
                 break

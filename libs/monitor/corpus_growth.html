@@ -11,10 +11,7 @@ body{margin:0;background:#f3f6f6;color:var(--ink);font:14px/1.5 -apple-system,Bl
 main{max-width:1290px;margin:auto;padding:26px 4% 48px}
 header,.row,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 header{border-bottom:1px solid #cfdcde;padding-bottom:15px}
-.brand{font-size:19px;font-weight:750;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}
-.logo{display:flex;align-items:end;gap:3px;height:24px}
-.logo i{width:6px;background:var(--accent);border-radius:2px;height:40%}
-.logo i:nth-child(2){height:70%}.logo i:last-child{height:100%}
+.logo{display:block;width:auto;height:52px}
 .small,label,th{font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:1px}
 h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,39px);line-height:1.2;letter-spacing:-1.4px}
 h2{font-size:20px;letter-spacing:-.5px}p,footer,.note{color:var(--muted);font-size:13px}
@@ -52,7 +49,7 @@ button:disabled{opacity:.45;cursor:default}
 </head>
 <body>
 <main>
-<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>A-LiME</div><span class="small" id="stamp"></span></header>
+<header><img class="logo" src="__LOGO__" alt="A-LiME"><span class="small" id="stamp"></span></header>
 <div class="row intro"><div><h1>Dataset growth</h1><p id="summary"></p></div>
 <label>Document coverage<select id="scope"><option value="all">Main articles + SI</option><option value="main">Main articles</option><option value="supplementary">Supplementary information</option></select></label></div>
 <div class="metrics" id="metrics"></div>

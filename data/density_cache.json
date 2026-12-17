@@ -8,6 +8,14 @@
    "1.081 @25 °C"
   ]
  },
+ "AMXOYNBUYSYVKV-UHFFFAOYSA-M": {
+  "cid": 82050,
+  "density": 3.464,
+  "temperature_c": 25.0,
+  "texts": [
+   "3.464 @25 °C"
+  ]
+ },
  "ANFWGAAJBJPAHX-UHFFFAOYSA-N": {
   "cid": 87098478,
   "density": null,
@@ -22,6 +30,12 @@
  },
  "BDKWRZQLWILIJU-RBXAXHEJSA-N": {
   "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "BEIFJVZPBYFBIG-UHFFFAOYSA-N": {
+  "cid": 169552940,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -167,6 +181,12 @@
    "4.23 @25 °C",
    "4.26"
   ]
+ },
+ "HBBGRARXTFLTSG-UHFFFAOYSA-N": {
+  "cid": 28486,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "HEDRZPFGACZZDS-MICDWDOJSA-N": {
   "cid": 71583,
@@ -670,6 +690,12 @@
    "1.18"
   ]
  },
+ "SGMZJAMFUVOLNK-UHFFFAOYSA-M": {
+  "cid": 6209,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "SKTCDJAMAYNROS-UHFFFAOYSA-N": {
   "cid": 138539,
   "density": null,
@@ -708,6 +734,12 @@
  },
  "VPBZZPOGZPKYKX-UHFFFAOYSA-N": {
   "cid": 9793781,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "VQEHIYWBGOJJDM-UHFFFAOYSA-H": {
+  "cid": 159259,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -755,6 +787,12 @@
    "0.786 @ 20°C",
    "0.78"
   ]
+ },
+ "WINXNKPZLFISPD-UHFFFAOYSA-M": {
+  "cid": 656582,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "WNXJIVFYUVYPPR-UHFFFAOYSA-N": {
   "cid": 12586,

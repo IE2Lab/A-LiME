@@ -271,6 +271,24 @@ def test_finalize_fills_from_the_paper_and_is_idempotent():
     assert not finalize_extracted(data)
 
 
+def test_finalize_leaves_rows_credited_to_other_papers_alone():
+    # A literature-comparison table row describes the cited paper's cell, so
+    # this paper's electrolyte amount must not be copied onto it.
+    def row(is_this_work):
+        return {"label": "Na//graphite", "is_this_work": is_this_work,
+                "cited_reference": None if is_this_work else "25",
+                "subject": {"type": "cell"},
+                "cell_components": {"cathode": {"name": "graphite"}, "anode": {"name": "Na"}},
+                "electrolyte": {"salts": [{"name": "NaPF6"}], "solvents": [{"name": "EMC"}]},
+                "measurements": [{"property_fom": "specific_capacity", "value": 54, "unit": "mAh/g"}]}
+    data = {"cell_design": scan_cell_design(EXPERIMENTAL),
+            "table_extraction": [{"rows": [row(True), row(False)]}]}
+    finalize_extracted(data)
+    own, cited = data["table_extraction"][0]["rows"]
+    assert (own.get("cell_design") or {}).get("electrolyte_amount")
+    assert not (cited.get("cell_design") or {}).get("electrolyte_amount")
+
+
 class TestGraph:
     def test_dates_design_value_sources_and_review_status(self):
         g = build_paper_graph(_extracted())

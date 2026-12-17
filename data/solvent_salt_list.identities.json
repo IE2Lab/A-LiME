@@ -46924,6 +46924,234 @@
           "location": "graph_digitization.Figure6.series[2].electrolyte.salts[1]"
         }
       ]
+    },
+    "OCCO": {
+      "observations": [
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "graph_digitization.Figure6.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "graph_digitization.Figure6.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "graph_digitization.Figure6.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "graph_digitization.Figure6.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "text_measurements.rows[8].electrolyte.solvents[1]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "text_measurements.rows[9].electrolyte.solvents[1]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "text_measurements.rows[10].electrolyte.solvents[1]"
+        },
+        {
+          "name": "ethylene glycol",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": true,
+          "paper_names": [
+            "ethylene glycol"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "local",
+          "original_smiles": "OCCO",
+          "location": "text_measurements.rows[11].electrolyte.solvents[1]"
+        }
+      ]
+    },
+    "[Cl-].[Cl-].[Cl-].[Fe+3]": {
+      "observations": [
+        {
+          "name": "FeCl3",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl3"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe](Cl)Cl",
+          "pubchem_cid": 24380,
+          "location": "graph_digitization.Figure6.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "FeCl3",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl3"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe](Cl)Cl",
+          "pubchem_cid": 24380,
+          "location": "graph_digitization.Figure6.series[2].electrolyte.salts[1]"
+        },
+        {
+          "name": "FeCl3",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl3"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe](Cl)Cl",
+          "pubchem_cid": 24380,
+          "location": "text_measurements.rows[8].electrolyte.salts[0]"
+        },
+        {
+          "name": "FeCl3",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl3"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe](Cl)Cl",
+          "pubchem_cid": 24380,
+          "location": "text_measurements.rows[10].electrolyte.salts[0]"
+        }
+      ]
+    },
+    "[Cl-].[Cl-].[Fe+2]": {
+      "observations": [
+        {
+          "name": "FeCl2",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl2"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe]Cl",
+          "pubchem_cid": 24458,
+          "location": "graph_digitization.Figure6.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "FeCl2",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl2"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe]Cl",
+          "pubchem_cid": 24458,
+          "location": "graph_digitization.Figure6.series[3].electrolyte.salts[1]"
+        },
+        {
+          "name": "FeCl2",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl2"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe]Cl",
+          "pubchem_cid": 24458,
+          "location": "text_measurements.rows[9].electrolyte.salts[0]"
+        },
+        {
+          "name": "FeCl2",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "FeCl2"
+          ],
+          "doi": "10.1149/2.1141704jes",
+          "source": "pubchem",
+          "original_smiles": "Cl[Fe]Cl",
+          "pubchem_cid": 24458,
+          "location": "text_measurements.rows[11].electrolyte.salts[0]"
+        }
+      ]
     }
   },
   "rdkit_version": "2026.03.6"

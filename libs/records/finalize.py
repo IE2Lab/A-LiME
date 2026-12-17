@@ -87,7 +87,9 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
                 continue
             if is_standalone(row):
                 continue  # pure-substance conditions stay unknown when unstated
-            if (row.get("subject") or {}).get("type", "cell") == "cell":
+            # A row credited to another paper (a literature-comparison table)
+            # describes that paper's cell: this paper's build does not apply.
+            if (row.get("subject") or {}).get("type", "cell") == "cell" and row.get("is_this_work") is not False:
                 design = row.get("cell_design")
                 if not isinstance(design, dict):
                     design = row["cell_design"] = {}

@@ -52,5 +52,17 @@ def add_notebook_download(app, pagename, templatename, context, doctree):
     context["ipynb_source"] = filename
 
 
+def track_dashboard_dependency(app, doctree):
+    """Rebuild dashboard pages when their iframe content changes."""
+    dashboards = {
+        "corpus-growth/index": "_static/corpus-growth/index.html",
+        "corpus-summary/index": "_static/corpus-stats/index.html",
+    }
+    snapshot = dashboards.get(app.env.docname)
+    if snapshot:
+        app.env.note_dependency(snapshot)
+
+
 def setup(app):
     app.connect("html-page-context", add_notebook_download, priority=499)
+    app.connect("doctree-read", track_dashboard_dependency)

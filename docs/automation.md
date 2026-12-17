@@ -397,9 +397,19 @@ An interrupted run can also appear open. The Prefect UI shows the flow state.
 
 ### Track dataset growth
 
-Open `reports/corpus_growth/index.html` in a browser. Prefect updates this
-offline report after each extraction pass. To create the first report now
-or capture changes made outside Prefect, run the following command.
+Open [Dataset growth](corpus-growth/index.md) on the documentation site, or
+open `reports/corpus_growth/index.html` locally. Near the end of each
+extraction pass, Prefect refreshes the local report and
+`docs/_static/corpus-growth/index.html`. A weekly schedule therefore
+produces a weekly snapshot when the refresh succeeds, including runs that
+find no new papers.
+
+GitHub Pages serves the snapshot from `main`. A local refresh reaches the
+public site when the updated HTML is committed and pushed to `main` and
+the documentation deployment completes. Only the dashboard HTML is needed
+for this update.
+
+Run the following command to refresh both local copies outside Prefect.
 
 ```bash
 python corpus_growth.py
@@ -432,7 +442,8 @@ the previous snapshot. The changes table and CSV preserve negative
 corrections. Stacked bars trim the newest layers first if a count falls.
 
 Keep `history.json` alongside the report to preserve the timeline. This
-directory is ignored by Git. Use `--out PATH` for an independent history.
+directory is ignored by Git. Use `--out PATH` for an independent history
+that leaves the docs snapshot untouched.
 The report also writes `publishers.csv` with current counts and `papers.csv`
 with each DOI's record count and attribution method. Publisher names come
 from document metadata, the local search export or a DOI prefix estimate.

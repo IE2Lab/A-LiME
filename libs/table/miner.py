@@ -26,7 +26,8 @@ from libs.figure.vlm_digitizer import call_vlm, encode_image_b64, normalize_vlm_
 from libs.llm import build_text_llm, parse_llm_json
 from libs.monitor import report_issue
 from libs.records import annotate_smiles, count_measurements, normalize_records
-from libs.table.prompt import PROMPT_TABLE_TEXT, PROMPT_TABLE_VLM
+from libs.table.prompt import (PROMPT_TABLE_TEXT, PROMPT_TABLE_VLM, SCOPE_CONTINUATION_PAGE,
+                               SCOPE_FIRST_PAGE, SCOPE_WHOLE_TABLE)
 
 logger = logging.getLogger(__name__)
 
@@ -84,33 +85,11 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
 
     context = context_block(context_text)
     model = None
+    provenance = dict(table.provenance(), warnings=list(table.warnings))
     if chosen == "vlm":
-        prompt = PROMPT_TABLE_VLM.format(
-            label=table.label, caption=table.caption or "(none)",
-            footnotes=table.footnotes or "(none)", context_block=context,
-            chemistry_vocab=", ".join(BATTERY_CHEMISTRIES),
-            fom_vocab=", ".join(PROPERTY_FOMS),
-        )
-        encoded = encode_image_b64(table.image_path, max_image_side=2000)
-        if encoded is None:
-            return None
-        b64_image, mime_type = encoded
         model = normalize_vlm_model(vlm_model)
-        raw_text = None
-        for attempt in range(1 + max(0, retries)):
-            raw_text = call_vlm(model, prompt, b64_image, mime_type=mime_type,
-                                label=str(table.image_path))
-            if raw_text:
-                break
-            logger.warning("Vision model returned nothing for %s (attempt %d of %d).",
-                           table.label, attempt + 1, 1 + max(0, retries))
-        if not raw_text:
-            report_issue("table_vlm_call_failed",
-                         f"The vision model returned no answer for {table.label} "
-                         f"after {1 + max(0, retries)} attempt(s); see the log for "
-                         "the API error.",
-                         details={"table": table.label, "model": model,
-                                  "image": str(table.image_path)})
+        result = _read_images(table, model, context, provenance, retries)
+        if result is None:
             return None
     else:
         prompt = PROMPT_TABLE_TEXT.format(
@@ -137,17 +116,10 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
                          f"LLM call failed for {table.label}: {error or 'empty answer'}",
                          details={"table": table.label, "error": str(error or "")})
             return None
-    parsed = parse_llm_json(raw_text)
-    if not isinstance(parsed, dict):
-        logger.error("Could not parse the model response for %s. First 400 chars: %s",
-                     table.label, str(raw_text)[:400])
-        report_issue("table_parse_failed",
-                     f"Model response for {table.label} was not JSON",
-                     details={"table": table.label, "response": str(raw_text)[:400]})
-        return None
-
-    provenance = dict(table.provenance(), warnings=list(table.warnings))
-    result = normalize_records(parsed, provenance, method=f"table-{chosen}", model=model)
+        parsed = _parse(raw_text, table.label)
+        if parsed is None:
+            return None
+        result = normalize_records(parsed, provenance, method=f"table-{chosen}", model=model)
     annotate_smiles(result, table.label)
 
     if output_dir is not None:
@@ -160,6 +132,96 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
     logger.info("%s: %d row(s), %d measurement(s) via %s", table.label,
                 len(result["rows"]), count_measurements(result), chosen)
     return result
+
+
+def _parse(raw_text: str, label: str) -> dict | None:
+    parsed = parse_llm_json(raw_text)
+    if isinstance(parsed, dict):
+        return parsed
+    logger.error("Could not parse the model response for %s. First 400 chars: %s",
+                 label, str(raw_text)[:400])
+    report_issue("table_parse_failed",
+                 f"Model response for {label} was not JSON",
+                 details={"table": label, "response": str(raw_text)[:400]})
+    return None
+
+
+def _read_images(table, model: str, context: str, provenance: dict,
+                 retries: int) -> dict[str, Any] | None:
+    """Read a PDF table's image(s) with the vision model into one record set.
+
+    A table printed over several pages has one image per page (each later
+    one with the first page's header stitched on top), read one call at a
+    time so every row stays legible; the rows are concatenated in page
+    order and each keeps its ``page``. When the first page yields no record
+    the table holds no measurements (its columns do not change from page to
+    page), so the remaining pages are not sent. A later page that cannot be
+    read leaves its rows out with a warning rather than losing the table.
+    """
+    images = table.images
+    pages = table.pages or [table.page] * len(images)
+    n_pages = len(images)
+    merged = None
+    for position, image_path in enumerate(images):
+        if n_pages == 1:
+            scope = SCOPE_WHOLE_TABLE
+        elif position == 0:
+            scope = SCOPE_FIRST_PAGE.format(n_pages=n_pages)
+        else:
+            scope = SCOPE_CONTINUATION_PAGE.format(page=position + 1, n_pages=n_pages)
+        prompt = PROMPT_TABLE_VLM.format(
+            scope_note=scope,
+            label=table.label, caption=table.caption or "(none)",
+            footnotes=table.footnotes or "(none)", context_block=context,
+            chemistry_vocab=", ".join(BATTERY_CHEMISTRIES),
+            fom_vocab=", ".join(PROPERTY_FOMS),
+        )
+        where = table.label if n_pages == 1 else f"{table.label} (page {pages[position]})"
+        encoded = encode_image_b64(image_path, max_image_side=2000)
+        raw_text = None
+        if encoded is not None:
+            b64_image, mime_type = encoded
+            for attempt in range(1 + max(0, retries)):
+                raw_text = call_vlm(model, prompt, b64_image, mime_type=mime_type,
+                                    label=str(image_path))
+                if raw_text:
+                    break
+                logger.warning("Vision model returned nothing for %s (attempt %d of %d).",
+                               where, attempt + 1, 1 + max(0, retries))
+            if not raw_text:
+                report_issue("table_vlm_call_failed",
+                             f"The vision model returned no answer for {where} "
+                             f"after {1 + max(0, retries)} attempt(s); see the log for "
+                             "the API error.",
+                             details={"table": table.label, "model": model,
+                                      "image": str(image_path)})
+        parsed = _parse(raw_text, where) if raw_text else None
+        if parsed is None:
+            if merged is None:
+                return None
+            merged["warnings"].append(
+                f"Page {pages[position]} of this table could not be read; its rows are missing.")
+            continue
+        part = normalize_records(parsed, provenance, method="table-vlm", model=model)
+        if n_pages > 1:
+            for row in part["rows"]:
+                row["page"] = pages[position]
+        if merged is None:
+            merged = part
+            if n_pages > 1 and not part["rows"]:
+                logger.info("%s: no records on its first page; the %d continuation "
+                            "page(s) are not read.", table.label, n_pages - 1)
+                break
+            continue
+        offset = len(merged["rows"])
+        for row in part["rows"]:
+            row["row_index"] += offset
+        merged["rows"].extend(part["rows"])
+        known = set(merged["warnings"])
+        merged["warnings"].extend(
+            f"Page {pages[position]}: {w}" for w in part["warnings"]
+            if w not in known and w not in provenance["warnings"])
+    return merged
 
 
 __all__ = ["mine_table", "context_block"]

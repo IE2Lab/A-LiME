@@ -48,6 +48,12 @@ def get_row(frame, dim="total", label="All", scope="all", view="all"):
 def test_document_dates_dedup_and_publisher(corpus):
     out = growth.refresh().parent
     html = (out / "index.html").read_text()
+    assert '<img class="logo" src="data:image/png;base64,' in html
+    assert '__LOGO__' not in html
+    snapshot = growth.cs.PROJECT_ROOT / "docs/_static/corpus-growth/index.html"
+    assert snapshot.read_text() == html
+    custom = growth.refresh(out.parent / "custom")
+    assert custom.is_file() and snapshot.read_text() == html
     for chart in ("barFormats", "trendFormats"):
         assert f"ChartExport.bind($('{chart}')" in html
     assert "__EXPORT_SCRIPT__" not in html and "__FONT__" not in html

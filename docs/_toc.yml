@@ -13,6 +13,8 @@ parts:
   chapters:
   - file: extract_paper
     title: Extract one paper
+  - file: chat_extraction
+    title: Extract with an LLM chatbot
   - file: bulk_search
     title: Search and extract in bulk
   - file: automation
@@ -39,6 +41,8 @@ parts:
   chapters:
   - file: corpus-summary/index
     title: Extracted data summary
+  - file: corpus-growth/index
+    title: Dataset growth
   - file: output_format
     title: extracted_data.json
   - file: solubility

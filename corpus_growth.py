@@ -9,18 +9,37 @@ refreshes preserve that baseline and record signed changes in observed totals.
 from __future__ import annotations
 
 import argparse
+from base64 import b64encode
 import csv
 import fcntl
+from functools import cache
+from io import BytesIO
 import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from PIL import Image
+
 import corpus_stats as cs
 from libs.monitor.figure_export import export_script
 
 TEMPLATE = Path(__file__).parent / "libs" / "monitor" / "corpus_growth.html"
+LOGO = Path(__file__).parent / "docs" / "img" / "a-lime-logo.png"
+
+
+@cache
+def logo_data_uri():
+    """Embed the documentation logo at a size suitable for a dashboard header."""
+    with Image.open(LOGO) as image:
+        image = image.crop(image.getbbox())
+        image.thumbnail((240, 156), Image.Resampling.LANCZOS)
+        buffer = BytesIO()
+        image.save(buffer, format="PNG", optimize=True)
+    return "data:image/png;base64," + b64encode(buffer.getvalue()).decode("ascii")
+
+
 # Prefixes are estimates. Never use the download route (e.g. OpenAlex) as publisher.
 PREFIXES = {
     "10.1039": "RSC", "10.1021": "ACS", "10.1088": "IOP", "10.1149": "ECS",
@@ -205,6 +224,7 @@ def publisher_rows(counts):
 
 def refresh(out=None, run_id=None):
     root = Path(cs.PROJECT_ROOT)
+    docs_report = root / "docs/_static/corpus-growth/index.html" if out is None else None
     out = Path(out) if out else root / "reports/corpus_growth"
     out.mkdir(parents=True, exist_ok=True)
     with (out / ".lock").open("a") as lock, TemporaryDirectory(dir=out) as tmp:
@@ -229,7 +249,7 @@ def refresh(out=None, run_id=None):
         data = json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c")
         labels = (row[3] for f in history["frames"] for row in f["rows"])
         html = TEMPLATE.read_text(encoding="utf-8").replace("__EXPORT_SCRIPT__", export_script(labels))
-        html = html.replace("__PAYLOAD__", data)
+        html = html.replace("__LOGO__", logo_data_uri()).replace("__PAYLOAD__", data)
         (stage / "index.html").write_text(html, encoding="utf-8")
         with (stage / "publishers.csv").open("w", newline="", encoding="utf-8") as fh:
             csv.writer(fh).writerows(publisher_rows(counts))
@@ -239,6 +259,12 @@ def refresh(out=None, run_id=None):
             writer.writerows(audit)
         for name in ("history.json", "papers.csv", "publishers.csv", "index.html"):
             (stage / name).replace(out / name)
+        if docs_report is not None:
+            docs_report.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=docs_report.parent, prefix=".") as staging:
+                snapshot = Path(staging) / "index.html"
+                snapshot.write_text(html, encoding="utf-8")
+                snapshot.replace(docs_report)
         return out / "index.html"
 
 

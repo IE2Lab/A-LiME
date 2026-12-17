@@ -34,6 +34,7 @@ the DOI. The results go to `<provider>_LMB_image/<paper>/extracted_data.json`.
 | If you want to… | Read |
 |---|---|
 | See what the corpus holds right now | [Extracted data summary](corpus-summary/index.md) |
+| Extract data from one paper by giving an LLM chatbot a single prompt | [Extract with an LLM chatbot](chat_extraction.md) |
 | Process many papers from a literature search | [Search and extract in bulk](bulk_search.md) |
 | Keep a corpus growing without supervision | [Schedule extraction runs](automation.md) |
 | Ask an agent to run extractions for you | [Use from Claude Code (MCP)](mcp.md) |

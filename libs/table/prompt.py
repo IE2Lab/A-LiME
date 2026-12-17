@@ -209,8 +209,7 @@ PROMPT_TABLE_VLM = """\
 You are a scientific data extraction assistant reading a table from a \
 battery/electrolyte research paper.
 
-The image below shows one complete table: its label and caption, the table \
-itself, and any footnotes beneath it.
+{scope_note}
 
 **Table label**: {label}
 **Caption**: {caption}
@@ -247,4 +246,27 @@ original have already been repeated across the rows and columns they span.
 """ + _SHARED_RULES
 
 
-__all__ = ["PROMPT_TABLE_VLM", "PROMPT_TABLE_TEXT"]
+# What the image holds. A table printed over several pages is read one page
+# at a time; each later page arrives with the first page's caption and column
+# header stitched on top, above a thin grey rule.
+SCOPE_WHOLE_TABLE = """\
+The image below shows one complete table: its label and caption, the table \
+itself, and any footnotes beneath it."""
+
+SCOPE_FIRST_PAGE = """\
+This table is printed over {n_pages} pages and is read one page at a time. \
+The image below shows page 1 of {n_pages}: the label, caption, column header \
+and the rows printed on this page. Return every row in this image; the rows \
+on later pages are read separately."""
+
+SCOPE_CONTINUATION_PAGE = """\
+This table is printed over {n_pages} pages and is read one page at a time. \
+The image below shows page {page} of {n_pages}. Above the thin grey rule is \
+the table's label, caption and column header, repeated from its first page \
+for reference only: it contains no data rows. Below the rule are the rows \
+printed on page {page}. Return every row below the rule, reading each column \
+by the header above it, and nothing from above the rule."""
+
+
+__all__ = ["PROMPT_TABLE_VLM", "PROMPT_TABLE_TEXT", "SCOPE_WHOLE_TABLE",
+           "SCOPE_FIRST_PAGE", "SCOPE_CONTINUATION_PAGE"]
