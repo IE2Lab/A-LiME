@@ -357,3 +357,35 @@ def normalize_x_quantity(value, x_label=None, x_unit=None) -> str | None:
     if value or x_label or x_unit:
         return "other"
     return None
+
+
+# ── How a value was obtained ──────────────────────────────────────────────
+
+STATISTICS = ("average", "median")
+_AVERAGE_RE = re.compile(r"\b(?:average[ds]?|averaged|mean|avg)\b", re.IGNORECASE)
+_MEDIAN_RE = re.compile(r"\bmedian\b", re.IGNORECASE)
+_AURBACH_RE = re.compile(r"\baurbach\b", re.IGNORECASE)
+
+
+def statistic_of(raw, *stated) -> str | None:
+    """``average`` / ``median`` as given, or as the stated wording says, else ``None``."""
+    if isinstance(raw, str):
+        key = raw.strip().lower()
+        if key in ("mean", "avg", "averaged"):
+            key = "average"
+        if key in STATISTICS:
+            return key
+    text = " ".join(s for s in stated if isinstance(s, str))
+    if _MEDIAN_RE.search(text):
+        return "median"
+    return "average" if _AVERAGE_RE.search(text) else None
+
+
+def method_of(raw, *stated) -> str | None:
+    """The stated measurement method; an Aurbach Li CE is recognised from its wording."""
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    text = " ".join(s for s in stated if isinstance(s, str))
+    if _AURBACH_RE.search(text):
+        return "modified Aurbach method" if re.search(r"\bmodified\b", text, re.I) else "Aurbach method"
+    return None

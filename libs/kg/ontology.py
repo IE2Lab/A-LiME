@@ -365,6 +365,7 @@ _DATATYPE_PROPERTIES = [
     ("observationReviewOverride", "Observation", XSD.boolean),
     ("casNumber", "Chemical", XSD.string), ("subjectType", None, XSD.string),
     ("measurementMethod", None, XSD.string),
+    ("statistic", None, XSD.string),
     ("unitSource", None, XSD.string),
     ("effectiveUnitLabel", None, XSD.string),
     ("unitRepairEvidence", None, XSD.string),

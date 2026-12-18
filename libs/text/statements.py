@@ -178,9 +178,43 @@ def harvest(texts, max_statements: int = 40, max_chars: int = 500) -> list[str]:
     return [sentence for _score, _position, sentence in top]
 
 
+# A sentence opening like this leans on the one before it for its subject:
+# "The increase in average Li CE from 99.49% to 99.55% ..." names no cell.
+_REFERS_BACK_RE = re.compile(
+    r"^(?:the|this|these|those|such|its|their|specifically|correspondingly|accordingly|"
+    r"consequently|similarly|in\s+(?:contrast|parallel|comparison|addition)|by\s+contrast|"
+    r"moreover|furthermore|meanwhile|however|as\s+a\s+result|therefore|thus|here|"
+    r"under\s+(?:this|these)|in\s+(?:this|these|both)\s+cases?)\b",
+    re.IGNORECASE,
+)
+
+
+def antecedents(texts, sentences, max_chars: int = 400) -> dict[str, str]:
+    """The text right before each harvested sentence that refers back to it.
+
+    The harvester keeps only sentences with a number, so the sentence naming
+    the cells or protocols ("we compared Cu||LFP pouch cells cycled under
+    continuous operation and under a discharge-aging protocol") is not among
+    them. For a sentence that opens by referring back, return up to the two
+    sentences before it in the same paragraph, trimmed to ``max_chars``.
+    """
+    wanted = {s for s in sentences or [] if isinstance(s, str) and _REFERS_BACK_RE.match(s)}
+    found: dict[str, str] = {}
+    for text in texts or []:
+        if not isinstance(text, str):
+            continue
+        clean = [re.sub(r"\s+", " ", s).strip() for s in split_sentences(text)]
+        for index, sentence in enumerate(clean):
+            if sentence in wanted and sentence not in found and index:
+                before = " ".join(clean[max(0, index - 2):index])
+                found[sentence] = before[-max_chars:]
+    return found
+
+
 def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
                     context_text: str = "", batch_size: int = 5,
-                    doi: str | None = None) -> dict[str, Any] | None:
+                    doi: str | None = None,
+                    preceding: dict[str, str] | None = None) -> dict[str, Any] | None:
     """Turn harvested sentences into measurement records.
 
     Sentences go to the model a few at a time: every record is a sizeable
@@ -189,8 +223,11 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
     cut off mid-object. A batch whose answer cannot be parsed is split in
     half and retried, down to single sentences. Each batch after the first
     also sees the sentence before it, so "Among these electrolytes, ..."
-    keeps its antecedent. Returns ``None`` when nothing could be mined.
+    keeps its antecedent. ``preceding`` (see :func:`antecedents`) adds the
+    paper's own text before a sentence that refers back, shown under it as
+    context. Returns ``None`` when nothing could be mined.
     """
+    preceding = preceding or {}
     sentences = [s for s in (sentences or []) if isinstance(s, str) and s.strip()]
     if not sentences:
         return None
@@ -210,7 +247,10 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
     while pending:
         start, end = pending.pop(0)
         batch = sentences[start:end]
-        numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(batch))
+        numbered = "\n".join(
+            f"{i + 1}. {s}" + (f'\n   (context only -- the text before it: "{preceding[s]}")'
+                               if preceding.get(s) else "")
+            for i, s in enumerate(batch))
         if start > 0:
             numbered = (f"0. (context only -- the sentence before; emit no record "
                         f"for it) {sentences[start - 1]}\n{numbered}")

@@ -504,7 +504,9 @@ class PaperGraphBuilder:
                 metrics.update(yMin=min(ys), yMax=max(ys))
         for name, value in metrics.items():
             g.add((node, ALIME[name], _lit(value)))
-        warnings = _series_warnings(fom, metrics, panel, series.get("y_axis"))
+        # A printed value carries its own unit; the panel axis may plot something else.
+        axis_panel = {"y_unit": series.get("y_unit")} if series.get("annotation") else panel
+        warnings = _series_warnings(fom, metrics, axis_panel, series.get("y_axis"))
         warnings += list(series.get("sample_warnings") or [])
         derivation = _canonical_derivation(series.get("solubility"))
         if derivation:
@@ -936,6 +938,8 @@ class PaperGraphBuilder:
                 g.add((node, ALIME.qualifier, Literal(str(measurement["qualifier"]))))
             if measurement.get("method"):
                 g.add((node, ALIME.measurementMethod, Literal(str(measurement["method"]))))
+            if measurement.get("statistic"):
+                g.add((node, ALIME.statistic, Literal(str(measurement["statistic"]))))
             for field, prop in (("unit_source", "unitSource"), ("value_origin", "valueOrigin"),
                                 ("origin_evidence", "originEvidence")):
                 if measurement.get(field):

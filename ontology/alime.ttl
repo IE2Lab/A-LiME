@@ -664,6 +664,10 @@ alime:statement a owl:DatatypeProperty ;
     rdfs:label "statement" ;
     rdfs:range xsd:string .
 
+alime:statistic a owl:DatatypeProperty ;
+    rdfs:label "statistic" ;
+    rdfs:range xsd:string .
+
 alime:subjectType a owl:DatatypeProperty ;
     rdfs:label "subjectType" ;
     rdfs:range xsd:string .

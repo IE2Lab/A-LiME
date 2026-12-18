@@ -37,7 +37,7 @@ _COPY = (ALIME.underProtocol, ALIME.hasCellDesign, ALIME.qualifier,
          ALIME.propertyAsStated, ALIME.statement, ALIME.rowLabel, ALIME.rowIndex,
          ALIME.fromTable, ALIME.fromFigure, ALIME.fromSeries, ALIME.xCategory,
          ALIME.xIndex, ALIME.unitSource, ALIME.valueOrigin, ALIME.originEvidence,
-         ALIME.measurementMethod, ALIME.warning, ALIME.effectiveUnitLabel,
+         ALIME.measurementMethod, ALIME.statistic, ALIME.warning, ALIME.effectiveUnitLabel,
          ALIME.unitRepairEvidence, ALIME.unitRepairStatus)
 
 

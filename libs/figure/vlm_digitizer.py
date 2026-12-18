@@ -48,7 +48,8 @@ from libs.figure.component_names import (
     parse_quantity, reconcile_chemistry_with_anode, split_leading_concentration,
 )
 from libs.figure.property_names import (
-    PROPERTY_FOMS, X_QUANTITIES, normalize_property_fom, normalize_x_quantity,
+    PROPERTY_FOMS, X_QUANTITIES, method_of, normalize_property_fom, normalize_x_quantity,
+    statistic_of,
 )
 from libs.llm import parse_llm_json, repair_truncated_json
 from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT, ollama_model_info, ollama_thinking_level
@@ -192,6 +193,27 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
 - "x_quantity": what the x-axis varies, chosen ONLY from the X-AXIS \
   vocabulary: {xq_vocab}
 
+**Values printed on the plot** — numbers written INSIDE a panel that report \
+a measured value of a series or sample, rather than reading a curve: inset \
+lists such as "99.44 / 99.52 / 99.48" coloured like the legend entries, \
+annotations such as "avg. Li CE = 99.55%" or an overlined "Li CE = 99.49%" \
+next to a curve, or a fitted value written beside a line. Put EACH of them \
+in "annotated_values", even when the panel's axes plot something else \
+(a voltage profile whose inset lists Coulombic efficiencies):
+- "label": the legend entry or category it belongs to, copied exactly; \
+match a coloured number to the legend entry of the same colour.
+- "panel", "property_fom" (from the PROPERTY vocabulary — what the number \
+measures, NOT what the panel's axes show), "property_as_stated" (the printed \
+wording, or the caption's name for it), "value" (a JSON number), \
+"value_as_stated" (exactly as printed), "unit" ("%" for a percentage even \
+when only the number is printed and the caption says it is a percentage).
+- "statistic": "average" for an averaged value (an overline or "avg"/"mean" \
+marks one, or the caption says it is the average), "median", else null.
+- "method": how it was measured when the caption or paper says so (e.g. \
+"modified Aurbach method"), else null.
+- Do NOT list a bar's printed value here when the bar itself is already a \
+data point, nor axis tick labels, panel letters or legend text.
+
 **Other field format rules**:
 - Every field is a bare value: NO parenthetical explanations, NO \
   qualifiers, NO sentences copied from the caption. \
@@ -274,6 +296,13 @@ The layout below is indented only for readability:
     }},
     ...
   ],
+  "annotated_values": [
+    {{"label": "<legend entry or category>", "panel": "<panel key>",
+      "property_fom": "<PROPERTY vocabulary entry>", "property_as_stated": "<printed wording>",
+      "value": <number>, "value_as_stated": "<as printed>", "unit": "<string>",
+      "statistic": "average" or "median" or null, "method": "<string or null>"}},
+    ...
+  ],
   "warnings": ["<any extraction caveats>"]
 }}
 
@@ -337,6 +366,11 @@ def _limit_to_panels(parsed: dict, wanted: list[str]) -> None:
 
     series = [s for s in parsed.get("series") or [] if isinstance(s, dict)]
     kept = [s for s in series if panel_of(s) in wanted]
+    annotated = parsed.get("annotated_values")
+    if isinstance(annotated, list):
+        # A printed value with no panel named stays: in a crop it is the crop's.
+        parsed["annotated_values"] = [a for a in annotated if isinstance(a, dict)
+                                      and (not a.get("panel") or panel_of(a) in wanted)]
     if not series or len(kept) == len(series):
         return
     warnings = parsed.get("warnings")
@@ -365,6 +399,9 @@ def _name_cropped_panel(parsed: dict, letter: str) -> None:
             parsed["panels"] = {letter: panels[keys[0]]}
         for s in series:
             s["panel"] = letter
+        for a in parsed.get("annotated_values") or []:
+            if isinstance(a, dict) and str(a.get("panel") or "").strip().lower() in {"", "main", "none"}:
+                a["panel"] = letter
 
 
 # Extra margin around a model-drawn panel box, as fractions of the box's own
@@ -626,7 +663,7 @@ def digitize_figure_vlm(
         entries = plan.get(panels[0], {}).get("series", []) if panel_inventory else []
         part = read(panels, region, entries)
         if panel_inventory:
-            seen = {series_key(s) for s in (part or {}).get("series", []) if s.get("data_points")}
+            seen = {series_key(s) for s in (part or {}).get("series", []) if s.get("data_points") and not s.get("annotation")}
             missing = [e for e in entries if series_key(e) not in seen]
             truncated = TRUNCATED_WARNING in (part or {}).get("warnings", [])
             if truncated and entries and part and part["series"]:
@@ -643,13 +680,17 @@ def digitize_figure_vlm(
                     part = extra
                     continue
                 requested = {series_key(e) for e in batch}
-                replacements = [s for s in extra["series"] if s.get("data_points") and
+                replacements = [s for s in extra["series"] if s.get("data_points") and not s.get("annotation") and
                                 (not requested or series_key(s) in requested)]
                 keys = {series_key(s) for s in replacements}
-                part["series"] = [s for s in part["series"] if series_key(s) not in keys] + replacements
+                part["series"] = [s for s in part["series"] if s.get("annotation") or series_key(s) not in keys] + replacements
+                # A retry may read printed values the first answer missed.
+                known = {(_loose_key(s["label"]), s["data_points"][0].get("y")) for s in part["series"] if s.get("annotation")}
+                part["series"] += [s for s in extra["series"] if s.get("annotation")
+                                   and (_loose_key(s["label"]), s["data_points"][0].get("y")) not in known]
                 part["panels"].update(extra["panels"])
             if part:
-                seen = {series_key(s) for s in part["series"] if s.get("data_points")}
+                seen = {series_key(s) for s in part["series"] if s.get("data_points") and not s.get("annotation")}
                 absent = [series_key(e) for e in entries if series_key(e) not in seen]
                 if absent or not seen:
                     part["warnings"].append(f"Panel {panels[0]} incomplete after retry: {absent or 'no readings'}")
@@ -671,7 +712,7 @@ def digitize_figure_vlm(
         for panel, item in plan.items():
             extracted = {series_key(s) for s in result["series"]
                          if str(s.get("panel") or "main").lower().removeprefix("panel ").strip(" ()") == panel
-                         and s.get("data_points")}
+                         and s.get("data_points") and not s.get("annotation")}
             item["missing_series"] = [s for s in item["series"] if series_key(s) not in extracted]
         from .cycling_axes import attribute_capacity
         attribute_capacity(result)
@@ -1136,6 +1177,81 @@ def finalize_block(block: dict, property_fom=None, x_quantity=None,
     return filled
 
 
+# Fields a printed-value series carries beyond an ordinary one (see
+# ``_annotation_series``).
+ANNOTATION_FIELDS = ("annotation", "y_label", "y_unit", "statistic", "method")
+_SAMPLE_KEYS = ("battery_chemistry", "cell_components", "electrolyte", "conditions", "cell_design")
+
+
+def _loose_key(label) -> str:
+    """A legend label compared without case, spacing or punctuation."""
+    return re.sub(r"[^\w.]+", "", _label_key(label))
+
+
+def _number(value) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    match = re.search(r"[-+]?\d+(?:\.\d+)?", value) if isinstance(value, str) else None
+    return float(match.group()) if match else None
+
+
+def _annotation_series(parsed: dict, panels: dict) -> list[dict]:
+    """One raw single-point category series per value printed on the plot.
+
+    An inset listing each electrolyte's Li CE on a voltage-profile panel, or
+    an "avg. Li CE = 99.55%" written beside a curve, is a measurement the
+    axes do not show. Each becomes a series of its own (``"annotation":
+    true``) with its own property and unit (``y_label`` / ``y_unit``), so it
+    reaches the records and the knowledge graph like a bar does. Cell and
+    electrolyte metadata are copied from the curve with the same legend entry.
+    A value that only repeats an extracted bar is skipped.
+    """
+    curves = [s for s in parsed.get("series") or []
+              if isinstance(s, dict) and not s.get("annotation")]
+    out: list[dict] = []
+    for item in parsed.get("annotated_values") or []:
+        if not isinstance(item, dict):
+            continue
+        label = item.get("label").strip() if isinstance(item.get("label"), str) else ""
+        value = _number(item.get("value"))
+        if value is None:
+            value = _number(item.get("value_as_stated"))
+        if not label or value is None:
+            continue
+        panel = item.get("panel")
+        panel = str(panel).strip() if panel not in (None, "") else None
+        if panel is None and len(panels) == 1:
+            panel = next(iter(panels))
+        key = _loose_key(label)
+        same_panel = [s for s in curves if panel is None or str(s.get("panel")) == panel]
+        # Only a bar can be repeated by its printed label: a curve point that
+        # happens to equal an "avg. = 99.49%" annotation is a different value.
+        if any(abs((_number(p.get("y")) or float("inf")) - value) < 1e-9
+               and key in (_loose_key(s.get("label")), _loose_key(p.get("x_category") or p.get("x")))
+               for s in same_panel for p in s.get("data_points") or []
+               if isinstance(p, dict) and (p.get("x_category") is not None
+                                           or s.get("x_quantity") == "category")):
+            continue
+        source = (next((s for s in same_panel if _loose_key(s.get("label")) == key), None)
+                  or next((s for s in curves if _loose_key(s.get("label")) == key), None))
+        raw = {k: deepcopy(source[k]) for k in _SAMPLE_KEYS if source and k in source}
+        stated = item.get("property_as_stated") if isinstance(item.get("property_as_stated"), str) else None
+        raw.update(
+            label=label, panel=panel, y_axis="left", annotation=True, x_quantity="category",
+            property_fom=item.get("property_fom") or stated,
+            y_label=stated, y_unit=_clean_value(item.get("unit")),
+            statistic=statistic_of(item.get("statistic"), stated),
+            method=method_of(item.get("method"), stated),
+            data_points=[{"x": label, "x_category": label, "x_index": len(out), "y": value,
+                          "value_as_stated": item.get("value_as_stated"),
+                          "source": "printed_value"}],
+        )
+        out.append(raw)
+    return out
+
+
 def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
     """Coerce a raw VLM response into the per-series result schema.
 
@@ -1191,7 +1307,8 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
 
     series_out = []
     expanded = []
-    for index, original in enumerate(parsed.get("series") or []):
+    raw_series = list(parsed.get("series") or []) + _annotation_series(parsed, panels)
+    for index, original in enumerate(raw_series):
         if not isinstance(original, dict):
             continue
         raw = deepcopy(original)
@@ -1236,6 +1353,10 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         for key in CATEGORY_FIELDS:
             if key in raw:
                 series[key] = deepcopy(raw[key])
+        annotation = bool(raw.get("annotation"))
+        if annotation:
+            for key in ANNOTATION_FIELDS:
+                series[key] = deepcopy(raw.get(key))
         series["inherited"] = _resolve_against_shared(series, shared)
         if raw.get("sample_ref"):
             series["inherited"] = list(dict.fromkeys(
@@ -1254,8 +1375,15 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
         if series.get("source_series_label"):
             series["property_fom"] = _own_property(raw.get("property_fom"),
                 series["source_series_label"], series["y_axis"], panel_info)
+        if annotation:
+            # A printed value measures what its own wording says, not what
+            # the panel's axes show (an inset Li CE on a voltage profile).
+            fom, _ = normalize_property_fom(raw.get("property_fom"), series["y_label"],
+                                            series["y_unit"])
+            series["property_fom"] = fom or ["other"]
+            series["x_quantity"] = "category"
         series_out.append(series)
-    _narrow_dual_axis_properties(series_out, panels)
+    _narrow_dual_axis_properties([s for s in series_out if not s.get("annotation")], panels)
     for series in series_out:
         finalize_block(series, series["property_fom"], series["x_quantity"])
         if series["x_quantity"] == "category":

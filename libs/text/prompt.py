@@ -33,13 +33,29 @@ one record describing the material and the value(s) it reports.
 a named material or system. Skip sentences that state a target, a general \
 range for a class of materials, a value from a figure axis description, or a \
 threshold with no material attached.
+- A value that merely points to a figure ("comparable Li CE (~99.7%, fig. \
+S38)") is still a measured value: emit it. Only axis ranges and tick labels \
+count as "a figure axis description".
+- A sentence reporting a change "from X to Y" (e.g. "average Li CE increases \
+from 99.49% to 99.55%") states TWO measured values: emit one row for the \
+starting state and one for the end state, each labelled with what \
+distinguishes it (protocol, electrolyte, cycle). The material and cell come \
+from the preceding sentences when this one only refers back to them. Never \
+emit the difference itself ("increases by 0.06%") as a value.
+- "statistic" is "average" for a value averaged over cycles or cells \
+("average Li CE", "mean CE"), "median" for a median, else null. "method" is \
+how the value was measured when the paper says so (e.g. "modified Aurbach \
+method" for a Li||Cu Coulombic efficiency test), else null.
 - "label" is the material or system the value belongs to, as named in the \
 sentence (e.g. "PEO/LiTFSI with nanoporous polyimide").
 - Sentences are numbered in document order. A sentence that leans on the \
 one before it ("Among these electrolytes, A (99.5%) and B (98.4%) achieve \
 higher CE") takes its cell, property and conditions from that sentence; \
 emit one record per material it names. A sentence numbered 0 is only that \
-context: never emit a record for it.
+context: never emit a record for it. Likewise a "(context only -- the text \
+before it: ...)" line under a sentence is the paper's text just before it, \
+given to name the cells, materials or protocols the sentence refers to: use \
+it for labels and metadata, never emit a record for its own values.
 - If the sentence attributes the result to another group or a citation \
 ("Lin et al. developed ...", "... [20]"), set "is_this_work": false and put \
 the attribution text in "cited_reference". A sentence reporting the authors' \
@@ -91,7 +107,7 @@ amount + unit.
       "measurements": [
         {{"property_fom": "<vocabulary entry>", "property_as_stated": "<as written>",
           "value": <number>, "unit": "<string>", "value_as_stated": "<as written>",
-          "qualifier": null,
+          "qualifier": null, "statistic": null, "method": null,
           "conditions": {{"C_rate": null, "current_density": null,
                          "voltage_range": null, "temperature": null, "pressure": null}}}}
       ]

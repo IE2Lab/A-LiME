@@ -23,19 +23,27 @@ def categorical_series_record(series, panel, row_index=0):
         "electrolyte", "conditions", "cell_design", "sample_ref", "sample_metadata_status",
         "molar_composition")}
     row.update(row_index=row_index, cited_reference=None, is_this_work=None, measurements=[])
+    # A value printed on the plot names its own property and unit; the
+    # panel's axes may show something else entirely.
+    printed = bool(series.get("annotation"))
+    y_label = series.get("y_label") if printed else panel.get(f"{axis}_label")
+    y_unit = series.get("y_unit") if printed else panel.get(f"{axis}_unit")
     for point_index, point in enumerate(series.get("data_points") or []):
         if not isinstance(point, dict):
             continue
         measurement = normalize_measurement({
-            "property_fom": properties[0], "property_as_stated": panel.get(f"{axis}_label"),
-            "value": point.get("y"), "unit": panel.get(f"{axis}_unit"),
+            "property_fom": properties[0], "property_as_stated": y_label,
+            "value": point.get("y"), "unit": y_unit,
+            "value_as_stated": point.get("value_as_stated"),
+            "statistic": series.get("statistic"), "method": series.get("method"),
             "conditions": series.get("conditions"),
         })
         if measurement is None:
             continue
         measurement.update(x_category=point.get("x_category"), x_index=point.get("x_index"),
                            sample_ref=series.get("sample_ref"), point_index=point_index,
-                           value_source="digitized")
+                           value_source="printed" if point.get("source") == "printed_value"
+                           else "digitized")
         if measurement["canonical_value"] is None and point.get("canonical_y") is not None:
             # A bar of a solubility chart, already converted to a mole fraction.
             measurement.update(canonical_value=point["canonical_y"],

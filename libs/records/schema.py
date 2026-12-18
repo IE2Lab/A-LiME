@@ -24,6 +24,9 @@ Each record carries, per measurement:
   reported in, so mS/cm and S/cm become comparable;
 * ``qualifier`` for a value that is a bound or a baseline rather than the
   headline number;
+* ``statistic`` (``average`` or ``median``) for a value aggregated over
+  cycles or cells, and ``method`` for how it was measured (e.g. ``modified
+  Aurbach method``), each present only when stated;
 * ``warnings`` from the plausibility check.
 
 And, per row, ``cited_reference`` / ``is_this_work``: a review's comparison
@@ -46,7 +49,7 @@ from libs.figure.component_names import (
     normalize_chemistry, normalize_component, parse_quantity, parse_scientific,
     reconcile_chemistry_with_anode,
 )
-from libs.figure.property_names import normalize_property_fom
+from libs.figure.property_names import method_of, normalize_property_fom, statistic_of
 from libs.figure.property_units import canonical_measurement, normalize_property_unit
 # Reaching into the digitizer's own normalisers is deliberate, not a
 # shortcut: a table row and a figure series must be normalised by the *same*
@@ -177,9 +180,15 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
                 property_fom, value, effective['unit'])
             effective.update(canonical_value=measurement['canonical_value'], canonical_unit=measurement['canonical_unit'])
             measurement['warnings'] = value_warnings + validate_measurement(effective)
-    for key in ("method", "value_origin", "origin_evidence", "unit_source", "unit_inspection"):
+    for key in ("value_origin", "origin_evidence", "unit_source", "unit_inspection"):
         if raw.get(key) is not None:
             measurement[key] = deepcopy(raw[key])
+    method = method_of(raw.get("method"), stated_property)
+    if method:
+        measurement["method"] = method
+    statistic = statistic_of(raw.get("statistic"), stated_property)
+    if statistic:
+        measurement["statistic"] = statistic
     if property_fom == "solubility":
         # What dissolved, and whether the amount is per solvent or per
         # solution: libs.unit.solubility needs both for the mole fraction.

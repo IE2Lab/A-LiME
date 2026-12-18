@@ -40,7 +40,7 @@ from libs.repair.pipeline import repair_extracted_output
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
 from libs.unit import annotate_molar_composition, annotate_solubility
-from libs.text.statements import harvest, merge_record_sets, mine_statements
+from libs.text.statements import antecedents, harvest, merge_record_sets, mine_statements
 
 
 # Data sources the pipeline can read. "figures" is the historical pipeline
@@ -1264,6 +1264,7 @@ def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=Non
         result = mine_statements(
             sentences, llm=llm, openai_api_key=openai_api_key,
             context_text=context_text, doi=doi,
+            preceding=antecedents(pp.texts, sentences),
         )
     except Exception as e:
         print(f"   Warning: in-text statement mining failed: {e}")
