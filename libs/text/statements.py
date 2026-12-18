@@ -211,10 +211,78 @@ def antecedents(texts, sentences, max_chars: int = 400) -> dict[str, str]:
     return found
 
 
+# "Fig. 4b", "Figure 4", "Figs. 2c", "Supplementary Fig. 50", "Fig. S12a". Case
+# matters for the panel letter only: "Fig. 4b" names panel b, "Fig. 4 B" none.
+_FIGURE_REF_RE = re.compile(
+    r"(?P<supp>(?:[Ss]upplementary|[Ss]uppl\.)\s+)?[Ff]ig(?:ure)?s?\.?\s*(?P<s>S)?(?P<num>\d+)"
+    r"(?:\s*\(?(?P<panel>[a-z])\)?(?![A-Za-z]))?"
+)
+
+
+def _panel_part(caption: str, panel: str | None, max_chars: int) -> str:
+    """The caption's title plus the description of ``panel``, within ``max_chars``.
+
+    Captions read "Title. a First panel at 25 °C. b Second panel at −60 °C. c ...";
+    a long caption cut at ``max_chars`` would lose a late panel's conditions.
+    """
+    caption = re.sub(r"\s+", " ", caption).strip()
+    if len(caption) <= max_chars or not panel:
+        return caption[:max_chars]
+    marker = re.compile(rf"(?:(?<=[.;])\s+|\s\(?)\(?{panel}\)?\s+(?=[A-Z])")
+    match = marker.search(caption)
+    if not match:
+        return caption[:max_chars]
+    title = re.split(r"(?<=\.)\s", caption, maxsplit=1)[0][:200]
+    following = re.compile(rf"(?:(?<=[.;])\s+|\s\(?)\(?{chr(ord(panel) + 1)}\)?\s+(?=[A-Z])")
+    end = following.search(caption, match.end())
+    part = caption[match.start():end.start() if end else len(caption)].strip()
+    return f"{title} [...] {part}"[:max_chars]
+
+
+def cited_captions(sentences, captions, *, supplementary: bool = False,
+                   max_chars: int = 600) -> dict[str, str]:
+    """The caption of each figure a sentence points to ("as shown in Fig. 4b").
+
+    A sentence often reports a value and leaves its test conditions to the
+    figure: "As shown in Fig. 4b, ... an average CE of 99.56%", while the
+    caption says "b ... at 0.2 mA cm−2 ... at −60 °C". ``captions`` is the
+    document's ``captions.json`` list (labels "Figure 4"). In an SI document
+    (``supplementary``) only "Supplementary Fig. N"/"Fig. SN" references are
+    its own figures; in the main text only plain "Fig. N" ones are.
+    """
+    by_number: dict[str, str] = {}
+    for entry in captions or []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("caption"), str):
+            continue
+        number = re.search(r"\d+", str(entry.get("label") or ""))
+        if number and entry["caption"].strip():
+            by_number.setdefault(number.group(0), entry["caption"])
+    found: dict[str, str] = {}
+    for sentence in sentences or []:
+        if not isinstance(sentence, str) or sentence in found:
+            continue
+        parts, seen = [], set()
+        for match in _FIGURE_REF_RE.finditer(sentence):
+            if bool(match["supp"] or match["s"]) != supplementary:
+                continue
+            number, panel = match["num"], match["panel"]
+            if (number, panel) in seen or number not in by_number:
+                continue
+            seen.add((number, panel))
+            name = f"{'Supplementary ' if supplementary else ''}Fig. {number}{panel or ''}"
+            parts.append(f"{name}: {_panel_part(by_number[number], panel, max_chars)}")
+            if len(parts) == 2:
+                break
+        if parts:
+            found[sentence] = " | ".join(parts)
+    return found
+
+
 def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
                     context_text: str = "", batch_size: int = 5,
                     doi: str | None = None,
-                    preceding: dict[str, str] | None = None) -> dict[str, Any] | None:
+                    preceding: dict[str, str] | None = None,
+                    captions: dict[str, str] | None = None) -> dict[str, Any] | None:
     """Turn harvested sentences into measurement records.
 
     Sentences go to the model a few at a time: every record is a sizeable
@@ -225,9 +293,12 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
     also sees the sentence before it, so "Among these electrolytes, ..."
     keeps its antecedent. ``preceding`` (see :func:`antecedents`) adds the
     paper's own text before a sentence that refers back, shown under it as
-    context. Returns ``None`` when nothing could be mined.
+    context. ``captions`` (see :func:`cited_captions`) adds the caption of the
+    figure a sentence cites, for test conditions the sentence leaves to it.
+    Returns ``None`` when nothing could be mined.
     """
     preceding = preceding or {}
+    captions = captions or {}
     sentences = [s for s in (sentences or []) if isinstance(s, str) and s.strip()]
     if not sentences:
         return None
@@ -250,6 +321,8 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
         numbered = "\n".join(
             f"{i + 1}. {s}" + (f'\n   (context only -- the text before it: "{preceding[s]}")'
                                if preceding.get(s) else "")
+            + (f'\n   (context only -- caption of the cited figure: "{captions[s]}")'
+               if captions.get(s) else "")
             for i, s in enumerate(batch))
         if start > 0:
             numbered = (f"0. (context only -- the sentence before; emit no record "
@@ -336,5 +409,5 @@ def merge_record_sets(left: dict, right: dict) -> dict:
     return merged
 
 
-__all__ = ["TRIGGER_UNITS", "harvest", "merge_record_sets", "mine_statements", "split_sentences",
-           "statement_score"]
+__all__ = ["TRIGGER_UNITS", "cited_captions", "harvest", "merge_record_sets", "mine_statements",
+           "split_sentences", "statement_score"]

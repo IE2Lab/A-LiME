@@ -194,3 +194,24 @@ def test_undivided_figure_is_read_whole(tmp_path, monkeypatch, panel, crop):
     assert regions == [crop]
     if crop:
         assert result["panel_inventory"][panel]["region"] == (100, 100, 300, 300)
+
+
+def test_single_plot_requested_as_panel_a_keeps_its_series(tmp_path, monkeypatch):
+    # Supplementary Fig. 50 of 10.1038/s41467-025-64278-1: one plot, no panel
+    # letters, and an empty panel inventory. The classifier asks for panel "a",
+    # the model answers for "main", and every series used to be dropped.
+    from libs.figure import panel_inventory, panels
+    path = tmp_path / "Figure50.png"
+    Image.new("RGB", (400, 200), "white").save(path)
+    monkeypatch.setattr(panel_inventory, "inventory", lambda *args: {})
+    monkeypatch.setattr(panels, "locate_panels", lambda *args: {})
+    monkeypatch.setattr(vlm_digitizer, "call_vlm", lambda *a, **k: json.dumps(
+        {"panels": {"main": {"x_label": "Cycle number", "y2_label": "CE (%)"}},
+         "series": [{"label": "CE", "panel": "main", "y_axis": "right",
+                     "data_points": [{"x": 1, "y": 95.0}, {"x": 800, "y": 99.8}]}]}))
+    monkeypatch.setattr(vlm_digitizer, "_annotate_smiles", lambda *_: None)
+    result = vlm_digitizer.digitize_figure_vlm(path, tmp_path, panel_inventory=True, recover_right_axis=False,
+                                               target_panels=["a"])
+    assert [s["label"] for s in result["series"]] == ["CE"]
+    assert result["series"][0]["panel"] == "a" and list(result["panels"]) == ["a"]
+    assert not any("incomplete after retry" in w for w in result["warnings"])

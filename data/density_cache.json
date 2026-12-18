@@ -53,6 +53,14 @@
    "2.21(relative gas density)"
   ]
  },
+ "BUMIVIYHDVNOQE-UHFFFAOYSA-N": {
+  "cid": 9881215,
+  "density": 1.45,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.45 at 68 °F (USCG, 1999) - Denser than water; will sink"
+  ]
+ },
  "BVKZGUZCCUSVTD-UHFFFAOYSA-L": {
   "cid": 19660,
   "density": null,
@@ -461,6 +469,17 @@
   "temperature_c": null,
   "texts": []
  },
+ "MPCRDALPQLDDFX-UHFFFAOYSA-L": {
+  "cid": 24840,
+  "density": 2.2,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.21 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "2.2",
+   "Density = 1.98; decomposes at 185-190 °C /Hexahydrate/",
+   "2.2 @25 °C"
+  ]
+ },
  "NDBANWNKTSVTKB-UHFFFAOYSA-N": {
   "cid": 168719911,
   "density": null,
@@ -748,6 +767,18 @@
   "temperature_c": 25.0,
   "texts": [
    "0.66 @25 °C"
+  ]
+ },
+ "UXVMQQNJUSDDNG-UHFFFAOYSA-L": {
+  "cid": 5284359,
+  "density": 2.152,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.15 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "2.15 g/cu cm at 25 °C",
+   "Hygroscopic granules, flakes or powder. Apparent (bulk) density: 0.835. Freely soluble in water, alcohol /Calcium chloride dihydrate/",
+   "Density  (at 25 °C): 2.2 g/cm³",
+   "2.152 @25 °C"
   ]
  },
  "VAYTZRYEBVHVLE-UHFFFAOYSA-N": {

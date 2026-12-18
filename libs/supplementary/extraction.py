@@ -25,6 +25,9 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
     directory = path.parent
     config = {k: options.get(k) for k in ('sources', 'table_method', 'digitization_method', 'vlm_model', 'use_vlm_filter')}
     config['formulation_context'] = (options.get('formulation_context') or {}).get('fingerprint')
+    if options.get('parent_statements'):
+        # The article's composition statements change what SI records resolve to.
+        config['parent_statements'] = hashlib.sha256(json.dumps(options['parent_statements']).encode()).hexdigest()
     from libs.repair.units.pipeline import cache_config, mode as unit_repair_mode
     if unit_repair_mode() != 'off':
         config['unit_repair'] = cache_config()
@@ -39,6 +42,7 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
         manifest = json.loads(path.read_text())
         if normalize_doi(manifest['doi']) != normalize_doi(doi):
             raise ValueError('Supplementary manifest has a different parent DOI')
+        mined = {}
         for asset in manifest['assets']:
             # A bundle ZIP is mined through its unpacked member assets.
             if not asset.get('eligible') or asset.get('bundle'):
@@ -48,6 +52,12 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
             if asset.get('status') != 'downloaded':
                 report['status'] = 'not_downloaded'
                 continue
+            # The same bytes held twice (a hand-imported file later downloaded,
+            # or a mirror copy) are mined once, or every record would double.
+            if asset.get('sha256') in mined:
+                report.update(status='duplicate', duplicate_of=mined[asset['sha256']])
+                continue
+            mined.setdefault(asset.get('sha256'), asset['id'])
             workbook = asset.get('format') == 'xlsx' and asset.get('role') == 'source_data'
             if workbook and not set(options.get('sources') or ()) & {'tables', 'figures'}:
                 report['status'] = 'out_of_scope'

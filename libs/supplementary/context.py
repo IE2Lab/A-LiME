@@ -169,6 +169,11 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
             raise ValueError('SI context parent DOI mismatch')
         assets = [a for a in manifest['assets'] if a.get('eligible') and a.get('status') == 'downloaded'
                   and a.get('format') in {'pdf', 'docx'}]
+        # The same bytes held twice (hand-imported, then downloaded) are read once.
+        unique = {}
+        for asset in assets:
+            unique.setdefault(asset.get('sha256') or asset['id'], asset)
+        assets = list(unique.values())
         identity = [(a['id'], a.get('sha256')) for a in assets]
         model = [os.getenv(k, '') for k in ('A_LIME_LLM_BACKEND', 'A_LIME_LLM_MODEL', 'A_LIME_LLM_BASE_URL', 'A_LIME_LLM_COMMAND')]
         if model[0].lower() == 'openrouter':

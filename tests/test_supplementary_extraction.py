@@ -218,3 +218,46 @@ def test_direct_cli_defaults_and_local_pdf_behavior(tmp_path, monkeypatch):
     pdf.write_bytes(b'%PDF- fake')
     monkeypatch.setattr(sys, 'argv', ['download_and_extract.py', '--pdf', str(pdf)])
     assert parse_args().supplementary == 'off'
+
+
+def test_si_documents_get_the_articles_composition_statements(collection, tmp_path, monkeypatch):
+    # 10.1038/s41467-025-64278-1: SI captions say "DCE41"; only the article defines it.
+    import download_and_extract as download
+    from libs.supplementary import service
+    statements = ["To regulate the cation-solvent interactions, different concentrations of ZnCl2 were added "
+                  "at 1 m, 2 m and 3 m, denoted as DCE41, DCE42 and DCE43, respectively."]
+    monkeypatch.setattr(service, 'collect', Mock(return_value=collection))
+    path = tmp_path / 'main.json'
+    save(path, {**document(), 'provider': 'openalex'})
+    monkeypatch.setattr(download, '_extract_one', Mock(return_value={
+        'doi': DOI, 'provider': 'openalex', 'status': 'extracted', 'output_path': str(path),
+        'composition_statements': statements}))
+    monkeypatch.setattr(download, '_prepare_pdf_for_extraction', Mock())
+    extractor = Mock(side_effect=fake_pipeline)
+    monkeypatch.setattr(download, '_run_extraction_pipeline', extractor)
+    monkeypatch.setattr(download, '_write_knowledge_graph', Mock(return_value=(None, None)))
+    download.run_download_and_extraction(DOI, {}, supplementary='extract', sources=('figures',))
+    assert extractor.call_args.kwargs['parent_statements'] == statements
+
+
+def test_articles_statements_go_first_and_change_the_cache_key(collection):
+    import download_and_extract as download
+    own = ["SI sentence with 1 M LiPF6.", "Shared sentence."]
+    merged = download.with_parent_statements(own, ["Shared sentence.", "Article defines DCE41."])
+    assert merged == ["[main article] Article defines DCE41.", *own]
+    run = Mock(side_effect=fake_pipeline)
+    mine(collection, run)
+    mine(collection, run, parent_statements=["Article defines DCE41."])
+    assert run.call_count == 4
+
+
+def test_the_same_file_held_twice_is_mined_once(collection):
+    path = Path(collection['manifest_path'])
+    manifest = json.loads(path.read_text())
+    manifest['assets'].append({**manifest['assets'][0], 'id': 'manual-copy', 'manual': True})
+    save(path, manifest)
+    run = Mock(side_effect=fake_pipeline)
+    result, docs = mine(collection, run)
+    assert run.call_count == 2 and len(docs) == 2
+    assert result['assets'][-1] == {'asset_id': 'manual-copy', 'status': 'duplicate', 'duplicate_of': 'asset0'}
+    assert result['status'] == 'complete'

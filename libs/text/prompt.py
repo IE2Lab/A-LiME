@@ -56,6 +56,14 @@ context: never emit a record for it. Likewise a "(context only -- the text \
 before it: ...)" line under a sentence is the paper's text just before it, \
 given to name the cells, materials or protocols the sentence refers to: use \
 it for labels and metadata, never emit a record for its own values.
+- A "(context only -- caption of the cited figure: ...)" line under a \
+sentence is the caption of the figure it points to ("As shown in Fig. 4b, \
+..."). Test conditions the sentence itself does not state (temperature, \
+current density, C-rate, voltage range) come from that caption's \
+description of the cited panel: "b ... at 0.2 mA cm−2 ... at −60 °C" for \
+"Fig. 4b" gives temperature −60 °C and current density 0.2 mA/cm2. A \
+condition the sentence states wins. Never emit a record for the caption's \
+own values.
 - If the sentence attributes the result to another group or a citation \
 ("Lin et al. developed ...", "... [20]"), set "is_this_work": false and put \
 the attribution text in "cited_reference". A sentence reporting the authors' \

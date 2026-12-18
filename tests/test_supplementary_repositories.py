@@ -10,7 +10,7 @@ import pymupdf
 import pytest
 
 from libs.supplementary import collect, Policy
-from libs.supplementary.adapters import europepmc, springer, elsevier
+from libs.supplementary.adapters import europepmc, pmc_opendata, springer, elsevier
 from libs.supplementary.adapters.europepmc import discover as real_europepmc_discover
 from libs.supplementary.download import Transport
 from libs.supplementary.manifest import checksum
@@ -72,6 +72,8 @@ class PmcTransport:
         self.reads.append(url)
         if url.startswith("https://api.figshare.com"):
             return [], {"final_url": url}
+        if url.startswith(pmc_opendata.IDCONV):
+            return {"records": []}, {"final_url": url}  # Not in the PMC Open Data bucket.
         assert url.startswith(europepmc.API + "/search?")
         return {"resultList": {"result": self.hits}}, {"final_url": url}
 
@@ -336,3 +338,94 @@ def test_verified_elsevier_record_without_supplements_is_none_found(tmp_path):
     # Previously "failed": the linkinghub redirect page cannot verify identity.
     assert result["discovery_status"] == "none_found" and result["diagnostics"] == []
     assert transport.read.call_count == 1
+
+
+# ── PMC Open Data mirror (NLM's AWS bucket) ─────────────────────────────────
+
+def opendata_metadata(doi=NATURE_DOI, folder=f"{NATURE_PMCID}.2"):
+    return {"pmcid": NATURE_PMCID, "doi": doi, "is_pmc_openaccess": True, "license_code": "CC BY",
+            "media_urls": [f"s3://pmc-oa-opendata/{folder}/41467_2026_70570_MOESM1_ESM.pdf?md5=0",
+                           f"s3://pmc-oa-opendata/{folder}/41467_2026_70570_Fig1_HTML.jpg?md5=1"]}
+
+
+class MirroredNature(RobotsWalledNature):
+    """Files refused by the publisher's host; the same names sit in the PMC Open Data bucket."""
+
+    def __init__(self, metadata=None, **kwargs):
+        super().__init__(**kwargs)
+        self.metadata = metadata or opendata_metadata()
+
+    def read_json(self, url, payload=None):
+        if url.startswith(pmc_opendata.IDCONV):
+            self.reads.append(url)
+            return {"records": [{"doi": NATURE_DOI, "pmcid": NATURE_PMCID}]}, {"final_url": url}
+        if url.startswith(pmc_opendata.BUCKET) and url.endswith(".json"):
+            self.reads.append(url)
+            return self.metadata, {"final_url": url}
+        return super().read_json(url, payload)
+
+    def read(self, url, **kwargs):
+        if url.startswith(pmc_opendata.BUCKET + "/?"):
+            self.reads.append(url)
+            keys = [f"{NATURE_PMCID}.1/{NATURE_PMCID}.1.json", f"{NATURE_PMCID}.2/{NATURE_PMCID}.2.json"]
+            return "".join(f"<Contents><Key>{k}</Key></Contents>" for k in keys).encode(), {"final_url": url}
+        return super().read(url, **kwargs)
+
+    def download(self, url, directory, asset_id, limit, attempts, **kwargs):
+        if url.startswith(pmc_opendata.BUCKET):
+            self.downloads.append(url)
+            directory.mkdir(parents=True, exist_ok=True)
+            path = directory / f"{asset_id}__file.pdf"
+            path.write_bytes(b"%PDF-1.4 mirrored " + asset_id.encode())
+            return {"path": "assets/" + path.name, "sha256": checksum(path), "bytes": path.stat().st_size,
+                    "format": "pdf", "validation": "passed"}
+        return super().download(url, directory, asset_id, limit, attempts, **kwargs)
+
+
+def test_blocked_publisher_file_downloads_from_pmc_open_data(tmp_path, pmc):
+    transport = MirroredNature()
+    result = collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assets = publisher_assets(result)
+    si = assets["41467_2026_70570_MOESM1_ESM.pdf"]
+    mirror = f"{pmc_opendata.BUCKET}/{NATURE_PMCID}.2/41467_2026_70570_MOESM1_ESM.pdf"
+    # Same asset, same identity: the latest article version's copy is tried first.
+    assert si["status"] == "downloaded" and si["mirror"] == "pmc_opendata"
+    assert si["download_urls"][0] == mirror and si["license"] == "CC BY"
+    assert si["attempts"][-1]["url"] == mirror and "last_error" not in si
+    # The bucket lacks the source data, so the Europe PMC ZIP is still tried for
+    # it; its copy of the SI PDF is not kept twice, so it is not mined twice.
+    member = next(a for a in manifest_at(result)["assets"]
+                  if a["publisher_id"] == f"europepmc:{NATURE_PMCID}:41467_2026_70570_MOESM1_ESM.pdf")
+    assert member["status"] == "superseded" and member["superseded_by"] == si["id"] and not member["eligible"]
+    assert assets["41467_2026_70570_MOESM2_ESM.xlsx"]["status"] == "blocked"
+
+
+def test_europepmc_zip_is_skipped_when_the_mirror_holds_every_file(tmp_path, pmc):
+    metadata = opendata_metadata()
+    metadata["media_urls"].append(f"s3://pmc-oa-opendata/{NATURE_PMCID}.2/41467_2026_70570_MOESM2_ESM.xlsx")
+    transport = MirroredNature(metadata=metadata)
+    result = collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assert not any(url.startswith(europepmc.API) for url in transport.downloads + transport.reads)
+    assert result["counts"]["blocked"] == 0
+
+
+def test_pmc_open_data_requires_the_parent_doi(tmp_path, pmc):
+    transport = MirroredNature(metadata=opendata_metadata(doi="10.1038/s41467-026-99999-9"))
+    result = collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assert not any(url.startswith(pmc_opendata.BUCKET) for url in transport.downloads)
+    assert manifest_at(result)["pmc_mirror"]["status"] == "unavailable"
+
+
+def test_pmc_open_data_is_not_queried_again_before_it_is_due(tmp_path, pmc):
+    transport = MirroredNature(metadata=opendata_metadata(doi="10.1038/s41467-026-99999-9"))
+    collect(NATURE_DOI, root=tmp_path, transport=transport)
+    lookups = sum(url.startswith(pmc_opendata.IDCONV) for url in transport.reads)
+    collect(NATURE_DOI, root=tmp_path, transport=transport)
+    assert sum(url.startswith(pmc_opendata.IDCONV) for url in transport.reads) == lookups
+
+
+def test_pmc_open_data_media_names_come_from_the_article_folder():
+    files = pmc_opendata.media_files(
+        {"media_urls": ["s3://pmc-oa-opendata/PMC1.2/a%20b.pdf?md5=x", "s3://pmc-oa-opendata/PMC9.1/c.pdf"]}, "PMC1.2")
+    assert files == {"a b.pdf": f"{pmc_opendata.BUCKET}/PMC1.2/a%20b.pdf"}
+    assert pmc_opendata.latest_version(["PMC1.1/x", "PMC1.10/y", "PMC12.3/z"], "PMC1") == "PMC1.10"

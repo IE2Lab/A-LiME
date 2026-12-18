@@ -15,7 +15,7 @@ from libs.figure.property_names import method_of, statistic_of
 from libs.figure.vlm_digitizer import normalize_vlm_result
 from libs.records.figures import figure_measurement_records
 from libs.records.schema import normalize_measurement
-from libs.text.statements import antecedents, mine_statements
+from libs.text.statements import antecedents, cited_captions, mine_statements
 
 LEGEND = ["LiFSI : DME : TFF 1:1.2:1", "LiFSI : DME : TFF 1:1:1",
           "LiFSI : DEE : TFF 1:1.2:1", "LiFSI : EEP : TFF 1:1.2:1"]
@@ -188,3 +188,52 @@ def test_a_sentence_that_refers_back_gets_the_text_before_it():
     mine_statements([sentence], llm=llm, preceding=found)
     assert '(context only -- the text before it: "' in llm.prompts[0]
     assert "continuous operation" in llm.prompts[0]
+
+
+# 10.1038/s41467-025-64278-1: the sentence gives the average CE, the caption
+# of the figure it cites gives the temperature and current density.
+FIG4_CAPTION = ("Electrochemical properties of DCE41 and the interfacial chemistry of Zn metal. "
+                "a Galvanostatic voltage profiles of the symmetrical Zn cells at 0.2 mA cm−2 and "
+                "0.2 mA h cm−2 with a 20 h shelve for every 10 cycles at −60 °C. b CE performance of "
+                "the asymmetrical Zn | |Cu cell at 0.2 mA cm−2 and 0.2 mA h cm−2 at −60 °C. "
+                "c Galvanostatic voltage profiles of the symmetrical Zn cells at 0.2 mA cm−2 and "
+                "0.2 mA h cm−2 at −70 °C. d Cross-sectional TEM image of Zn metal after 100 "
+                "plating/stripping cycles. " + "e More panels described at length. " * 20)
+CITING = ("As shown in Fig. 4b, the asymmetrical cell with DCE41 can exhibit a high average "
+          "Coulombic efficiency (CE) of 99.56% and long Zn plating/stripping stability.")
+SI_CITING = "The full battery delivers a high CE of 99.5% (Supplementary Fig. 50)."
+CAPTIONS = [{"label": "Figure 4", "caption": FIG4_CAPTION},
+            {"label": "Figure 5", "caption": "Electrochemical performance of full batteries."}]
+
+
+def test_a_sentence_citing_a_figure_gets_the_cited_panel_of_its_caption():
+    found = cited_captions([CITING, SI_CITING, "No figure here: 99.9% CE."], CAPTIONS, max_chars=400)
+    # The main text's "Supplementary Fig. 50" is not the main paper's Figure 50.
+    assert list(found) == [CITING]
+    text = found[CITING]
+    assert text.startswith("Fig. 4b: Electrochemical properties of DCE41")
+    # Panel b survives although the whole caption is longer than the budget.
+    assert "b CE performance of the asymmetrical Zn | |Cu cell at 0.2 mA cm−2 and 0.2 mA h cm−2 at −60 °C." in text
+    assert "−70 °C" not in text and len(text) <= 400 + len("Fig. 4b: ")
+
+
+def test_an_si_document_resolves_its_own_supplementary_figures():
+    captions = [{"label": "Figure 50", "caption": "Cycling performance of Zn||PANI battery with DCE41 "
+                 "at 0.5 A g-1 under -60 oC", "original_label": "Supplementary Fig. 50"}]
+    found = cited_captions([SI_CITING, "In Fig. 50 of the main text, 99% CE."], captions, supplementary=True)
+    assert found == {SI_CITING: "Supplementary Fig. 50: Cycling performance of Zn||PANI battery with "
+                                "DCE41 at 0.5 A g-1 under -60 oC"}
+
+
+def test_cited_caption_reaches_the_prompt_as_context():
+    class Capture:
+        prompts = []
+
+        def predict(self, prompt):
+            self.prompts.append(prompt)
+            return json.dumps({"rows": []})
+
+    llm = Capture()
+    mine_statements([CITING], llm=llm, captions=cited_captions([CITING], CAPTIONS))
+    assert '(context only -- caption of the cited figure: "Fig. 4b:' in llm.prompts[0]
+    assert "Test conditions the sentence itself does not state" in llm.prompts[0]

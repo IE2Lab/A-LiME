@@ -40,7 +40,7 @@ from libs.repair.pipeline import repair_extracted_output
 from libs.table.extract import extract_tables
 from libs.table.miner import mine_table
 from libs.unit import annotate_molar_composition, annotate_solubility
-from libs.text.statements import antecedents, harvest, merge_record_sets, mine_statements
+from libs.text.statements import antecedents, cited_captions, harvest, merge_record_sets, mine_statements
 
 
 # Data sources the pipeline can read. "figures" is the historical pipeline
@@ -428,7 +428,9 @@ def _run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=No
                 {**(paper_context or {}), "doi": doi}, api_keys, supplementary,
                 supplementary_options, {**extraction_options, **({"supplementary_context": context} if context else {}),
                     **({"formulation_context": outcome['formulation_context']}
-                       if outcome and outcome.get('formulation_context') else {})},
+                       if outcome and outcome.get('formulation_context') else {}),
+                    **({"parent_statements": outcome['composition_statements']}
+                       if outcome and outcome.get('composition_statements') else {})},
                 acquired_summary=summary, already_acquired=True)
         try:
             # ``figures_from`` belongs to the main manuscript only: SI
@@ -631,7 +633,7 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
                              sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None,
-                             formulation_context=None, figures_from=None):
+                             formulation_context=None, figures_from=None, parent_statements=None):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -649,6 +651,10 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     digitization, whatever ``sources`` says; every later step (SI context,
     formulations, cell design, electrodes, structures, SMILES and unit repair,
     registry update, mole fractions, knowledge graph) still runs on them.
+
+    ``parent_statements`` are the main article's electrolyte composition
+    statements, given to an SI document: it uses the labels the article
+    defines ("2.80 m AlCl3, denoted as 4Al") without restating them.
     """
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
@@ -664,11 +670,19 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 # recipe call for passages this scan has already seen.
                 **({"formulation_context": formulation_scan}
                    if formulation_scan.get("definitions") or (formulation_scan.get("registry") or {}).get("signals")
-                   else {})}
+                   else {}),
+                # For the SI documents of this article (see parent_statements).
+                **({"composition_statements": list(pp.electrolyte_statements)}
+                   if provider != "supplementary" and isinstance(getattr(pp, "electrolyte_statements", None), list)
+                   and pp.electrolyte_statements else {})}
+
+    pp = None
 
     # 3. Preprocessing (provider-aware reader selection)
     print(f"[3/6] Preprocessing paper text and tables ...")
     pp = Preprocessing(content_path, provider=provider, image_base_dir=image_dir, paper_image_dir=paper_image_dir)
+    if parent_statements:
+        pp.electrolyte_statements = with_parent_statements(pp.electrolyte_statements, parent_statements)
     print(f"-> Extracted Title: {pp.metadata.get('title', 'N/A')}")
     print(f"-> Total paragraphs parsed: {len(pp.texts)}")
 
@@ -787,6 +801,9 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         text_measurements = _extract_text_records(
             doi, pp, paper_image_dir, llm=text_llm,
             openai_api_key=openai_api_key, context_text=composition_context,
+            supplementary=provider == "supplementary",
+            si_directories=[d.get("directory") for d in (supplementary_context or {}).get("documents") or []
+                            if isinstance(d, dict) and d.get("directory")],
         )
 
     # Solubility shown as a photograph (a clear vial at 2 M, a sediment at
@@ -970,6 +987,17 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     return _result("extracted", title=final_output["title"],
                    output_path=str(output_json_path),
                    kg_path=kg_path, kg_triples=kg_triples)
+
+
+def with_parent_statements(own, parent, max_statements=15):
+    """The main article's composition statements, marked, ahead of an SI document's own.
+
+    An SI caption says "DCE41" and its text never defines it; the article
+    does. Its statements go first so they survive a prompt's context cap.
+    """
+    own = [s for s in own or [] if isinstance(s, str)]
+    marked = [f"[main article] {s}" for s in parent[:max_statements] if isinstance(s, str) and s not in own]
+    return marked + own
 
 
 def _composition_context(pp):
@@ -1251,8 +1279,15 @@ def _extract_table_records(doi, content_path, provider, paper_image_dir,
 
 
 def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=None,
-                          context_text=""):
-    """Harvest measurement sentences from the body text and mine them."""
+                          context_text="", supplementary=False, si_directories=()):
+    """Harvest measurement sentences from the body text and mine them.
+
+    A sentence citing a figure ("As shown in Fig. 4b, ...") is mined with that
+    figure's caption, where its test conditions are usually stated. The main
+    text's "Supplementary Fig. N" references use the SI captions when exactly
+    one prepared SI document (``si_directories``) has them; with several, a
+    figure number would be ambiguous.
+    """
     print("[text] Harvesting measurement statements ...")
     sentences = harvest(pp.texts)
     if not sentences:
@@ -1265,6 +1300,7 @@ def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=Non
             sentences, llm=llm, openai_api_key=openai_api_key,
             context_text=context_text, doi=doi,
             preceding=antecedents(pp.texts, sentences),
+            captions=_cited_captions(sentences, paper_image_dir, supplementary, si_directories),
         )
     except Exception as e:
         print(f"   Warning: in-text statement mining failed: {e}")
@@ -1287,6 +1323,26 @@ def _extract_text_records(doi, pp, paper_image_dir, llm=None, openai_api_key=Non
     with open(out_dir / "text_statements_records.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     return result
+
+
+def _load_captions(paper_image_dir):
+    """The document's ``captions.json`` list, or ``[]``."""
+    path = Path(paper_image_dir) / "captions.json"
+    try:
+        captions = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return captions if isinstance(captions, list) else []
+
+
+def _cited_captions(sentences, paper_image_dir, supplementary, si_directories=()):
+    """Captions of the figures each sentence cites, from this document and its SI."""
+    found = cited_captions(sentences, _load_captions(paper_image_dir), supplementary=supplementary)
+    si = [c for c in (_load_captions(d) for d in si_directories or ()) if c]
+    if not supplementary and len(si) == 1:
+        for sentence, text in cited_captions(sentences, si[0], supplementary=True).items():
+            found[sentence] = f"{found[sentence]} | {text}" if sentence in found else text
+    return found
 
 
 def _extract_photo_solubility(doi, pp, paper_image_dir, llm=None, openai_api_key=None,

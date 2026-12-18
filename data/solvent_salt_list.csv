@@ -158,7 +158,7 @@ TFAM,"N,O-bis(TMS)-trifluoroacetamide",solvent,C[Si](C)(C)/N=C(/O[Si](C)(C)C)C(F
 TEOSCN,(2-cyanoethyl)triethoxysilane,solvent,CCO[Si](CCC#N)(OCC)OCC,,,,
 BN,Benzonitrile,solvent,N#Cc1ccccc1,1.01,25,PubChem CID 7505; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/7505/JSON?heading=Density,
 FAN,Fluoroacetonitrile,solvent,N#CCF,,,,
-SN,Succinonitrile,solvent,N#CCCC#N,,,,
+SN,Succinonitrile,solvent,N#CCCC#N,1.005,,PubChem CID 8062; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/8062/JSON?heading=Density,
 EDPN,"3,3_-(Ethylenedioxy)dipropiononitrile",solvent,N#CCCOCCOCCC#N,,,,
 ,Carbonocyanidic amide,solvent,N#CC(N)=O,,,,
 ,3-Oxopropanenitrile,solvent,N#CCC=O,,,,
@@ -977,3 +977,8 @@ EEP,,solvent,CCCOCCOCC,0.85505812,,empirical:10.1021/acs.iecr.6b03809; Mathieu-B
 TFEE,"1,2-bis(1,1,2,2-tetrafluoroethoxy)ethane",solvent,FC(F)C(F)(F)OCCOC(F)(F)C(F)F,,,,
 EMImOTf,,solvent,CCn1cc[n+](C)c1.O=S(=O)([O-])C(F)(F)F,,,,ionic_liquid
 PP13TFSI,N-methyl-N-propylpiperidinium bis(trifluoromethanesulfonyl)imide,solvent,CCC[N+]1(C)CCCCC1.O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F,,,,ionic_liquid
+AlCl3·6H2O,Aluminum chloride hexahydrate,salt,O.O.O.O.O.O.[Al+3].[Cl-].[Cl-].[Cl-],,,,
+Zn(BF4)2,Zinc tetrafluoroborate,salt,F[B-](F)(F)F.F[B-](F)(F)F.[Zn+2],1.45,20,PubChem CID 9881215; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/9881215/JSON?heading=Density,
+Mg(ClO4)2,Magnesium perchlorate,salt,[Mg+2].[O-][Cl+3]([O-])([O-])[O-].[O-][Cl+3]([O-])([O-])[O-],2.2,25,PubChem CID 24840; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24840/JSON?heading=Density,
+CaCl2,Calcium chloride,salt,[Ca+2].[Cl-].[Cl-],2.152,25,PubChem CID 5284359; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/5284359/JSON?heading=Density,
+NaCl,Sodium chloride,salt,[Cl-].[Na+],2.17,25,https://pubchem.ncbi.nlm.nih.gov/compound/Sodium-Chloride,

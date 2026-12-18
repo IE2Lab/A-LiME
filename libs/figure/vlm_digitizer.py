@@ -612,7 +612,10 @@ def digitize_figure_vlm(
                 label, len(raw_text), raw_text[:300], raw_text[-200:],
             )
             return None
-        if (region or panels == ["main"]) and len(panels) == 1:
+        # One panel asked for and an undivided answer: the plot read is that
+        # panel. A single-plot figure the classifier calls "a" otherwise comes
+        # back as "main" and every series is dropped as outside panel a.
+        if len(panels) == 1:
             _name_cropped_panel(parsed, panels[0])
         if panels:
             _limit_to_panels(parsed, panels)

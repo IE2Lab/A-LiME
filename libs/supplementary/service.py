@@ -214,6 +214,14 @@ def _expand_bundle(manifest, parent, directory, policy, used):
                          "role": member.get("role") or parent["role"], "format_hint": suffix or None,
                          "bundle_parent": parent["id"], "current_url": parent["current_url"]}
                 manifest["assets"].append(child)
+            # The publisher's own asset may already hold this file (via its
+            # PMC Open Data copy): mining it twice would duplicate every record.
+            held = next((a for a in manifest["assets"] if a["status"] == "downloaded" and not a.get("bundle")
+                         and not a.get("bundle_parent")
+                         and PurePosixPath(info.filename).name.casefold() in _file_names(a)), None)
+            if held:
+                child.update(status="superseded", superseded_by=held["id"], eligible=False)
+                continue
             if child.get("source_sha256") == parent["sha256"] and (
                     child["status"] != "downloaded" or reusable(directory, child)):
                 continue
@@ -257,37 +265,91 @@ def _expand_bundle(manifest, parent, directory, policy, used):
     return used
 
 
+def _blocked(manifest):
+    return [a for a in manifest["assets"] if a["status"] == "blocked" and a.get("eligible")
+            and not a.get("superseded_by")]
+
+
+def _file_names(asset):
+    names = {unquote(urlsplit(url).path).rsplit("/", 1)[-1].casefold() for url in asset.get("urls") or []}
+    if asset.get("publisher_id") and ":" not in asset["publisher_id"]:
+        names.add(asset["publisher_id"].casefold())
+    return names - {""}
+
+
+def _mirror_blocked(manifest, transport, doi, policy, force):
+    """Give blocked publisher files their PMC Open Data copy; returns the assets reopened.
+
+    The copy is the same file under the same name in NLM's public bucket, so
+    the asset keeps its identity and the mirror URL is simply tried first. One
+    file at a time, unlike the Europe PMC ZIP, which carries every attachment
+    and can exceed the per-asset byte limit as a whole.
+    """
+    blocked = _blocked(manifest)
+    if not blocked or (not force and not _due(manifest.get("pmc_mirror", {}).get("next_attempt_at"))):
+        return []
+    from .adapters import pmc_opendata
+    known = next((a["publisher_id"].split(":", 1)[1] for a in manifest["assets"]
+                  if str(a.get("publisher_id") or "").startswith("europepmc:")
+                  and str(a["publisher_id"]).count(":") == 1), None)
+    result = pmc_opendata.discover(doi, transport, pmcid=known)
+    files = {name.casefold(): url for name, url in result["files"].items()}
+    reopened = []
+    for asset in blocked:
+        url = next((files[name] for name in sorted(_file_names(asset)) if name in files), None)
+        if not url:
+            continue
+        asset["download_urls"] = list(dict.fromkeys([url, *(asset.get("download_urls") or [asset["current_url"]])]))
+        if url not in asset["urls"]:
+            asset["urls"].append(url)
+        evidence = {"page": result["metadata_url"], "adapter": "pmc_opendata", "identity": "exact_parent_doi",
+                    "parent_doi": doi, "pmcid": result["pmcid"]}
+        if evidence not in asset.setdefault("evidence", []):
+            asset["evidence"].append(evidence)
+        if result["license"] and not asset.get("license"):
+            asset.update(license=result["license"], license_source="pmc_opendata")
+        asset.update(status="discovered", mirror="pmc_opendata", retryable=True, next_attempt_at=None)
+        reopened.append(asset)
+    transient = any(e["status"] in {"failed", "blocked"} for e in result["observations"])
+    interval = 3600 if transient else policy.refresh_days * 86400
+    manifest["pmc_mirror"] = {"status": result["status"], "at": now(), "pmcid": result["pmcid"],
+                              "reopened": len(reopened), "pages": result["observations"],
+                              "next_attempt_at": (datetime.now(timezone.utc) + timedelta(seconds=interval)).isoformat()}
+    return reopened
+
+
 def _recover_blocked(manifest, transport, doi, policy, force):
-    """Add the PMC bundle when a publisher refuses files it lists; True if added.
+    """Recover files a publisher lists but refuses; returns existing assets to fetch again.
 
     Discovery stops at the publisher page, so PMC is only reached from here when
     that page lists attachments the site then refuses (e.g. a robots.txt rule on
-    its file host). The outcome is remembered so papers outside PMC do not query
-    it on every run.
+    its file host). The PMC Open Data copy of each file is tried first; the
+    Europe PMC bundle is added (as new assets) for whatever has no copy there.
+    Outcomes are remembered so papers outside PMC do not query it on every run.
     """
-    if not any(a["status"] == "blocked" and a.get("eligible") for a in manifest["assets"]):
-        return False
+    reopened = _mirror_blocked(manifest, transport, doi, policy, force)
+    if not _blocked(manifest):
+        return reopened
     if not force and not _due(manifest.get("pmc_recovery", {}).get("next_attempt_at")):
-        return False
+        return reopened
     from .adapters import europepmc
     result = europepmc.discover(doi, transport)
-    known = len(manifest["assets"])
     for candidate in result["assets"]:
         _merge_candidate(manifest, candidate, {"version": "publishedVersion"})
     transient = any(e["status"] in {"failed", "blocked"} for e in result["observations"])
     interval = 3600 if transient else policy.refresh_days * 86400
     manifest["pmc_recovery"] = {"status": result["status"], "at": now(), "pages": result["observations"],
                                 "next_attempt_at": (datetime.now(timezone.utc) + timedelta(seconds=interval)).isoformat()}
-    return len(manifest["assets"]) > known
+    return reopened
 
 
 def _with_recovery(manifest, recover):
-    """Every asset, including any appended meanwhile, then what ``recover`` adds."""
+    """Every asset, including any appended meanwhile, then what ``recover`` reopens or adds."""
     # Lists iterate live, so members unpacked from a bundle are visited too.
     yield from manifest["assets"]
     start = len(manifest["assets"])
-    if recover():
-        yield from islice(manifest["assets"], start, None)
+    yield from recover() or []
+    yield from islice(manifest["assets"], start, None)
 
 
 def _retire_recovered(manifest):
@@ -436,6 +498,7 @@ def collect(paper, *, mode="download", root="data/supplementary", policy=None,
                         asset.setdefault("revisions", []).append({**old, "superseded_at": now()})
                     asset.update(result, status="downloaded", downloaded_at=now(), retryable=False,
                                  next_attempt_at=None, refresh_failed=False)
+                    asset.pop("last_error", None)  # e.g. the publisher's refusal before its mirror copy
                     attempt["status"] = "downloaded"
                     used = sum(p.stat().st_size for p in (directory / "assets").glob("*")
                                if p.is_file() and not p.name.endswith(".part"))

@@ -300,3 +300,14 @@ def test_recipe_excerpts_are_stored_and_backfilled_without_model_calls(tmp_path)
     save(cache, stale)
     reused = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
     assert reused['recipe_passages'] == context['recipe_passages'] and llm.predict.call_count == 1
+
+
+def test_the_same_file_held_twice_is_read_once(tmp_path):
+    summary = collection(tmp_path)
+    path = Path(summary['manifest_path'])
+    manifest = json.loads(path.read_text())
+    manifest['assets'].append({**manifest['assets'][0], 'id': 'manual-copy', 'manual': True})
+    save(path, manifest)
+    llm = Mock(predict=Mock(return_value=json.dumps({'facts': []})))
+    context = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert [d['asset_id'] for d in context['documents']] == ['si1']
