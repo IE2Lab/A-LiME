@@ -43,16 +43,13 @@ class Preprocessing:
             raise FileNotFoundError(f"No such file or directory: '{image_path}'")
         return image_path
     
-    def check_file_type(self): #pdf or xml
-        if self.file_path.endswith('.pdf'):
-            return 'pdf'
-        elif self.file_path.endswith('.docx'):
-            return 'docx'
-        elif self.file_path.endswith('.xml'):
-            return 'xml'
-        else:
+    def check_file_type(self): #pdf, docx or xml
+        from libs.file_kind import document_kind
+        kind = document_kind(self.file_path)
+        if kind is None:
             raise ValueError('File type not supported.')
-        
+        return kind
+
     def load_reader(self):
         file_type = self.check_file_type()
         if file_type == 'pdf':

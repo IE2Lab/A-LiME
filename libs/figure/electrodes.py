@@ -359,12 +359,14 @@ def scan_source(path, llm, *, asset_id="main", sha256=""):
     """Read a local manuscript/SI without re-digitizing any figures."""
     path = Path(path)
     location_prefix = "paragraph"
-    if path.suffix.lower() == ".pdf":
+    from libs.file_kind import document_kind
+    kind = document_kind(path)
+    if kind == "pdf":
         import pymupdf
         with pymupdf.open(path) as doc:
             texts = [page.get_text(sort=True) for page in doc]
         location_prefix = "page"
-    elif path.suffix.lower() == ".docx":
+    elif kind == "docx":
         from libs.supplementary.documents import read_docx
         texts = [block["text"] for block in read_docx(path)]
         location_prefix = "block"

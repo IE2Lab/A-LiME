@@ -102,6 +102,38 @@ def test_alias_resolution_and_specific_metadata_do_not_leak():
     assert 'n_p_ratio' not in rows[1]['cell_design']
 
 
+def test_a_name_capitalised_at_a_sentence_start_is_the_same_alias():
+    # SI of 10.1016/j.joule.2026.102634: the Materials list and a structure
+    # table write "ethyl ..." and "Ethyl ..."; the two once counted as a conflict.
+    context = {'facts': facts([{'kind': 'alias', 'target': 'ETE', 'field': 'full_name',
+                                'value': 'ethyl 1,1,2,2-tetrafluoroethyl ether'}],
+                              'ethyl 1,1,2,2-tetrafluoroethyl ether (ETE)') +
+                        facts([{'kind': 'alias', 'target': 'ETE', 'field': 'full_name',
+                                'value': 'Ethyl 1,1,2,2-tetrafluoroethyl ether'}],
+                              'Ethyl 1,1,2,2-tetrafluoroethyl ether (ETE)')}
+    item = {'name': 'ETE'}
+    output = {'graph_digitization': {'Figure2': {'series': [{'label': 'DME-ETE', 'electrolyte': {'solvents': [item]}}]}}}
+    resolver = Mock(return_value='CCOC(F)(F)C(F)F')
+    apply_context(output, context, resolve_name=resolver)
+    resolver.assert_called_once_with('ethyl 1,1,2,2-tetrafluoroethyl ether')
+    assert item['full_name'] == 'ethyl 1,1,2,2-tetrafluoroethyl ether'
+    assert item['SMILES'] == 'CCOC(F)(F)C(F)F' and item['smiles_source'] == 'supplementary_name'
+
+
+@pytest.mark.parametrize('first,second', [
+    ('N-butylpyrrolidinone', 'n-butylpyrrolidinone'),   # on nitrogen vs normal chain
+    ('ethyl methyl carbonate', 'diethyl carbonate'),
+])
+def test_aliases_that_differ_in_more_than_a_sentence_capital_stay_a_conflict(first, second):
+    context = {'facts': facts([{'kind': 'alias', 'target': 'X', 'field': 'full_name', 'value': first}], f'{first} (X)') +
+                        facts([{'kind': 'alias', 'target': 'X', 'field': 'full_name', 'value': second}], f'{second} (X)')}
+    item = {'name': 'X'}
+    output = {'table_extraction': [{'rows': [{'label': 'E1', 'electrolyte': {'solvents': [item]}}]}]}
+    resolver = Mock(return_value='C')
+    apply_context(output, context, resolve_name=resolver)
+    assert resolver.call_count == 0 and 'full_name' not in item
+
+
 def test_conflicts_and_explicit_main_values_are_retained():
     context = {'facts': sum([facts([{'kind': 'condition', 'target': 'E1', 'field': 'temperature', 'value': n, 'unit': '°C'}],
                                   f'E1 was tested at {n} °C.') for n in [30, 40]], [])}
@@ -297,6 +329,12 @@ def test_recipe_excerpts_are_stored_and_backfilled_without_model_calls(tmp_path)
     cache = next((tmp_path / 'context').glob('*/context.json'))
     stale = json.loads(cache.read_text())
     del stale['recipe_passages']
+    save(cache, stale)
+    reused = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
+    assert reused['recipe_passages'] == context['recipe_passages'] and llm.predict.call_count == 1
+    # Excerpts from an older gate are redone the same way.
+    stale = json.loads(cache.read_text())
+    stale.update(recipe_passages=[], recipe_gate=1)
     save(cache, stale)
     reused = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
     assert reused['recipe_passages'] == context['recipe_passages'] and llm.predict.call_count == 1

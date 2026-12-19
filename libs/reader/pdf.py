@@ -20,7 +20,8 @@ class CDEPdfReader(Reader):
     def parsing(cls, file):
         try:
             with open(file, 'rb') as f_cde:
-                doc = Document.from_file(f_cde, readers=[CdeReader()])
+                # ChemDataExtractor picks readers by name; SI downloads may be named "f.txt".
+                doc = Document.from_file(f_cde, fname='document.pdf', readers=[CdeReader()])
             elements = [para for para in doc.elements if isinstance(para, Paragraph)]
         except Exception:
             raise ReaderError('ChemDataExtractor does not work. Please check your file.')

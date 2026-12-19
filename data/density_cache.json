@@ -40,6 +40,16 @@
   "temperature_c": null,
   "texts": []
  },
+ "BFNBIHQBYMNNAN-UHFFFAOYSA-N": {
+  "cid": 6097028,
+  "density": 1.77,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.78 at 59 °F (USCG, 1999) - Denser than water; will sink",
+   "1.77 g/cu cm",
+   "1.77 @25 °C"
+  ]
+ },
  "BQCIDUSAKPWEOX-UHFFFAOYSA-N": {
   "cid": 6369,
   "density": 0.617,
@@ -51,14 +61,6 @@
    "Relative density (water = 1): 0.6",
    "0.617 at 75 °F",
    "2.21(relative gas density)"
-  ]
- },
- "BUMIVIYHDVNOQE-UHFFFAOYSA-N": {
-  "cid": 9881215,
-  "density": 1.45,
-  "temperature_c": 20.0,
-  "texts": [
-   "1.45 at 68 °F (USCG, 1999) - Denser than water; will sink"
   ]
  },
  "BVKZGUZCCUSVTD-UHFFFAOYSA-L": {
@@ -414,6 +416,15 @@
    "0.79"
   ]
  },
+ "LFVGISIMTYGQHF-UHFFFAOYSA-N": {
+  "cid": 24402,
+  "density": 1.803,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.80 g/cu cm",
+   "1.803 @25 °C"
+  ]
+ },
  "LSPKYLAFTPBWIL-UHFFFAOYSA-N": {
   "cid": 302428,
   "density": null,
@@ -468,17 +479,6 @@
   "density": null,
   "temperature_c": null,
   "texts": []
- },
- "MPCRDALPQLDDFX-UHFFFAOYSA-L": {
-  "cid": 24840,
-  "density": 2.2,
-  "temperature_c": 25.0,
-  "texts": [
-   "2.21 at 68 °F (USCG, 1999) - Denser than water; will sink",
-   "2.2",
-   "Density = 1.98; decomposes at 185-190 °C /Hexahydrate/",
-   "2.2 @25 °C"
-  ]
  },
  "NDBANWNKTSVTKB-UHFFFAOYSA-N": {
   "cid": 168719911,
@@ -769,18 +769,6 @@
    "0.66 @25 °C"
   ]
  },
- "UXVMQQNJUSDDNG-UHFFFAOYSA-L": {
-  "cid": 5284359,
-  "density": 2.152,
-  "temperature_c": 25.0,
-  "texts": [
-   "2.15 at 68 °F (USCG, 1999) - Denser than water; will sink",
-   "2.15 g/cu cm at 25 °C",
-   "Hygroscopic granules, flakes or powder. Apparent (bulk) density: 0.835. Freely soluble in water, alcohol /Calcium chloride dihydrate/",
-   "Density  (at 25 °C): 2.2 g/cm³",
-   "2.152 @25 °C"
-  ]
- },
  "VAYTZRYEBVHVLE-UHFFFAOYSA-N": {
   "cid": 13385,
   "density": null,
@@ -900,6 +888,18 @@
    "Expands on freezing. Temp of max density 3.98 °C. density: 1.000000g/mL at 3.98 °C; 0.917 g/cc at 0 °C (ice); 0.999868 at 0 °C/4 °C (liquid)",
    "Weight of sea water: approximately 63.93 lb/cu ft at 15 °C; density of sea water: approximately 1.025 g/cu cm at 25 °C",
    "Ice Properties[Table#8154]"
+  ]
+ },
+ "XSQUKJJJFZCRTK-UHFFFAOYSA-N": {
+  "cid": 1176,
+  "density": 1.335,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.34 at 68 °F (USCG, 1999) - Denser than water; will sink",
+   "1.3230 @ 20 °C/4 °C",
+   "On further heating it decomp to biuret, NH3, cyanuric acid; pH of 10% water soln: 7.2; density of water soln (wt/wt): 1.027 @ 10%; 1.054 @ 20%; 1.145 @ 50%",
+   "g/cm³",
+   "1.335 @25 °C"
   ]
  },
  "XTHFKEDIFFGKHM-UHFFFAOYSA-N": {

@@ -261,3 +261,22 @@ def test_the_same_file_held_twice_is_mined_once(collection):
     assert run.call_count == 2 and len(docs) == 2
     assert result['assets'][-1] == {'asset_id': 'manual-copy', 'status': 'duplicate', 'duplicate_of': 'asset0'}
     assert result['status'] == 'complete'
+
+
+def test_combined_article_plus_si_copy_is_not_mined(collection):
+    # Cell Press "Article plus supplemental information" repeats the article and the SI.
+    path = Path(collection['manifest_path'])
+    manifest = json.loads(path.read_text())
+    manifest['assets'][1]['labels'] = ['Document S2. Article plus supplemental information (mmc3.pdf)']
+    save(path, manifest)
+    run = Mock(side_effect=fake_pipeline)
+    result, docs = mine(collection, run)
+    assert run.call_count == 1 and len(docs) == 1 and result['status'] == 'complete'
+    assert [r['status'] for r in result['assets']] == ['extracted', 'combined_article_copy']
+
+
+def test_combined_copy_is_mined_when_it_is_the_only_document():
+    from libs.supplementary.manifest import combined_article_copies
+    only = [{'id': 'a', 'format': 'pdf', 'labels': ['Article plus supplemental information']}]
+    assert combined_article_copies(only) == set()
+    assert combined_article_copies(only + [{'id': 'b', 'format': 'pdf'}]) == {'a'}

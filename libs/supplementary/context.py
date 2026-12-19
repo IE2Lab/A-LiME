@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import re
 
-from .manifest import locked, reusable, save
+from .manifest import combined_article_copies, locked, reusable, save
 from .models import normalize_doi
 
 VERSION = 3
@@ -169,6 +169,8 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
             raise ValueError('SI context parent DOI mismatch')
         assets = [a for a in manifest['assets'] if a.get('eligible') and a.get('status') == 'downloaded'
                   and a.get('format') in {'pdf', 'docx'}]
+        combined = combined_article_copies(assets)
+        assets = [a for a in assets if a['id'] not in combined]
         # The same bytes held twice (hand-imported, then downloaded) are read once.
         unique = {}
         for asset in assets:
@@ -187,11 +189,13 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
             try:
                 cached = json.loads(cache.read_text())
                 if cached.get('status') == 'complete' and all(Path(d['directory']).is_dir() for d in cached['documents']):
-                    if 'recipe_passages' not in cached:
-                        # Contexts cached before the recipe registry: the gate is
-                        # deterministic, so add it without another model call.
-                        from libs.recipes import excerpts as recipe_excerpts
+                    from libs.recipes import GATE_VERSION, excerpts as recipe_excerpts
+                    if 'recipe_passages' not in cached or cached.get('recipe_gate') != GATE_VERSION:
+                        # Contexts cached before the recipe registry, or before a
+                        # gate change: the gate is deterministic, so redo it
+                        # without another model call.
                         cached['recipe_passages'] = recipe_excerpts(_read_passages(manifest_path.parent, assets))
+                        cached['recipe_gate'] = GATE_VERSION
                         save(cache, cached)
                     return cached
             except (ValueError, KeyError, TypeError):
@@ -250,7 +254,9 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
         # Conventional definitions only. Recipes that need a model are composed
         # once per paper, with the main text, from these gated excerpts.
         context['formulation_context'] = scan_formulations(passages, doi=doi)
+        from libs.recipes import GATE_VERSION
         context['recipe_passages'] = recipe_excerpts(passages)
+        context['recipe_gate'] = GATE_VERSION
         context['diagnostics'].extend({'stage':'formulations', **d} for d in context['formulation_context']['diagnostics'])
         context['status'] = 'partial' if context['diagnostics'] else 'complete'
         # A partial scan can gain facts on retry without changing input bytes.
@@ -279,6 +285,28 @@ def prompt_context(context, limit=3000):
 def _unique(facts):
     values = {(json.dumps(f['value'], sort_keys=True), f.get('unit')) for f in facts}
     return facts[0] if len(values) == 1 else None
+
+
+def _name_form(value):
+    """A chemical name without its sentence-initial capital: "Ethyl X ether" is "ethyl X ether".
+
+    Only a capitalised word is lowered: "N-butyl" (on nitrogen) and "n-butyl"
+    (normal chain) stay different, as do other case-bearing locants.
+    """
+    text = re.sub(r'\s+', ' ', str(value)).strip()
+    if len(text) >= 2 and text[0].isupper() and text[1].islower():
+        text = text[0].lower() + text[1:]
+    return text
+
+
+def _unique_alias(facts):
+    """One full name, when every alias fact agrees up to a sentence-initial capital."""
+    if not facts or any(not isinstance(f.get('value'), str) for f in facts):
+        return None
+    if len({_name_form(f['value']) for f in facts}) != 1:
+        return None
+    # Prefer the spelling as written mid-sentence.
+    return next((f for f in facts if f['value'] == _name_form(f['value'])), facts[0])
 
 
 def _stamp(fact):
@@ -336,7 +364,7 @@ def apply_context(output, context, *, resolve_name=None):
     resolved = {}
     for item in electrolyte_items({k: output.get(k) for k in ('graph_digitization', 'table_extraction', 'text_measurements')}):
         aliases = [f for f in facts if f['kind'] == 'alias' and _normal(f['target']) == _normal(item['name'])]
-        alias = _unique(aliases)
+        alias = _unique_alias(aliases)
         if alias:
             item['full_name'] = alias['value']
             item['name_evidence'] = deepcopy(alias['evidence'])

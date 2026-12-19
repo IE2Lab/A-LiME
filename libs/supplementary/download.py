@@ -299,8 +299,14 @@ class Transport:
                 from .manifest import checksum
                 digest = checksum(path)
                 filename = safe_filename(meta["original_filename"])
-                if not Path(filename).suffix:
-                    filename += "." + detected
+                suffix = Path(filename).suffix.lower().lstrip(".")
+                if detected in {"pdf", "docx", "xlsx", "xlsm", "zip"} and suffix != detected:
+                    # A generic server name ("f.txt") must not hide the real type.
+                    hint = safe_filename(filename_hint) if filename_hint else ""
+                    if Path(hint).suffix.lower().lstrip(".") == detected:
+                        filename = hint
+                    else:
+                        filename = (Path(filename).stem if suffix else filename) + "." + detected
                 target = directory / f"{asset_id}__{digest[:12]}__{filename}"
                 os.replace(path, target)
                 return {**meta, "format": detected, "sha256": digest,

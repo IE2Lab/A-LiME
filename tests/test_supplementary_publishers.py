@@ -291,3 +291,22 @@ def test_real_cached_elsevier_attachment_metadata():
     assert asset['original_filename'] == 'mmc1.docx'
     assert asset['publisher_id'] == 'elsevier:1-s2.0-S2667141726001151-mmc1.docx'
     assert asset['format_hint'] == 'docx' and 'gr1' not in str(asset)
+
+
+def test_generic_server_filename_keeps_detected_pdf_extension(tmp_path, monkeypatch):
+    # Elsevier's object API names SI PDFs "f.txt"; the stored file must end in .pdf.
+    import pymupdf
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((30, 30), "Supplementary information")
+        body = doc.tobytes()
+    monkeypatch.setattr('libs.supplementary.download.validate_url', lambda _: None)
+    transport = Transport(Policy(delay=0), tmp_path)
+    monkeypatch.setattr(transport, '_check_robots', lambda _: None)
+    headers = {'Content-Disposition': 'attachment; filename="f.txt"'}
+    transport.http.get = Mock(return_value=mock_response(body, headers=headers))
+    result = transport.download('https://cdn.example/mmc1', tmp_path / 'assets', 'id', 10**6, [], filename_hint='mmc1.pdf')
+    assert result['format'] == 'pdf' and (tmp_path / result['path']).name.endswith('__mmc1.pdf')
+    transport.http.get = Mock(return_value=mock_response(body, headers=headers))
+    result = transport.download('https://cdn.example/mmc1', tmp_path / 'assets', 'id2', 10**6, [])
+    assert (tmp_path / result['path']).name.endswith('__f.pdf')
+    transport.close()

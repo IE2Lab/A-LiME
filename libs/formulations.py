@@ -52,8 +52,11 @@ def _contains(text, term):
 
 
 def _finish(context):
-    context['fingerprint'] = hashlib.sha256(json.dumps(
-        [VERSION, context['doi'], context['definitions']], sort_keys=True).encode()).hexdigest()
+    # Templates join the fingerprint only when present, so contexts without
+    # them keep their cached fingerprints.
+    state = [VERSION, context['doi'], context['definitions']] + (
+        [context['templates']] if context.get('templates') else [])
+    context['fingerprint'] = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
     return context
 
 
@@ -119,6 +122,13 @@ def _ground(raw, passage):
                         {'passage_id': passage['id'], 'quote': quote}}
 
 
+def _add_template(templates, template):
+    """Add a series rule once; the same rule quoted differently is one rule."""
+    rule = lambda t: (t.get('pattern'), t.get('slot_order'), t.get('components'))
+    if not any(rule(t) == rule(template) for t in templates):
+        templates.append(deepcopy(template))
+
+
 def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, supplementary=None):
     """Scan manuscript/SI passages; inherited definitions must belong to this DOI.
 
@@ -130,9 +140,12 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
     """
     from libs import recipes
     context = {'version': VERSION, 'doi': doi, 'definitions': [], 'diagnostics': []}
+    templates = []
     for prior in inherited or []:
         if prior and _key(prior.get('doi')) == _key(doi):
             context['definitions'].extend(deepcopy(prior.get('definitions') or []))
+            for template in prior.get('templates') or []:
+                _add_template(templates, template)
     pending = []
     for index, value in enumerate(texts or []):
         if isinstance(value, dict):
@@ -168,9 +181,10 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
         known = recipes.known_signals(inherited, doi)
         selected = [*recipes.excerpts(pending, asset_id=asset_id), *(supplementary or [])]
         try:
-            proposed, record = recipes.scan(selected, llm=llm, known_signals=known)
+            proposed, found_templates, record = recipes.scan(selected, llm=llm, known_signals=known)
         except Exception as exc:  # never fatal: conventional definitions remain
-            proposed, record = [], {'version': recipes.VERSION, 'signals': sorted(known),
+            proposed, found_templates = [], []
+            record = {'version': recipes.VERSION, 'signals': sorted(known),
                                     'status': 'failed', 'diagnostics': [{'stage': 'recipes', 'error': type(exc).__name__}]}
         context['registry'] = record
         context['diagnostics'].extend(record.get('diagnostics') or [])
@@ -180,17 +194,30 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
             if any((_key(n), recipes.canonical(definition['electrolyte'])) in existing for n in names if n):
                 continue
             context['definitions'].append(definition)
+        for template in found_templates:
+            _add_template(templates, template)
+    if templates:
+        context['templates'] = templates
     return _finish(context)
 
 
 def prompt_context(context):
     definitions = (context or {}).get('definitions') or []
-    if not definitions:
+    templates = (context or {}).get('templates') or []
+    if not definitions and not templates:
         return ''
     # Labels, recipes and the primary quote only; the audit stays in the output.
     keys = ('label', 'aliases', 'electrolyte', 'basis', 'evidence')
     compact = [{k: d[k] for k in keys if d.get(k) not in (None, [])} for d in definitions]
-    return FORMULATION_RULES + '\nGrounded paper-local formulation definitions:\n' + json.dumps(compact, ensure_ascii=False)
+    text = FORMULATION_RULES
+    if compact:
+        text += '\nGrounded paper-local formulation definitions:\n' + json.dumps(compact, ensure_ascii=False)
+    if templates:
+        rules = [{'pattern': t['pattern'], 'example': t.get('example'), 'components': t['components'],
+                  'basis': t['basis'], 'quote': t['evidence']['quote']} for t in templates]
+        text += ('\nSeries rules (a label following the pattern names its placeholders in order; '
+                 'list those chemicals as the components):\n' + json.dumps(rules, ensure_ascii=False))
+    return text
 
 
 def _role_index(table=None):
@@ -309,6 +336,50 @@ def _signature_match(electrolyte, definition):
     return agreed > 0
 
 
+_LABEL_KEYS = ('label','name_cell','sample','sample_label','sample_ref','electrolyte_label','name_electrolyte')
+
+
+# A numbered cell of one electrolyte: "DMEE-TME 01", "E1 #2", "E1 cell 3",
+# optionally followed by what was measured ("DMEE-TME 01 (discharge capacity)",
+# "DMEE-TME 01 discharge capacity"). A
+# bare small number ("E1 2", "DME-TTE 50") may be a temperature, a rate or a
+# concentration, so only a zero-padded number or a marked one is a replicate.
+_REPLICATE = re.compile(
+    r'^(?P<base>[^()\[\]]*?[A-Za-z][^()\[\]]*?)\s+'
+    r'(?:#\s*(?P<hash>\d{1,3})|(?:cell|sample|battery|no\.?)\s*#?\s*(?P<word>\d{1,3})|(?P<pad>0\d{1,2}))'
+    r'(?P<rest>\s*[(\[—,;].*|\s+[A-Za-z].*)?$', re.I)
+
+
+def _replicate(label):
+    """``(label without its cell number, number)``, or ``(None, None)``."""
+    m = _REPLICATE.match(normalize_text(label))
+    if not m:
+        return None, None
+    number = m['hash'] or m['word'] or m['pad']
+    rest = (m['rest'] or '').strip()
+    if rest[:1].isalpha():
+        rest = f'({rest})'  # "01 discharge capacity" qualifies the cell like "01 (discharge capacity)"
+    return f"{m['base'].strip()} {rest}".strip(), number
+
+
+def _empty_labeled(node):
+    """Records with a label and an electrolyte that lists nothing."""
+    from libs.unit.annotate import AUDIT_KEYS
+    if isinstance(node, dict):
+        electrolyte = node.get('electrolyte')
+        if (isinstance(electrolyte, dict) and not any(electrolyte.get(c) for c in CATEGORIES)
+                and any(isinstance(node.get(k), str) and node[k].strip() for k in _LABEL_KEYS)):
+            for category in CATEGORIES:
+                electrolyte.setdefault(category, [])
+            yield node
+        for key, value in node.items():
+            if key not in AUDIT_KEYS and key != 'electrolyte':
+                yield from _empty_labeled(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _empty_labeled(value)
+
+
 def apply_formulations(output, context=None, *, table=None, resolve=True, validate_roles=True):
     """Resolve exact labels, then quarantine category conflicts before conversion/KG.
 
@@ -321,8 +392,10 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
     from libs.SMILES.name_class import ABBREVIATION, classify_name
     from libs.SMILES.standardize import standardized_smiles
     context = context or output.get('formulation_context') or {}
-    definitions = context.get('definitions', []) if _key(context.get('doi')) == _key(output.get('doi')) else []
-    from libs.recipes import canonical
+    same_paper = _key(context.get('doi')) == _key(output.get('doi'))
+    definitions = context.get('definitions', []) if same_paper else []
+    templates = context.get('templates', []) if same_paper else []
+    from libs.recipes import canonical, instantiate
     by_label = defaultdict(list)
     for definition in definitions:
         for label in [definition.get('label'), *(definition.get('aliases') or [])]:
@@ -338,28 +411,57 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
     # only the salts). Its identity may come from another record of this
     # paper, but only when every such record agrees on one structure.
     identities = defaultdict(dict)
+    named = set()  # every ingredient name any record of this paper lists
     for schema, holder in iter_electrolytes(roots):
         if schema != 'categories':
             continue
         for item in (i for cat in CATEGORIES for i in holder['electrolyte'].get(cat) or [] if isinstance(i, dict)):
+            named |= _name_keys(item)
             key = standardized_smiles(item['SMILES']) if item.get('SMILES') else None
             for name in _name_keys(item) if key else ():
                 identities[name].setdefault(key, item)
-    for schema, holder in list(iter_electrolytes(roots)):
+    def known(name, role):
+        key = _key(name)
+        if key in formulation_names:
+            return False
+        return (key in named or role in names.get(key, ())
+                or bool(lookup_local_smiles(name, doi=output.get('doi'))))
+
+    holders = list(iter_electrolytes(roots))
+    if definitions or templates:
+        # A legend may print only the label ("DMEE-TME") and no ingredients;
+        # its recipe can still come from the label.
+        seen = {id(h) for _, h in holders}
+        holders.extend(('categories', h) for h in _empty_labeled(roots) if id(h) not in seen)
+    for schema, holder in holders:
         if holder.get('electrolyte_validation'):
             continue  # Retain the audit/quarantine on repeated calls.
         already_resolved = bool(holder.get('electrolyte_resolution'))
         electrolyte = holder['electrolyte'] if schema == 'categories' else from_experimental(holder)[0]
         original = deepcopy(electrolyte)
-        labels = [holder.get(k) for k in ('label','name_cell','sample','sample_label','sample_ref',
-                                          'electrolyte_label','name_electrolyte')]
+        labels = [holder.get(k) for k in _LABEL_KEYS]
         labels = [label for label in labels if isinstance(label, str) and label.strip()]
-        # Exact labels first; a qualified spelling only when nothing is exact.
-        candidates = [d for label in labels for d in by_label.get(_key(label), [])]
-        match = 'label'
-        if not candidates:
-            candidates = [d for label in labels for key, group in by_label.items()
-                          if _label_match(label, key) for d in group]
+        # Exact labels first; a qualified spelling only when nothing is exact;
+        # then a series rule. A numbered cell ("DMEE-TME 01") is tried as its
+        # electrolyte only when its own label matches nothing.
+        candidates, match, replicate = [], None, None
+        stripped = [(base, number) for label in labels for base, number in [_replicate(label)] if base]
+        for names_, suffix in ((labels, ''), ([b for b, _ in stripped], '_replicate')):
+            if candidates or not names_:
+                break
+            candidates = [d for label in names_ for d in by_label.get(_key(label), [])]
+            match = 'label' + suffix
+            if not candidates:
+                candidates = [d for label in names_ for key, group in by_label.items()
+                              if _label_match(label, key) for d in group]
+            if not candidates and templates:
+                # A series rule fills a label's placeholders in order. An open
+                # placeholder takes only a chemical this paper names: listed as an
+                # ingredient by one of its records, or a known chemical of that role.
+                match = 'template' + suffix
+                candidates = [d for label in names_ for t in templates if (d := instantiate(t, label, known))]
+            if candidates and suffix:
+                replicate = sorted({n for _, n in stripped})
         if not candidates:
             match = 'salt_label'
             for item in electrolyte.get('salts') or []:
@@ -409,9 +511,11 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                                 if donor.get(field) is not None:
                                     item[field] = deepcopy(donor[field])
             holder['electrolyte_resolution'] = {'label':chosen['label'], 'source':'paper_formulation',
-                'match':match, 'evidence':deepcopy(chosen['evidence']), 'original_electrolyte':original,
+                'match':match, **({'replicate':replicate} if replicate else {}),
+                'evidence':deepcopy(chosen['evidence']), 'original_electrolyte':original,
                 **{k: deepcopy(chosen[k]) for k in ('basis','salt_reading','checks','unresolved',
-                                                     'alternative_readings','evidence_pieces') if chosen.get(k)}}
+                                                     'alternative_readings','evidence_pieces','template')
+                   if chosen.get(k)}}
             counts['resolved'] += 1
         elif len(recipes) > 1:
             issues.append({'issue':'Conflicting paper-local formulation definitions',

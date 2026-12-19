@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-from .manifest import checksum, locked, reusable, save
+from .manifest import checksum, combined_article_copies, locked, reusable, save
 from .models import normalize_doi, now
 
 VERSION = 5
@@ -43,6 +43,8 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
         if normalize_doi(manifest['doi']) != normalize_doi(doi):
             raise ValueError('Supplementary manifest has a different parent DOI')
         mined = {}
+        combined = combined_article_copies([a for a in manifest['assets']
+                                            if a.get('eligible') and a.get('status') == 'downloaded'])
         for asset in manifest['assets']:
             # A bundle ZIP is mined through its unpacked member assets.
             if not asset.get('eligible') or asset.get('bundle'):
@@ -51,6 +53,9 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
             reports.append(report)
             if asset.get('status') != 'downloaded':
                 report['status'] = 'not_downloaded'
+                continue
+            if asset['id'] in combined:
+                report['status'] = 'combined_article_copy'
                 continue
             # The same bytes held twice (a hand-imported file later downloaded,
             # or a mirror copy) are mined once, or every record would double.

@@ -785,7 +785,8 @@ def extract_tables(content_path, provider: str, output_dir) -> list[TableSource]
     Rendered table images (the PDF path) are written under ``output_dir``.
     """
     content_path = Path(content_path)
-    suffix = content_path.suffix.lower()
+    from libs.file_kind import document_kind
+    suffix = '.' + (document_kind(content_path) or content_path.suffix.lower().lstrip('.'))
     try:
         if suffix == ".docx":
             from libs.supplementary.documents import read_docx
