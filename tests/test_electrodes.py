@@ -301,6 +301,45 @@ def test_main_scan_fallback_and_formula_csv_audit(table):
     assert lookup_composition("NFO", "cathode", table) == "NaFeO2"
 
 
+def test_a_cited_works_alias_reaches_the_table_but_not_the_records(table):
+    # Review 10.1039/d6ee03563a: every definition is cited work.
+    quote = ("the electrolyte forms a stable CEI layer on NaNi0.68Mn0.22Co0.1O2 (NaNMC), "
+             "with a morphology of secondary spheres")
+    alias = {"kind": "electrode", "role": "cathode", "target": "NaNMC", "field": "composition",
+             "value": "NaNi0.68Mn0.22Co0.1O2", "portable_alias": True, "literature": True,
+             "quote": quote, "passage_id": "main:0:0"}
+    other = {**alias, "field": "morphology", "value": "secondary spheres", "portable_alias": False}
+    llm = Mock(predict=Mock(return_value=json.dumps({"facts": [alias, other]})))
+    context = scan_electrodes([quote], llm)
+    assert [f["field"] for f in context["facts"]] == ["composition"]   # no other cited-work facts
+    output = {"doi": "10.1039/d6ee03563a", "electrode_context": context,
+              "text_measurements": {"rows": [block("NaNMC")]}}
+    annotate_electrodes(output, table=table, update_table=True)
+    assert lookup_composition("NaNMC", "cathode", table) == "NaNi0.68Mn0.22Co0.1O2"
+    comp = output["text_measurements"]["rows"][0]["cell_components"]["cathode"]
+    assert "electrode_evidence" not in comp              # never cited as this paper's evidence
+
+
+@pytest.mark.parametrize("abbr, formula_text, ok", [
+    ("Na-CNFM", "NaCu1/9Ni2/9Fe1/3Mn1/3O2", True),
+    ("NaNMC", "NaNi0.68Mn0.22Co0.1O2", True),
+    ("NFM111", "NaNi1/3Fe1/3Mn1/3O2", True),
+    ("O3-NNMO", "O3-NaNi0.5Mn0.5O2", True),        # a layered phase is part of the identity
+    ("P2-NaNMC", "P2-NaNi0.68Mn0.22Co0.1O2", True),
+    ("Fe-NMC", "NaNi0.6Fe0.1Mn0.3O2", False),     # a dopant prefix is a sample, not an alias
+    ("Mg-NFM", "NaNi0.3Mg0.03Fe0.3Mn0.37O2", False),
+    ("P-NFM", "NaNi0.3Fe0.3Mn0.4O2", False),      # an element symbol, not a phase
+    ("Nmc", "NaNi0.6Mn0.3Co0.1O2", False),
+])
+def test_alkali_prefixed_aliases_are_portable(table, abbr, formula_text, ok):
+    candidate = fact("composition", formula_text, target=abbr, portable=True)
+    candidate["evidence"]["quote"] = f"{formula_text} ({abbr}) cathode."
+    added = remember_aliases([candidate], table=table)
+    assert bool(added) is ok
+    if ok:
+        assert lookup_composition(abbr, "cathode", table) == formula(formula_text)
+
+
 def test_main_failure_does_not_discard_results():
     result = scan_electrodes(["The cathode was NMC811."], Mock(predict=Mock(side_effect=ValueError)))
     assert result["facts"] == [] and result["diagnostics"][0]["error"] == "ValueError"

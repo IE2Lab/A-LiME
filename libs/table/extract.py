@@ -746,6 +746,24 @@ def _looks_like_prose(text: str) -> bool:
     return numeric / len(words) < 0.1
 
 
+def _looks_like_stacked_cells(text: str) -> bool:
+    """Several table rows that PyMuPDF merged into one tall block.
+
+    Such a block lists one cell per line, so nearly every line is a few words
+    and most carry a number ("0.47", "1.5–4.3", "100 cycles, 85%"). A
+    paragraph in a journal column runs 8-11 words a line and is number-poor:
+    on the review this was tuned on, no prose block had over 70% short lines,
+    while the eight merged rows of its Table 1 (81 pt tall) had 100% short and
+    81% numeric lines.
+    """
+    lines = [line for line in text.splitlines() if line.strip()]
+    if len(lines) < 8:
+        return False
+    short = sum(len(line.split()) <= 6 for line in lines)
+    numeric = sum(any(ch.isdigit() for ch in line) for line in lines)
+    return short >= 0.9 * len(lines) and numeric >= 0.5 * len(lines)
+
+
 def _walk_region(blocks, label_index: int, columns, span=None,
                  max_gap: float = _MAX_ROW_GAP):
     """Indices of the blocks making up the table under ``label_index``.
@@ -782,7 +800,8 @@ def _walk_region(blocks, label_index: int, columns, span=None,
         height = block[3] - block[1]
         is_footnote = _is_footnote(text)
         if not is_footnote and block[6] != 1:
-            if height > _MAX_ROW_BLOCK_HEIGHT or _looks_like_prose(text):
+            if ((height > _MAX_ROW_BLOCK_HEIGHT and not _looks_like_stacked_cells(text))
+                    or _looks_like_prose(text)):
                 break
         accepted.append(index)
         last_y1 = max(last_y1, block[3])

@@ -172,8 +172,20 @@
   "temperature_c": null,
   "texts": []
  },
+ "GKZFQPGIDVGTLZ-UHFFFAOYSA-N": {
+  "cid": 3547310,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "GOBGVVAHHOUMDK-UHFFFAOYSA-N": {
   "cid": 78988,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "GSIWUFBWQIELGP-UHFFFAOYSA-N": {
+  "cid": 179504,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -332,6 +344,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "KBVUALKOHTZCGR-UHFFFAOYSA-M": {
+  "cid": 23694905,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "KGJZTOFHXCFQIV-UHFFFAOYSA-N": {
   "cid": 4343483,
   "density": 2.47,
@@ -355,6 +373,12 @@
    "6.4 @25 °C",
    "6.4 (CuO)"
   ]
+ },
+ "KLLQVNFCMHPYGL-UHFFFAOYSA-N": {
+  "cid": 10898703,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "KMTRUDSVKNLOMY-UHFFFAOYSA-N": {
   "cid": 7303,
@@ -979,6 +1003,12 @@
    "1.134 @ 20°C",
    "1.13"
   ]
+ },
+ "ZPFAVCIQZKRBGF-UHFFFAOYSA-N": {
+  "cid": 14075,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "ZUHZGEOKBKGPSW-UHFFFAOYSA-N": {
   "cid": 8925,

@@ -329,6 +329,46 @@ class TestTableUnderAWrappedCaption:
         assert _walk_region([caption, far], 0, SI_COLUMNS)[0] == [0]
 
 
+# Page 16 of the Energy Environ. Sci. review 10.1039/d6ee03563a: PyMuPDF merges
+# the last eight rows of the full-width Table 1 into one block 81 pt tall. The
+# height ceiling used to end the walk there, cutting those rows from the crop.
+EES_COLUMNS = ((42.5, 297.6), (297.6, 552.8), 508.9)
+_MERGED_ROWS = "".join(
+    f"{e}\n{t}\n{s}\n{cell}\n2–4\n1C\n{n} cycles, 8{i}%\n{143 + i}\n"
+    for i, (e, t, s, cell, n) in enumerate([
+        ("1 M NaFSI-DMSF", "0.47", "1.62", "Na8NaNi0.6Fe0.2Mn0.2O2", 100),
+        ("1 M NaClO4-DMC/PC/EC", "—", "—", "MgLi8NaNi0.4Fe0.1Mn0.4Ti0.1O2", 200),
+        ("2.5 M NaPF6-MP + 5%VC", "—", "6.53", "HC8P2-type layered oxide", 100),
+        ("1 M NaBF4/NaPF6-G2/DOL", "—", "10", "Na8Na2/3Ni1/3Mn2/3O2", 300),
+        ("1 M NaClO4-EC/DEC + 5%FEC", "—", "—", "Na8Na5/6Li1/4Mn3/4O2", 50),
+        ("1 M NaPF6-TEP/TMP (1 : 1)", "—", "—", "HC8NaCu1/9Ni2/9Fe1/3Mn1/3O2", 700),
+    ]))
+EES_TABLE_1 = [
+    (42.5, 100.0, 552.8, 110.0, "Table 1\nElectrolytes and electrochemical performance of LTMO-based SIBs\n", 0, 0),
+    (42.5, 118.0, 551.5, 140.0, "Electrolyte\nt+\nσ\n(mS cm−1)\nAnode/cathode\nVoltage\n(V)\nRef.\n", 1, 0),
+    (42.5, 142.0, 551.5, 151.0, "1.0 M NaPF6-G2\n—\n—\nGraphite8Na0.67MnO2\n2–4\n13C\n500 cycles, 72%\n127\n", 2, 0),
+    (42.5, 152.0, 551.5, 233.0, _MERGED_ROWS, 3, 0),
+    (42.5, 240.0, 552.8, 292.0, "Abbreviations: G2, diethylene glycol dimethyl ether; DTD, "
+     "1,3,2-dioxathiolane-2,2-dioxide; TMP, trimethyl phosphate.\n", 4, 0),
+    (42.5, 311.0, 291.9, 372.0, "solvation architecture markedly lowers the Na+ desolvation\n"
+     "energy barrier and accelerates desolvation kinetics at the elec-\n"
+     "trode–electrolyte interface. WSEs generally exhibit low viscosity,\n"
+     "which originates from weakened intermolecular interactions\n"
+     "among solvent molecules and ion–solvent pairs.151\n", 5, 0),
+]
+
+
+class TestRowsMergedIntoOneTallBlock:
+    def test_merged_rows_do_not_end_the_table(self):
+        accepted, _ = _walk_region(EES_TABLE_1, 0, EES_COLUMNS)
+        assert accepted == [0, 1, 2, 3, 4]       # rows, merged rows, footnote; not the prose
+
+    def test_a_tall_paragraph_still_ends_the_table(self):
+        paragraph = (42.5, 152.0, 291.9, 233.0, EES_TABLE_1[5][4] * 2, 3, 0)
+        accepted, _ = _walk_region([*EES_TABLE_1[:3], paragraph], 0, EES_COLUMNS)
+        assert accepted == [0, 1, 2]
+
+
 # ── Choosing a reader ──────────────────────────────────────────────────────
 
 class TestReaderChoice:
