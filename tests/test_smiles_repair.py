@@ -154,6 +154,21 @@ class TestPubChemGate:
 # ── Local table salts ────────────────────────────────────────────────────
 
 class TestLocalSaltCharges:
+    @pytest.fixture(autouse=True)
+    def _ions_only(self, _isolated_resolutions, tmp_path, monkeypatch):
+        # Complete salts in the evolving registry bypass ion assembly entirely.
+        table = tmp_path / "ions.csv"
+        table.write_text(
+            "abbr,name,category,smiles\n"
+            "Li,lithium ion,cation,[Li+]\n"
+            "Zn,zinc ion,cation,[Zn+2]\n"
+            "C2O4,oxalate,anion,O=C([O-])C(=O)[O-]\n"
+            "NO3,nitrate,anion,O=[N+]([O-])[O-]\n"
+            "TFSI,,anion,O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("A_LIME_CHEMICAL_TABLE", str(table))
+
     def test_dianion_gets_two_lithium(self):
         assert lookup_local_smiles("lithium oxalate") == "[Li+].[Li+].O=C([O-])C(=O)[O-]"
 

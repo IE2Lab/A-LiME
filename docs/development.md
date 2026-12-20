@@ -97,13 +97,24 @@ sphinx-build -W --keep-going -b dirhtml -d site/doctrees docs site/html   # stri
 
 The strict build fails on any warning, including a link to a page or heading
 that does not exist. Each page's download menu offers its Markdown source, an
-editable notebook and a print-to-PDF option. Pushes to `main` publish the site
-to GitHub Pages (`.github/workflows/docs.yml`).
+editable notebook and a print-to-PDF option.
 
 [Source-data benchmark](benchmark.md) is included from
 `benchmarks/source_data/README.md`, so edit it there. Links in that README must
 be absolute URLs, because a relative link to a file outside `docs/` fails the
 strict build.
+
+### Publish to GitHub Pages
+
+In **Settings → Pages → Build and deployment**, set **Source** to
+**GitHub Actions**. The [Build documentation workflow](https://github.com/IE2Lab/A-LiME/actions/workflows/docs.yml)
+checks pull requests and publishes `site/html/` on pushes to `main`.
+Selecting **Deploy from a branch** with `main` and `/(root)` serves the
+README without the Sphinx theme or the generated guide URLs.
+
+After changing the source, rerun the latest **Build documentation** push
+on `main`. Check the [home page](index.md) and [installation guide](installation.md)
+once the deploy job succeeds.
 
 ### Refresh the extracted data summary
 

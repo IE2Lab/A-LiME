@@ -90,7 +90,7 @@ tests/fixtures/supplementary/*
 !tests/fixtures/supplementary/nature.html
 !tests/fixtures/supplementary/nature_live/
 tests/fixtures/supplementary/nature_live/*
-tests/fixtures/supplementary/nature_live/*.html
+!tests/fixtures/supplementary/nature_live/*.html
 !tests/fixtures/supplementary/elsevier_live/
 
 # MCP server job folders (logs, results)
