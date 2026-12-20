@@ -124,6 +124,7 @@ def test_metadata_overrides_prefix_and_survives_search_refresh(corpus):
 
 def test_new_materials_backfill_old_dates_without_changing_observed_history(corpus):
     paper = json.loads(corpus.read_text())
+    paper["graph_digitization"]["Figure1"]["shared"] = {"cell_design": {"cell_format": "CR2032"}}
     paper["graph_digitization"]["Figure1"]["series"][0]["cell_components"] = {
         "separator": "Celgard", "current_collector": "Cu foil"}
     paper["supplementary_extraction"][0]["table_extraction"][0]["rows"][0]["cell_components"] = {
@@ -139,6 +140,7 @@ def test_new_materials_backfill_old_dates_without_changing_observed_history(corp
     growth.refresh()
     updated = json.loads(path.read_text())
     first, second, baseline = updated["frames"]
+    assert get_row(first, "cell_format", "coin") == [1, 1, 2]
     assert get_row(first, "separator", "Celgard") == [1, 1, 1]
     assert get_row(first, "current_collector", "Cu") == [1, 1, 1]
     assert get_row(second, "binder", "PVDF", "supplementary", "table") == [1, 1, 1]

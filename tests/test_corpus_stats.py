@@ -448,6 +448,28 @@ def test_materials_across_series_tables_and_text():
     assert uncited["binder"]["views"]["text"]["records"] == {}
 
 
+def test_cell_format_by_source_and_record():
+    figure = _v5_figure()
+    figure["shared"] = {"cell_design": {"cell_format": "CR2032"}}
+    figure["series"].append({"cell_design": {"cell_format": {"value": "coin"}}})
+    table = _table("Table 1", [{"cell_design": {"cell_format": "pouch cell"}},
+                               {"cell_design": {"cell_format": None}},
+                               {"subject": {"type": "material"}}])
+    table["shared"] = figure["shared"]
+    text = _text([{"cell_design": {"cell_format": "unknown"}},
+                  {"cell_design": {"cell_format": "Swagelok"}, "is_this_work": False}])
+    paper = {"doi": "10.1/demo", "data": {"graph_digitization": {"Figure1": figure},
+                                           "table_extraction": [table], "text_measurements": text}}
+    views = cs.compute_stats([paper], {})["histograms"]["cell_format"]["views"]
+    assert views["all"]["papers"] == {"coin": 1, "pouch": 1, "swagelok": 1}
+    assert views["all"]["sources"]["coin"] == 2
+    assert views["figure"]["records"] == {"coin": 2}
+    assert views["table"]["records"] == {"coin": 1, "pouch": 1}
+    assert views["text"]["records"] == {"swagelok": 1}
+    uncited = cs.compute_stats([paper], {}, include_cited=False)["histograms"]
+    assert uncited["cell_format"]["views"]["text"]["records"] == {}
+
+
 def test_missing_materials_and_generic_labels_are_ignored():
     row = {"cell_components": {"separator": "separator", "binder": {"name": "binder"},
                                "current_collector": "unspecified"}}

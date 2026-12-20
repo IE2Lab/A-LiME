@@ -1,6 +1,7 @@
 # Dataset growth
 
-Explore growth by battery chemistry, electrolyte, material, or publisher.
+Choose **Cell format** under **Group by** to compare coin, pouch, and
+other cell formats over time.
 Use the dashboard filters to compare main articles and supplementary
 information across figures, tables, and text.
 

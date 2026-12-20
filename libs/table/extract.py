@@ -73,6 +73,13 @@ _MAX_ROW_BLOCK_HEIGHT = 60.0
 # Rows sit ~12 pt apart and a caption ~14 pt above its header; prose after a
 # table starts after a larger gap.
 _MAX_ROW_GAP = 30.0
+# A double-spaced document (an SI written in Word) gives every caption line
+# its own block, ~6-8 pt below the last, and leaves a wider gap (~25-40 pt)
+# between the caption's last line and the column header.
+_CAPTION_LINE_GAP = 10.0
+_CAPTION_LINE_HEIGHT = 24.0
+_MAX_CAPTION_GAP = 60.0
+_SENTENCE_END_RE = re.compile(r"[.:;]\s*$")
 
 
 @dataclass
@@ -341,11 +348,13 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                     continue
                 seen.add(number)
 
-                caption = re.sub(r"\s+", " ", match.group(4)).strip()
+                caption_lines = _caption_lines(blocks, index)
+                caption = re.sub(r"\s+", " ", " ".join(
+                    [match.group(4), *(blocks[j][4] for j in caption_lines)])).strip()
                 footnotes = " ".join(
                     re.sub(r"\s+", " ", blocks[j][4]).strip()
                     for j in accepted[1:]
-                    if _is_footnote(blocks[j][4])
+                    if j not in caption_lines and _is_footnote(blocks[j][4])
                 ).strip()
 
                 left = min(blocks[j][0] for j in accepted) - 6
@@ -751,15 +760,21 @@ def _walk_region(blocks, label_index: int, columns, span=None,
     label = blocks[label_index]
     (left, right), column_width = columns[:2], columns[2]
     x0, x1 = span if span else (left if label[0] < left[1] else right)
-    accepted = [label_index]
-    last_y1 = label[3]
+    # A caption wrapped over one block per line is taken whole first, and
+    # the table under it may then start after a double-spaced gap.
+    caption = [] if span else _caption_lines(blocks, label_index)
+    accepted = [label_index, *caption]
+    last_y1 = max(blocks[j][3] for j in accepted)
+    for j in caption:
+        x0, x1 = min(x0, blocks[j][0]), max(x1, blocks[j][2])
+    first_gap = max(max_gap, _MAX_CAPTION_GAP) if caption else max_gap
 
-    for index in range(label_index + 1, len(blocks)):
+    for index in range(accepted[-1] + 1, len(blocks)):
         block = blocks[index]
         if not _in_column(block, x0, x1):
             continue
         text = block[4]
-        if block[1] - last_y1 > max_gap:
+        if block[1] - last_y1 > (first_gap if len(accepted) == 1 + len(caption) else max_gap):
             break
         if (TABLE_LABEL_RE.match(text) or _OTHER_LABEL_RE.match(text)
                 or _HEADING_RE.match(text)):
@@ -773,7 +788,46 @@ def _walk_region(blocks, label_index: int, columns, span=None,
         last_y1 = max(last_y1, block[3])
         x0, x1 = min(x0, block[0]), max(x1, block[2])
 
+    if caption and len(accepted) == 1 + len(caption):
+        return [label_index], (x0, x1)            # a caption with nothing under it
     return accepted, (x0, x1)
+
+
+def _caption_lines(blocks, label_index: int) -> list[int]:
+    """Blocks continuing the caption at ``label_index``, one per wrapped line.
+
+    A continuation line is a single line of text that sits within a line
+    gap of the caption so far and either starts at the label's left edge or
+    shares a visual line with the previous piece (inline math splits a line
+    into several blocks). The caption ends at a line closing a sentence. A
+    caption that PyMuPDF already reads as one block has no continuation: its
+    column header sits farther down than a line gap.
+    """
+    label = blocks[label_index]
+    match = TABLE_LABEL_RE.match(label[4])
+    lines, previous = [], label
+    for index in range(label_index + 1, len(blocks)):
+        # "Table S1." alone on its line has not ended the caption yet.
+        bare_label = previous is label and match and not match.group(4).strip()
+        if _SENTENCE_END_RE.search(previous[4]) and not bare_label:
+            break
+        block = blocks[index]
+        text = block[4].strip()
+        # One line of text: not a cell list, an image or a page-high watermark.
+        if (not text or "\n" in text or block[6] != 0
+                or block[3] - block[1] > _CAPTION_LINE_HEIGHT):
+            break
+        if (TABLE_LABEL_RE.match(text) or _OTHER_LABEL_RE.match(text)
+                or _HEADING_RE.match(text)):
+            break
+        same_line = block[1] < previous[3] - 2 and block[3] > previous[1] + 2
+        next_line = (0 <= block[1] - previous[3] <= _CAPTION_LINE_GAP
+                     and abs(block[0] - label[0]) <= 4)
+        if not (same_line or next_line):
+            break
+        lines.append(index)
+        previous = block
+    return lines
 
 
 # ── Dispatcher ────────────────────────────────────────────────────────────

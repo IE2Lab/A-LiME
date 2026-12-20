@@ -1,7 +1,11 @@
 # Extracted data summary
 
-Use the counting controls to see how often each chemistry, material, or
+Use the counting controls to see how often each chemistry, cell format, material, or
 measured property appears across the extracted papers.
+
+**Cell format** groups housings such as CR2032 under **coin**. A paper
+that reports both coin and pouch cells counts once in each group.
+Records without a known format are omitted from this chart.
 
 See [Dataset growth](../corpus-growth/index.md) for changes over time and publisher coverage.
 

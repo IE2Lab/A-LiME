@@ -13,7 +13,7 @@ from libs.records import normalize_records, validate_measurement
 from libs.records.schema import normalize_measurement
 from libs.table.extract import (
     TableSource, extract_tables, tables_from_elsevier_xml, tables_from_jats_xml,
-    tables_from_pdf,
+    tables_from_pdf, _caption_lines, _walk_region,
 )
 from libs.table.miner import _choose_method
 from libs.reader.pdf_glyphs import clean_pdf_text
@@ -267,6 +267,66 @@ class TestTableLocationInTwoColumnLayout:
         from PIL import Image
         with Image.open(tables["2"].image_path) as img:
             assert img.width * 72 / 200 < 520
+
+
+# Block layouts (x0, y0, x1, y1, text, block_no, type) of a double-spaced SI
+# written in Word (ACS Energy Lett. 10.1021/acsenergylett.5c03848, SI pages 14
+# and 25): every caption line is its own block, and the header sits 24-35 pt
+# below the caption. The walk used to stop at the caption, so the rendered
+# image held no table body and the VLM read nothing from it.
+SI_COLUMNS = ((48.96, 306.0), (306.0, 563.04), 257.04)
+SI_TABLE_S1 = [
+    (72, 72, 530, 87, "Table S1. Na+/Na redox potentials (V vs. Me10Fc+/Me10Fc) for 0.1, 1, and 4 M NaFSI in DME\n", 0, 0),
+    (72, 93, 541, 106, "electrolytes measured using fresh Na electrodes and Na electrodes cycled 10 times in 4 M NaFSI\n", 1, 0),
+    (72, 114, 370, 127, "DME, 4 M NaFSI FEC, and 2 M NaFSI DMFSA electrolytes.\n", 2, 0),
+    (265, 162, 500, 176, "Na+/Na redox potentials (V vs. Me10Fc+/Me10Fc)\n", 3, 0),
+    (238, 190, 523, 202, "0.1 M NaFSI DME\n1 M NaFSI DME\n4 M NaFSI DME\n", 4, 0),
+    (131, 217, 498, 229, "Fresh Na\n-2.85\n-2.69\n-2.41\n", 5, 0),
+    (86, 245, 498, 256, "Na cycled in 4 M NaFSI DME\n-2.84\n-2.74\n-2.43\n", 6, 0),
+    (88, 272, 498, 283, "Na cycled in 4 M NaFSI FEC\n-2.83\n-2.74\n-2.44\n", 7, 0),
+    (79, 299, 498, 311, "Na cycled in 2 M NaFSI DMFSA\n-2.84\n-2.74\n-2.44\n", 8, 0),
+]
+SI_TABLE_S2 = [
+    (72, 73, 523, 87, "Table S2. Sensitivity analysis of apparent Na+ self-diffusion coefficient D and the kinetic\n", 0, 0),
+    (72, 94, 141, 108, "parameter j\n", 1, 0),
+    (127, 95, 527, 110, "0 /FcD with respect to the transference number (t+) and ion-ion correlation factor\n", 2, 0),
+    (72, 116, 494, 130, "(H). The values for t+ and H vary over physically realistic ranges in concentrated liquid\n", 3, 0),
+    (72, 136, 312, 151, "which spans more than three orders of magnitude.\n", 4, 0),
+    (106, 175, 458, 190, "t+\nCorrelation factor H\nChange in D\nChange in j\n", 5, 0),
+    (106, 197, 452, 209, "0.2\n1.0\n1x (Baseline)\n1x (Baseline)\n", 6, 0),
+    (106, 217, 404, 229, "0.2\n0.2\n0.2x\n5x\n", 7, 0),
+]
+
+
+class TestTableUnderAWrappedCaption:
+    def test_a_double_spaced_gap_under_the_caption_does_not_end_the_table(self):
+        accepted, _ = _walk_region(SI_TABLE_S1, 0, SI_COLUMNS)
+        assert accepted == list(range(len(SI_TABLE_S1)))
+
+    def test_a_prose_caption_line_is_not_read_as_a_row(self):
+        # Line 4 of the caption is fourteen words with no number: prose. As a
+        # caption line it must not end the walk before the table.
+        accepted, _ = _walk_region(SI_TABLE_S2, 0, SI_COLUMNS)
+        assert accepted == list(range(len(SI_TABLE_S2)))
+
+    def test_the_caption_lines_are_the_caption_and_no_more(self):
+        assert _caption_lines(SI_TABLE_S1, 0) == [1, 2]
+        # Pieces of one visual line split by inline math are taken too.
+        assert _caption_lines(SI_TABLE_S2, 0) == [1, 2, 3, 4]
+
+    def test_a_wrapped_caption_with_nothing_under_it_is_not_a_table(self):
+        prose = (72, 170, 540, 260, "The electrolytes were prepared in an argon glovebox "
+                 "and stored over molecular sieves before every measurement was taken.\n", 3, 0)
+        accepted, _ = _walk_region([*SI_TABLE_S1[:3], prose], 0, SI_COLUMNS)
+        assert accepted == [0]
+
+    def test_a_one_block_caption_keeps_the_row_gap(self):
+        # A journal caption PyMuPDF reads as one block has no continuation
+        # lines, so a block far below it is still not part of the table.
+        caption = (72, 72, 530, 100, "Table 1. Properties of the electrolytes\nused in this work.\n", 0, 0)
+        far = (72, 140, 300, 152, "0.1 M\n1.2\n", 1, 0)
+        assert _caption_lines([caption, far], 0) == []
+        assert _walk_region([caption, far], 0, SI_COLUMNS)[0] == [0]
 
 
 # ── Choosing a reader ──────────────────────────────────────────────────────

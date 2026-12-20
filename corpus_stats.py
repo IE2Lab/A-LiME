@@ -56,6 +56,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from libs.figure.cell_design import parse_cell_format  # noqa: E402
 from libs.figure.component_names import normalize_component  # noqa: E402
 from libs.figure.property_names import normalize_property_fom, normalize_x_quantity  # noqa: E402
 from libs.monitor.figure_export import export_script  # noqa: E402
@@ -81,6 +82,7 @@ UNSPECIFIED = "unspecified"
 # Each histogram: (key, title, what one record is).
 HISTOGRAMS = (
     ("battery_chemistry", "Battery chemistry", "records"),
+    ("cell_format", "Cell format", "records"),
     ("cathode", "Cathode", "records"),
     ("anode", "Anode", "records"),
     ("separator", "Separator", "records"),
@@ -910,9 +912,19 @@ def _fill_cell(record: dict, chemistry, components) -> None:
 
 
 def _fill_materials(record: dict, item: dict, shared: dict) -> None:
-    """Read individual components, including both electrodes' binder recipes."""
+    """Read cell format and components, including both electrodes' binder recipes."""
     if isinstance(item.get("subject"), dict) and is_standalone(item):
         return
+    # A row can override just one design field and inherit the rest.
+    for source in (item, shared):
+        design = source.get("cell_design")
+        if not isinstance(design, dict):
+            continue
+        raw = design.get("cell_format")
+        if _is_placeholder(raw.get("value") if isinstance(raw, dict) else raw):
+            continue
+        record["cell_format"] = [parse_cell_format(raw)["value"]]
+        break
     components = item.get("cell_components")
     components = components if isinstance(components, dict) else {}
     shared = shared.get("cell_components")
