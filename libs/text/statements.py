@@ -60,6 +60,24 @@ _CUE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# °C and V usually state a condition ("cycled at 25 °C", "between 2.5 and
+# 4.2 V"), so they count only right after a cue for a property measured in
+# them: a characteristic temperature, or a stability limit or window.
+_CONDITION_CUE_SPAN = 80
+_CONDITION_UNIT_CUES = {
+    "°C": re.compile(
+        r"(?:melting|boiling|flash|freezing|pour|cloud)\s+points?|glass\s+transition|\bT_?[gm]\b|"
+        r"decomposition\s+temperatures?|decompos\w*|thermal(?:ly)?\s+stab\w*|"
+        r"(?:thermal\s+)?runaway|onset\s+temperatures?|self-heating",
+        re.IGNORECASE),
+    "V": re.compile(
+        r"(?:electrochemical|voltage|potential|stability|electrochemical\s+stability)\s+windows?|"
+        r"window\s+(?:stability\s+)?(?:of|over|up\s+to|above)|\bESWs?\b|"
+        r"(?:anodic|cathodic|oxidative|reductive|oxidation|reduction)\s+(?:stability|limit|potential)s?|"
+        r"(?:oxidation|reduction)\s+onset|stable\s+(?:up\s+)?to",
+        re.IGNORECASE),
+}
+
 # A solubility is stated in a concentration unit, which is deliberately not a
 # trigger unit (every "1 M LiPF6" recipe would qualify). It needs both a
 # phrase that is about solubility and a concentration beside it.
@@ -102,12 +120,19 @@ _ABBREVIATION_END_RE = re.compile(
 # before the stop keeps decimals ("1.2 M") and formulas ("Ni0.8Mn") intact.
 _CITATION_END_RE = re.compile(r"(?<=[A-Za-z)][.!?])(\d{1,3}(?:[,–−-]\d{1,3})*)\s+(?=[A-Z])")
 
+# The bracketed form, "... 10 mS cm−1.[15] According to ...", where the
+# bracket rather than whitespace follows the stop. "Zhou et al.[25] The" is
+# left alone: the stop there belongs to the abbreviation, not the sentence.
+_BRACKET_CITATION_END_RE = re.compile(
+    r"(?<=[.!?])(?<!\bal\.)(\[\d{1,3}(?:\s*[,–−-]\s*\d{1,3})*\])\s+(?=[A-Z])")
+
 
 def split_sentences(text: str) -> list[str]:
     """Split ``text`` into sentences, keeping abbreviations like "Fig." inside."""
     sentences: list[str] = []
+    marked = _BRACKET_CITATION_END_RE.sub("\\1\x00", _CITATION_END_RE.sub("\\1\x00", text))
     pieces = [piece
-              for chunk in _CITATION_END_RE.sub("\\1\x00", text).split("\x00")
+              for chunk in marked.split("\x00")
               for piece in _SENTENCE_SPLIT_RE.split(chunk)]
     for piece in pieces:
         if sentences and _ABBREVIATION_END_RE.search(sentences[-1]):
@@ -125,18 +150,36 @@ def _unit_candidates(text: str):
             yield " ".join(tokens[:count])
 
 
+def _cued_condition_units(sentence: str) -> set[str]:
+    """°C and V values that a nearby cue marks as a property, not a condition.
+
+    "a melting point of 36.4 °C" and "a voltage window over 4.5 V" are
+    measurements; "cycled at 25 °C between 2.5 and 4.2 V" is not. The cue
+    must sit in the ``_CONDITION_CUE_SPAN`` characters before the number.
+    """
+    found: set[str] = set()
+    for match in _NUM_UNIT_RE.finditer(sentence):
+        tokens = match.group(1).split()
+        unit = normalize_property_unit(tokens[0]) if tokens else None
+        cue = _CONDITION_UNIT_CUES.get(unit)
+        if cue and cue.search(sentence[max(0, match.start() - _CONDITION_CUE_SPAN):match.start()]):
+            found.add(unit)
+    return found
+
+
 def statement_score(sentence: str) -> int:
     """How strongly a sentence looks like it reports a measurement.
 
-    One point per distinct property unit found next to a number, plus one for
-    a percentage or a dimensionless value sitting beside a property cue, plus
-    one for a concentration in a sentence about solubility.
-    Zero means the sentence is not a candidate.
+    One point per distinct property unit found next to a number (°C and V
+    only after a property cue), plus one for a percentage or a dimensionless
+    value sitting beside a property cue, plus one for a concentration in a
+    sentence about solubility. Zero means the sentence is not a candidate.
     """
     units = {
         normalised for candidate in _unit_candidates(sentence)
         if (normalised := normalize_property_unit(candidate)) in TRIGGER_UNITS
     }
+    units |= _cued_condition_units(sentence)
     score = len(units)
     if _CUE_RE.search(sentence):
         if _PERCENT_RE.search(sentence):

@@ -733,6 +733,42 @@ class TestStatementHarvest:
         sentences = split_sentences("lower than DFETHF.13 The perfluoro groups differ.")
         assert sentences == ["lower than DFETHF.13", "The perfluoro groups differ."]
 
+    # From 10.1002/advs.202201207: Wiley's bracketed citations follow the stop
+    # with no space, so the next sentence was glued on and the pair, over the
+    # length budget, was dropped with its 0.61 mS cm−1 reading.
+    def test_a_bracketed_citation_after_the_full_stop_ends_the_sentence(self):
+        sentences = split_sentences(
+            "The prepared electrolyte exhibited an ionic conductivity of 0.61 mS cm−1 "
+            "(at 30 °C).[103] Guo et al. used a high-concentration 4 m NaFSI/triglyme.")
+        assert sentences == [
+            "The prepared electrolyte exhibited an ionic conductivity of 0.61 mS cm−1 (at 30 °C).[103]",
+            "Guo et al. used a high-concentration 4 m NaFSI/triglyme."]
+
+    @pytest.mark.parametrize("citation", ["[3,4]", "[3–5]", "[44, 45]"])
+    def test_a_bracketed_citation_range_ends_the_sentence(self, citation):
+        assert split_sentences(f"values differ.{citation} Next one.") == [f"values differ.{citation}", "Next one."]
+
+    def test_a_citation_after_et_al_does_not_end_the_sentence(self):
+        assert split_sentences("As Zhou et al.[25] Showed here.") == ["As Zhou et al.[25] Showed here."]
+
+    @pytest.mark.parametrize("sentence", [
+        "For instance, EC solvent has a melting point of 36.4 °C, which is solid at room temperature.",
+        "Both salts possess a thermal stability over 300 °C.",
+        "The salt shows a voltage window over 4.5 V versus Na/Na+.",
+        "It offers an electrochemical window stability of 4 V versus Na/Na+.",
+        "The electrolyte is oxidatively stable up to 4.8 V.",
+    ])
+    def test_a_cued_temperature_or_voltage_qualifies(self, sentence):
+        assert statement_score(sentence) == 1
+
+    @pytest.mark.parametrize("sentence", [
+        "Cells were cycled between 2.5 and 4.2 V at 60 °C.",
+        "The flash point matters for safety, as discussed in the previous section of this review; "
+        "cells were then aged at 60 °C.",
+    ])
+    def test_an_uncued_or_distant_temperature_or_voltage_does_not(self, sentence):
+        assert statement_score(sentence) == 0
+
     def test_an_overlong_answer_is_retried_in_smaller_batches(self):
         """A batch whose answer is cut off is split until each part fits."""
         class CappedLLM:
