@@ -29,6 +29,27 @@ def test_refresh_docs_snapshot(tmp_path, monkeypatch):
     assert snapshot.read_bytes() == latest
 
 
+def test_scheduled_refresh_preserves_previous_snapshot_on_bad_input(tmp_path, monkeypatch):
+    monkeypatch.setattr(cs, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(cs, "DB_PATH", tmp_path / "alime.db")
+    paper = tmp_path / "demo_LMB_image" / "paper" / "extracted_data.json"
+    paper.parent.mkdir(parents=True)
+    paper.write_text('{"doi":"10.1/first","text_measurements":{"rows":[{"cell_design":{"cell_format":"coin"}}]}}')
+    report = cs.refresh()
+    snapshot = tmp_path / "docs/_static/corpus-stats/index.html"
+    previous = report.read_bytes()
+    assert snapshot.read_bytes() == previous
+    assert (report.parent / "cell_format.pdf").is_file()
+    assert (report.parent / "cell_format.png").is_file()
+
+    broken = paper.parent.parent / "broken" / paper.name
+    broken.parent.mkdir()
+    broken.write_text("{")
+    with pytest.raises(ValueError, match="unreadable"):
+        cs.refresh()
+    assert snapshot.read_bytes() == report.read_bytes() == previous
+
+
 def test_manuscript_exports(tmp_path, monkeypatch):
     monkeypatch.setattr(cs, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(cs, "DB_PATH", tmp_path / "alime.db")

@@ -440,3 +440,49 @@ def test_reported_mass_ratio_becomes_recipe_percentages(table):
     saved = deepcopy(output)
     annotate_electrodes(output, table=table)
     assert output == saved
+
+
+@pytest.fixture
+def mno2_table(crystal_table):
+    with crystal_table.open("a", encoding="utf-8") as stream:
+        stream.write("a-MnO2,Manganese dioxide (alpha),cathode,MnO2,tetragonal,I4/m,87,Hollandite-type 2x2 tunnels,\n"
+                     "b-MnO2,Manganese dioxide (beta),cathode,MnO2,tetragonal,P42/mnm,136,Rutile/pyrolusite 1x1 tunnels,\n")
+    return crystal_table
+
+
+@pytest.mark.parametrize("comp", [
+    {"name": "MnO2", "as_stated": "δ-MnO2", "phase": "δ"},   # 10.1039/d0sc06734b
+    {"name": "MnO2", "as_stated": "δ-MnO2"},
+    {"name": "δ-MnO₂"}, {"name": "delta-MnO2", "composition": "MnO2"},
+    {"name": "MnO2", "phase": "ε"}, {"name": "MnO2", "as_stated": "γ-MnO2 cathode"},
+    {"name": "MnO2", "phase": "birnessite-type δ-MnO2"}, {"name": "MnO2", "phase": "Ⅱ′"},
+])
+def test_unlisted_polymorph_never_takes_another_polymorphs_structure(mno2_table, comp):
+    comp = normalize_electrode(dict(comp), "cathode", mno2_table)
+    assert comp["composition"] == "MnO2"
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+    assert "electrode_lookup" not in comp
+
+
+@pytest.mark.parametrize("comp, group", [
+    ({"name": "MnO2", "as_stated": "α-MnO2"}, "I4/m"),
+    ({"name": "MnO2", "as_stated": "β-MnO₂"}, "P42/mnm"),
+    ({"name": "MnO2", "phase": "α"}, "I4/m"),
+    ({"name": "MnO2", "phase": "beta"}, "P42/mnm"),
+    ({"name": "a-MnO2"}, "I4/m"),
+])
+def test_stated_polymorph_selects_its_own_row(mno2_table, comp, group):
+    comp = normalize_electrode(dict(comp), "cathode", mno2_table)
+    assert comp["crystal_system"] == "tetragonal" and comp["space_group"] == group
+
+
+def test_shipped_table_does_not_assume_a_polymorph_of_mno2():
+    comp = normalize_electrode({"name": "MnO2"}, "cathode")
+    assert comp["composition"] == "MnO2"
+    assert comp["crystal_system"] is None and comp["space_group"] is None
+    assert lookup_composition("d-MnO2", "cathode") == "MnO2"
+
+
+def test_polymorph_prefix_is_not_an_oxygen_deficiency():
+    assert formula("δ-MnO₂") == formula("α-MnO2") == "MnO2"
+    assert formula("La0.6Sr0.4CoO3-δ") == "La0.6Sr0.4CoO3-δ"

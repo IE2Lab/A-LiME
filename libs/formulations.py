@@ -326,11 +326,17 @@ def _signature_match(electrolyte, definition):
     if len(solvents) >= 2 and any(n is not None for n in numbers):
         defined = [_amount_of(other, 'amount') for _, other in solvents]
         defined = [stated.get(_key(o.get('name'))) if d is None else d for d, (_, o) in zip(defined, solvents)]
-        if any(n is None for n in numbers + defined):
-            return False
-        if any(not close(n / sum(numbers), d / sum(defined)) for n, d in zip(numbers, defined)):
-            return False
-        if any(not _same_kind(item.get('unit'), other.get('unit')) for item, other in solvents):
+        # The paper may print one blend on two bases ("1.5:2 in mole or 1.6:8.4
+        # in wt."); a record quoting either ratio is this recipe.
+        ratios = [(defined, [other.get('unit') for _, other in solvents])]
+        for equivalent in definition.get('equivalent_ratios') or []:
+            parts = {_key(name): value for name, value in equivalent['parts'].items()}
+            ratios.append(([parts.get(_key(o.get('name'))) for _, o in solvents],
+                           [equivalent['unit']] * len(solvents)))
+        if not any(all(n is not None for n in numbers + parts)
+                   and all(close(n / sum(numbers), d / sum(parts)) for n, d in zip(numbers, parts))
+                   and all(_same_kind(item.get('unit'), unit) for (item, _), unit in zip(solvents, units))
+                   for parts, units in ratios):
             return False
         agreed += 1
     return agreed > 0
@@ -513,7 +519,7 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
             holder['electrolyte_resolution'] = {'label':chosen['label'], 'source':'paper_formulation',
                 'match':match, **({'replicate':replicate} if replicate else {}),
                 'evidence':deepcopy(chosen['evidence']), 'original_electrolyte':original,
-                **{k: deepcopy(chosen[k]) for k in ('basis','salt_reading','checks','unresolved',
+                **{k: deepcopy(chosen[k]) for k in ('basis','salt_reading','checks','unresolved','equivalent_ratios',
                                                      'alternative_readings','evidence_pieces','template')
                    if chosen.get(k)}}
             counts['resolved'] += 1

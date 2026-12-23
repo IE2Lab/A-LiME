@@ -27,6 +27,12 @@ FIELDS = TEXT_FIELDS + CONTENT_FIELDS
 SYSTEMS = {"triclinic", "monoclinic", "orthorhombic", "tetragonal", "trigonal", "hexagonal", "cubic"}
 CRYSTAL_FIELDS = ("crystal_system", "space_group")
 _SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉−", "0123456789-")
+_GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ϵ": "epsilon",
+          "ζ": "zeta", "η": "eta", "θ": "theta", "κ": "kappa", "λ": "lambda", "ω": "omega"}
+# A polymorph label stands before a formula (δ-MnO2); the δ of an oxygen
+# deficiency (O3-δ) follows one and is never a polymorph.
+_POLYMORPH = re.compile(r"(?<![\w.‐‑–—−-])([" + "".join(_GREEK) + r"]|(?i:"
+                        + "|".join(dict.fromkeys(_GREEK.values())) + r"))\s*[‐‑–—−-]\s*(?=[A-Z])")
 
 # Escaped braces allow these rules to be included in str.format prompts.
 ELECTRODE_RULES = """
@@ -88,6 +94,7 @@ def formula(value):
         return None
     value = re.sub(r"\s+", "", value.translate(_SUBSCRIPTS))
     value = re.sub(r"^(?:P[23]|O[23])[-–]", "", value)
+    value = re.sub(r"^" + _POLYMORPH.pattern, "", value)
     def fraction(match):
         denominator = int(match[2])
         return format(int(match[1]) / denominator, ".12g") if denominator else match[0]
@@ -190,6 +197,23 @@ def _group_key(value):
     return re.sub(r"[\s_]", "", str(value or "")).replace("−", "-").casefold()
 
 
+def _phase_words(value):
+    """Words of a phase description, with Greek letters spelled out.
+
+    Every letter counts: a symbol dropped here would leave a phase that
+    is compatible with any polymorph.
+    """
+    text = str(value or "").translate(_SUBSCRIPTS)
+    text = "".join(f" {_GREEK[c]} " if c in _GREEK else c for c in text)
+    return set(re.findall(r"[^\W_]+", text.casefold()))
+
+
+def _polymorphs(*names):
+    """Polymorph labels stated in reported names: 'δ-MnO2' -> {'delta'}."""
+    return {_GREEK.get(m, m.casefold()) for name in names if isinstance(name, str)
+            for m in _POLYMORPH.findall(name)}
+
+
 def _crystal_defaults(comp, role, table):
     if any(k in (comp.get("electrode_conflicts") or {}) for k in
            (*CRYSTAL_FIELDS, "phase", "composition")):
@@ -198,8 +222,12 @@ def _crystal_defaults(comp, role, table):
     compositions = {composition_key(r.get("composition")) or r.get("composition") for r in rows}
     if len(compositions) != 1:
         return  # an ambiguous material family is not a specific electrode
+    polymorphs = _polymorphs(comp.get("as_stated"), comp.get("name"))
     eligible = []
     for row in rows:
+        description = _phase_words(" ".join(row.get(k) or "" for k in ("name", "phase", "structure_type", "abbr")))
+        if not polymorphs <= description:
+            continue  # the paper names a polymorph this row does not describe
         if comp.get("composition") and composition_key(comp["composition"]) != composition_key(row.get("composition")):
             continue
         system = field_value("crystal_system", row.get("crystal_system"))
@@ -211,10 +239,8 @@ def _crystal_defaults(comp, role, table):
             continue
         if comp.get("phase"):
             # Match explicit phase words, not substrings (ordered != disordered).
-            tokens = lambda s: set(re.findall(r"[a-z0-9]+", str(s or "").casefold()
-                .replace("α", "alpha").replace("β", "beta").replace("γ", "gamma")))
-            description = " ".join(row.get(k) or "" for k in ("phase", "structure_type", "abbr"))
-            if not tokens(comp["phase"]) <= tokens(description):
+            words = _phase_words(comp["phase"])
+            if not words or not words <= description:
                 continue
         eligible.append(row)
     for field in CRYSTAL_FIELDS:

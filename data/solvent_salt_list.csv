@@ -184,7 +184,7 @@ DFEC,Difluoroethylene carbonate,solvent,O=C1OC(F)C(F)O1,,,,
 ,Methyl 2-cyano-2-methylpropanoate,solvent,COC(=O)C(C)(C)C#N,,,,
 ,Methyl(fluoromethyl) sulfone,solvent,CS(=O)(=O)CF,,,,
 ,"3,3,3-Trifluoropropanenitrile",solvent,N#CCC(F)(F)F,,,,
-ADN,Adiponitrile,solvent,N#CCCCCC#N,,,,
+ADN,Adiponitrile,solvent,N#CCCCCC#N,0.9676,20,https://pubchem.ncbi.nlm.nih.gov/compound/8128#section=Density,
 PMN,Pimelonitrile,solvent,N#CCCCCCC#N,,,,
 ,Difluoro(methylsulfonyl)methane,solvent,CS(=O)(=O)C(F)F,,,,
 ,"3-Fluoro-1,3-propane sultone",solvent,O=S1(=O)CCC(F)O1,,,,
@@ -389,7 +389,7 @@ MPA,1-Methoxy-2-propyl acetate,solvent,COCC(C)OC(C)=O,,,,
 MB,Methyl butyrate,solvent,CCCC(=O)OC,,,,
 FPMC,3-Fluoropropyl methyl carbonate,solvent,COC(=O)OCCCF,,,,
 ,n-Butyl acetate,solvent,CCCCOC(C)=O,,,,
-,n-Propyl acetate,solvent,CCCOC(C)=O,,,,
+NPA,n-Propyl acetate,solvent,CCCOC(C)=O,0.8820,25,https://pubchem.ncbi.nlm.nih.gov/compound/7997#section=Density,
 ,Difluoro(methoxymethoxy)methane,solvent,COCOC(F)F,,,,
 ,Ethyl propionate,solvent,CCOC(=O)CC,,,,
 EB,Ethyl butyrate,solvent,CCCC(=O)OCC,,,,
@@ -825,7 +825,7 @@ Li2S5,,salt,[Li+][S-]SSS[S-][Li+],,,,
 RbNO3,,salt,[Rb+].[N+](=O)([O-])[O-],,,,
 LiBETI,,salt,[Li+].C1=CN=CN1.C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F,,,,
 LiFTA,,salt,[Li+].[N-]([S](=O)(=O)F)[S](=O)(=O)C(F)(F)F,,,,
-LiTFA,,salt,[Li+].C(=O)(C(F)(F)F)[O-],,,,
+LiTFA,CF3COOLi,salt,[Li+].C(=O)(C(F)(F)F)[O-],,,,
 LiOTf,Lithium trifluoromethanesulfonate,salt,[Li+].C(F)(F)(F)S(=O)(=O)[O-],1.9,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB8719494.htm,
 LiDFBOP,,salt,[Li+].C1(=O)C(=O)O[P-]2(O1)(OC(=O)C(=O)O2)(F)F,2.191,25,https://www.chemicalbook.com/ChemicalProductProperty_CN_CB64755500.htm,
 LiDFBP,Lithium bis(oxalato)difluorophosphate,salt,[Li+].C1(=O)C(=O)O[P-]2(O1)(OC(=O)C(=O)O2)(F)F,2.191,25,https://www.chemicalbook.com/ChemicalProductProperty_CN_CB64755500.htm,
@@ -944,7 +944,7 @@ FSA,"N,N-dimethylsulfamoyl fluoride",solvent,CN(C)S(=O)(=O)F,,,,
 DMSF,"N,N-dimethylsulfamoyl fluoride",solvent,CN(C)S(=O)(=O)F,,,,
 NaOTf,Sodium trifluoromethanesulfonate,salt,O=S(=O)([O-])C(F)(F)F.[Na+],,,,
 NaCF3SO3,Sodium trifluoromethanesulfonate,salt,O=S(=O)([O-])C(F)(F)F.[Na+],,,,
-ZnSO4,Zinc sulphate,salt,O=S(=O)([O-])[O-].[Zn+2],1.96,20,PubChem CID 24424; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24424/JSON?heading=Density,
+ZnSO4,Zinc sulphate,salt,O=S(=O)([O-])[O-].[Zn+2],3.54,,https://en.wikipedia.org/wiki/Zinc_sulfate,
 ZnCl2,Zinc chloride,salt,[Cl-].[Cl-].[Zn+2],,,,
 MgCl2,Magnesium chloride,salt,[Cl-].[Cl-].[Mg+2],,,,
 NaI,Sodium iodide,salt,[I-].[Na+],,,,
@@ -956,7 +956,7 @@ EmimFSI,,solvent,CCn1cc[n+](C)c1.O=S(=O)(F)[N-]S(=O)(=O)F,,,,ionic_liquid
 EmimTFSI,1-ethyl-3-methylimidazolium bis(trifluoromethylsulfonyl)imide,solvent,CCn1cc[n+](C)c1.O=S(=O)([N-]S(=O)(=O)C(F)(F)F)C(F)(F)F,,,,ionic_liquid
 AMPS,,solvent,C=CC(=O)NC(C)(C)S(=O)(=O)O,,,,
 KCl,Potassium chloride,salt,[Cl-].[K+],1.982,15,PubChem CID 4873; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/4873/JSON?heading=Density,
-Zn(OTf)2,Zinc triflate,salt,O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Zn+2],,,,
+Zn(OTf)2,Zinc triflate,salt,O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Zn+2],2.69,,https://www.crystallography.net/cod/2100508.html (X-ray density from unit cell),
 Al(OTf)3,Aluminum triflate,salt,O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Al+3],,,,
 PVC,,solvent,C[C@@H]1OC(=O)OC1C1OC(=O)OC1C1OC(=O)OC1C1OC(=O)OC1C1OC(=O)O[C@H]1C,1.5987244,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,
 VF,Vinylidene fluoride,solvent,C=C(F)F,0.617,24,PubChem CID 6369; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/6369/JSON?heading=Density,
@@ -994,3 +994,34 @@ NaDFP,Sodium difluorophosphate,salt,O=P([O-])(F)F.[Na+],,,,
 LiF,Lithium fluoride,salt,[F-].[Li+],,,,
 NaTDI,"Sodium 4,5-dicyano-2-(trifluoro-methyl) imidazol-1-ide",salt,N#Cc1nc(C(F)(F)F)[n-]c1C#N.[Na+],,,,
 NaPDI,"Sodium 4,5-dicyano-2-(pentafluoroethyl) imidazol-1-ide",salt,C(#N)C1=C(N=C([N-]1)C(C(F)(F)F)(F)F)C#N.[Na+],,,,
+TFP,"Tris(2,2,2-trifluoroethyl) phosphate",solvent,O=P(OCC(F)(F)F)(OCC(F)(F)F)OCC(F)(F)F,1.60,20,https://www.tcichemicals.com/CA/en/p/T3203,
+PFPN,Ethoxy(pentafluoro)cyclotriphosphazene,solvent,CCOP1(F)=NP(F)(F)=NP(F)(F)=N1,,,,additive
+Me2TFMSA,"1,1,1-Trifluoro-N,N-dimethylmethanesulfonamide",solvent,CN(C)S(=O)(=O)C(F)(F)F,1.39,20,https://www.tcichemicals.com/US/en/p/D6135,
+ATMBN,4-Amino-2-(trifluoromethyl)benzonitrile,solvent,N#Cc1ccc(N)cc1C(F)(F)F,,,,additive
+DMDF,Dimethyl difluoromalonate,solvent,COC(=O)C(F)(F)C(=O)OC,1.31,20,https://www.chemicalbook.com/CASEN_379-95-3.htm,
+BTF,Benzotrifluoride,solvent,FC(F)(F)c1ccccc1,1.19,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB1292738_EN.htm,diluent
+PhCF3,Trifluorotoluene,solvent,FC(F)(F)c1ccccc1,1.19,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB1292738_EN.htm,diluent
+TFTPN,"2,3,5,6-Tetrafluoroterephthalonitrile",solvent,N#Cc1c(F)c(F)c(C#N)c(F)c1F,,,,additive
+ECL,epsilon-Caprolactone,solvent,O=C1CCCCCO1,1.0761,20,https://pubchem.ncbi.nlm.nih.gov/compound/10401#section=Density,
+G1,"1,2-Dimethoxyethane",solvent,COCCOC,0.86285,20,https://pubchem.ncbi.nlm.nih.gov/compound/8071#section=Density,
+SnCl2,Stannous chloride,salt,[Cl-].[Cl-].[Sn+2],3.95,25,https://pubchem.ncbi.nlm.nih.gov/compound/24479#section=Density,additive
+,Disodium beta-glycerophosphate,salt,O=P([O-])([O-])OC(CO)CO.[Na+].[Na+],1.876,20,https://amp.chemicalbook.com/ChemicalProductProperty_EN_CB95832003.htm,additive
+,"1,4-Thioxane",solvent,C1CSCCO1,1.12,20,https://pubchem.ncbi.nlm.nih.gov/compound/27596#section=Density,additive
+,2-Methylimidazole,solvent,Cc1ncc[nH]1,1.149,-153,https://www.crystallography.net/cod/1519948.html (X-ray density from unit cell),additive
+,Disodium succinate,salt,O=C([O-])CCC(=O)[O-].[Na+].[Na+],1.88,30,https://www.avantorsciences.com/uk/en/product/4567612/disodium-succinate-anhydrous-99,additive
+,Sodium p-toluenesulfonate,salt,Cc1ccc(S(=O)(=O)[O-])cc1.[Na+],1.55,20,https://www.chemicalbook.com/CASEN_657-84-1.htm,additive
+,Thiamine hydrochloride,salt,Cc1ncc(C[n+]2csc(CCO)c2C)c(N)n1.Cl.[Cl-],1.397,-10,https://www.crystallography.net/cod/4505737.html (X-ray density from unit cell),additive
+,Glycine,solvent,NCC(=O)O,1.161,20,https://pubchem.ncbi.nlm.nih.gov/compound/750#section=Density,additive
+,Ammonium phytate,salt,O=P([O-])([O-])OC1C(OP(=O)([O-])[O-])C(OP(=O)([O-])[O-])C(OP(=O)([O-])[O-])C(OP(=O)([O-])[O-])C1OP(=O)([O-])[O-].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+],,,,additive
+NODG,N-Octyl-D-glucamine,solvent,CCCCCCCCNC[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO,,,,additive
+,Potassium sorbate,salt,C/C=C/C=C/C(=O)[O-].[K+],1.363,25,https://pubchem.ncbi.nlm.nih.gov/compound/23676745#section=Density,additive
+,Xylose,solvent,OC1OC[C@@H](O)[C@H](O)[C@H]1O,1.525,20,https://pubchem.ncbi.nlm.nih.gov/compound/135191#section=Density,additive
+,"Disodium 3,3'-dithiodipropanesulfonate",salt,O=S(=O)([O-])CCCSSCCCS(=O)(=O)[O-].[Na+].[Na+],1.575,20,https://www.chemicalbook.com/CASEN_27206-35-5.htm,additive
+TBA2SO4,Tetrabutylammonium sulfate,salt,CCCC[N+](CCCC)(CCCC)CCCC.CCCC[N+](CCCC)(CCCC)CCCC.O=S(=O)([O-])[O-],,,,additive
+TMA2SO4,Tetramethylammonium sulfate,salt,C[N+](C)(C)C.C[N+](C)(C)C.O=S(=O)([O-])[O-],1.2674,20,https://www.crystallography.net/cod/2002997.html (X-ray density from unit cell),additive
+DTAC,Dodecyltrimethylammonium chloride,salt,CCCCCCCCCCCC[N+](C)(C)C.[Cl-],1.0,20,"https://merckmillipore.com/TW/en/product/Dodecyltrimethylammonium-chloride,MDA_CHEM-816142",additive
+[BMIM]OTF,1-Butyl-3-methylimidazolium trifluoromethanesulfonate,solvent,CCCCn1cc[n+](C)c1.O=S(=O)([O-])C(F)(F)F,1.292,20,https://www.chemicalbook.com/CASEN_174899-66-2.htm,ionic_liquid
+[DMP]BF4,"N,N-Dimethylpyrrolidinium tetrafluoroborate",solvent,C[N+]1(C)CCCC1.F[B-](F)(F)F,,,,ionic_liquid
+SDBS,Sodium dodecylbenzenesulfonate,salt,CCCCCCCCCCCCc1ccc(S(=O)(=O)[O-])cc1.[Na+],1.02,,https://www.chemicalbook.com/CASEN_25155-30-0.htm,additive
+,Zinc acetylacetonate,salt,CC(=O)/C=C(\C)[O-].CC(=O)/C=C(\C)[O-].[Zn+2],1.544,20,https://www.chemicalbook.com/CASEN_14024-63-6.htm,additive
+ZnSO4·7H2O,Zinc sulfate heptahydrate,salt,O.O.O.O.O.O.O.O=S(=O)([O-])[O-].[Zn+2],1.97,,PubChem CID 62640; https://pubchem.ncbi.nlm.nih.gov/compound/62640#section=Density,

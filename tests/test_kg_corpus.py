@@ -1,14 +1,18 @@
 """Merging per-paper graphs and querying them; the store's kg columns."""
 
 import json
+import os
 from unittest.mock import Mock
 
 import pytest
 from rdflib import Graph
-from rdflib.namespace import RDF
+from rdflib.namespace import DCTERMS, RDF
 
-from libs.kg import CANNED_QUERIES, ask, build_corpus, load_corpus, open_store, query, write_paper_graph
-from libs.kg.ontology import ALIME, RES, build_ontology_graph
+from libs.kg import (
+    CANNED_QUERIES, ask, build_corpus, build_si_only_graphs, find_extracted_json, find_si_only_json,
+    load_corpus, open_store, query, resolve_paper_graph, write_paper_graph,
+)
+from libs.kg.ontology import ALIME, RES, build_ontology_graph, paper_iri
 from libs.monitor.store import Store
 
 
@@ -204,6 +208,87 @@ def test_build_corpus_writes_file_with_summary(tmp_path):
     summary = build_corpus(root, out)
     assert summary["papers"] == 3 and summary["path"] == str(out) and out.exists()
     assert summary["triples"] > len(build_ontology_graph())
+
+
+def _add_si(root, doi, status="extracted", slot="asset--key", listed=True, title="SI paper"):
+    """One mined SI document of ``doi``, as the supplementary service leaves it."""
+    directory = root / "data" / "supplementary" / f"{doi.replace('/', '_')}--abc"
+    work = directory / "extraction" / slot
+    work.mkdir(parents=True)
+    doc = _doc(doi, "LiFSI", "[Li+].O=S(=O)(F)[N-]S(=O)(=O)F")
+    doc.update(title="N/A", provider="supplementary", source_document={
+        "kind": "supplementary", "parent_doi": doi, "asset_id": "asset", "sha256": "00",
+        "role": "supplementary_information", "path": "si.pdf"})
+    (work / "extracted_data.json").write_text(json.dumps(doc))
+    if listed:
+        (directory / "manifest.json").write_text(json.dumps({"doi": doi, "title": title, "assets": [
+            {"id": "asset", "extraction": {"status": status,
+                                           "output_path": f"extraction/{slot}/extracted_data.json"}},
+            {"id": "image", "extraction": None}]}))
+    return work / "extracted_data.json"
+
+
+def test_si_only_paper_is_merged_until_its_main_paper_is_extracted(tmp_path):
+    root = _workspace(tmp_path)
+    si = _add_si(root, "10.1/SI")
+    assert find_si_only_json(root) == [si] and si in find_extracted_json(root)
+
+    summary = build_corpus(root, tmp_path / "kg.ttl", reviews={})
+    assert (summary["papers"], summary["si_only"]) == (4, 1)
+    graph = load_corpus(root=root)
+    paper = paper_iri("10.1/SI")
+    assert str(graph.value(paper, DCTERMS.title)) == "SI paper"  # the SI itself says N/A
+    documents = list(graph.subjects(DCTERMS.isPartOf, paper))
+    assert "supplementary_information" in {str(graph.value(d, DCTERMS.type)) for d in documents}
+    assert resolve_paper_graph("10.1/SI", root) == si.with_name("knowledge_graph.ttl")
+
+    # The main paper arrives, in a directory not named after the DOI: its own
+    # (embedded) SI copy counts from now on, not the standalone graph.
+    main = root / "local_LMB_image" / "my_upload"
+    main.mkdir(parents=True)
+    doc = _doc("10.1/si", "LiPF6", "F[P-](F)(F)(F)(F)F.[Li+]")
+    (main / "extracted_data.json").write_text(json.dumps(doc))
+    write_paper_graph(doc, main)
+    summary = build_corpus(root, tmp_path / "kg.ttl", reviews={})
+    assert (summary["papers"], summary["si_only"]) == (4, 0)
+
+
+def test_si_only_ignores_empty_superseded_and_already_extracted(tmp_path):
+    root = _workspace(tmp_path)
+    _add_si(root, "10.1/a")                                  # has a main JSON
+    _add_si(root, "10.1/empty", status="no_data_extracted")
+    current = _add_si(root, "10.1/new", slot="asset--new")
+    _add_si(root, "10.1/new", slot="asset--old", listed=False)  # not in the manifest
+    broken = root / "data" / "supplementary" / "broken"
+    broken.mkdir()
+    (broken / "manifest.json").write_text("{")
+    assert find_si_only_json(root) == [current]
+
+
+def test_si_only_uses_one_of_two_copies_of_the_same_file(tmp_path):
+    root = _workspace(tmp_path)
+    first = _add_si(root, "10.1/si", slot="first--key")
+    second = _add_si(root, "10.1/si", slot="second--key", listed=False)
+    manifest_path = first.parents[2] / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["assets"] = [
+        {"id": path.parent.name, "sha256": "same", "extraction": {
+            "status": "extracted", "output_path": str(path.relative_to(manifest_path.parent))}}
+        for path in (first, second)]
+    manifest_path.write_text(json.dumps(manifest))
+    assert find_si_only_json(root) == [first]
+
+
+def test_si_only_graph_is_rebuilt_when_stale_and_failures_do_not_stop_the_merge(tmp_path):
+    root = _workspace(tmp_path)
+    si, bad = _add_si(root, "10.1/si"), _add_si(root, "10.1/bad")
+    bad.write_text("{")
+    assert build_si_only_graphs(root) == [si.with_name("knowledge_graph.ttl")]
+    assert build_si_only_graphs(root) == []
+    later = si.with_name("knowledge_graph.ttl").stat().st_mtime + 10
+    os.utime(si, (later, later))
+    assert build_si_only_graphs(root) == [si.with_name("knowledge_graph.ttl")]
+    assert build_corpus(root, tmp_path / "kg.ttl", reviews={})["si_only"] == 1
 
 
 def test_ontology_declares_every_vocabulary_concept():

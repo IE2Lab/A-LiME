@@ -7,6 +7,11 @@ they simply coincide. The merged graph is written to ``data/alime_kg.ttl``
 next to the provenance database; it is a derived artifact and can always be
 rebuilt with ``python build_knowledge_graph.py --merge``.
 
+A paper whose manuscript could not be extracted may still have mined
+supplementary information. Its SI graph is merged under the paper's DOI until
+a main ``extracted_data.json`` exists; from then on the copy embedded there is
+used instead, so no record is counted twice.
+
 Two things are added at merge time rather than per paper:
 
 * **Reviews.** A reviewer's decision about a paper or a single result lives
@@ -26,6 +31,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import logging
 import os
 import subprocess
 from datetime import datetime, timezone
@@ -35,12 +41,15 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, PROV, RDF, SH, XSD
 
 from libs.kg.ontology import (
-    ALIME, PREFIXES, RES, bind_prefixes, build_ontology_graph, paper_iri, snapshot_iri,
+    ALIME, PREFIXES, RES, bind_prefixes, build_ontology_graph, doi_safe, paper_iri, snapshot_iri,
 )
+
+logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 KG_FILENAME = "knowledge_graph.ttl"
 IMAGE_DIR_GLOB = "*_LMB_image"
+SUPPLEMENTARY_DIR = Path("data") / "supplementary"
 DEFAULT_CORPUS_PATH = PROJECT_ROOT / "data" / "alime_kg.ttl"
 DEFAULT_SNAPSHOT_DIR = PROJECT_ROOT / "data" / "kg_snapshots"
 SNAPSHOT_GRAPH = "alime_kg.ttl.gz"
@@ -88,13 +97,81 @@ def open_store(store_dir, create: bool = True) -> Graph:
     return bind_prefixes(graph)
 
 
-def find_extracted_json(root=PROJECT_ROOT) -> list[Path]:
-    """Every ``extracted_data.json`` under the ``<provider>_LMB_image`` dirs."""
+def _main_json(root) -> list[Path]:
     return sorted(Path(root).glob(f"{IMAGE_DIR_GLOB}/*/extracted_data.json"))
 
 
+def find_si_only_json(root=PROJECT_ROOT) -> list[Path]:
+    """SI extractions of papers without a main ``extracted_data.json``.
+
+    The acquisition manifest names the extraction in force for each document,
+    so superseded output directories and documents without data are left out,
+    as is a second copy of the same file (a manual import later downloaded).
+    """
+    root = Path(root)
+    candidates = []
+    for manifest_path in sorted((root / SUPPLEMENTARY_DIR).glob("*/manifest.json")):
+        directory = manifest_path.parent
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        mined = set()
+        for asset in manifest.get("assets") or []:
+            extraction = asset.get("extraction") or {}
+            if extraction.get("status") != "extracted" or not extraction.get("output_path"):
+                continue
+            output = directory / extraction["output_path"]
+            content = asset.get("sha256") or asset.get("id")
+            if manifest.get("doi") and output.is_file() and content not in mined:
+                mined.add(content)
+                candidates.append((str(manifest["doi"]).lower(), output))
+    if not candidates:
+        return []
+    # Matched on the DOI inside the file: a rerun or a local PDF may use
+    # another directory name. An unreadable main file still claims its name.
+    extracted = set()
+    for path in _main_json(root):
+        extracted.add(path.parent.name.lower())
+        try:
+            extracted.add(str(json.loads(path.read_text(encoding="utf-8")).get("doi")).lower())
+        except (OSError, ValueError, AttributeError):
+            pass
+    return [path for doi, path in candidates
+            if doi not in extracted and doi_safe(doi) not in extracted]
+
+
+def find_extracted_json(root=PROJECT_ROOT) -> list[Path]:
+    """Every paper's ``extracted_data.json``: the main ones under the
+    ``<provider>_LMB_image`` dirs, then the SI of papers that have no main one."""
+    return _main_json(root) + find_si_only_json(root)
+
+
 def find_paper_graphs(root=PROJECT_ROOT) -> list[Path]:
-    return sorted(Path(root).glob(f"{IMAGE_DIR_GLOB}/*/{KG_FILENAME}"))
+    """The graphs already built for :func:`find_extracted_json`'s papers."""
+    main = sorted(Path(root).glob(f"{IMAGE_DIR_GLOB}/*/{KG_FILENAME}"))
+    supplementary = [path.with_name(KG_FILENAME) for path in find_si_only_json(root)]
+    return main + [path for path in supplementary if path.is_file()]
+
+
+def build_si_only_graphs(root=PROJECT_ROOT) -> list[Path]:
+    """Build the SI-only graphs that are missing or older than their JSON.
+
+    The extraction flow writes a graph beside every main JSON but none for SI,
+    which normally reaches the corpus inside the main one.
+    """
+    from libs.kg.builder import build_from_file
+
+    built = []
+    for path in find_si_only_json(root):
+        graph_path = path.with_name(KG_FILENAME)
+        if graph_path.is_file() and graph_path.stat().st_mtime >= path.stat().st_mtime:
+            continue
+        try:
+            built.append(build_from_file(path)[0])
+        except Exception as e:  # one bad file must not stop the merge
+            logger.warning("SI-only graph not built for %s: %s", path, e)
+    return built
 
 
 def _parse(graph: Graph, path) -> Graph:
@@ -287,6 +364,8 @@ def build_corpus(root=PROJECT_ROOT, path=None, paths=None, store_dir=None,
                  snapshot_dir=None) -> dict:
     """Merge every per-paper graph into the corpus file; return a summary.
 
+    Papers with only supplementary data are included (``"si_only"`` in the
+    summary counts them); their graphs are built here when needed.
     Review decisions (``reviews``, default: the ones in ``data/alime.db``)
     are applied over the automatic statuses. With ``snapshot`` the result is
     also frozen under ``snapshot_dir`` (see ``write_snapshot``). With
@@ -294,7 +373,12 @@ def build_corpus(root=PROJECT_ROOT, path=None, paths=None, store_dir=None,
     there) into a persistent Oxigraph store; with ``validate`` the SHACL
     shapes are run and their summary included under ``"validation"``.
     """
-    paths = list(paths if paths is not None else find_paper_graphs(root))
+    if paths is None:
+        build_si_only_graphs(root)
+        paths = find_paper_graphs(root)
+    paths = list(paths)
+    supplementary = Path(root) / SUPPLEMENTARY_DIR
+    si_only = sum(Path(p).is_relative_to(supplementary) for p in paths)
     graph = load_corpus(paths, root=root)
     decisions = _stored_reviews() if reviews is None else reviews
     applied = apply_reviews(graph, decisions)
@@ -302,8 +386,8 @@ def build_corpus(root=PROJECT_ROOT, path=None, paths=None, store_dir=None,
     refresh_observations(graph, reviews=decisions)
     manifest = write_snapshot(graph, paths, snapshot_dir, root) if snapshot else None
     written = write_corpus(graph, path)
-    summary = {"path": str(written), "papers": len(paths), "triples": len(graph),
-               "reviews_applied": applied}
+    summary = {"path": str(written), "papers": len(paths), "si_only": si_only,
+               "triples": len(graph), "reviews_applied": applied}
     observation_path = written.with_name(written.stem + "_observations.jsonl")
     observation_summary = write_observations(graph, observation_path)
     summary["observations"] = observation_summary["observations"]

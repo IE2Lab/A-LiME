@@ -206,6 +206,463 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1002/rar2.70736": {
+  "AZ": {
+   "evidence": {
+    "note": "AZ1.0/AZ5.6 are not defined; Fig. 14A,B are from ref 72, whose only additive is zinc acetylacetonate. The unit of 1.0/5.6 is not given.",
+    "quote": "tive, zinc acetylacetonate (ZAA)",
+    "source": "main"
+   },
+   "full_name": "zinc acetylacetonate",
+   "method": "inferred",
+   "resolver": "manual",
+   "smiles": "[Zn+2].CC(=O)/C=C(\\C)[O-].CC(=O)/C=C(\\C)[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "BSA": {
+   "evidence": {
+    "note": "Not N,O-bis(trimethylsilyl)acetamide (the global table entry for BSA).",
+    "quote": "bovine serum albumin (BSA)",
+    "source": "main"
+   },
+   "full_name": "bovine serum albumin (protein)",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Bovine serum albumin": {
+   "evidence": {
+    "quote": "bovine serum albumin (BSA)",
+    "source": "main"
+   },
+   "full_name": "bovine serum albumin (protein)",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "CDA": {
+   "evidence": {
+    "note": "Fatty-acid mixture; main component lauric acid diethanolamide, CCCCCCCCCCCC(=O)N(CCO)CCO (PubChem CID 8430).",
+    "quote": "coconut oil diethanolamide (CDA)",
+    "source": "main"
+   },
+   "full_name": "coconut oil diethanolamide",
+   "kind": "mixture",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Chitosan": {
+   "evidence": {
+    "quote": "Chitosan ZnSO4",
+    "source": "main"
+   },
+   "full_name": "chitosan",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Coconut diethanolamide": {
+   "evidence": {
+    "note": "Fatty-acid mixture; main component lauric acid diethanolamide, CCCCCCCCCCCC(=O)N(CCO)CCO (PubChem CID 8430).",
+    "quote": "Coconut diethanolamide ZnSO4",
+    "source": "main"
+   },
+   "full_name": "coconut oil diethanolamide",
+   "kind": "mixture",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "DTAC": {
+   "evidence": {
+    "quote": "ride (DTAC)",
+    "source": "main"
+   },
+   "full_name": "dodecyltrimethylammonium chloride",
+   "method": "definition",
+   "pubchem_cid": 8152,
+   "resolver": "pubchem:8152",
+   "smiles": "CCCCCCCCCCCC[N+](C)(C)C.[Cl-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Dodecyltrimethyl ammonium chloride": {
+   "evidence": {
+    "quote": "decyltrimethyl ammonium chloride",
+    "source": "main"
+   },
+   "full_name": "dodecyltrimethylammonium chloride",
+   "method": "definition",
+   "pubchem_cid": 8152,
+   "resolver": "pubchem:8152",
+   "smiles": "CCCCCCCCCCCC[N+](C)(C)C.[Cl-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Gly": {
+   "evidence": {
+    "note": "Fig. 11E,F are from ref 62 (glycine), not ref 61 (glycylglycine, \"Gly-Gly\").",
+    "quote": "introduced glycine as a bifunctional additive into ZnSO4 electrolyte",
+    "source": "main"
+   },
+   "full_name": "glycine",
+   "method": "inferred",
+   "pubchem_cid": 750,
+   "resolver": "pubchem:750",
+   "smiles": "C(C(=O)O)N",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Mlz": {
+   "evidence": {
+    "quote": "2‐methylimidazole (Mlz)",
+    "source": "main"
+   },
+   "full_name": "2-methylimidazole",
+   "method": "definition",
+   "pubchem_cid": 12749,
+   "resolver": "pubchem:12749",
+   "smiles": "CC1=NC=CN1",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "N, Ndimethylpyrrolidinium tetrafluoroborate": {
+   "evidence": {
+    "quote": "Ndimethylpyrrolidinium tetrafluoroborate ZnSO4",
+    "source": "main"
+   },
+   "full_name": "N,N-dimethylpyrrolidinium tetrafluoroborate",
+   "method": "definition",
+   "pubchem_cid": 12469151,
+   "resolver": "pubchem:12469151",
+   "smiles": "C[N+]1(C)CCCC1.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "NODG": {
+   "evidence": {
+    "quote": "N‐octyl‐D‐glucamine (NODG)",
+    "source": "main"
+   },
+   "full_name": "N-octyl-D-glucamine",
+   "method": "definition",
+   "pubchem_cid": 90064,
+   "resolver": "pubchem:90064",
+   "smiles": "CCCCCCCCNC[C@@H]([C@H]([C@@H]([C@@H](CO)O)O)O)O",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "OTM": {
+   "evidence": {
+    "note": "The review text says \"sodium o-toluenesulfonate (OTM)\" but its Table 1 [57] says para, as does the abstract of the original paper (10.1016/j.jpowsour.2024.235667).",
+    "quote": "Sodium p‐toluenesulfonate ZnSO4",
+    "source": "main"
+   },
+   "full_name": "sodium p-toluenesulfonate",
+   "method": "definition",
+   "pubchem_cid": 3720192,
+   "resolver": "pubchem:3720192",
+   "smiles": "Cc1ccc(cc1)S(=O)(=O)[O-].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "OVA": {
+   "evidence": {
+    "quote": "ovalbumin (OVA)",
+    "source": "main"
+   },
+   "full_name": "ovalbumin (protein)",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Ormosil": {
+   "evidence": {
+    "note": "Crosslinked product of TEOS and 3-[2-(2-aminoethylamino)ethylamino]propyltrimethoxysilane (summary of ref 46, 10.1002/advs.202607652: https://www.ebiotrade.com/newsf/2026-7/20260713000205968.htm).",
+    "quote": "soluble organosilane Ormosil",
+    "source": "main"
+   },
+   "full_name": "organically modified silica",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "PAN": {
+   "evidence": {
+    "note": "PAN is not polyacrylonitrile here: Fig. 11H,I are from ref 64 (phytate ammonium). Ammonium count is not stated; the dodecaammonium salt C6H54N12O24P6 (chemicalbook CB62671105) is assumed. Needs review.",
+    "quote": "incorporated ammonium phytate into",
+    "source": "main"
+   },
+   "full_name": "ammonium phytate",
+   "method": "inferred",
+   "resolver": "manual",
+   "smiles": "[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].[NH4+].C1(C(C(C(C(C1OP(=O)([O-])[O-])OP(=O)([O-])[O-])OP(=O)([O-])[O-])OP(=O)([O-])[O-])OP(=O)([O-])[O-])OP(=O)([O-])[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Poly(1-carboxymethyl-3-vinylimidazolium bromide": {
+   "evidence": {
+    "note": "Repeat unit: *CC(*)n1cc[n+](CC(=O)O)c1.[Br-]",
+    "quote": "vinylimidazolium bromide) (PCMVIm)",
+    "source": "main"
+   },
+   "full_name": "poly(1-carboxymethyl-3-vinylimidazolium bromide)",
+   "kind": "polymer",
+   "method": "definition",
+   "status": "non_molecular",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Ps": {
+   "evidence": {
+    "note": "Not 1,3-propane sultone (the global table entry for PS).",
+    "quote": "sium sorbate (PS)",
+    "source": "main"
+   },
+   "full_name": "potassium sorbate",
+   "method": "definition",
+   "pubchem_cid": 23676745,
+   "resolver": "pubchem:23676745",
+   "smiles": "C/C=C/C=C/C(=O)[O-].[K+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "SADS": {
+   "evidence": {
+    "quote": "disodium succinate (SADS)",
+    "source": "main"
+   },
+   "full_name": "disodium succinate",
+   "method": "definition",
+   "pubchem_cid": 9020,
+   "resolver": "pubchem:9020",
+   "smiles": "C(CC(=O)[O-])C(=O)[O-].[Na+].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "SPS": {
+   "evidence": {
+    "quote": "dithiodipropanesulfonate (SPS)",
+    "source": "main"
+   },
+   "full_name": "disodium 3,3'-dithiodipropanesulfonate",
+   "method": "definition",
+   "pubchem_cid": 117948,
+   "resolver": "pubchem:117948",
+   "smiles": "C(CSSCCCS(=O)(=O)[O-])CS(=O)(=O)[O-].[Na+].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "SnCl2": {
+   "evidence": {
+    "quote": "introduced SnCl2 as an additive",
+    "source": "main"
+   },
+   "full_name": "tin(II) chloride",
+   "method": "definition",
+   "pubchem_cid": 24479,
+   "resolver": "pubchem:24479",
+   "smiles": "[Cl-].[Cl-].[Sn+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Sodium 3,30-dithiodipropane sulfonate": {
+   "evidence": {
+    "note": "3,30 is a lost prime: 3,3'.",
+    "quote": "Sodium 3,30‐dithiodipropane sulfonate",
+    "source": "main"
+   },
+   "full_name": "disodium 3,3'-dithiodipropanesulfonate",
+   "method": "definition",
+   "pubchem_cid": 117948,
+   "resolver": "pubchem:117948",
+   "smiles": "C(CSSCCCS(=O)(=O)[O-])CS(=O)(=O)[O-].[Na+].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Sodium dodecyl benzenesulfonate": {
+   "evidence": {
+    "note": "Replaces PubChem CID 57371080, a sulfonate ester with a neutral Na atom. Commercial SDBS is an isomer mixture; the linear para isomer is stored.",
+    "quote": "Sodium dodecyl benzenesulfonate ZnSO4",
+    "source": "main"
+   },
+   "full_name": "sodium 4-dodecylbenzenesulfonate",
+   "method": "definition",
+   "pubchem_cid": 4289524,
+   "resolver": "pubchem:4289524",
+   "smiles": "CCCCCCCCCCCCc1ccc(cc1)S(=O)(=O)[O-].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "TBA2SO4": {
+   "evidence": {
+    "quote": "lammonium sulfate (TBA2SO4)",
+    "source": "main"
+   },
+   "full_name": "bis(tetrabutylammonium) sulfate",
+   "method": "definition",
+   "pubchem_cid": 11433187,
+   "resolver": "pubchem:11433187",
+   "smiles": "CCCC[N+](CCCC)(CCCC)CCCC.CCCC[N+](CCCC)(CCCC)CCCC.[O-]S(=O)(=O)[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "TH": {
+   "evidence": {
+    "quote": "mine hydrochloride (TH)",
+    "source": "main"
+   },
+   "full_name": "thiamine hydrochloride",
+   "method": "definition",
+   "pubchem_cid": 6202,
+   "resolver": "pubchem:6202",
+   "smiles": "CC1=C(SC=[N+]1CC2=CN=C(N=C2N)C)CCO.Cl.[Cl-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "TMA₂SO₄": {
+   "evidence": {
+    "note": "Hydration number is not stated in the paper; the anhydrous salt is stored.",
+    "quote": "tetramethylammonium sulfate hydrate (TMAS)",
+    "source": "main"
+   },
+   "full_name": "bis(tetramethylammonium) sulfate",
+   "method": "definition",
+   "pubchem_cid": 14746849,
+   "resolver": "pubchem:14746849",
+   "smiles": "C[N+](C)(C)C.C[N+](C)(C)C.[O-]S(=O)(=O)[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "TX": {
+   "evidence": {
+    "quote": "1, 4‐thioxane (TX)",
+    "source": "main"
+   },
+   "full_name": "1,4-thioxane",
+   "method": "definition",
+   "pubchem_cid": 27596,
+   "resolver": "pubchem:27596",
+   "smiles": "C1CSCCO1",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Tetrabutylammonium sulfate": {
+   "evidence": {
+    "note": "Replaces PubChem CID 11405013, which has one cation and a net charge of -1.",
+    "quote": "Tetrabutylammonium sulfate ZnSO4",
+    "source": "main"
+   },
+   "full_name": "bis(tetrabutylammonium) sulfate",
+   "method": "definition",
+   "pubchem_cid": 11433187,
+   "resolver": "pubchem:11433187",
+   "smiles": "CCCC[N+](CCCC)(CCCC)CCCC.CCCC[N+](CCCC)(CCCC)CCCC.[O-]S(=O)(=O)[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Tetramethylammonium sulfate hydrate": {
+   "evidence": {
+    "note": "Hydration number is not stated in the paper; the anhydrous salt is stored.",
+    "quote": "Tetramethylammonium sulfate hydrate ZnSO4",
+    "source": "main"
+   },
+   "full_name": "bis(tetramethylammonium) sulfate",
+   "method": "definition",
+   "pubchem_cid": 14746849,
+   "resolver": "pubchem:14746849",
+   "smiles": "C[N+](C)(C)C.C[N+](C)(C)C.[O-]S(=O)(=O)[O-]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "Xylo": {
+   "evidence": {
+    "quote": "xylose (Xylo)",
+    "source": "main"
+   },
+   "full_name": "xylose",
+   "method": "definition",
+   "pubchem_cid": 135191,
+   "resolver": "pubchem:135191",
+   "smiles": "C1[C@H]([C@@H]([C@H](C(O1)O)O)O)O",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "ZS": {
+   "evidence": {
+    "note": "ZS is not spelled out. Table 1 lists ZnSO4 for refs 58, 75 and 79, whose panels use ZS.",
+    "quote": "ZS and ZS+ Sucral electrolytes",
+    "source": "main"
+   },
+   "full_name": "zinc sulfate",
+   "method": "inferred",
+   "pubchem_cid": 24424,
+   "resolver": "pubchem:24424",
+   "smiles": "O=S(=O)([O-])[O-].[Zn+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "ZSO": {
+   "evidence": {
+    "note": "ZSO is not spelled out. Table 1 lists ZnSO4 as the electrolyte of every reference whose panels use ZSO (refs 30, 31, 46, 49, 57, 68).",
+    "quote": "nucleation overpotentials in 3 M ZSO",
+    "source": "main"
+   },
+   "full_name": "zinc sulfate",
+   "method": "inferred",
+   "pubchem_cid": 24424,
+   "resolver": "pubchem:24424",
+   "smiles": "O=S(=O)([O-])[O-].[Zn+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "[BMIM]OTF": {
+   "evidence": {
+    "quote": "1‐butyl‐3‐methylimidazolium triflate ([BMIM]OTF)",
+    "source": "main"
+   },
+   "full_name": "1-butyl-3-methylimidazolium trifluoromethanesulfonate",
+   "method": "definition",
+   "pubchem_cid": 2734246,
+   "resolver": "pubchem:2734246",
+   "smiles": "CCCCn1cc[n+](C)c1.O=S(=O)([O-])C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "[DMP]BF4": {
+   "evidence": {
+    "quote": "rafluoroborate ([DMP]BF4)",
+    "source": "main"
+   },
+   "full_name": "N,N-dimethylpyrrolidinium tetrafluoroborate",
+   "method": "definition",
+   "pubchem_cid": 12469151,
+   "resolver": "pubchem:12469151",
+   "smiles": "C[N+]1(C)CCCC1.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  },
+  "β-GADS": {
+   "evidence": {
+    "note": "Stored as the anhydrous disodium salt; hydration is not stated.",
+    "quote": "β‐glycerophosphate sodium (β‐GADS)",
+    "source": "main"
+   },
+   "full_name": "disodium β-glycerophosphate",
+   "method": "definition",
+   "pubchem_cid": 6101544,
+   "resolver": "pubchem:6101544",
+   "smiles": "C(C(CO)OP(=O)([O-])[O-])O.[Na+].[Na+]",
+   "status": "resolved",
+   "verified_at": "2026-12-22T14:49:49+05:30"
+  }
+ },
  "10.1002/smll.75750": {
   "BPY": {
    "evidence": {
@@ -1194,6 +1651,21 @@
    "verified_at": "2026-11-12T21:19:39+05:30"
   }
  },
+ "10.1038/s41560-022-01055-0": {
+  "TFP": {
+   "evidence": {
+    "quote": "In this work, we report a low-solvation electrolyte consisting of 1.5 M sodium bis(fluorosulfonyl)imide (NaFSI) salt in a solvent mixture of dimethyl carbonate (DMC) and tris (2,2,2-trifluoroethyl) phosphate (TFP) (1.5:2 in mole or 1.6:8.4 in wt.) that enables long cycling performance of high-voltage NIBs.",
+    "source": "main"
+   },
+   "full_name": "tris(2,2,2-trifluoroethyl) phosphate",
+   "method": "definition",
+   "pubchem_cid": 303454,
+   "resolver": "pubchem:303454",
+   "smiles": "O=P(OCC(F)(F)F)(OCC(F)(F)F)OCC(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:18:42+05:30"
+  }
+ },
  "10.1038/s41598-020-64085-2": {
   "Ph3COMgCl": {
    "evidence": {
@@ -1272,6 +1744,139 @@
    "smiles": "CC#N",
    "status": "resolved",
    "verified_at": "2026-11-12T17:55:38+05:30"
+  }
+ },
+ "10.1039/d6ee03563a": {
+  "ATMBN": {
+   "evidence": {
+    "quote": "ATMBN, 4-amino-2-trifluoromethylbenzonitrile",
+    "source": "main"
+   },
+   "full_name": "4-amino-2-(trifluoromethyl)benzonitrile",
+   "method": "definition",
+   "pubchem_cid": 522170,
+   "resolver": "pubchem:522170",
+   "smiles": "C1=CC(=C(C=C1N)C(F)(F)F)C#N",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "BTF": {
+   "evidence": {
+    "quote": "BTF, benzotrifluoride",
+    "source": "main"
+   },
+   "full_name": "benzotrifluoride",
+   "method": "definition",
+   "pubchem_cid": 7368,
+   "resolver": "pubchem:7368",
+   "smiles": "C1=CC=C(C=C1)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "DMDF": {
+   "evidence": {
+    "quote": "DMDF, dimethyl difluoromalo- nate",
+    "source": "main"
+   },
+   "full_name": "dimethyl difluoromalonate",
+   "method": "definition",
+   "pubchem_cid": 73945,
+   "resolver": "pubchem:73945",
+   "smiles": "COC(=O)C(C(=O)OC)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "ECL": {
+   "evidence": {
+    "quote": "ECL, e-caprolactone",
+    "source": "main"
+   },
+   "full_name": "epsilon-caprolactone",
+   "method": "definition",
+   "pubchem_cid": 10401,
+   "resolver": "pubchem:10401",
+   "smiles": "C1CCC(=O)OCC1",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "G1": {
+   "evidence": {
+    "note": "G1 is not defined in the paper. Read as the shortest member of the G1-G4 glycol dimethyl ether series in Fig. 5, where G2 is defined as diglyme; Fig. 5a-e is reproduced from 10.1002/anie.202514451, a solvent chain-length study of glycol ethers.",
+    "quote": "G2, diethylene glycol dimethyl ether",
+    "source": "main"
+   },
+   "full_name": "1,2-dimethoxyethane (monoglyme)",
+   "method": "inferred",
+   "pubchem_cid": 8071,
+   "resolver": "pubchem:8071",
+   "smiles": "COCCOC",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "Me2TFMSA": {
+   "evidence": {
+    "quote": "Me2TFMSA, 1,1,1-trifluoro-N,N-dimethylmethanesulfonamide",
+    "source": "main"
+   },
+   "full_name": "1,1,1-trifluoro-N,N-dimethylmethanesulfonamide",
+   "method": "definition",
+   "pubchem_cid": 179504,
+   "resolver": "pubchem:179504",
+   "smiles": "CN(C)S(=O)(=O)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "NPA": {
+   "evidence": {
+    "quote": "NPA, n-propyl acetate",
+    "source": "main"
+   },
+   "full_name": "n-propyl acetate",
+   "method": "definition",
+   "pubchem_cid": 7997,
+   "resolver": "pubchem:7997",
+   "smiles": "CCCOC(=O)C",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "PFPN": {
+   "evidence": {
+    "quote": "PFPN, ethoxy(pentafluoro)cyclotriphosphazene",
+    "source": "main"
+   },
+   "full_name": "ethoxy(pentafluoro)cyclotriphosphazene",
+   "method": "definition",
+   "pubchem_cid": 23419249,
+   "resolver": "pubchem:23419249",
+   "smiles": "CCOP1(=NP(=NP(=N1)(F)F)(F)F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "PhCF3": {
+   "evidence": {
+    "quote": "PhCF3, trifluorotoluene",
+    "source": "main"
+   },
+   "full_name": "trifluorotoluene",
+   "method": "definition",
+   "pubchem_cid": 7368,
+   "resolver": "pubchem:7368",
+   "smiles": "C1=CC=C(C=C1)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
+  },
+  "TFTPN": {
+   "evidence": {
+    "quote": "TFTPN, 2,3,5,6-tetrafluoro-1,4- terephthalonitrile",
+    "source": "main"
+   },
+   "full_name": "2,3,5,6-tetrafluoroterephthalonitrile",
+   "method": "definition",
+   "pubchem_cid": 15783,
+   "resolver": "pubchem:15783",
+   "smiles": "C(#N)C1=C(C(=C(C(=C1F)F)C#N)F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-22T13:38:18+05:30"
   }
  },
  "10.1039_d6cc01108j": {

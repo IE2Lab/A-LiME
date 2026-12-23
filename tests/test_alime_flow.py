@@ -379,7 +379,8 @@ class TestFlowRunWithBacklog:
         # The real selection tasks, against the per-test database.
         monkeypatch.setattr(flow, "select_new_task", flow.select_new_task.fn)
         monkeypatch.setattr(flow, "backlog_task", flow.backlog_task.fn)
-        for name in ("sync_database_task", "corpus_growth_task", "merge_kg_task", "report_task"):
+        for name in ("sync_database_task", "corpus_growth_task", "corpus_stats_task",
+                     "merge_kg_task", "report_task"):
             monkeypatch.setattr(flow, name, Mock(return_value=None))
 
         submitted = []
@@ -418,6 +419,7 @@ class TestFlowRunWithBacklog:
         assert (summary["searched"], summary["already_known"], summary["new_papers"]) == (4, 1, 1)
         assert summary["search_mode"] == "backfill"
         flow.corpus_growth_task.assert_called_once_with(summary["run_id"])
+        flow.corpus_stats_task.assert_called_once_with()
         assert "from_backlog" not in summary
         assert store.get_paper("10.1/b").status == "discovered"
 
@@ -435,6 +437,22 @@ class TestFlowRunWithBacklog:
         self._search(flow, monkeypatch, [])
         flow.alime_flow.fn(backlog_per_run=5, report_with_llm=False)
         assert flow.submitted == ["10.1/c"]
+
+    @pytest.mark.parametrize("failed", ["corpus_stats", "corpus_growth"])
+    def test_reports_refresh_independently_on_empty_pass(self, flow, monkeypatch, failed):
+        self._search(flow, monkeypatch, [])
+        monkeypatch.setattr(flow, "report_issue", Mock())
+        flow.corpus_stats_task.return_value = "stats/index.html"
+        flow.corpus_growth_task.return_value = "growth/index.html"
+        getattr(flow, failed + "_task").side_effect = ValueError("unreadable input")
+
+        summary = flow.alime_flow.fn(report_with_llm=False)
+        flow.corpus_growth_task.assert_called_once_with(summary["run_id"])
+        flow.corpus_stats_task.assert_called_once_with()
+        assert summary[failed] is None
+        assert summary["corpus_stats" if failed == "corpus_growth" else "corpus_growth"].endswith("index.html")
+        assert flow.report_issue.call_args.args[0] == failed + "_failed"
+        flow.report_task.assert_called_once_with(summary["run_id"], use_llm=False)
 
     def test_backlog_skips_papers_this_search_already_returned(self, flow, monkeypatch):
         store = Store()

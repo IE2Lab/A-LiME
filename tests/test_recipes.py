@@ -366,3 +366,100 @@ def test_coverage_counts_resolved_share(table):
 ])
 def test_label_qualifiers_are_symmetric_but_hyphens_are_not(label, key, expected):
     assert _label_match(label, key) is expected
+
+
+# ── One blend printed on two bases, and short basis phrases ────────────────
+# Sentences of 10.1038/s41560-022-01055-0 (Nature Energy 7, 718): "3:7 in vol"
+# was read as unspecified, and "1.5:2 in mole ratio or 1.6:8.4 in wt. ratio" as
+# a conflict, so both blends lost their amounts and records quoting the wt.
+# ratio lost TFP.
+
+TWO_BASES = [
+    'To illustrate the electrolyte–SEI solvation capability, we consider three electrolytes: 1 M sodium '
+    'hexafluorophosphate (NaPF6)/EC: ethyl methyl carbonate (EMC) (3:7 in vol) as the baseline carbonate '
+    'electrolyte (named NaPF6/EC:EMC) and the designed electrolyte (1.5 M NaFSI/DMC:TFP (1.5:2 in mole ratio '
+    'or 1.6:8.4 in wt. ratio).',
+    'The electrolytes 1 M NaPF6/EC:EMC (3:7 in vol) and 1.5 M NaFSI/DMC:TFP were prepared in a glove box.',
+    'NaFSI/DMC:TFP electrolyte (molar ratio of 1:1.5:2, by adding 16 wt% carbonate solvent (DMC) as a '
+    'co-solvent) delivers a very good ionic conductivity.',
+]
+
+
+def two_bases_answer(dmc=1.5, tfp=2):
+    quote = '1.5 M NaFSI/DMC:TFP (1.5:2 in mole ratio or 1.6:8.4 in wt. ratio)'
+    return [
+        {'labels': ['NaPF6/EC:EMC'],
+         'components': [{'name': 'NaPF6', 'role': 'salt', 'amount': 1, 'unit': 'M'},
+                        {'name': 'EC', 'role': 'solvent', 'amount': 3, 'unit': None},
+                        {'name': 'EMC', 'role': 'solvent', 'amount': 7, 'unit': None}],
+         'evidence': [{'role': 'recipe', 'quote': '1 M NaPF6/EC:EMC (3:7 in vol)'}]},
+        {'labels': [],  # as extracted: the model named no label
+         'components': [{'name': 'NaFSI', 'role': 'salt', 'amount': 1.5, 'unit': 'M'},
+                        {'name': 'DMC', 'role': 'solvent', 'amount': dmc, 'unit': None},
+                        {'name': 'TFP', 'role': 'solvent', 'amount': tfp, 'unit': None}],
+         'evidence': [{'role': 'recipe', 'quote': quote}, {'role': 'basis', 'quote': quote}]},
+    ]
+
+
+def two_bases(**amounts_):
+    context = scan_formulations(TWO_BASES, doi=DOI, llm=Model(two_bases_answer(**amounts_)))
+    return {tuple(i['name'] for i in d['electrolyte']['solvents']): d for d in context['definitions']}, context
+
+
+def test_in_vol_is_a_volume_basis():
+    baseline = two_bases()[0]['EC', 'EMC']
+    assert baseline['basis'] == 'volume' and 'unresolved' not in baseline
+    assert amounts(baseline, 'solvents') == {'EC': (3.0, 'v:v'), 'EMC': (7.0, 'v:v')}
+
+
+@pytest.mark.parametrize('dmc,tfp,basis,unit,other', [
+    (1.5, 2.0, 'mole', 'mol:mol', {'basis': 'mass', 'unit': 'w:w', 'parts': {'DMC': 1.6, 'TFP': 8.4}}),
+    (1.6, 8.4, 'mass', 'w:w', {'basis': 'mole', 'unit': 'mol:mol', 'parts': {'DMC': 1.5, 'TFP': 2.0}}),
+])
+def test_each_basis_belongs_to_the_ratio_beside_it(dmc, tfp, basis, unit, other):
+    designed = two_bases(dmc=dmc, tfp=tfp)[0]['DMC', 'TFP']
+    assert designed['basis'] == basis and {e['basis'] for e in designed['basis_evidence']} == {basis}
+    assert amounts(designed, 'solvents') == {'DMC': (dmc, unit), 'TFP': (tfp, unit)}
+    assert [{k: e[k] for k in other} for e in designed['equivalent_ratios']] == [other]
+
+
+@pytest.mark.parametrize('dmc,tfp,unit,resolved', [
+    (1.5, 2.0, 'mol:mol', True), (1.6, 8.4, 'w:w', True),
+    (1.6, 8.4, 'v:v', False), (1.0, 1.0, 'w:w', False),
+])
+def test_a_record_quoting_either_ratio_joins_the_recipe(table, dmc, tfp, unit, resolved):
+    context = two_bases()[1]
+    # TFP has no known structure, so an unmatched record would be quarantined.
+    output = {'doi': DOI, 'graph_digitization': {'Figure2': {'series': [
+        series('designed', [item('DMC', dmc, unit), item('TFP', tfp, unit)], [item('NaFSI', 1.5, 'M', 'salts')])]}}}
+    apply_formulations(output, context, table=table)
+    record = output['graph_digitization']['Figure2']['series'][0]
+    assert bool(record.get('electrolyte_resolution')) is resolved
+    assert ('electrolyte_validation' in record) is not resolved
+    if resolved:
+        assert {i['name']: (i['amount'], i['unit']) for i in record['electrolyte']['solvents']} == {
+            'DMC': (1.5, 'mol:mol'), 'TFP': (2.0, 'mol:mol')}
+
+
+@pytest.mark.parametrize('quote,expected', [
+    ('EC:EMC (3:7 in vol)', {'volume'}),
+    ('EC:EMC (3:7 in mole)', {'mole'}),
+    ('EC:EMC (3:7 in wt.)', {'mass'}),
+    ('EC:EMC with a volume ratio of 3:7 (weight ratio of 1:2)', {'volume'}),
+    ('EC:EMC (3:7 by volume) or EC:DMC (1:1 by weight)', {'volume'}),
+    ('EC:EMC 3:7 by volume and by weight', {'volume', 'mass'}),  # one ratio, two bases: a conflict
+    ('EC:EMC (3:7) with LiPF6 at 1.2 in mol L-1', set()),
+    ('EC:EMC (3:7), filled in vol', set()),
+])
+def test_basis_of_a_ratio(quote, expected):
+    assert recipes._bases(quote, [('EC', 3.0), ('EMC', 7.0)]) == expected
+
+
+@pytest.mark.parametrize('quote', [
+    'EC:EMC (3:7 by volume) or EC:DMC (1:1 by weight)',      # another blend
+    'EC:EMC (3:7 by volume or 1:2)',                         # no basis of its own
+    'EC:EMC (3:7 by volume and 1:2 by weight)',              # not stated as the same blend
+    'EC:EMC (3:7 by volume or 1:2:1 by weight)',             # another number of parts
+])
+def test_only_a_restatement_is_an_equivalent_ratio(quote):
+    assert recipes._equivalents(quote, [('EC', 3.0), ('EMC', 7.0)]) == []

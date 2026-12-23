@@ -68,11 +68,14 @@ def write_ontology(path: Path = ONTOLOGY_PATH) -> Path:
 def backfill(paths, include_points=False, jsonld=False) -> list[dict]:
     rows = []
     for json_path in paths:
+        # SI output sits in <paper>--<hash>/extraction/<slot>/.
+        paper = (json_path.parents[2].name + " (SI)" if json_path.parent.parent.name == "extraction"
+                 else json_path.parent.name)
         try:
             ttl, n = build_from_file(json_path, include_points=include_points, jsonld=jsonld)
-            rows.append({"paper": json_path.parent.name, "triples": n, "graph": str(ttl)})
+            rows.append({"paper": paper, "triples": n, "graph": str(ttl)})
         except Exception as e:  # one bad file must not stop the backfill
-            rows.append({"paper": json_path.parent.name, "triples": 0, "graph": f"FAILED: {e}"})
+            rows.append({"paper": paper, "triples": 0, "graph": f"FAILED: {e}"})
     return rows
 
 
@@ -354,7 +357,8 @@ def main(argv=None) -> int:
     if args.merge:
         summary = build_corpus(PROJECT_ROOT, args.corpus, store_dir=store_dir,
                                snapshot=args.snapshot)
-        print(f"Corpus: {summary['papers']} paper(s), {summary['triples']} triples -> {summary['path']}"
+        print(f"Corpus: {summary['papers']} paper(s) ({summary['si_only']} from SI only), "
+              f"{summary['triples']} triples -> {summary['path']}"
               + (f" (+ store {summary['store']})" if "store" in summary else ""))
         print(f"Observations: {summary['observations']} -> {summary['observations_path']}")
         if summary.get("reviews_applied"):

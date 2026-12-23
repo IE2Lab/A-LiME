@@ -397,22 +397,24 @@ An interrupted run can also appear open. The Prefect UI shows the flow state.
 
 ### Track dataset growth
 
-Open [Dataset growth](corpus-growth/index.md) on the documentation site, or
-open `reports/corpus_growth/index.html` locally. Near the end of each
-extraction pass, Prefect refreshes the local report and
-`docs/_static/corpus-growth/index.html`. A weekly schedule therefore
-produces a weekly snapshot when the refresh succeeds, including runs that
-find no new papers.
+Near the end of each extraction pass, Prefect refreshes both dashboards,
+including on runs that find no new papers.
 
-GitHub Pages serves the snapshot from `main`. A local refresh reaches the
-public site when the updated HTML is committed and pushed to `main` and
-the documentation deployment completes. Only the dashboard HTML is needed
-for this update.
+| Dashboard | Local report | Snapshot for GitHub Pages |
+|---|---|---|
+| [Dataset growth](corpus-growth/index.md) | `reports/corpus_growth/index.html` | `docs/_static/corpus-growth/index.html` |
+| [Extracted data summary](corpus-summary/index.md) | `reports/corpus_stats/index.html` | `docs/_static/corpus-stats/index.html` |
 
-Run the following command to refresh both local copies outside Prefect.
+The summary also saves JSON, Markdown, PDF and 600 dpi PNG files in
+`reports/corpus_stats/`. Each dashboard refresh runs independently. If one
+fails, the run report records the issue and the other refresh can still finish.
+
+Commit the two updated HTML snapshots under `docs/_static/` and push to
+`main` to publish them through GitHub Pages. To refresh them outside Prefect, run
 
 ```bash
 python corpus_growth.py
+python corpus_stats.py --out reports/corpus_stats --format pdf png --dpi 600
 ```
 
 Choose **Publisher** under **Group by** to compare publishers over time.

@@ -1403,6 +1403,51 @@ def plot_histograms(stats: dict, out_dir: Path, top: int, formats=("png",), dpi=
     return written
 
 
+def _write_reports(stats: dict, markdown: str, top: int, out: Path | None, formats, dpi: int) -> int:
+    """Stage exports before replacing the local report and documentation snapshot."""
+    html = render_html(stats, top)
+    written = []
+    if out is not None:
+        out.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=out) as staging:
+            stage = Path(staging)
+            (stage / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
+            (stage / "stats.md").write_text(markdown, encoding="utf-8")
+            (stage / "index.html").write_text(html, encoding="utf-8")
+            if formats:
+                written = plot_histograms(stats, stage, top, formats, dpi)
+            for path in [*written, stage / "stats.json", stage / "stats.md", stage / "index.html"]:
+                path.replace(out / path.name)
+
+    docs_report = Path(PROJECT_ROOT) / "docs" / "_static" / "corpus-stats" / "index.html"
+    docs_report.parent.mkdir(parents=True, exist_ok=True)
+    # A documentation build can read the last complete snapshot during a refresh.
+    with TemporaryDirectory(dir=docs_report.parent, prefix=".") as staging:
+        snapshot = Path(staging) / "index.html"
+        snapshot.write_text(html, encoding="utf-8")
+        snapshot.replace(docs_report)
+    print(f"Updated {docs_report}", file=sys.stderr)
+    return len(written)
+
+
+def refresh() -> Path:
+    """Refresh the full corpus for Prefect, keeping the previous report on bad input."""
+    import fcntl
+
+    out = Path(PROJECT_ROOT) / "reports" / "corpus_stats"
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        status_counts, tracked = db_status()
+        papers = load_papers(discover_paths(), tracked, strict=True)
+        if not papers:
+            raise ValueError("No extraction documents. Keeping the previous report.")
+        stats = compute_stats(papers, status_counts)
+        top = 20
+        _write_reports(stats, render_markdown(stats, top), top, out, ("pdf", "png"), 600)
+    return out / "index.html"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", help="extraction files (default: everything discover_paths finds)")
@@ -1433,26 +1478,12 @@ def main(argv=None) -> int:
         return 1
     stats = compute_stats(papers, status_counts, include_cited=not args.exclude_cited)
     markdown = render_markdown(stats, args.top)
-    html = render_html(stats, args.top)
     print(markdown)
-
+    formats = () if args.no_plots else args.format
+    count = _write_reports(stats, markdown, args.top, args.out, formats, args.dpi)
     if args.out:
-        args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
-        (args.out / "stats.md").write_text(markdown, encoding="utf-8")
-        (args.out / "index.html").write_text(html, encoding="utf-8")
-        written = [] if args.no_plots else plot_histograms(stats, args.out, args.top, args.format, args.dpi)
         print(f"\nwrote {args.out / 'stats.json'}, {args.out / 'stats.md'}, {args.out / 'index.html'}"
-              + (f" and {len(written)} figures" if written else ""), file=sys.stderr)
-
-    docs_report = Path(PROJECT_ROOT) / "docs" / "_static" / "corpus-stats" / "index.html"
-    docs_report.parent.mkdir(parents=True, exist_ok=True)
-    # A documentation build can read the last complete snapshot during a refresh.
-    with TemporaryDirectory(dir=docs_report.parent, prefix=".") as staging:
-        snapshot = Path(staging) / "index.html"
-        snapshot.write_text(html, encoding="utf-8")
-        snapshot.replace(docs_report)
-    print(f"Updated {docs_report}", file=sys.stderr)
+              + (f" and {count} figures" if count else ""), file=sys.stderr)
     return 0
 
 

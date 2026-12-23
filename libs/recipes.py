@@ -18,7 +18,9 @@ is trusted:
 The ratio basis is never taken from the model. It comes from basis phrases
 ("by volume", "molar ratio") in any sentence that binds the same parts, and
 from molecule-count tables (MD boxes) whose counts are proportional to the
-parts. Unitless salt amounts are read as molarity only when a stated total
+parts. When a sentence prints two ratios with two bases ("1.5:2 in mole or
+1.6:8.4 in wt."), each basis counts only for the ratio it stands beside, and
+the other ratio is kept as an equivalent. Unitless salt amounts are read as molarity only when a stated total
 concentration equals their sum, and as mole parts only when molecule counts
 are proportional to the whole recipe. Rows of one composition table share
 one convention. Conflicting or absent evidence leaves the amounts null
@@ -46,7 +48,7 @@ from libs.formulations import FORMULATION_RULES, normalize_text
 
 VERSION = 1
 # Bump when ``excerpts`` selects differently, so cached SI contexts regate.
-GATE_VERSION = 2
+GATE_VERSION = 3
 MAX_CHARS = 12000
 DEFAULT_MAX_CALLS = 2
 PASSAGE_LIMIT = 6000
@@ -76,9 +78,12 @@ COUNTS = re.compile(r'molecul|\bMD\b|simulat|number\s+of', re.I)
 COMPOSITION_HEADER = re.compile(r'abbreviat|electrolyte|composition|formulation', re.I)
 BASIS = {
     'volume': re.compile(r'by\s+volume|\bv\s*/\s*v\b|\bvol(?:ume)?\.?\s*ratio|volumetric\s+ratio|'
-                         r'\bin\s+volume\b', re.I),
-    'mole': re.compile(r'molar\s+ratio|\bmole?\s+ratio|\bby\s+moles?\b|\bmol\s*/\s*mol\b|\bn\s*/\s*n\b', re.I),
-    'mass': re.compile(r'by\s+(?:weight|mass)|\bw\s*/\s*w\b|\bwt\.?\s*ratio|weight\s+ratio|mass\s+ratio', re.I),
+                         r'\bin\s+volume\b|(?<=\d)\s+(?:in|by)\s+vol\b', re.I),
+    'mole': re.compile(r'molar\s+ratio|\bmole?\s+ratio|\bby\s+moles?\b|\bmol\s*/\s*mol\b|\bn\s*/\s*n\b|'
+                       # "3:7 in mole", but not "1.2 in mol L-1"
+                       r'(?<=\d)\s+(?:in|by)\s+mol(?:es?)?\b(?!\s*(?:/|per\b|L\b|kg\b|dm))', re.I),
+    'mass': re.compile(r'by\s+(?:weight|mass)|\bw\s*/\s*w\b|\bwt\.?\s*ratio|weight\s+ratio|mass\s+ratio|'
+                       r'(?<=\d)\s+(?:in|by)\s+(?:wt|weight|mass)\b', re.I),
 }
 _SPLIT = re.compile(r'(?<!\bFig\.)(?<!\bFigs\.)(?<!\bRef\.)(?<!\bRefs\.)(?<!\bEq\.)(?<!\bvs\.)'
                     r'(?<!\bca\.)(?<!\bal\.)(?<!\bNo\.)(?<!\bapprox\.)(?<=[.;!?])\s+(?=[A-Z(\[])')
@@ -214,6 +219,81 @@ def _bind_parts(quote, items):
     if all(_bound(quote, n, v) for n, v in items):
         return True
     return len(items) >= 2 and _ratio_bound(quote, items)
+
+
+def _basis_hits(quote):
+    """``(ratio matches, [(basis, index of the ratio it measures)])`` of one sentence.
+
+    "a molar ratio of 1:2" points forward; any other phrase measures the
+    nearest ratio, and both of two equally near ones.
+    """
+    ratios = list(RATIO.finditer(quote))
+    hits = []
+    for basis, rx in BASIS.items():
+        for m in rx.finditer(quote):
+            ahead = [i for i, r in enumerate(ratios) if r.start() >= m.end()
+                     and re.fullmatch(r'\s+of\s+', quote[m.end():r.start()])]
+            gaps = [max(r.start() - m.end(), m.start() - r.end()) for r in ratios]
+            owners = ahead or [i for i, gap in enumerate(gaps) if gap == min(gaps)]
+            hits.extend((basis, i) for i in owners or [None])
+    return ratios, hits
+
+
+def _parts(ratio):
+    return [float(x) for x in re.split(r'\s*:\s*', ratio[0])]
+
+
+def _holds(ratio, values):
+    """``values`` in order inside a printed ratio ("1.5:2" in "1:1.5:2")."""
+    parts, n = _parts(ratio), len(values)
+    return any(all(_close(a, b) for a, b in zip(parts[i:i + n], values)) for i in range(len(parts) - n + 1))
+
+
+def _in_order(quote, items):
+    """``items`` sorted as ``quote`` prints their names."""
+    quote = _norm(quote)
+    return sorted(items, key=lambda x: m.start() if (m := re.search(_name_rx(x[0]), quote)) else len(quote))
+
+
+def _bases(quote, items):
+    """Bases ``quote`` states for the ratio of ``items``.
+
+    One basis applies to the whole sentence. Of several, only those beside this
+    ratio count; if none can be tied to it, all are returned (a conflict).
+    """
+    quote = _norm(quote)
+    ratios, hits = _basis_hits(quote)
+    kinds = {basis for basis, _ in hits}
+    if len(kinds) < 2 or len(ratios) < 2:
+        return kinds
+    values = [v for _, v in _in_order(quote, items)]
+    return {basis for basis, i in hits if _holds(ratios[i], values)} or kinds
+
+
+def _equivalents(quote, items):
+    """The same blend on another basis: "(1.5:2 in mole or 1.6:8.4 in wt.)".
+
+    Only a ratio of as many parts, joined to this one by "or", "i.e." or "=" with
+    no other name or bracket in between, and with exactly one basis of its own.
+    """
+    quote = _norm(quote)
+    ratios, hits = _basis_hits(quote)
+    items = _in_order(quote, items)
+    values = [v for _, v in items]
+    owned = [{basis for basis, j in hits if j == i} for i in range(len(ratios))]
+    found = []
+    for a, b in zip(range(len(ratios)), range(1, len(ratios))):
+        between = quote[ratios[a].end():ratios[b].start()]
+        if (re.search(r'[()A-Z]', between) or not re.search(r'\bor\b|\bi\.e\.|=|\bequivalent', between)
+                or len(owned[a]) != 1 or len(owned[b]) != 1 or owned[a] == owned[b]):
+            continue
+        for mine, other in ((a, b), (b, a)):
+            parts = _parts(ratios[other])
+            if len(_parts(ratios[mine])) == len(values) == len(parts) and _holds(ratios[mine], values):
+                basis = next(iter(owned[other]))
+                found.append({'basis': basis, 'unit': BASIS_UNITS[basis],
+                              'parts': {name: value for (name, _), value in zip(items, parts)}, 'quote': quote})
+    return found
 
 
 # ── Passage gate ───────────────────────────────────────────────────────────
@@ -578,15 +658,19 @@ def _settle(candidates, excerpts_, extra_units):
         components = c['components']
         solvents = [(x['name'], x['amount']) for x in components if x['role'] == 'solvent' and x['amount'] is not None]
         salts = [x for x in components if x['role'] == 'salt']
-        votes, checks = [], []
+        votes, checks, equivalents = [], [], []
         if len(solvents) >= 2:
             for u in units:
                 if _bind_parts(u, solvents):
-                    votes.extend((basis, u) for basis, rx in BASIS.items() if rx.search(u))
+                    stated = _bases(u, solvents)
+                    votes.extend((basis, u) for basis in BASIS if basis in stated)
+                    equivalents.extend(e for e in _equivalents(u, solvents)
+                                       if all((e['basis'], e['parts']) != (x['basis'], x['parts'])
+                                              for x in equivalents))
             for row in rows:
                 if _proportional(row, solvents, optional=[x['name'] for x in salts]):
                     votes.append(('mole', row['line']))
-        c['votes'] = votes
+        c['votes'], c['equivalents'] = votes, equivalents
         unitless = [x for x in salts if x['amount'] is not None and x['unit'] is None]
         c['unitless'] = bool(unitless) and len(unitless) == len([x for x in salts if x['amount'] is not None])
         c['total'] = c['counts_all'] = None
@@ -678,6 +762,8 @@ def _definition(c):
                   'basis_evidence': c['basis_evidence'], 'checks': c['checks'],
                   'evidence': _evidence(primary), 'evidence_pieces': [_evidence(p) for p in pieces],
                   'source': 'recipe_registry'}
+    if basis in BASIS_UNITS and c['equivalents']:
+        definition['equivalent_ratios'] = [e for e in c['equivalents'] if e['basis'] != basis]
     if unresolved:
         definition['unresolved'] = unresolved
     if reading == 'conflict' and basis in ('mole', 'single'):
@@ -819,7 +905,7 @@ def _template(raw, numbered):
     binding = [p for p in pieces if _ratio_bound(p['quote'], parts)]
     if not binding:
         return 'unbound_amount'
-    votes = [(basis, p['quote']) for p in binding for basis, rx in BASIS.items() if rx.search(p['quote'])]
+    votes = [(basis, p['quote']) for p in binding for basis in BASIS if basis in _bases(p['quote'], parts)]
     if {b for b, _ in votes} != {'mole'}:
         return 'basis_unresolved' if not votes else 'unsupported_basis'
 

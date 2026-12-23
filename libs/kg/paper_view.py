@@ -667,6 +667,10 @@ def resolve_paper_graph(spec, root: Path) -> Path:
         return path / "knowledge_graph.ttl"
     folder = str(spec).strip().removeprefix("https://doi.org/").replace("/", "_")
     matches = sorted(root.glob(f"*_LMB_image/{folder}/knowledge_graph.ttl"))
+    if not matches:  # a paper of which only the SI could be extracted
+        from .corpus import find_paper_graphs
+        matches = [p for p in find_paper_graphs(root) if len(p.parents) > 2
+                   and p.parents[2].name.rsplit("--", 1)[0] == folder]
     if not matches:
         raise FileNotFoundError(f"no knowledge_graph.ttl for {spec!r} under {root}/*_LMB_image/; "
                                 "build it first with build_knowledge_graph.py")

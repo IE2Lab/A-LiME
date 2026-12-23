@@ -20,7 +20,7 @@ uv run python build_knowledge_graph.py --ontology         # regenerate ontology/
 
 | Option | Effect |
 |---|---|
-| `--merge` | Combine every per-paper graph, plus the ontology, into the corpus file (`data/alime_kg.ttl`, or `--corpus` / `A_LIME_KG`) |
+| `--merge` | Combine every per-paper graph, plus the ontology, into the corpus file (`data/alime_kg.ttl`, or `--corpus` / `A_LIME_KG`). A paper with only mined SI (no main `extracted_data.json`) contributes its SI graph until the main paper is extracted |
 | `--points` | Also write every digitized point as an `alime:DataPoint` node |
 | `--jsonld` | Also write a JSON-LD copy of each graph |
 

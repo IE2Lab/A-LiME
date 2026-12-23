@@ -1174,6 +1174,15 @@ def build_from_file(json_path, include_points: bool = False, jsonld: bool = Fals
     json_path = Path(json_path)
     with open(json_path, encoding="utf-8") as f:
         extracted = json.load(f)
+    if (extracted.get("source_document") or {}).get("kind") == "supplementary":
+        # An SI file cannot name its paper; the acquisition manifest
+        # (<paper>/extraction/<slot>/extracted_data.json) can.
+        try:
+            manifest = json.loads((json_path.parents[2] / "manifest.json").read_text(encoding="utf-8"))
+        except (IndexError, OSError, ValueError):
+            manifest = {}
+        if manifest.get("doi") == extracted.get("doi"):
+            extracted["title"] = manifest.get("title") or extracted.get("title")
     return write_paper_graph(extracted, json_path.parent, include_points=include_points, jsonld=jsonld)
 
 

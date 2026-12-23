@@ -20,8 +20,8 @@ merges those files into a corpus graph you can query with SPARQL.
 from .builder import KG_FILENAME, build_from_file, build_paper_graph, write_paper_graph
 from .ask import ask, schema_summary
 from .corpus import (
-    CANNED_QUERIES, DEFAULT_CORPUS_PATH, SHAPES_PATH, build_corpus, find_extracted_json,
-    find_paper_graphs, format_table, load_corpus, open_corpus, open_store, query,
+    CANNED_QUERIES, DEFAULT_CORPUS_PATH, SHAPES_PATH, build_corpus, build_si_only_graphs,
+    find_extracted_json, find_paper_graphs, find_si_only_json, format_table, load_corpus, open_corpus, open_store, query,
     resolve_corpus_path, resolve_store_dir, validate_graph, write_corpus,
 )
 from .emmo import fetch_emmo, local_emmo_files
@@ -33,7 +33,8 @@ from .observations import observation_rows, write_observations
 __all__ = [
     "ALIME", "RES", "KG_FILENAME", "CANNED_QUERIES", "DEFAULT_CORPUS_PATH", "SHAPES_PATH",
     "build_paper_graph", "write_paper_graph", "build_from_file", "build_ontology_graph",
-    "build_corpus", "find_extracted_json", "find_paper_graphs", "format_table",
+    "build_corpus", "build_si_only_graphs", "find_extracted_json", "find_paper_graphs",
+    "find_si_only_json", "format_table",
     "load_corpus", "open_corpus", "open_store", "query", "resolve_corpus_path",
     "resolve_store_dir", "validate_graph", "write_corpus",
     "ask", "schema_summary", "fetch_emmo", "local_emmo_files", "resolve_emmo_mapping",
