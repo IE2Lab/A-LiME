@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from libs.crawling.wiley_download import (
-    _CAPTION_START_RE, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
+    _CAPTION_START_RE, _find_captions, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
 )
 from libs.reader.pdf_glyphs import clean_pdf_text, glyph_overrides
 
@@ -217,3 +217,50 @@ def test_neighbouring_text_is_not_a_caption_continuation(tmp_path, second, kwarg
     captions = extract_captions_from_pdf(_two_column_caption(tmp_path, second, **kwargs))
     caption = next(c for c in captions if c["label"] == "Figure 6")
     assert caption["caption"].endswith("respectively")
+
+
+def _double_spaced(tmp_path, lines, *, pitch=27.6):
+    """An SI page as Word prints it: every 12 pt line is a block of its own."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    _image(page, (100, 60, 480, 240), seed=1)
+    for i, line in enumerate(lines):
+        if line:
+            page.insert_text((54, 270 + i * pitch), line, fontsize=12)
+    path = tmp_path / "si.pdf"
+    doc.save(path)
+    return extract_captions_from_pdf(path)[0]["caption"]
+
+
+SI_LINES = ["Supplementary Figure 24. Electrochemical evaluation of HC||NVPOF full cells with NDPP",
+            "electrolyte. (a) The initial GCD profile. (b) Cycling performance."]
+SI_PROSE = ["The electrochemical stability of the full cells with the electrolyte was investigated at",
+            "room temperature, and stable cycling performance was found."]
+
+
+def test_double_spaced_caption_is_read_to_its_last_line(tmp_path):
+    caption = _double_spaced(tmp_path, SI_LINES)
+    assert caption.endswith("(b) Cycling performance")
+
+
+@pytest.mark.parametrize("blank", [[], [""]])
+def test_double_spaced_prose_stays_out_of_the_caption(tmp_path, blank):
+    caption = _double_spaced(tmp_path, SI_LINES + blank + SI_PROSE)
+    assert caption.endswith("(b) Cycling performance")
+
+
+def test_short_double_spaced_caption_does_not_take_the_prose_below(tmp_path):
+    caption = _double_spaced(tmp_path, ["Supplementary Figure 6. The FTIR spectra."] + SI_PROSE)
+    assert caption == "The FTIR spectra"
+
+
+def test_blank_line_in_the_caption_block_does_not_hide_its_next_line():
+    """Word can put an empty line above the caption in the caption's own block."""
+    def block(text, y0, x1, top=None):
+        ink = pymupdf.Rect(54, y0, x1, y0 + 13)
+        return {"text": text, "ink": ink, "size": 12.0,
+                "rect": pymupdf.Rect(54, y0 if top is None else top, x1, y0 + 13)}
+
+    first, second = SI_LINES
+    captions = _find_captions(0, [block(" \n" + first, 249, 544, top=232), block(second, 272, 370)])
+    assert captions[0]["text"].endswith("(b) Cycling performance")

@@ -108,6 +108,12 @@ def _first(values):
     return values[0] if values else None
 
 
+# A structure established from the paper itself; the table's entry for the same
+# abbreviation may be another compound ("MA": methyl acetate or malic acid).
+_PAPER_SOURCES = {"paper_resolution", "repair", "figure_structure", "supplementary_structure",
+                  "supplementary_name", "main_text_name"}
+
+
 def chemical_rows(electrolyte: dict, doi: str) -> list[dict]:
     """``record_chemicals`` rows for one record's electrolyte."""
     cs = _cs()
@@ -126,7 +132,9 @@ def chemical_rows(electrolyte: dict, doi: str) -> list[dict]:
             amount = item.get("concentration") if item.get("concentration") is not None else item.get("amount")
             rows.append({
                 "role": role, "name": name, "label": label,
-                "smiles": cs.resolve_smiles(name, smiles, doi, solvent=role != "salt"),
+                "smiles": (item.get("smiles_source") in _PAPER_SOURCES
+                           and cs.resolve_smiles(None, smiles, doi, solvent=role != "salt")
+                           or cs.resolve_smiles(name, smiles, doi, solvent=role != "salt")),
                 "class": cls, "cation": cation, "amount": _float(amount), "unit": _text(item.get("unit")),
             })
     return rows

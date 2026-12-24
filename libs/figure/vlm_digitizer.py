@@ -300,6 +300,7 @@ The layout below is indented only for readability:
     {{"label": "<legend entry or category>", "panel": "<panel key>",
       "property_fom": "<PROPERTY vocabulary entry>", "property_as_stated": "<printed wording>",
       "value": <number>, "value_as_stated": "<as printed>", "unit": "<string>",
+      "cycle_number": <200 for "78.9% 200th" or "after 200 cycles", else null>,
       "statistic": "average" or "median" or null, "method": "<string or null>"}},
     ...
   ],
@@ -1211,6 +1212,7 @@ def _annotation_series(parsed: dict, panels: dict) -> list[dict]:
     electrolyte metadata are copied from the curve with the same legend entry.
     A value that only repeats an extracted bar is skipped.
     """
+    from libs.records.cycles import measurement_cycle_number  # libs.records imports this module
     curves = [s for s in parsed.get("series") or []
               if isinstance(s, dict) and not s.get("annotation")]
     out: list[dict] = []
@@ -1251,6 +1253,11 @@ def _annotation_series(parsed: dict, panels: dict) -> list[dict]:
                           "value_as_stated": item.get("value_as_stated"),
                           "source": "printed_value"}],
         )
+        cycle_number = measurement_cycle_number({
+            "cycle_number": item.get("cycle_number"), "property_as_stated": stated,
+            "property_fom": item.get("property_fom"), "value_as_stated": item.get("value_as_stated")})
+        if cycle_number is not None:
+            raw["data_points"][0]["cycle_number"] = cycle_number
         out.append(raw)
     return out
 

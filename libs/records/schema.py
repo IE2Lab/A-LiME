@@ -22,6 +22,7 @@ Each record carries, per measurement:
 * ``value`` and ``unit`` exactly as reported, and ``canonical_value`` /
   ``canonical_unit`` converted into the one unit that property is normally
   reported in, so mS/cm and S/cm become comparable;
+* ``cycle_number`` for a value read at a stated cycle ("after 500 cycles");
 * ``qualifier`` for a value that is a bound or a baseline rather than the
   headline number;
 * ``statistic`` (``average`` or ``median``) for a value aggregated over
@@ -60,6 +61,7 @@ from libs.figure.vlm_digitizer import (
     _normalize_components, _normalize_conditions, _normalize_electrolyte,
     _resolve_against_shared, empty_components, empty_conditions, empty_electrolyte,
 )
+from libs.records.cycles import measurement_cycle_number
 from libs.records.validate import validate_measurement
 from libs.records.subjects import is_standalone, normalize_subject
 
@@ -167,6 +169,9 @@ def normalize_measurement(raw, row_conditions=None) -> dict | None:
         "cited_reference": _citation_text(raw.get("cited_reference")),
         "conditions": conditions,
     }
+    cycle_number = measurement_cycle_number({**measurement, "cycle_number": raw.get("cycle_number")})
+    if cycle_number is not None:
+        measurement["cycle_number"] = cycle_number
     measurement["warnings"] = value_warnings + validate_measurement(measurement)
     if (os.getenv('A_LIME_UNIT_REPAIR', 'off') != 'off' and not raw.get('unit_repair')) or raw.get('quantity_as_extracted'):
         from libs.unit.repair_state import preserve_quantity

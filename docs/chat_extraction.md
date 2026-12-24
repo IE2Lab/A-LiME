@@ -116,6 +116,7 @@ Every figure gets the warning "values estimated visually from the page image".
 
 **Fill-ins, each marked with its source.**
 - Unstated temperature: `{"value": 25, "unit": "°C", "source": "default"}`. Not for pure substances or materials, temperature x-axes, or temperature properties (melting point and so on).
+- The cycle a retention or efficiency was read at: a plain integer in `"cycle_number"`.
 - Paper-level cell design fields with one value, on cells they physically fit: `"source": "paper_text"`. Configuration deduced from the electrodes: `"source": "inferred"`.
 - Measurements with no cell take the paper's -ion or -metal chemistry from cells that name an anode.
 - Electrode composition, crystal system and space group from `cathode_anode_list.csv`, matched within the same role: add `"crystal_system_source": "table:cathode_anode_list.csv"` (likewise space group). Paper values win; a conflicting phase or composition blocks it. LFP is orthorhombic, Pnma. No formula for generic families ("NMC"), metals or carbons.

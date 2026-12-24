@@ -6,7 +6,7 @@ previews by default and writes only when asked.
 
 | To get… | Run | Model calls |
 |---|---|---|
-| The current JSON schema: publication dates, cell design, 25 °C defaults, electrode lookup fields | `backfill_extracted_data.py` | none (optional with `--electrodes`) |
+| The current JSON schema: publication dates, cell design, 25 °C defaults, retention cycle numbers, electrode lookup fields | `backfill_extracted_data.py` | none (optional with `--electrodes`) |
 | SMILES from structure drawings | `resolve_structure_smiles.py` | vision model |
 | Lookup-table identities from older results | `python -m libs.SMILES.registry` | none |
 | Repaired chemical names | `python -m libs.repair` | optional |
@@ -25,7 +25,8 @@ uv run python backfill_extracted_data.py 'wiley_LMB_image/*' --offline --electro
 It adds `publication_date` (from `data/alime.db`, else one OpenAlex or Crossref
 lookup), `extracted_at`, the paper-level `cell_design` re-read from the
 manuscript on disk, the values every series and record inherits from it, the
-25 °C default where no temperature is stated, and electrode composition and
+25 °C default where no temperature is stated, the cycle number of each stated
+retention, and electrode composition and
 crystallography defaults. Pre-schema-4 figures are upgraded first.
 
 | Option | Effect |

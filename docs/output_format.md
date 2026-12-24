@@ -23,6 +23,7 @@ from it. This page describes its layout.
 | `supplementary_extraction` | One entry per mined SI document, in the same layout as the main paper |
 | `supplementary_summary` | SI discovery, download and extraction outcomes |
 | `smiles_repair`, `unit_repair` | Reports from the optional [repair steps](data_quality.md) |
+| `label_definitions` | Abbreviations whose looked-up structure was corrected from the paper's own definition |
 
 Keys appear only when the corresponding step ran.
 
@@ -216,6 +217,7 @@ subject plus its reported values. Record sets have `schema_version` 4.
 | `value`, `unit`, `value_as_stated` | The number and unit as printed, and the original text |
 | `canonical_value`, `canonical_unit` | The value in the unit that property is normally reported in, so S/cm and mS/cm values compare directly |
 | `qualifier` | `minimum`, `maximum` or `null` for bounds such as "> 10" |
+| `cycle_number` | The cycle a value was read at ("70.8% after 500 cycles" is `500`); present only when stated. Values printed on a plot ("78.9% 200th") carry it on the data point. |
 | `cited_reference`, `is_this_work` | Who reported the value. A citation forces `is_this_work: false`; `null` means it could not be decided. |
 
 Price columns are kept as `other` with their printed header and currency. A

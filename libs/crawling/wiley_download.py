@@ -120,7 +120,12 @@ def _page_text_blocks(page, char_maps):
             continue
         text = _block_text(block, char_maps)
         if text.strip():
-            blocks.append({"rect": fitz.Rect(block["bbox"]), "text": text,
+            # Where the visible text is: Word leaves blank lines in a block.
+            ink = fitz.Rect()
+            for line in block["lines"]:
+                if any(span.get("text", "").strip() for span in line["spans"]):
+                    ink |= fitz.Rect(line["bbox"])
+            blocks.append({"rect": fitz.Rect(block["bbox"]), "ink": ink, "text": text,
                            "size": _block_font_size(block)})
     return blocks
 
@@ -162,11 +167,31 @@ def _next_column(rect, size, blocks):
     return [] if any(_FLOAT_LABEL_RE.match(b["text"]) for b in column) else column
 
 
+def _wraps_onto(line, follower, margin, size, pitch=None):
+    """True when ``follower`` is the next line of a double-spaced caption.
+
+    Double-spaced manuscripts (most Word-made SI) come out with every line in
+    a block of its own, further apart than the lines of a set caption. The
+    prose below is spaced the same way, so the gap alone cannot tell the two
+    apart; a line that stops short of ``margin`` although the follower's first
+    word would have fitted is the caption's last.
+    """
+    rect, below = line["ink"], follower["ink"]
+    if max(rect.height, below.height) > 1.6 * size or below.y0 - rect.y1 > 1.3 * size:
+        return False
+    if pitch is not None and abs((below.y0 - rect.y0) - pitch) > 0.25 * size:
+        return False
+    text = follower["text"].strip()
+    first_word = below.width * len(text.split()[0]) / len(text)
+    return rect.x1 + first_word > margin
+
+
 def _find_captions(page_num, blocks, body_size=None):
     """The caption blocks among a page's text blocks, ``[{num, page, rect, text}]``.
 
     A caption that runs on into further blocks (same column, same font size,
-    no gap) is joined back together. So is one that continues in the next
+    no gap) is joined back together, as is a double-spaced one whose lines
+    are blocks of their own (:func:`_wraps_onto`). So is one that continues in the next
     column, when captions are set in a font size other than ``body_size``;
     otherwise prose that happens to be level with the caption looks the same.
     """
@@ -176,6 +201,8 @@ def _find_captions(page_num, blocks, body_size=None):
         if not match:
             continue
         rect, text = fitz.Rect(block["rect"]), block["text"]
+        last, pitch = block, None
+        margin = max(b["rect"].x1 for b in blocks if _h_overlap(rect, b["rect"], 0.5))
         for follower in blocks[i + 1:]:
             gap = follower["rect"].y0 - rect.y1
             # Body text set in the caption's font: a finished sentence
@@ -183,11 +210,16 @@ def _find_captions(page_num, blocks, body_size=None):
             starts_paragraph = (re.search(r"[.!?]\s*$", text)
                                 and follower["text"][:1].isupper()
                                 and len(follower["text"]) >= _BODY_TEXT_CHARS)
+            close = -1.0 <= gap <= max(3.0, 0.8 * block["size"])
+            wide = gap > 0 and not close and _wraps_onto(last, follower, margin, block["size"], pitch)
             if (starts_paragraph or _FLOAT_LABEL_RE.match(follower["text"])
-                    or not (-1.0 <= gap <= max(3.0, 0.8 * block["size"]))
+                    or not (close or wide)
                     or not _h_overlap(rect, follower["rect"], 0.5)
                     or abs(follower["size"] - block["size"]) > 0.6):
                 break
+            if wide:
+                pitch = follower["ink"].y0 - last["ink"].y0
+            last = follower
             rect |= follower["rect"]
             text += "\n" + follower["text"]
         if body_size is not None and abs(block["size"] - body_size) > 0.6:

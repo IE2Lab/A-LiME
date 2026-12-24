@@ -279,6 +279,20 @@ def test_solubility_units_never_reach_the_unit_repair_agent():
     ("The solubility of LiNO3 in DME is only 0.8 M at room temperature.", 1),
     ("NaFSI is soluble up to 5.4 M in acetonitrile.", 1),
     ("LiNO3 cannot be fully dissolved in carbonate solvents beyond 0.1 M.", 1),
+    # No "solubility"/"soluble up to": the limit is told by what went clear and what did not
+    # (10.1021/acsaem.0c00522).
+    ("The maximum concentration of NaBOB in TMP, that is 0.5 M, was achieved as a clear solution "
+     "after both heating and rigorous stirring while a 0.6 M sample remained turbid after an "
+     "identical treatment.", 1),
+    ("The solutions of 0.3, 0.4, 0.5 M, and above required heating (\u223c60 \u00b0C) to dissolve, "
+     "while 0.6 M solution remained turbid even after heating.", 1),
+    ("A 0.6 M sample remained turbid after stirring.", 1),
+    ("Solutions of 0.3 M and above required heating to dissolve.", 1),
+    ("Even at 0.1 M, a large amount of undissolved Li salt can be observed at the bottom.", 1),
+    ("The mixture turned turbid when 1 M HCl was added.", 0),
+    ("At the highest concentration (3.4 M), Li deposition proceeded at 0.40 V.", 0),
+    ("The maximum concentration investigated was 16 m for LiTFSI/ACN.", 0),
+    ("The salt was dissolved in ethanol to obtain a 0.1 M transparent solution.", 0),
     ("The electrolyte was prepared by dissolving 1 M LiPF6 in EC/DEC (1:1 by volume).", 0),
     ("The solubility of polysulfides is suppressed in this electrolyte.", 0),
     ("The precipitate was washed with 1 M HCl.", 0)])

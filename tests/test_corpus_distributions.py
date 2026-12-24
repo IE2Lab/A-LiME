@@ -176,3 +176,79 @@ def test_more_than_six_chemistries_are_paginated(tmp_path):
                     "--format", "svg", "--out", str(tmp_path)]) == 0
     assert "chem-6" in (tmp_path / "distributions_2.svg").read_text()
     assert len((tmp_path / "summary.csv").read_text().splitlines()) == 8
+
+
+def test_reported_recipe_components_and_units(tmp_path):
+    contents = {
+        "solvents": [{"name": "EC", "amount": 3, "unit": "v/v"},
+                     {"name": "EMC", "amount": 7, "unit": "v:v"}],
+        "salts": [{"name": "LiPF6", "concentration": 500, "unit": "mM", "mol_fraction": 0.3},
+                  {"name": "LiFSI", "concentration": 2, "unit": "m"},
+                  {"name": "LiCl", "concentration": 5, "unit": "M", "unit_origin": "salt_sum_matches_total"},
+                  {"name": "LiTFSI", "concentration": 4, "unit": "M",
+                   "quantity_as_extracted": {"value": 4, "unit": None}}],
+        "additives": [{"name": "FEC", "amount": 2, "unit": "wt%"},
+                      {"name": "VC", "amount": 1, "unit": "vol%"},
+                      {"name": "X", "amount": 6, "unit": "%"},
+                      {"name": "LiNO3", "amount": 50, "unit": "mM"}],
+    }
+    rows = [{"electrolyte": contents, "measurements": [{}, {}]},
+            {"electrolyte": {"solvents": [{"name": "DME", "amount": 1, "unit": "v:v"}]}},
+            {"electrolyte": {"solvents": [{"name": "EC", "amount": 1, "unit": "w:w"},
+                                          {"name": "DMC", "amount": 1, "unit": "w/w"}]}}]
+    path = tmp_path / "recipe.json"
+    path.write_text(json.dumps({"table_extraction": [{"rows": rows}]}))
+    papers = cd.cs.load_papers([str(path)], set())
+    values, audit = cd.collect(papers, cd.RECIPE_UNITS)
+    assert [(v.component, v.value, v.unit) for v in values] == [
+        ("EC", 3, "v:v"), ("EMC", 7, "v:v"), ("LiPF6", 0.5, "M"), ("LiFSI", 2, "m"),
+        ("FEC", 2, "wt%"), ("VC", 1, "vol%"), ("LiNO3", 0.05, "M"),
+        ("EC", 1, "w:w"), ("DMC", 1, "w:w")]
+    assert values[2].field_path == "electrolyte.salts[0]" and values[2].extracted_unit == "mM"
+    assert {key[-1] for key in audit} == {"no solvent mixture", "missing original unit",
+                                         "inferred or default quantity", "missing or ambiguous recipe unit"}
+
+
+def test_reported_conditions_are_distinct_per_record(tmp_path):
+    rows = [{
+        "conditions": {"temperature": {"value": 25, "unit": "°C", "source": "default"},
+                       "current_density": {"value": [1, 2, 1], "unit": "A/g"},
+                       "C_rate": {"value": ["C/10", 0.5], "unit": "C"},
+                       "voltage_range": {"value": [4200, 2500], "unit": "mV"}},
+        "cell_design": {"n_p_ratio": {"value": 1.2, "source": "paper_text"},
+                        "electrolyte_amount": {"value": 0.2, "unit": "mL"}},
+        "measurements": [
+            {"conditions": {"temperature": {"value": 298.15, "unit": "K"},
+                            "current_density": {"value": 1000, "unit": "mA/g"}}, "cycle_number": 500},
+            {"conditions": {"temperature": {"value": 25, "unit": "°C"}}, "cycle_number": 500}],
+    }, {
+        "cell_design": {"n_p_ratio": {"value": 2, "source": "inferred"}},
+        "conditions": {"current_density": {"value": 100, "unit": "µA/cm²"}},
+    }]
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"text_measurements": {"rows": rows}}))
+    values, audit = cd.collect(cd.cs.load_papers([str(path)], set()), cd.CONDITION_UNITS, include_flagged=True)
+    assert [(v.property_fom, v.value) for v in values] == [
+        ("temperature", 25), ("gravimetric_current_density", 1000), ("gravimetric_current_density", 2000),
+        ("c_rate", 0.1), ("c_rate", 0.5), ("n_p_ratio", 1.2), ("lower_cutoff_voltage", 2.5),
+        ("upper_cutoff_voltage", 4.2), ("cycle_number", 500), ("electrolyte_volume", 200),
+        ("areal_current_density", 0.1)]
+    assert sum(audit.values()) == 2
+
+
+def test_recipe_conditions_cli_and_shared_fields(tmp_path):
+    path = tmp_path / "paper.json"
+    shared = {"electrolyte": {"salts": [{"name": "NaPF6", "concentration": 1, "unit": "M"}]},
+              "conditions": {"C_rate": {"value": 0.5, "unit": "C"}}}
+    series = [{"data_points": [[1, 90], [2, 95]], "property_fom": ["coulombic_efficiency"], "y_unit": "%"},
+              {"electrolyte_is_complete": True, "conditions": {"C_rate": {"value": 1, "unit": "C"}}}]
+    path.write_text(json.dumps({"graph_digitization": {"Figure1": {"shared": shared, "series": series}}}))
+    assert cd.main([str(path), "--recipe", "molarity", "--conditions", "C_rate", "--level", "paper",
+                    "--format", "svg", "--out", str(tmp_path)]) == 0
+    with (tmp_path / "summary.csv").open() as fh:
+        assert [(r["property_fom"], r["n_raw"], r["median"]) for r in csv.DictReader(fh)] == [
+            ("molarity", "1", "1.0"), ("c_rate", "2", "0.75")]
+    assert cd.main([str(path), "--properties", "coulombic_efficiency", "--conditions", "--recipe",
+                    "--group-by", "cation", "--format", "svg", "--out", str(tmp_path)]) == 0
+    with (tmp_path / "values.csv").open() as fh:
+        assert {r["property_fom"] for r in csv.DictReader(fh)} == {"molarity", "c_rate", "coulombic_efficiency"}

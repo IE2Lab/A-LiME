@@ -25,6 +25,8 @@ it; ``--merge`` combines them (plus the ontology) into ``data/alime_kg.ttl``.
     python build_knowledge_graph.py --export neo4j --out neo4j_import/       # nodes.csv + edges.csv
     python build_knowledge_graph.py --export observations --out data/observations.csv
     python build_knowledge_graph.py --query observation_coverage
+    python build_knowledge_graph.py --chord --out corpus.svg
+    python build_knowledge_graph.py --chord 10.1002/advs.78925 --out paper.pdf
     python build_knowledge_graph.py --paper-view 10.1002/advs.78925 --out view.html   # one paper, readable
     python build_knowledge_graph.py --paper-view 10.1002/advs.78925 --max-cells 2 --out fig.dot
     python build_knowledge_graph.py --ask "which lithium-metal cells used LiTFSI?"   # LLM -> SPARQL
@@ -245,6 +247,9 @@ def parse_args(argv=None):
                              "Unreviewed evidence and possible duplicates remain included.")
     parser.add_argument("--out", default=None,
                         help="Output .graphml, .jsonl or .csv file, or Neo4j directory, for --export.")
+    parser.add_argument("--chord", nargs="?", const="", metavar="PAPER",
+                        help="Draw the corpus or one paper (DOI, folder or Turtle file). "
+                             "Use --out with .svg, .pdf, .png or .csv for pair counts.")
     parser.add_argument("--paper-view", metavar="PAPER", default=None,
                         help="Draw one paper's graph as a readable figure: a DOI, paper folder or "
                              "knowledge_graph.ttl. --out picks the format (.html, .dot or .json).")
@@ -317,10 +322,30 @@ def main(argv=None) -> int:
     if args.ontology or emmo_files is not None:
         print(f"Ontology written to {write_ontology()}")
         if not (args.paths or args.merge or args.query or args.validate or args.export or args.ask
-                or args.paper_view):
+                or args.paper_view or args.chord is not None):
             return 0
     if (args.cells or args.max_cells) and not args.paper_view:
         raise SystemExit("--cells / --max-cells need --paper-view")
+    if args.chord is not None:
+        from libs.kg.chord import graph_links, turtle_links, write_chord
+        from libs.kg.corpus import resolve_corpus_path
+
+        if not args.out:
+            raise SystemExit("--chord needs --out (.svg, .pdf, .png or .csv).")
+        if args.chord:
+            path = resolve_paper_graph(args.chord, PROJECT_ROOT)
+            label = path.parent.name if Path(args.chord).exists() else args.chord.removeprefix("https://doi.org/")
+            counts = turtle_links(path)
+        else:
+            path = resolve_corpus_path(args.corpus)
+            label = "Merged corpus"
+            if (store_dir and store_dir.exists()) or not path.exists() or path.suffix == ".gz":
+                counts = graph_links(open_corpus(args.corpus, root=PROJECT_ROOT, store_dir=store_dir))
+            else:
+                counts = turtle_links(path)
+        write_chord(counts, args.out, f"A-LiME   /   {label}")
+        print(f"Chord diagram: {sum(counts.values()):,} distinct links between groups -> {args.out}")
+        return 0
     if args.paper_view:
         if not args.out:
             raise SystemExit("--paper-view needs --out (.html, .dot or .json).")

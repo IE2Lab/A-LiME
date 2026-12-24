@@ -429,6 +429,8 @@ def _run_download_and_extraction(doi, api_keys, openai_api_key=None, provider=No
                 supplementary_options, {**extraction_options, **({"supplementary_context": context} if context else {}),
                     **({"formulation_context": outcome['formulation_context']}
                        if outcome and outcome.get('formulation_context') else {}),
+                    **({"article_path": outcome['article_path']}
+                       if outcome and outcome.get('article_path') else {}),
                     **({"parent_statements": outcome['composition_statements']}
                        if outcome and outcome.get('composition_statements') else {})},
                 acquired_summary=summary, already_acquired=True)
@@ -633,7 +635,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                              digitization_method="vlm", vlm_model="openai/gpt-4o",
                              build_kg=True, kg_points=False,
                              sources=DEFAULT_SOURCES, table_method="auto", supplementary_context=None,
-                             formulation_context=None, figures_from=None, parent_statements=None):
+                             formulation_context=None, figures_from=None, parent_statements=None,
+                             article_path=None):
     """Steps 3-6 of the pipeline: text mining, digitization, merge, save.
 
     Shared by the DOI path (after a publisher download) and the local-PDF
@@ -655,6 +658,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     ``parent_statements`` are the main article's electrolyte composition
     statements, given to an SI document: it uses the labels the article
     defines ("2.80 m AlCl3, denoted as 4Al") without restating them.
+    ``article_path`` is the main article's XML or PDF, also for an SI
+    document, whose abbreviations are usually defined in the article.
     """
     paper_image_dir = Path(paper_image_dir)
     image_dir = paper_image_dir.parent
@@ -671,7 +676,8 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                 **({"formulation_context": formulation_scan}
                    if formulation_scan.get("definitions") or (formulation_scan.get("registry") or {}).get("signals")
                    else {}),
-                # For the SI documents of this article (see parent_statements).
+                # For the SI documents of this article (see article_path, parent_statements).
+                **({"article_path": str(content_path)} if provider != "supplementary" else {}),
                 **({"composition_statements": list(pp.electrolyte_statements)}
                    if provider != "supplementary" and isinstance(getattr(pp, "electrolyte_statements", None), list)
                    and pp.electrolyte_statements else {})}
@@ -912,6 +918,22 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     # second pass validates the reconstructed recipes without replacing them.
     final_output['formulation_resolution'].update(
         apply_formulations(final_output, formulation_scan))
+
+    # An abbreviation the table resolved may mean something else in this paper:
+    # the name the article defines for it decides. No model; never fatal.
+    try:
+        from libs.repair.label_names import apply_text_definitions, article_corpus
+        corrected = apply_text_definitions(final_output, load=lambda: article_corpus(
+            doi, content_path, paper_image_dir, article_path))
+        if corrected:
+            final_output["label_definitions"] = corrected
+            print("-> Structures corrected from the paper's definitions: " + ", ".join(
+                f"{label} = {found['full_name']}" for label, found in corrected.items()))
+    except Exception as e:
+        print(f"   Warning: checking abbreviations against the article failed: {e}")
+        report_issue("label_definition_check_failed",
+                     f"Checking abbreviations against the article failed for {doi}: {e}",
+                     details={"error": str(e)})
 
     # Register resolved identities only after structure/name repair. The CSV
     # update compares standardized structures and preserves source evidence.

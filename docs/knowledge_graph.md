@@ -9,6 +9,8 @@ a script over hundreds of JSON files.
 The graph is built offline from the JSON, with no model call and no network.
 The JSON stays the source of truth, and the graph can always be rebuilt.
 
+![A-LiME knowledge graph schema showing how papers, measurements, and observations connect to cells, materials, and electrolytes](img/alime-knowledge-graph.png)
+
 ## Build and merge
 
 ```bash
@@ -122,6 +124,42 @@ picks the format: `.html` lays the graph out in the browser with Graphviz
 (nothing to install) and offers an SVG download; `.dot` and `.json` are for
 your own tools. `--cells` keeps only the named cell hashes, and `--max-cells N`
 keeps the N cells with the most observations.
+
+## Draw a chord diagram
+
+```bash
+uv run python build_knowledge_graph.py --chord 10.1002/advs.78925 --out paper.svg
+uv run python build_knowledge_graph.py --chord --out corpus.pdf
+uv run python build_knowledge_graph.py --chord --corpus data/alime_kg.ttl --out counts.csv
+```
+
+Give `--chord` a DOI, paper folder or Turtle file for a single paper. Omit
+the argument for the corpus. Choose SVG, PDF, PNG or a CSV of ribbon counts
+by filename extension. For large Turtle files, the optional `pyoxigraph`
+parser (included in the kg extra) reads the graph in two passes to reduce
+memory use. Without it, RDFLib loads the graph into memory.
+
+Each ribbon counts distinct unordered pairs of resources connected by an
+`alime:` predicate across two groups. Multiple predicates and inverse links
+between the same resources count once. Each arc sums the incident ribbons.
+Widths are relative to each diagram's total. Ribbon color matches the smaller
+sector. Groups with no cross-group links are omitted.
+
+| Sector | Resources |
+|---|---|
+| Papers | Papers, figures, panels and tables |
+| Results | Data series, measurements and individual data points |
+| Observations | Unified observations |
+| Cells | Cells |
+| Test setup | Cell designs and test protocols |
+| Components | Cell components, electrolytes and their ingredients |
+| Substances | Materials and chemicals |
+| Quantities | Quantity nodes |
+| Concepts | A-LiME vocabulary IRIs, including properties and axis quantities |
+
+The diagram excludes literals, within-group links and resources outside
+these groups. An observation-heavy graph can therefore have a wide ribbon
+to Concepts even when only a few different properties were measured.
 
 ## Export and scale
 

@@ -403,6 +403,7 @@ _DATATYPE_PROPERTIES = [
     ("meanValue", "DataSeries", XSD.decimal),
     ("pointIndex", "DataPoint", XSD.integer), ("x", None, XSD.decimal), ("y", "DataPoint", XSD.decimal),
     ("xCategory", None, XSD.string), ("xIndex", None, XSD.decimal),
+    ("cycleNumber", None, XSD.decimal),
     ("tableNumber", "Table", XSD.string), ("rowIndex", None, XSD.integer),
     ("rowLabel", None, XSD.string), ("qualifier", None, XSD.string),
     ("valueAsStated", None, XSD.string),

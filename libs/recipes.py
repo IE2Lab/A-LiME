@@ -48,7 +48,7 @@ from libs.formulations import FORMULATION_RULES, normalize_text
 
 VERSION = 1
 # Bump when ``excerpts`` selects differently, so cached SI contexts regate.
-GATE_VERSION = 3
+GATE_VERSION = 4
 MAX_CHARS = 12000
 DEFAULT_MAX_CALLS = 2
 PASSAGE_LIMIT = 6000
@@ -78,7 +78,7 @@ COUNTS = re.compile(r'molecul|\bMD\b|simulat|number\s+of', re.I)
 COMPOSITION_HEADER = re.compile(r'abbreviat|electrolyte|composition|formulation', re.I)
 BASIS = {
     'volume': re.compile(r'by\s+volume|\bv\s*/\s*v\b|\bvol(?:ume)?\.?\s*ratio|volumetric\s+ratio|'
-                         r'\bin\s+volume\b|(?<=\d)\s+(?:in|by)\s+vol\b', re.I),
+                         r'\bin\s+volume\b|(?<=\d)\s+(?:in|by)\s+vol\b|(?<=\d),\s*vol\.?\s*(?=\))', re.I),
     'mole': re.compile(r'molar\s+ratio|\bmole?\s+ratio|\bby\s+moles?\b|\bmol\s*/\s*mol\b|\bn\s*/\s*n\b|'
                        # "3:7 in mole", but not "1.2 in mol L-1"
                        r'(?<=\d)\s+(?:in|by)\s+mol(?:es?)?\b(?!\s*(?:/|per\b|L\b|kg\b|dm))', re.I),

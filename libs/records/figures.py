@@ -37,6 +37,7 @@ def categorical_series_record(series, panel, row_index=0):
             "value_as_stated": point.get("value_as_stated"),
             "statistic": series.get("statistic"), "method": series.get("method"),
             "conditions": series.get("conditions"),
+            "cycle_number": point.get("cycle_number"),
         })
         if measurement is None:
             continue

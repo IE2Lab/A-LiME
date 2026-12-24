@@ -85,7 +85,15 @@ _SOLUBILITY_CUE_RE = re.compile(
     r"solubilit(?:y|ies)|saturat(?:ion|ed)\s+(?:concentration|limit)|"
     r"\b(?:in)?soluble\s+(?:up\s+to|at|only)|\bdissolv\w*\s+(?:up\s+to|only)|"
     r"(?:not|n[’']t|hardly|barely|incompletely|only\s+partially)\s+(?:be\s+)?"
-    r"(?:fully\s+|completely\s+)?dissolv",
+    r"(?:fully\s+|completely\s+)?dissolv|"
+    # "The maximum concentration of NaBOB in TMP, that is 0.5 M", but not the
+    # top of a tested range ("the highest concentration (3.4 M)").
+    r"\bmaximum\s+(?:(?:achievable|attainable|possible|salt|molar)\s+){0,2}concentration\b"
+    r"(?!\s+(?:investigated|used|tested|studied|measured|examined))|"
+    # "a 0.6 M sample remained turbid", but not "turned turbid" on adding a reagent.
+    r"\b(?:remain\w*|stay\w*|still|is|are|was|were|appear\w*)\s+(?:\w+\s+)?(?:turbid|cloudy|hazy)\b|"
+    r"\bundissolved\b|"
+    r"\b(?:requir|need)\w*\b[^.;]{0,40}\bto\s+(?:fully\s+|completely\s+)?dissolve\b",
     re.IGNORECASE,
 )
 _CONCENTRATION_RE = re.compile(

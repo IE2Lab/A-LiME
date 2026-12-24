@@ -33,12 +33,26 @@ recipes incomplete. Chemical identity/SMILES alone does not establish its role.
 _NAME = r'[A-Za-z][A-Za-z0-9+_.()\[\]-]*'
 _DEFINITION = re.compile(
     rf'(?P<value>\d+(?:\.\d+)?)\s*M\s+(?P<salt>{_NAME})\s+in\s+'
-    rf'(?:(?:pure|neat)\s+)?(?P<solvents>{_NAME}(?:\s*/\s*{_NAME})*)'
+    rf'(?:(?-i:an?|the)\s+)?(?:(?:pure|neat)\s+)?(?P<solvents>{_NAME}(?:\s*/\s*{_NAME})*)'
     r'(?:\s*\(\s*(?P<ratio>\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+)'
     r'\s*(?:by\s+volume|v\s*/\s*v|vol(?:ume)?\s+ratio)[^)]*\))?'
-    r'[^.;]{0,140}?\b(?:denoted|designated|labelled|labeled|referred\s+to)\s+as\s+'
+    r'(?P<gap>[^.;]{0,140}?)\b(?:denoted|designated|labelled|labeled|referred\s+to)\s+as\s+'
     rf'(?P<label>(?:\d+(?:\.\d+)?\s*M\s+)?{_NAME})', re.I)
 _MARKER = re.compile(r'denot|designat|label(?:led|ed)|refer(?:red)?\s+to|named|called', re.I)
+# Words of the sentence, never a solvent: "in an EC-DMC mixture", "in a mixture of".
+_NOT_SOLVENT = {'a', 'an', 'the', 'mixture', 'mixed', 'blend', 'binary', 'ternary', 'solvent', 'solvents'}
+_BY_VOLUME = r'by\s+volume|v\s*/\s*v|vol(?:ume)?\.?\s+ratio|(?<=\d),?\s*vol(?:ume)?\.?\s*(?=\))'
+_RATIO = r'\(\s*(?P<ratio>\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+)\s*(?P<basis>[^()]*)\)'
+# "1.5 M lithium bis(fluorosulfonyl)imide (LiFSI) in an acetonitrile (AN)-DCM
+# mixture (1:4, vol) (denoted as FA-DCM electrolyte)"
+_MIXTURE = re.compile(
+    rf'(?P<value>\d+(?:\.\d+)?)\s*M\s+(?:(?P<salt>{_NAME})|[a-z][^.;:]{{3,80}}?\((?P<short>{_NAME})\))\s+in\s+'
+    rf'(?:(?:an?|the)\s+)?(?P<blend>[^.;:]{{3,160}}?)\s+mixture\s*{_RATIO}\s*\(?\s*'
+    rf'(?:denoted|designated|labelled|labeled|referred\s+to)\s+as\s+(?P<label>{_NAME})')
+# One recipe of a list: "1.0 M LiPF6/EC-DMC (1:1, vol)", "1 M LiFSI in DME".
+_LISTED = re.compile(rf'(?P<value>\d+(?:\.\d+)?)\s*M\s+(?P<salt>[A-Z][A-Za-z0-9()]*)(?:\s*/\s*|\s+in\s+)'
+                     rf'(?P<blend>{_NAME}(?:\s*/\s*{_NAME})*)(?:\s*{_RATIO})?')
+_LIST_VERB = re.compile(r'\s(?:were|are|refers?\s+to|represents?|denotes?|corresponds?\s+to)\s')
 
 
 def _key(text):
@@ -103,7 +117,7 @@ def _ground(raw, passage):
                         return None
                 else:
                     ratio = r'\s*:\s*'.join(_number_pattern(i.get('amount')) if isinstance(i.get('amount'), (int,float)) else 'INVALID' for i in items)
-                    if not re.search(ratio, quote) or not re.search(r'by\s+volume|v\s*/\s*v|volume\s+ratio', quote, re.I):
+                    if not re.search(ratio, quote) or not re.search(_BY_VOLUME, quote, re.I):
                         return None
             else:
                 # Do not silently drop additives; only explicit mass/volume %.
@@ -114,12 +128,89 @@ def _ground(raw, passage):
         return None
     # For mixtures the quoted ingredient order must agree with the ratio order.
     if len(recipe['solvents']) > 1:
-        positions = [quote.casefold().find(i['name'].casefold()) for i in recipe['solvents']]
+        # Whole names: "AN" is not the "an" inside another word.
+        positions = [re.search(r'(?<![A-Za-z0-9])' + r'\s*'.join(map(re.escape, i['name'].split())) + r'(?![A-Za-z0-9])',
+                               quote, re.I).start() for i in recipe['solvents']]
         if positions != sorted(set(positions)):
             return None
     return {'label': label.strip().rstrip('.,;'), 'electrolyte': recipe,
             'evidence': {k: passage.get(k) for k in ('asset_id', 'sha256', 'location')} |
                         {'passage_id': passage['id'], 'quote': quote}}
+
+
+def _blend(text, count):
+    """The ``count`` solvents of "EC-dimethyl carbonate (DMC)", or ``None``.
+
+    The number of ratio parts decides how a hyphenated blend splits, so
+    "1,3-dioxolane (DOL)-DME" at 1:1 is two solvents, not three.
+    """
+    part = r'\s*(?:([A-Z][A-Za-z0-9]*)|[A-Za-z0-9][^()]*?\(([A-Za-z][A-Za-z0-9-]*)\))\s*'
+    match = re.fullmatch('[-/]'.join([part] * count), text)
+    return [name for name in match.groups() if name] if match else None
+
+
+def _recipe(match, solvents, parts):
+    return {'salts': [{'name': match['salt'] or match.groupdict().get('short'),
+                       'concentration': float(match['value']), 'unit': 'M'}],
+            'solvents': [{'name': n, 'amount': v, 'unit': 'v:v'} for n, v in zip(solvents, parts)]}
+
+
+def _mixture_definitions(text, passage):
+    """"1.5 M LiFSI in an AN-TTE mixture (1:4, vol) (denoted as FA-TTE)"."""
+    found = []
+    for match in _MIXTURE.finditer(text):
+        parts = [float(n) for n in re.split(r'\s*:\s*', match['ratio'])]
+        solvents = _blend(match['blend'], len(parts))
+        if solvents:
+            found.append(_ground({'label': match['label'], 'quote': match[0], **_recipe(match, solvents, parts)},
+                                 {**passage, 'text': text}))
+    return [d for d in found if d]
+
+
+def _listed_definitions(text, passage):
+    """"The BE, FA-TTE and TA-DCM electrolytes were R1, R2 and R3, respectively".
+
+    Labels and recipes pair by position, so both lists must be read whole and
+    be equally long; anything left over between them defines nothing.
+    """
+    found = []
+    for end in re.finditer(r',?\s*respectively\b', text):
+        start = max((m.end() for m in re.finditer(r'(?<=[a-z)\]])[.;]\s+(?=[A-Z])', text[:end.start()])), default=0)
+        sentence = text[start:end.end()]
+        # A line break inside a name: "TA- DCM", "EC- EMC-MP".
+        body = re.sub(r'(?<=[A-Za-z0-9])-\s+(?=[A-Z])', '-', text[start:end.start()])
+        verb = _LIST_VERB.search(body)
+        if not verb:
+            continue
+        recipes = list(_LISTED.finditer(body, verb.end()))
+        rest = _LISTED.sub(' ', body[verb.end():])
+        if len(recipes) < 2 or re.sub(r'\band\b|[\s,;]', '', rest):
+            continue
+        head = re.sub(r'^\s*[A-Za-z]+ly,\s*', '', body[:verb.start()])
+        head = re.sub(r'^\s*[Tt]he\s+|\belectrolytes?\b', ' ', head)
+        labels = [label.strip() for label in re.split(r',|\band\b', head) if label.strip()]
+        if (len(labels) != len(recipes) or len(set(map(_key, labels))) != len(labels)
+                or not all(re.fullmatch(_NAME, label) and re.search(r'[A-Z0-9]', label) for label in labels)):
+            continue
+        group = []
+        for label, match in zip(labels, recipes):
+            if match['ratio']:
+                parts = [float(n) for n in re.split(r'\s*:\s*', match['ratio'])]
+                solvents = _blend(match['blend'], len(parts))
+            else:
+                solvents, parts = [match['blend']], [1.0]
+                if re.search(r'[-/]', match['blend']):
+                    solvents = None  # several solvents, no amounts
+            # The pair as one phrase; the label comes last because it may repeat
+            # an ingredient ("FA-TTE") and ingredients are read in order.
+            pair = f'{match[0]} ({label})'
+            definition = solvents and _ground({'label': label, 'quote': pair, **_recipe(match, solvents, parts)},
+                                              {**passage, 'text': pair})
+            if definition:
+                definition['evidence']['quote'] = sentence
+                group.append(definition)
+        found.extend(group)
+    return found
 
 
 def _add_template(templates, template):
@@ -162,6 +253,11 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
         if markers and re.search(r'\b(?:electrolyte|solvent|salt|\d\s*M)\b', text, re.I):
             for match in _DEFINITION.finditer(text):
                 names = re.split(r'\s*/\s*', match['solvents'])
+                # A ratio left in the gap belongs to a blend this pattern did not
+                # read ("in an EC-dimethyl carbonate (DMC) mixture (1:1, vol)").
+                if (_NOT_SOLVENT & {n.casefold() for n in names if n != n.upper()}
+                        or re.search(r'\d\s*:\s*\d', match['gap'])):
+                    continue
                 parts = [float(n) for n in re.split(r'\s*:\s*', match['ratio'])] if match['ratio'] else [1.0]
                 if len(parts) != len(names):
                     continue
@@ -171,9 +267,13 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
                 grounded = _ground(raw, {**passage, 'text': text})
                 if grounded:
                     found.append(grounded)
+        if markers:
+            found.extend(d for d in _mixture_definitions(text, passage) if d not in found)
         # A passage whose every definition marker was read here needs no model.
         if not found or markers > len(found):
             pending.append(passage)
+        if 'respectively' in text:
+            found.extend(_listed_definitions(text, passage))
         for definition in found:
             if definition not in context['definitions']:
                 context['definitions'].append(definition)
@@ -264,9 +364,15 @@ def _name_keys(item):
     for text in (item.get('name'), item.get('full_name')) if isinstance(item, dict) else ():
         if isinstance(text, str) and text.strip():
             keys.add(_key(text))
-            match = re.match(r'^(.*?)\s*\(([^()]+)\)\s*$', text.strip())
-            if match:
-                keys |= {_key(match[1]), _key(match[2])}
+            text = text.strip()
+            # The bracket that closes the name: "LiFSI (lithium bis(fluorosulfonyl)imide)".
+            depth = 0
+            for at in range(len(text) - 1, -1, -1) if text.endswith(')') else ():
+                depth += {')': 1, '(': -1}.get(text[at], 0)
+                if depth == 0:
+                    if at:
+                        keys |= {_key(text[:at]), _key(text[at + 1:-1])}
+                    break
     return keys - {''}
 
 
@@ -342,6 +448,94 @@ def _signature_match(electrolyte, definition):
     return agreed > 0
 
 
+# What may follow a table's sample code when a record names it in passing.
+_CODE_TAIL = re.compile(r'^\s*(?:based\s+)?(?:electrolytes?|solutions?|cells?)?\s*'
+                        r'(?:at\s+(?:\d+(?:\.\d+)?\s*(?:C|°C|K)|C/\d+)\s*)?$', re.I)
+
+
+def table_definitions(output, taken=()):
+    """``(definitions, rows)`` from this paper's own composition tables.
+
+    A table that lists salt, solvents and ratios beside a sample code ("1.5M
+    HT12") defines that code for the whole paper, while figures and sentences
+    print only the code. Codes the text already defines (``taken``), codes
+    two rows give different recipes, and rows with an open ingredient amount
+    define nothing.
+    """
+    from libs.recipes import canonical
+    found, rows = {}, set()
+    for table in output.get('table_extraction') or []:
+        if not isinstance(table, dict):
+            continue
+        source = table.get('source') or {}
+        for row in table.get('rows') or []:
+            if not isinstance(row, dict) or (row.get('subject') or {}).get('type') != 'electrolyte_formulation':
+                continue
+            electrolyte, label = row.get('electrolyte') or {}, normalize_text(row.get('label'))
+            rows.add(id(row))
+            if (row.get('is_this_work') is False or row.get('cited_reference')
+                    or row.get('electrolyte_validation') or _key(label) in taken
+                    or len(label) < 3 or not re.search('[A-Za-z]', label)):
+                continue
+            salts, solvents = electrolyte.get('salts') or [], electrolyte.get('solvents') or []
+            if (not salts or not solvents or any(_amount_of(i, 'concentration') is None for i in salts)
+                    or (len(solvents) > 1 and any(_amount_of(i, 'amount') is None for i in solvents))
+                    or any(_amount_of(i, 'amount') is None for i in electrolyte.get('additives') or [])):
+                continue
+            recipe = {c: deepcopy(electrolyte.get(c) or []) for c in CATEGORIES}
+            for item in (i for c in CATEGORIES for i in recipe[c]):
+                item.pop('mol_fraction', None)
+            found.setdefault(_key(label), []).append({
+                'label': label, 'aliases': [], 'electrolyte': recipe, 'from_table': True,
+                'evidence': {'asset_id': 'main', 'location': source.get('label') or 'table',
+                             'quote': label, 'row_index': row.get('row_index'), 'role': 'recipe'}})
+    return [group[0] for group in found.values()
+            if len({canonical(d['electrolyte']) for d in group}) == 1], rows
+
+
+def _names_code(label, code):
+    """"NFM half cell with 1M HT12 electrolyte" names 1M HT12, "1M HT12-F" does not."""
+    text = normalize_text(label)
+    match = re.search(rf'(?<![\w.-]){re.escape(normalize_text(code))}(?![\w-])', text, re.I)
+    return bool(match and _CODE_TAIL.match(text[match.end():]))
+
+
+def _named_definitions(labels, electrolyte, definitions, identities):
+    """The one definition a longer label names: "cell with FA-DCM electrolyte".
+
+    The record's ingredients must fit the recipe: the same name or structure, or
+    a piece of the label mistaken for a chemical ("FA" of "FA-DCM"). Anything
+    else leaves the record as it is.
+    """
+    from libs.SMILES.standardize import standardized_smiles
+    named = []
+    for definition in definitions:
+        for name in [definition.get('label'), *(definition.get('aliases') or [])]:
+            if name and definition not in named and any(
+                    _names_code(label, name) and re.search(
+                        rf'(?:^|\b(?:with|using|in|of|containing)\s+(?:the\s+)?){re.escape(normalize_text(name))}(?![\w-])',
+                        normalize_text(label), re.I) for label in labels):
+                named.append(definition)
+    if len({_key(d.get('label')) for d in named}) != 1:
+        return []
+    names, structures = set(), set()
+    for item in (i for d in named for c in CATEGORIES for i in d['electrolyte'].get(c) or []):
+        names |= _name_keys(item)
+        for name in _name_keys(item):
+            known = identities.get(name) or {}
+            if len(known) == 1:  # one structure in this paper: its other spellings count too
+                (structure, donor), = known.items()
+                structures.add(structure)
+                names |= _name_keys(donor)
+    pieces = {_key(p) for d in named for p in re.split(r'[-/]', d['label'])}
+    for item in (i for c in CATEGORIES for i in electrolyte.get(c) or [] if isinstance(i, dict)):
+        structure = standardized_smiles(item['SMILES']) if item.get('SMILES') else None
+        fits = _name_keys(item) & names or (structure and structure in structures)
+        if not fits and (structure or _key(item.get('name')) not in pieces):
+            return []
+    return named
+
+
 _LABEL_KEYS = ('label','name_cell','sample','sample_label','sample_ref','electrolyte_label','name_electrolyte')
 
 
@@ -373,7 +567,10 @@ def _empty_labeled(node):
     from libs.unit.annotate import AUDIT_KEYS
     if isinstance(node, dict):
         electrolyte = node.get('electrolyte')
-        if (isinstance(electrolyte, dict) and not any(electrolyte.get(c) for c in CATEGORIES)
+        # A Li_salt/solvent block is a record of its own with more than a recipe
+        # (E/A ratio, conductivity); it is resolved in place, never replaced.
+        if (isinstance(electrolyte, dict) and 'Li_salt' not in electrolyte
+                and not any(electrolyte.get(c) for c in CATEGORIES)
                 and any(isinstance(node.get(k), str) and node[k].strip() for k in _LABEL_KEYS)):
             for category in CATEGORIES:
                 electrolyte.setdefault(category, [])
@@ -407,6 +604,7 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
         for label in [definition.get('label'), *(definition.get('aliases') or [])]:
             if label and definition not in by_label[_key(label)]:
                 by_label[_key(label)].append(definition)
+    from_table, table_rows = table_definitions(output, taken=set(by_label))
     names, structures = _role_index(table)
     formulation_names = {_key(re.sub(r'^\d+(?:\.\d+)?\s*M\s*', '', label)) for d in definitions
                          for label in [d.get('label'), *(d.get('aliases') or [])] if label}
@@ -434,7 +632,7 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                 or bool(lookup_local_smiles(name, doi=output.get('doi'))))
 
     holders = list(iter_electrolytes(roots))
-    if definitions or templates:
+    if definitions or templates or from_table:
         # A legend may print only the label ("DMEE-TME") and no ingredients;
         # its recipe can still come from the label.
         seen = {id(h) for _, h in holders}
@@ -478,8 +676,27 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                     if label:
                         candidates.extend(by_label.get(_key(label), []))
         if not candidates:
+            # The label listed as the only ingredient: "FA-DCM (formulation shorthand)".
+            listed = [i for c in CATEGORIES for i in electrolyte.get(c) or []]
+            if len(listed) == 1 and isinstance(listed[0], dict) and not listed[0].get('SMILES'):
+                match = 'solvent_label'
+                candidates = [d for key, group in by_label.items() if key in _name_keys(listed[0]) for d in group]
+        if not candidates:
             match = 'ingredients'
             candidates = [d for d in definitions if _signature_match(electrolyte, d)]
+        if not candidates and holder.get('is_this_work') is not False and not holder.get('cited_reference'):
+            match = 'named_label'
+            candidates = _named_definitions(labels, electrolyte, definitions, identities)
+        if (not candidates and from_table and id(holder) not in table_rows
+                and holder.get('is_this_work') is not False and not holder.get('cited_reference')):
+            match = 'table_label'
+            candidates = [d for d in from_table if any(_key(l) == _key(d['label']) for l in labels)]
+            candidates = candidates or [d for d in from_table if any(_names_code(l, d['label']) for l in labels)]
+            defined = [set().union(*(_name_keys(i) for c in CATEGORIES for i in d['electrolyte'][c])) for d in candidates]
+            # An ingredient the table row does not list means another recipe: leave the record as it is.
+            if len(candidates) != 1 or any(not _name_keys(i) & defined[0] for c in CATEGORIES
+                                           for i in electrolyte.get(c) or [] if isinstance(i, dict)):
+                candidates = []
         if not resolve or already_resolved:
             candidates = []
         recipes = {canonical(d['electrolyte']) for d in candidates}
@@ -488,7 +705,8 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
             chosen = candidates[0]
             allowed = set().union(*(_name_keys(i) for cat in CATEGORIES for i in chosen['electrolyte'].get(cat) or []))
             extras = [i.get('name') for cat in CATEGORIES for i in electrolyte.get(cat) or []
-                      if isinstance(i,dict) and not _name_keys(i) & (allowed | formulation_names)]
+                      if isinstance(i,dict) and not _name_keys(i) & (allowed | formulation_names)
+                      and match not in ('named_label', 'solvent_label')]  # checked already
             if extras:
                 issues.append({'issue':'Existing ingredients conflict with the labeled recipe', 'names':extras})
                 recipes = set()  # Retain/quarantine instead of dropping an explicit extra ingredient.

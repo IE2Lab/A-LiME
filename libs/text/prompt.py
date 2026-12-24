@@ -74,6 +74,8 @@ sentence gives no indication either way, use null for both.
 - Conditions stated in the sentence ("at 30 °C", "at 0.5 C") go into that \
 measurement's "conditions".
 - "qualifier" is null, "initial", "maximum", "minimum" or "after_cycling".
+- "cycle_number" is the cycle the value was read at, as a plain integer \
+("85% after 1,000 cycles" is 1000), or null when the sentence gives none.
 
 **Property vocabulary** — "property_fom" comes ONLY from this list (use \
 "other" if none fits, never invent a name):
@@ -115,7 +117,7 @@ amount + unit.
       "measurements": [
         {{"property_fom": "<vocabulary entry>", "property_as_stated": "<as written>",
           "value": <number>, "unit": "<string>", "value_as_stated": "<as written>",
-          "qualifier": null, "statistic": null, "method": null,
+          "qualifier": null, "cycle_number": null, "statistic": null, "method": null,
           "conditions": {{"C_rate": null, "current_density": null,
                          "voltage_range": null, "temperature": null, "pressure": null}}}}
       ]

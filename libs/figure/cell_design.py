@@ -11,7 +11,7 @@ each figure series and table/text row:
 * ``cell_configuration`` — what the two electrodes are, from
   ``CELL_CONFIGURATIONS`` (full, half, symmetric, asymmetric, anode_free);
 * ``anode_thickness`` (µm), ``cathode_loading`` (mg/cm2 or mAh/cm2),
-  ``n_p_ratio`` (dimensionless) and ``electrolyte_amount`` (µL, g/Ah,
+  ``n_p_ratio`` (dimensionless) and ``electrolyte_amount`` (µL, g, g/Ah,
   µL/mAh or µL/cm2).
 
 Every field is ``{"value": ..., "unit": ...}`` (``unit`` is absent for the two
@@ -45,7 +45,7 @@ _VOCAB_KEYS = ("cell_format", "cell_configuration")
 VALUE_SOURCES = ("paper_text", "inferred", "default", "supplementary")
 
 _FORMAT_PATTERNS = (
-    ("coin", re.compile(r"\b(?:CR|LIR|SR)\s?-?\d{4}\b|\b\d{4}[\s-]*type\b|\bcoin\b|\bbutton\b",
+    ("coin", re.compile(r"\b(?:CR|LIR|SR)\s?-?\d{4}\b|\bR(?:16|20|23|24)\d{2}\b|\b\d{4}[\s-]*type\b|\bcoin\b|\bbutton\b",
                         re.IGNORECASE)),
     ("pouch", re.compile(r"\bpouch\b|\blaminated\s+cell", re.IGNORECASE)),
     ("swagelok", re.compile(r"\bswagelok\b", re.IGNORECASE)),
@@ -177,6 +177,7 @@ def parse_ratio(raw) -> dict | None:
 
 _ELECTROLYTE_UNITS = {
     "µl": ("µL", 1.0), "ul": ("µL", 1.0), "ml": ("µL", 1000.0),
+    "g": ("g", 1.0), "mg": ("g", 0.001),  # mass per cell, usual for pouch cells
     "g/ah": ("g/Ah", 1.0), "gah": ("g/Ah", 1.0), "mg/mah": ("g/Ah", 1.0),
     "µl/mah": ("µL/mAh", 1.0), "ul/mah": ("µL/mAh", 1.0), "ml/ah": ("µL/mAh", 1.0),
     "µl/cm2": ("µL/cm2", 1.0), "ul/cm2": ("µL/cm2", 1.0),
@@ -302,7 +303,9 @@ def infer_configuration(components) -> str | None:
 
 # ── Paper-level scan of the experimental section ─────────────────────────
 
-_SENTENCE_RE = re.compile(r"(?<=[.;])\s+(?=[A-Z(])")
+# A sentence may open with a number ("... electrolyte. 1 Ah pouch cells were"),
+# but "approx. 20 µL", "ca. 4 mg" and "Fig. 3" are not sentence ends.
+_SENTENCE_RE = re.compile(r"(?<=[.;])\s+(?=[A-Z(])|(?<=[a-z]{5}[.;])(?<!approx\.)\s+(?=\d+(?:\.\d+)?\s*[A-Za-z])")
 _LENGTH = r"(\d+(?:\.\d+)?)\s*(µm|μm|um|mm)"
 _METAL = r"(?:Li|lithium|Na|sodium|K|potassium|Zn|zinc)"
 _THICKNESS_PATTERNS = (
@@ -325,6 +328,8 @@ _EC_RE = re.compile(
 _VOLUME_RE = re.compile(
     r"(\d+(?:\.\d+)?)\s*([µμu]L|mL)\b(?!\s*(?:/|per\b|mAh|cm|mg|g\b|min|h\b|s\b))",
     re.IGNORECASE)
+# "activated with 7.5 g electrolyte": a mass counts only right beside the word.
+_MASS_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(m?g)\s+(?:of\s+)?(?:the\s+)?electrolyte\b", re.IGNORECASE)
 # A sentence about one figure ("... a loading of 9.72 mg cm-2 (Figure 7f)")
 # describes that experiment, not every cell of the paper.
 _FIGURE_REF_RE = re.compile(r"\bFig(?:ure)?s?\.?\s*S?\d", re.IGNORECASE)
@@ -374,6 +379,10 @@ def _candidates_in(sentence: str) -> dict[str, list[dict]]:
             # The electrolyte added to one cell, not the volume a solution was made up in.
             if parsed and parsed["value"] <= 1000.0:
                 found["electrolyte_amount"].append(parsed)
+        for match in _MASS_RE.finditer(sentence):
+            parsed = parse_electrolyte_amount(f"{match.group(1)} {match.group(2)}")
+            if parsed:
+                found["electrolyte_amount"].append(parsed)
     if "loading" in lowered:
         for match in _LOADING_RE.finditer(sentence):
             parsed = parse_loading(f"{match.group(1)} {match.group(2)}")
@@ -395,14 +404,23 @@ def scan_cell_design(texts) -> dict[str, Any]:
     and pouch cells, or uses 50 µm and 450 µm Li, lists the values under
     ``ambiguous`` and fills nothing — the per-result value then has to come
     from the figure or table itself.
+
+    ``by_format`` (present only when a paper builds more than one kind of
+    cell) holds the values stated in a sentence about one housing:
+    ``{"coin": {"electrolyte_amount": 250 µL}, "pouch": {... 7.5 g}}``.
     """
     candidates: dict[str, list[tuple[dict, str]]] = {key: [] for key in DESIGN_KEYS}
+    per_format: dict[str, dict[str, list[tuple[dict, str]]]] = {}
     for sentence in _sentences(texts):
         if _FIGURE_REF_RE.search(sentence):
             continue
-        for key, values in _candidates_in(sentence).items():
+        found_here = _candidates_in(sentence)
+        formats = {item["value"] for item in found_here["cell_format"]}
+        for key, values in found_here.items():
             for value in values:
                 candidates[key].append((value, sentence))
+                if len(formats) == 1 and key not in _VOCAB_KEYS:
+                    per_format.setdefault(next(iter(formats)), {}).setdefault(key, []).append((value, sentence))
     fields, ambiguous = {}, {}
     for key, found in candidates.items():
         distinct: list[dict] = []
@@ -415,13 +433,26 @@ def scan_cell_design(texts) -> dict[str, Any]:
         elif len(distinct) > 1:
             ambiguous[key] = [d.get("value") if d.get("unit") is None
                               else f"{d['value']:g} {d['unit']}" for d in distinct]
-    return {"fields": fields, "ambiguous": ambiguous}
+    scan = {"fields": fields, "ambiguous": ambiguous}
+    if "cell_format" in ambiguous:
+        by_format = {}
+        for cell_format, keys in per_format.items():
+            single = {key: dict(found[0][0], evidence=found[0][1][:400]) for key, found in keys.items()
+                      if all(_same(value, found[0][0]) for value, _sentence in found)}
+            if single:
+                by_format[cell_format] = single
+        if by_format:
+            scan["by_format"] = by_format
+    return scan
 
 
 def cell_design_statements(scan: dict, limit: int = 8) -> list[str]:
     """The sentences ``scan_cell_design`` found, for an extractor's prompt."""
     seen: list[str] = []
-    for field in (scan or {}).get("fields", {}).values():
+    fields = list((scan or {}).get("fields", {}).values())
+    for scoped in ((scan or {}).get("by_format") or {}).values():
+        fields.extend(scoped.values())
+    for field in fields:
         sentence = field.get("evidence")
         if sentence and sentence not in seen:
             seen.append(sentence)
@@ -451,6 +482,8 @@ def resolve_cell_design(design, components=None, paper_scan=None) -> list[str]:
     The configuration is inferred from the electrodes when the extractor gave
     none; every other empty field takes the paper's single stated value when
     there is one and it fits this cell. Filled fields carry ``source``.
+    A value the paper gives for one housing never fills a cell of another:
+    the 250 µL of a coin cell is not the electrolyte of a pouch cell.
     """
     filled: list[str] = []
     if not isinstance(design, dict):
@@ -464,12 +497,19 @@ def resolve_cell_design(design, components=None, paper_scan=None) -> list[str]:
             filled.append("cell_configuration")
     configuration = (design.get("cell_configuration") or {}).get("value")
     fields = (paper_scan or {}).get("fields") or {}
+    by_format = (paper_scan or {}).get("by_format") or {}
     for key in DESIGN_KEYS:
-        if design[key] is not None or key not in fields:
+        if design[key] is not None:
+            continue
+        stated = fields.get(key)
+        cell_format = (design.get("cell_format") or {}).get("value")
+        if key not in _VOCAB_KEYS and cell_format and any(key in scoped for scoped in by_format.values()):
+            stated = (by_format.get(cell_format) or {}).get(key)
+        if stated is None:
             continue
         if not _applies(key, components, configuration):
             continue
-        value = {k: v for k, v in fields[key].items() if k != "evidence"}
+        value = {k: v for k, v in stated.items() if k != "evidence"}
         value["source"] = "paper_text"
         design[key] = value
         filled.append(key)
@@ -497,7 +537,8 @@ anode foil.
 "unit": "mAh/cm2"}} — mass or areal-capacity loading of the cathode. The \
 capacity plated in a Li||Cu test is a test condition, not a loading.
 - "n_p_ratio": {{"value": 2.5, "unit": null}}.
-- "electrolyte_amount": {{"value": 40, "unit": "µL"}} added per cell, or a \
+- "electrolyte_amount": {{"value": 40, "unit": "µL"}} or {{"value": 7.5, "unit": "g"}} \
+added per cell (of this cell format: a coin-cell volume does not describe a pouch cell), or a \
 lean-electrolyte ratio {{"value": 3, "unit": "g/Ah"}} / {{"value": 5, "unit": "µL/mAh"}} \
 / for Li–S the E/S ratio {{"value": 6, "unit": "µL/mg"}}.
 - Values identical for everything in the figure/table go in "shared", like \
@@ -510,7 +551,7 @@ CELL_DESIGN_JSON = (
     '"anode_thickness": {{"value": <number>, "unit": "µm"}} or null, '
     '"cathode_loading": {{"value": <number>, "unit": "<mg/cm2 or mAh/cm2>"}} or null, '
     '"n_p_ratio": {{"value": <number>, "unit": null}} or null, '
-    '"electrolyte_amount": {{"value": <number>, "unit": "<µL, g/Ah, µL/mAh or µL/mg>"}} or null}}'
+    '"electrolyte_amount": {{"value": <number>, "unit": "<µL, g, g/Ah, µL/mAh or µL/mg>"}} or null}}'
 )
 
 

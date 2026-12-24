@@ -6,6 +6,11 @@ Papers define abbreviations in a few fixed shapes:
 * ``ABBR (long form)``: "TTE (1,1,2,2-tetrafluoroethyl 2,2,3,3-tetrafluoropropyl ether)"
 * ``long form, denoted/abbreviated as/termed ABBR``
 
+Two looser shapes count only when none of these is found:
+
+* an entry of an abbreviation list: "PES, prop-1-ene-1,3-sulfone; DEE, 1,2-diethoxyethane;"
+* a name directly followed by its abbreviation: "1,2-diethoxyethane DEE, 1,2-diethoxypropane DEP"
+
 For the first and third shape the long form's extent is chosen with the
 Schwartz–Hearst rule: the shortest run of preceding words whose characters
 contain the abbreviation's letters in order, the first one starting a word.
@@ -40,7 +45,7 @@ class Definition:
     full_name: str
     quote: str
     source: str
-    shape: str  # "long_paren", "name_phrase", "abbr_paren", "alias_cue", "si_alias"
+    shape: str  # "long_paren", "name_phrase", "abbr_paren", "alias_cue", "si_alias", "abbr_list", "juxtaposed"
     # The Schwartz-Hearst minimum when ``full_name`` was extended over
     # preceding name parts ("2,2,2-trifluoroethyl ether" inside
     # "hexafluoroisopropyl 2,2,2-trifluoroethyl ether").
@@ -121,6 +126,40 @@ def _quote(text: str, start: int, end: int) -> str:
     return text[left:right].strip()
 
 
+def is_chemical_name(text: str) -> bool:
+    """Every word reads as part of one chemical name."""
+    words = text.split()
+    return bool(words) and all(_NAME_PART.search(w) or _CHEMICAL.search(w) for w in words)
+
+
+# One "ABBR, long form" entry; a comma inside a name has no space after it.
+_LIST_ENTRY = r"[^\s;,:]{1,20}\s*[,:=]\s+(?:[^;,]|,(?=\S)){3,120}"
+
+
+def _loose_definitions(short: str, token: str, passage) -> list[Definition]:
+    """Definitions in abbreviation lists, and names directly followed by their abbreviation."""
+    text, found = passage.text, []
+    entry = re.compile(rf"(?:^|[;:.]\s*){token}\s*[,:=]\s+(?P<long>(?:[^;,]|,(?=\S)){{3,120}}?)\s*(?=;|\.(?:\s|$)|$)")
+    for m in entry.finditer(text):
+        # "in FEC, dimethyl carbonate; ..." is no list: a neighbour must have the same shape.
+        if not (re.match(rf";\s*{_LIST_ENTRY}\s*(?:;|\.|$)", text[m.end():m.end() + 160])
+                or re.search(rf"(?:^|[;:.])\s*{_LIST_ENTRY}$", text[max(0, m.start() - 160):m.start()])):
+            continue
+        long = _clean(m.group("long"))
+        if long and is_chemical_name(long):
+            found.append(Definition(long, _quote(text, m.start("long"), m.end()), passage.source, "abbr_list"))
+    for m in re.finditer(rf"\s{token}(?=\s*[,;)])", text):
+        words = text[max(0, m.start() - 200):m.start()].split()[-12:]
+        long = best_long_form(short, " ".join(words[-(len(short) + 2):]))
+        long = _clean(long) if long else None
+        if long and not re.search(r",\s|[;/]", long) and is_chemical_name(long):
+            long = extend_long_form(words, long)
+            pos = text.rfind(long, 0, m.start())
+            found.append(Definition(long, _quote(text, pos if pos >= 0 else m.start(), m.end()),
+                                    passage.source, "juxtaposed"))
+    return found
+
+
 def find_definitions(name: str, corpus: PaperCorpus) -> list[Definition]:
     """Every definition of ``name`` the paper states, most explicit first."""
     found: list[Definition] = []
@@ -199,6 +238,10 @@ def find_definitions(name: str, corpus: PaperCorpus) -> list[Definition]:
         quote = next(iter(evidence_quotes(fact)), "")
         found.append(Definition(str(fact["value"]).strip(), quote, "si_alias", "si_alias"))
 
+    if not found:
+        for passage in corpus.passages:
+            found += _loose_definitions(short, token, passage)
+
     unique, seen = [], set()
     for d in found:
         key = d.full_name.lower()
@@ -208,4 +251,4 @@ def find_definitions(name: str, corpus: PaperCorpus) -> list[Definition]:
     return unique
 
 
-__all__ = ["Definition", "best_long_form", "find_definitions"]
+__all__ = ["Definition", "best_long_form", "find_definitions", "is_chemical_name"]

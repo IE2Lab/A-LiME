@@ -532,6 +532,8 @@ class PaperGraphBuilder:
                     g.add((point, ALIME.y, _lit(_number(raw["y"]))))
                     if raw.get("x_category") is not None:
                         g.add((point, ALIME.xCategory, Literal(str(raw["x_category"]))))
+                    if _number(raw.get("cycle_number")) is not None:
+                        g.add((point, ALIME.cycleNumber, _lit(_number(raw["cycle_number"]))))
                     if _number(raw.get("x_index")) is not None:
                         g.add((point, ALIME.xIndex, _lit(_number(raw["x_index"]))))
         if categorical:
@@ -934,6 +936,8 @@ class PaperGraphBuilder:
             if measurement.get("value_as_stated"):
                 g.add((node, ALIME.valueAsStated,
                        Literal(str(measurement["value_as_stated"]))))
+            if _number(measurement.get("cycle_number")) is not None:
+                g.add((node, ALIME.cycleNumber, _lit(_number(measurement["cycle_number"]))))
             if measurement.get("qualifier"):
                 g.add((node, ALIME.qualifier, Literal(str(measurement["qualifier"]))))
             if measurement.get("method"):

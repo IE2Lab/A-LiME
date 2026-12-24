@@ -26,7 +26,9 @@ from libs.SMILES.standardize import STANDARDIZATION, standardized_smiles
 
 DEFAULT_TABLE = Path(__file__).resolve().parents[2] / 'data/solvent_salt_list.csv'
 HEADERS = ['abbr', 'name', 'category', 'smiles', 'density_g_mL', 'temperature_C', 'ref_density']
-TRUSTED_SOURCES = {'pubchem', 'local', 'exception', 'paper_resolution', 'repair', 'figure_structure'}
+# 'supplementary_name' and 'main_text_name': the full name the paper gives for a label, looked up.
+TRUSTED_SOURCES = {'pubchem', 'local', 'exception', 'paper_resolution', 'repair', 'figure_structure',
+                   'supplementary_name', 'main_text_name'}
 
 
 def table_path():
@@ -249,6 +251,9 @@ def update_registry(candidates, *, table=None, write=False):
             report['decisions'].append(decision)
             if candidate.get('non_molecular') or candidate.get('category') not in ('solvent', 'salt'):
                 decision.update(status='skipped', reason='Not a molecular solvent or salt')
+                continue
+            if candidate.get('smiles_unconfirmed'):
+                decision.update(status='skipped', reason="Structure looked up by abbreviation; the paper's own name for it did not resolve")
                 continue
             if candidate.get('smiles_source') not in TRUSTED_SOURCES:
                 decision.update(status='skipped', reason='No supported structure-resolution provenance')

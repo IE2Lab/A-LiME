@@ -349,3 +349,63 @@ def test_the_same_file_held_twice_is_read_once(tmp_path):
     llm = Mock(predict=Mock(return_value=json.dumps({'facts': []})))
     context = build_context(DOI, summary, prepare_pdf=Mock(), llm_factory=lambda: llm)
     assert [d['asset_id'] for d in context['documents']] == ['si1']
+
+
+DEE_FACTS = [{'kind': 'alias', 'target': 'DEE', 'field': 'full_name', 'value': 'Ethylene glycol diethyl ether'}]
+
+
+def _dee(**item):
+    return {'name': 'DEE', 'SMILES': 'CCOCC', 'smiles_source': 'local', **item}
+
+
+def test_the_papers_definition_beats_a_table_hit_on_the_abbreviation():
+    # SI of 10.1038/s41467-026-71861-7: DEE is ethylene glycol diethyl ether,
+    # but the solvent table's first DEE is diethyl ether.
+    context = {'facts': facts(DEE_FACTS, 'Ethylene glycol diethyl ether DEE')}
+    solvent, subject = _dee(pubchem_cid=3283), {'type': 'chemical_substance', **_dee()}
+    output = {'graph_digitization': {'Figure2': {'series': [{'label': 'ND', 'electrolyte': {'solvents': [solvent]}}]}},
+              'table_extraction': [{'rows': [{'label': 'DEE', 'subject': subject}]}]}
+    apply_context(output, context, resolve_name=lambda name: 'CCOCCOCC')
+    for item in (solvent, subject):
+        assert item['SMILES'] == 'CCOCCOCC' and item['smiles_source'] == 'supplementary_name'
+        assert item['replaced_smiles'] == {'SMILES': 'CCOCC', 'smiles_source': 'local'}
+    assert 'pubchem_cid' not in solvent
+
+
+@pytest.mark.parametrize('item', [_dee(smiles_source='figure_structure'), _dee(smiles_source='paper_resolution'),
+                                  _dee(SMILES='O(CC)CCOCC')])
+def test_paper_specific_or_equivalent_structures_are_not_replaced(item):
+    context = {'facts': facts(DEE_FACTS, 'Ethylene glycol diethyl ether DEE')}
+    before = item['SMILES']
+    apply_context({'graph_digitization': {'Figure2': {'series': [{'electrolyte': {'solvents': [item]}}]}}},
+                  context, resolve_name=lambda name: 'CCOCCOCC')
+    assert item['SMILES'] == before and 'replaced_smiles' not in item
+
+
+def test_a_structure_the_definition_cannot_confirm_stays_out_of_the_registry(tmp_path):
+    from libs.SMILES.registry import collect_candidates, update_registry
+    context = {'facts': facts(DEE_FACTS, 'Ethylene glycol diethyl ether DEE')}
+    item = _dee()
+    output = {'doi': '10.1/x', 'graph_digitization': {'Figure2': {'series': [{'electrolyte': {'solvents': [item]}}]}}}
+    apply_context(output, context, resolve_name=lambda name: None)
+    assert item['SMILES'] == 'CCOCC' and item['smiles_unconfirmed'] is True
+    report = update_registry(collect_candidates(output), table=tmp_path / 'table.csv')
+    assert report['counts'] == {'skipped': 1}
+
+
+def test_a_defined_abbreviation_is_registered_for_its_paper_only(tmp_path, monkeypatch):
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    from libs.SMILES.registry import register_extracted
+    table = tmp_path / 'table.csv'
+    table.write_text('abbr,name,category,smiles\nDEE,Diethyl ether,solvent,CCOCC\n'
+                     'DEE,"1,2-Diethoxyethane",solvent,CCOCCOCC\n')
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE', str(table))
+    before = table.read_bytes()
+    output = {'doi': '10.1/x', 'graph_digitization': {'Figure2': {'series': [{'electrolyte': {'solvents': [_dee()]}}]}}}
+    apply_context(output, {'facts': facts(DEE_FACTS, 'Ethylene glycol diethyl ether DEE')},
+                  resolve_name=lambda name: 'CCOCCOCC')
+    register_extracted(output, write=True)
+    assert lookup_local_smiles('DEE', '10.1/x') == 'CCOCCOCC'
+    assert lookup_local_smiles('Ethylene glycol diethyl ether') == 'CCOCCOCC'
+    assert lookup_local_smiles('DEE') == lookup_local_smiles('DEE', '10.1/other') == 'CCOCC'
+    assert table.read_bytes() == before

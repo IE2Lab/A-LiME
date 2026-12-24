@@ -85,9 +85,10 @@ and never fails the paper:
    that name an anode.
 2. Formulation labels are resolved to their recipes. Ingredients whose role
    conflicts with the lookup table are held for review, not converted.
-3. Paper-level cell design fills results that do not state their own, and an
-   unstated temperature becomes 25 °C. Each filled value carries a `source`
-   marker.
+3. Paper-level cell design fills results that do not state their own. A value
+   given for one cell format (a coin-cell volume) never fills another. Each
+   filled value carries a `source` marker. An unstated temperature
+   becomes 25 °C, marked the same way.
 4. Electrode facts are collected from the whole text and SI.
 5. Names without SMILES are looked for in structure drawings, then
    (optionally) repaired from definitions the paper states.

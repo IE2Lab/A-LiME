@@ -59,7 +59,7 @@ both representations of the same evidence.
 | `property_fom`, `value`, `unit` | The property and source-scale numerical value/unit. |
 | `canonical_value`, `canonical_unit` | A supported conversion for comparisons. Missing/unsupported units stay unknown; the view does not invent a percentage or temperature unit. |
 | `x`, `x_quantity`, `x_unit`, `x_category`, `x_index` | Curve coordinates or categorical labels. Category indices are not numerical experimental coordinates. |
-| `conditions`, `cell_design` | Available conditions and construction details, including provenance markers such as `default`, `paper_text`, `supplementary`, `inferred`, `digitized_axis`. |
+| `conditions`, `cell_design` | Available conditions and construction details, including provenance markers such as `default`, `paper_text`, `supplementary`, `inferred`, `digitized_axis`. A series run at three or more settings (a rate test) gives them all in `value`, ascending; the setting of one point is not recorded. |
 | `source`, `extraction` | Document role, source file, extracted JSON file, SI checksum, result IRI, figure/panel/row/point location, JSON pointer, method and model. Legacy upgraded layouts point to their original figure with `normalized_layout: true` and normalized series/point indices. |
 | `value_as_stated`, `property_as_stated`, `statement` | Available original wording. Unit/value-origin evidence remains in separate fields. |
 | `observation_kind`, `derivation` | What the number represents and how it was obtained. |

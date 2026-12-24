@@ -132,6 +132,40 @@ def test_candidates_preserve_equal_and_conflicting_evidence_without_merging():
     assert len({r["comparison_key"] for r in rows}) == 1
 
 
+def rate_test(*rates):
+    """One figure with a series per entry of ``rates``, equal but for rates and values."""
+    entry = figure("discharge_capacity", "mAh/g", "cycle_number", None, [{"x": 1, "y": 180}, {"x": 2, "y": 170}])
+    series = entry["series"][0]
+    entry["series"] = [deepcopy(series) for _ in rates]
+    for i, (item, values) in enumerate(zip(entry["series"], rates)):
+        item["conditions"] = {"C_rate": {"value": values, "unit": "C"}}
+        item["data_points"] = [{"x": 1, "y": 180 - i}, {"x": 2, "y": 170 - i}]
+    return document(graph_digitization={"Figure1": entry}, table_extraction=[], text_measurements=None)
+
+
+def points_of(doc):
+    return [r for r in observation_rows(build_paper_graph(doc)) if r["observation_kind"] != "derived_summary"]
+
+
+def test_every_tested_rate_is_exported_in_ascending_order():
+    rows = points_of(rate_test([6.0, 0.5, 10.0, 2.0, 4.0]))
+    assert len(rows) == 2
+    assert all(r["conditions"]["C_rate"] == {"value": [0.5, 2, 4, 6, 10], "unit": "C"} for r in rows)
+
+
+def test_a_single_rate_and_a_range_keep_their_form():
+    assert points_of(rate_test(0.5))[0]["conditions"]["C_rate"] == {"value": 0.5, "unit": "C"}
+    assert points_of(rate_test([5.0, 1.0]))[0]["conditions"]["C_rate"] == {"min": 1, "max": 5, "unit": "C"}
+
+
+def test_rate_tests_are_compared_on_all_their_rates():
+    same = points_of(rate_test([1.0, 2.0, 3.0, 4.0], [4.0, 3.0, 2.0, 1.0]))
+    assert [len(r["possible_conflicts"]) for r in same] == [1] * 4
+    # One rate in common is not the same test.
+    other = points_of(rate_test([1.0, 2.0, 3.0, 4.0], [1.0, 5.0, 6.0, 7.0]))
+    assert not any(r["possible_conflicts"] + r["possible_duplicates"] for r in other)
+
+
 def test_different_context_or_paper_does_not_create_candidate_links():
     a = document(graph_digitization={})
     b = deepcopy(a)

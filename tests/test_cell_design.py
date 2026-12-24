@@ -164,6 +164,35 @@ class TestResolve:
         assert design["anode_thickness"]["value"] == 50.0
 
 
+def test_each_cell_format_keeps_its_own_electrolyte_amount():
+    """10.1016/j.elecom.2019.106635: 250 uL per coin cell, 7.5 g per pouch cell."""
+    text = ("The half-cells (R2016) were assembled in a glove box by adding 250 uL electrolyte. "
+            "1 Ah NFM/HC pouch cells were assembled with NFM cathode. After drying under vacuum at "
+            "80 °C for 48 h, the pouch cells were activated with 7.5 g electrolyte.")
+    scan = scan_cell_design(text)
+    assert "electrolyte_amount" not in scan["fields"]
+    amounts = {}
+    for cell_format in ("coin", "pouch", None):
+        design = normalize_cell_design({"cell_format": cell_format})
+        resolve_cell_design(design, None, scan)
+        amounts[cell_format] = design["electrolyte_amount"]
+    assert amounts == {"coin": {"value": 250.0, "unit": "µL", "source": "paper_text"},
+                       "pouch": {"value": 7.5, "unit": "g", "source": "paper_text"}, None: None}
+
+
+def test_a_coin_cell_amount_never_fills_a_pouch_cell():
+    scan = scan_cell_design("CR2032 coin cells were assembled with 40 µL electrolyte. "
+                            "Pouch cells were assembled in a dry room.")
+    design = normalize_cell_design({"cell_format": "pouch"})
+    resolve_cell_design(design, None, scan)
+    assert design["electrolyte_amount"] is None
+
+
+def test_an_abbreviation_before_a_number_does_not_end_a_sentence():
+    fields = scan_cell_design("Coin cells were filled with approx. 20 µL of electrolyte.")["fields"]
+    assert fields["electrolyte_amount"]["value"] == 20.0
+
+
 # ── Temperature default ───────────────────────────────────────────────────
 
 class TestTemperatureDefault:

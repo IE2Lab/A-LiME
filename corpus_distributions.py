@@ -5,6 +5,8 @@
     python corpus_distributions.py --group-by chemistry --level paper --format svg pdf
     python corpus_distributions.py --chemistries lithium-ion sodium-ion zinc-metal
     python corpus_distributions.py --group-by cation --properties ionic_conductivity viscosity --ions Li Na Zn
+    python corpus_distributions.py --recipe volume_ratio weight_ratio molarity molality
+    python corpus_distributions.py --conditions temperature current_density C_rate n_p_ratio
     python corpus_distributions.py path/to/extracted_data.json --plot violin
 
 By default each measurement, categorical bar or numeric curve (median y)
@@ -21,6 +23,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from dataclasses import astuple, dataclass, fields
+from itertools import chain
 from pathlib import Path
 from statistics import median
 
@@ -29,10 +32,15 @@ import numpy as np
 import corpus_stats as cs
 from libs.figure.property_names import normalize_property_fom
 from libs.figure.property_units import CANONICAL_UNITS, canonical_measurement, normalize_property_unit
+from libs.records.distribution_fields import (
+    CONDITION_ALIASES, CONDITION_UNITS, RECIPE_ALIASES, RECIPE_UNITS, TITLES,
+    can_inherit_cell, condition_readings, ingredients, recipe_readings,
+)
 from libs.records.validate import PLAUSIBLE_RANGES
 
 DEFAULTS = ("ionic_conductivity", "viscosity", "specific_capacity", "coulombic_efficiency")
 UNITS = {**CANONICAL_UNITS, "solubility": "mole fraction", "capacity": "mAh"}
+EXTRA_UNITS = {**RECIPE_UNITS, **CONDITION_UNITS}
 # Resolve a generic "capacity" by its physical dimension only.
 CAPACITY = {"mAh/g": "specific_capacity", "Ah/g": "specific_capacity",
             "mAh/cm2": "areal_capacity", "mAh/cm3": "volumetric_capacity"}
@@ -55,6 +63,11 @@ class Value:
     record_index: int | None
     value_index: int | None
     n_raw: int
+    field_path: str = ""
+    component: str = ""
+    extracted_value: object = None
+    extracted_unit: str | None = None
+    field_source: str = ""
 
 
 def number(raw):
@@ -84,12 +97,7 @@ def series_data(block, series):
 
 def salt_group(group_by, row, block, doi):
     """Classify the electrolyte salts, without inferring a carrier from the cell."""
-    electrolyte = row.get("electrolyte") or {}
-    salts = electrolyte.get("salts")
-    if not salts and not row.get("electrolyte_is_complete") and not cs.is_standalone(row):
-        shared = (block.get("shared") or {}).get("electrolyte") or {}
-        legacy = (block.get("metadata") or {}).get("electrolyte_details") or {}
-        salts = shared.get("salts") or legacy.get("salts")
+    salts, _ = ingredients(row, block, "salts")
     classify = cs.salt_cation if group_by == "cation" else cs.classify_salt
     labels = set()
     for salt in salts or []:
@@ -112,7 +120,7 @@ def group_name(group_by, origin, source, row, block, doi=None):
         return salt_group(group_by, row, block, doi)
     if group_by == "chemistry":
         names = row.get("battery_chemistry")
-        if not names and not cs.is_standalone(row):
+        if not names and can_inherit_cell(row):
             names = (block.get("shared") or {}).get("battery_chemistry")
         if isinstance(names, str):
             names = [names]
@@ -179,12 +187,28 @@ def collect(papers, properties, *, level="record", group_by="origin", origin=Non
     values, excluded = [], Counter()
     chemistries = {s.casefold() for s in chemistries or []}
     selected = chemistries if group_by == "chemistry" else {s.casefold() for s in ions or []}
+    extra = set(properties).intersection(EXTRA_UNITS)
+    foms = set(properties).intersection(UNITS)
     for doi, kind, source, key, block, i, row in records(papers, origin, exclude_cited):
         if chemistries and group_by != "chemistry":
             chemistry = group_name("chemistry", kind, source, row, block)
             if chemistry.casefold() not in chemistries:
                 continue
-        group = None
+        group = group_name(group_by, kind, source, row, block, doi)
+        missing = group.casefold() in {"other", "unspecified", "multiple", "unresolved", "unknown"}
+        if selected and not missing and group.casefold() not in selected:
+            continue
+        if extra:
+            for reading in chain(recipe_readings(row, block, extra), condition_readings(row, block, extra)):
+                reason = reading.reason or (f"{group.lower()} {group_by}" if missing else "")
+                if reason:
+                    excluded[doi, kind, key, i, reading.prop, str(reading.unit or ""), reason] += 1
+                    continue
+                values.append(Value(reading.prop, group, reading.value, EXTRA_UNITS[reading.prop],
+                                    doi, kind, source, key, i, None, 1, reading.path, reading.component,
+                                    reading.raw, reading.unit, reading.source))
+        if not foms:
+            continue
         for j, (raw_prop, label, unit, categorical, points) in batches(kind, block, row):
             # Allow caret exponents such as cm^-1 without removing scale factors.
             if isinstance(unit, str):
@@ -192,15 +216,11 @@ def collect(papers, properties, *, level="record", group_by="origin", origin=Non
             props, _ = normalize_property_fom(raw_prop, label, unit)
             if props == ["capacity"]:
                 props = [CAPACITY.get(normalize_property_unit(unit), "capacity")]
-            if not any(p in properties for p in props):
+            if not any(p in foms for p in props):
                 continue
             audit = (doi, kind, key, i, "+".join(props), unit)
-            if group is None:
-                group = group_name(group_by, kind, source, row, block, doi)
-            if group.casefold() in {"other", "unspecified", "multiple", "unresolved", "unknown"}:
+            if missing:
                 excluded[audit + (f"{group.lower()} {group_by}",)] += len(points)
-                continue
-            if selected and group.casefold() not in selected:
                 continue
             if len(props) != 1 or TRANSFORMED.search(str(label)) or TRANSFORMED.search(str(unit)):
                 reason = "ambiguous property" if len(props) != 1 else "transformed axis or property"
@@ -229,7 +249,7 @@ def aggregate(values, group_by, level, selected=None):
         by_doi = defaultdict(list)
         for v in values:
             by_doi[v.property_fom, v.group, v.doi].append(v)
-        values = [Value(prop, group, median(v.value for v in rows), UNITS[prop], doi,
+        values = [Value(prop, group, median(v.value for v in rows), rows[0].unit, doi,
                         "", "", "", None, None, sum(v.n_raw for v in rows))
                   for (prop, group, doi), rows in by_doi.items()]
     present = {v.group for v in values}
@@ -313,7 +333,10 @@ def draw_group(ax, x, data, color, layers, log):
 
 
 def unit_label(unit):
-    return {"S/cm": "S cm⁻¹", "mPa.s": "mPa s", "mAh/g": "mAh g⁻¹", "mAh/cm2": "mAh cm⁻²",
+    return {"v:v": "Parts by volume", "w:w": "Parts by weight", "mol:mol": "Parts by mole",
+            "M": "mol L⁻¹", "m": "mol kg⁻¹", "mg/cm2": "mg cm⁻²", "mA/g": "mA g⁻¹",
+            "µL/cm2": "µL cm⁻²", "g/Ah": "g Ah⁻¹", "µL/mAh": "µL mAh⁻¹", "µL/mg": "µL mg⁻¹",
+            "S/cm": "S cm⁻¹", "mPa.s": "mPa s", "mAh/g": "mAh g⁻¹", "mAh/cm2": "mAh cm⁻²",
             "mAh/cm3": "mAh cm⁻³", "cm2/s": "cm² s⁻¹", "ohm": "Ω", "mA/cm2": "mA cm⁻²",
             "Wh/kg": "Wh kg⁻¹", "W/kg": "W kg⁻¹"}.get(unit, unit)
 
@@ -373,12 +396,13 @@ def plot(grouped, groups, props, layers, scale, level, group_by, output, formats
             ax.set_xlim(-0.5, len(active) - 0.5)
             ax.set_axisbelow(True)
             ax.grid(axis="y", color="#DFE5E9", linewidth=0.45)
-            title = prop.replace("_", " ").capitalize()
+            title = TITLES.get(prop, prop.replace("_", " ").capitalize())
             ax.set_title(title, loc="left", fontsize=8.5, weight="bold", pad=7)
             ax.yaxis.set_offset_position("right")
             if len(props) > 1:
                 ax.text(-0.19, 1.05, chr(97 + idx), transform=ax.transAxes, weight="bold", fontsize=10)
-            ax.set_ylabel(unit_label(UNITS[prop]), labelpad=3, rotation=0 if UNITS[prop] == "%" else 90)
+            unit = grouped[prop, active[0]][0].unit
+            ax.set_ylabel(unit_label(unit), labelpad=3, rotation=0 if unit == "%" else 90)
             labels = []
             for x, (g, d) in enumerate(zip(active, data)):
                 q1, mid, q3 = draw_group(ax, x, d, COLORS[groups.index(g)], layers, log)
@@ -386,13 +410,14 @@ def plot(grouped, groups, props, layers, scale, level, group_by, output, formats
                          "Difluorophosphate (PO2F2)": "PO₂F₂", "Triflate (OTf)": "OTf"}.get(g, g)
                 labels.append(f"{label}\nn = {len(d):,}")
                 records = grouped[prop, g]
-                summary.append((prop, UNITS[prop], g, level, len(d), len({v.doi for v in records}),
+                summary.append((prop, unit, g, level, len(d), len({v.doi for v in records}),
                                 sum(v.n_raw for v in records), q1, mid, q3, ax.get_yscale()))
             ax.set_xticks(range(len(active)), labels, rotation=45 if angled else 0,
                           ha="right" if angled else "center")
             if ion_label:
                 ax.set_xlabel(ion_label)
-        note = {"record": "records", "point": "values", "paper": "papers"}[level]
+        note = {"record": "observations" if any(p in EXTRA_UNITS for p in props) else "records",
+                "point": "values", "paper": "papers"}[level]
         handles = [Line2D([], [], color="#172732", marker="o", markerfacecolor="white",
                           markersize=3.5, linestyle="none"),
                    Line2D([], [], color="#172732", linewidth=2.2),
@@ -412,13 +437,25 @@ def write_csv(path, columns, rows):
         writer.writerows(rows)
 
 
+def expand_fields(names, units, aliases):
+    if names is None:
+        return []
+    return [prop for name in (names or units) for prop in aliases.get(name, (name,))]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", help="extracted_data.json files (default: main articles and SI)")
     parser.add_argument("--out", type=Path, default=Path("reports/corpus_distributions"))
-    parser.add_argument("--properties", nargs="+", default=DEFAULTS, choices=sorted(UNITS), metavar="FOM",
+    parser.add_argument("--properties", nargs="+", choices=sorted(UNITS), metavar="FOM",
                         help=f"one panel per property, default: {' '.join(DEFAULTS)}")
-    parser.add_argument("--list-properties", action="store_true", help="print supported properties and units")
+    parser.add_argument("--recipe", nargs="*", type=str.lower, metavar="FIELD",
+                        choices=sorted(RECIPE_UNITS.keys() | RECIPE_ALIASES.keys()),
+                        help="reported recipe amounts, e.g. molarity molality additive_amount (no names: all)")
+    parser.add_argument("--conditions", nargs="*", type=str.lower, metavar="FIELD",
+                        choices=sorted(CONDITION_UNITS.keys() | CONDITION_ALIASES.keys()),
+                        help="reported settings, e.g. temperature current_density C_rate n_p_ratio (no names: all)")
+    parser.add_argument("--list-properties", action="store_true", help="print supported fields and units")
     parser.add_argument("--plot", default="violin+swarm", help="violin, bar, swarm or any + combination")
     parser.add_argument("--group-by", choices=("origin", "source", "chemistry", "ion", *ION_GROUPS, "none"),
                         help="default: origin. ion is an alias for electrolyte salt cation")
@@ -437,9 +474,19 @@ def main(argv=None):
     parser.add_argument("--format", nargs="+", choices=("pdf", "svg", "png"), default=["pdf", "png"])
     args = parser.parse_args(argv)
     if args.list_properties:
-        for prop, unit in sorted(UNITS.items()):
-            print(prop, unit or "dimensionless", sep="\t")
+        for flag, units, aliases in (("--properties", UNITS, {}), ("--recipe", RECIPE_UNITS, RECIPE_ALIASES),
+                                     ("--conditions", CONDITION_UNITS, CONDITION_ALIASES)):
+            print(flag)
+            for prop, unit in sorted(units.items()):
+                print(prop, unit or "dimensionless", sep="\t")
+            for name, targets in aliases.items():
+                if name not in units:
+                    print(name, ", ".join(targets), sep="\t")
         return 0
+    requested = list(args.properties or [])
+    requested.extend(expand_fields(args.recipe, RECIPE_UNITS, RECIPE_ALIASES))
+    requested.extend(expand_fields(args.conditions, CONDITION_UNITS, CONDITION_ALIASES))
+    args.properties = list(dict.fromkeys(requested or DEFAULTS))
     layers = set(args.plot.split("+"))
     if not layers <= {"violin", "bar", "swarm"}:
         parser.error("--plot accepts violin, bar, swarm or a + combination")

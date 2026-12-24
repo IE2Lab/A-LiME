@@ -99,6 +99,8 @@ every value in that column**
   (0.000001, qualifier "initial").
 - Use "qualifier" for: null, "initial", "maximum", "minimum", or
   "after_cycling". Nothing else.
+- "cycle_number" is the cycle a value was read at, as a plain integer (a
+  "Retention after 500 cycles" column is 500), or null when none is given.
 
 **Values that are not measurements**
 - Skip a cell that is empty, "—", "-", "n/a", or plain prose.
@@ -190,6 +192,7 @@ pipeline may supply a separately flagged default.
           "unit": "<unit without any multiplier>",
           "value_as_stated": "<cell text exactly as printed>",
           "qualifier": <null or "initial"/"maximum"/"minimum"/"after_cycling">,
+          "cycle_number": <integer or null>,
           "cited_reference": "<this value's own citation marker, or null>",
           "conditions": {{ <same keys as shared.conditions; null when inherited> }}
         }}, ...

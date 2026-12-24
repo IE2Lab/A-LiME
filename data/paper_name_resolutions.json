@@ -1516,6 +1516,36 @@
    "verified_at": "2026-12-14T15:32:12+05:30"
   }
  },
+ "10.1038/s41467-026-79955-y": {
+  "SBT": {
+   "evidence": {
+    "quote": "1b), using D-sorbitol (SBT) and fumed silica as a model system.",
+    "source": "main"
+   },
+   "full_name": "D-sorbitol",
+   "method": "definition",
+   "pubchem_cid": 5780,
+   "resolver": "pubchem:5780",
+   "smiles": "OC[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)CO",
+   "status": "resolved",
+   "verified_at": "2026-12-24T15:40:07+05:30"
+  }
+ },
+ "10.1038/s41467-026-81318-6": {
+  "NMF": {
+   "evidence": {
+    "quote": "To this end, we design a low-cost, mild cosolvent electrolyte by introducing N-methyl formamide (NMF) as a cosolvent into conven tional 3 mol L-1 (M) aqueous ZnSO4 electrolyte, without any additional halogen additives (e.g., Br-).",
+    "source": "main"
+   },
+   "full_name": "N-methyl formamide",
+   "method": "definition",
+   "pubchem_cid": 31254,
+   "resolver": "pubchem:31254",
+   "smiles": "CNC=O",
+   "status": "resolved",
+   "verified_at": "2026-12-24T05:05:32+05:30"
+  }
+ },
  "10.1038/s41557-024-01585-y": {
   "1-FPE": {
    "evidence": {
@@ -1959,6 +1989,21 @@
    "method": "mixture_split",
    "status": "non_molecular",
    "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.3390/batteries12120561": {
+  "2-FP": {
+   "evidence": {
+    "quote": "The co-solvent 2-fluoropyridine (2-FP) interacts with partial S·- 3 radicals to effectively buffer the intensity of electrode reactions; moreover, it can be reductively decomposed at the lithium met",
+    "source": "main"
+   },
+   "full_name": "2-fluoropyridine",
+   "method": "definition",
+   "pubchem_cid": 9746,
+   "resolver": "pubchem:9746",
+   "smiles": "Fc1ccccn1",
+   "status": "resolved",
+   "verified_at": "2026-12-24T07:07:57+05:30"
   }
  }
 }

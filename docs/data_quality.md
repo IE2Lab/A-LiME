@@ -36,6 +36,16 @@ paper resolve the name directly. Repaired entries carry
 `smiles_source: "repair"` with the supporting quote, and the output lists
 everything under `smiles_repair`.
 
+Abbreviations that the local table *did* resolve are checked in every run,
+without a model: the table's "DEE" is diethyl ether, but a paper may define it
+as 1,2-diethoxyethane. When the article (or the SI) defines the abbreviation
+as a different compound, that structure is used, marked `smiles_source:
+"main_text_name"` (`"supplementary_name"` for the SI) with the quote in
+`smiles_evidence` and the old structure in `replaced_smiles`; the output lists
+the corrections under `label_definitions`. A definition that is only a
+fragment, names no isomer, or conflicts with another one changes nothing.
+SI results reused from an earlier run are not checked again.
+
 **During extraction**, use `--repair rules` (no model calls) or `--repair llm`
 on any entry point, or set `A_LIME_REPAIR`. `--repair-model` overrides the
 model. It runs after the structure step and before mole fractions, so repaired

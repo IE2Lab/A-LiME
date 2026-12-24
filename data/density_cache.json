@@ -22,6 +22,17 @@
   "temperature_c": null,
   "texts": []
  },
+ "ATHHXGZTWNVVOU-UHFFFAOYSA-N": {
+  "cid": 31254,
+  "density": 0.9961,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.011 at 66 °F (NTP, 1992) - Denser than water; will sink",
+   "0.9961 g/cu cm @ 25 °C",
+   "Density  (at 20 °C): 1.003 g/cm³",
+   "0.9961 @25 °C"
+  ]
+ },
  "BAJRVYFABMRJEO-UHFFFAOYSA-N": {
   "cid": 12106456,
   "density": null,
@@ -50,6 +61,15 @@
    "1.77 @25 °C"
   ]
  },
+ "BJEPYKJPYRNKOW-UHFFFAOYSA-N": {
+  "cid": 525,
+  "density": 1.25,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.601 g/ cu cm at 20 °C",
+   "1.25 @25 °C"
+  ]
+ },
  "BQCIDUSAKPWEOX-UHFFFAOYSA-N": {
   "cid": 6369,
   "density": 0.617,
@@ -69,6 +89,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "CBTAIOOTRCAMBD-UHFFFAOYSA-N": {
+  "cid": 23419249,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "CBTGNLZUIZHUHY-UHFFFAOYSA-N": {
   "cid": 136594,
   "density": null,
@@ -77,6 +103,12 @@
  },
  "CITILBVTAYEWKR-UHFFFAOYSA-L": {
   "cid": 104671,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "CQCXMYUCNSJSKG-UHFFFAOYSA-N": {
+  "cid": 78376,
   "density": null,
   "temperature_c": null,
   "texts": []
@@ -149,6 +181,16 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "FBPFZTCFMRRESA-JGWLITMVSA-N": {
+  "cid": 5780,
+  "density": 1.489,
+  "temperature_c": 20.0,
+  "texts": [
+   "1.49 at 59 °F (USCG, 1999) - Denser than water; will sink",
+   "1.489 g/cu cm 20 °C",
+   "1.5 g/cm³"
+  ]
  },
  "FKOASGGZYSYPBI-UHFFFAOYSA-K": {
   "cid": 2737634,
@@ -492,6 +534,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "MTAODLNXWYIKSO-UHFFFAOYSA-N": {
+  "cid": 9746,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "NDBANWNKTSVTKB-UHFFFAOYSA-N": {
   "cid": 168719911,
   "density": null,
@@ -779,6 +827,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "UGEOMRBXRFUYJH-UHFFFAOYSA-N": {
+  "cid": 87103854,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "UUKMSDRCXNLYOO-UHFFFAOYSA-N": {
   "cid": 4148881,
   "density": 0.66,
@@ -822,6 +876,27 @@
   "density": null,
   "temperature_c": null,
   "texts": []
+ },
+ "VYPSYNLAJGMNEJ-UHFFFAOYSA-N": {
+  "cid": 24261,
+  "density": 2.2,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.2 (NIOSH, 2024) - Denser than water; will sink",
+   "2.2 @ 25 °C",
+   "2.6",
+   "Colorless crystals or white powder; odorless and tasteless; density: 2.2-2.6; soluble in molten alkai when finely divided and amorphous /Silicon dioxide/",
+   "Density = 2.20 g/cm; Refractive index = 1.459; Surface tension = 5.200 @ 298 K (calc); Thermal conductivity = 1.37 W/m-deg K at 298 deg K ; Heat of Formation = -903.2 kJ/mol at 298 deg K; Heat Capacity = 37.94 J/mol-deg K at 298 deg K; Dielectric Constant = 3.8 /Corning 7940 fused silica/",
+   "Density = 2.648 /alpha-Quartz/ /from table/",
+   "Density = 2.269 /alpha-Tridymite/ /from table/",
+   "Density = 2.318 /alpha-Cristobalite/ /from table/",
+   "Density = 2.909 /Coesite/ /from table/",
+   "Density = 4.287 /Stishovite/ /from table/",
+   "2.3 g/cm³",
+   "2.334 @25 °C",
+   "2.2 @25 °C",
+   "2.20"
+  ]
  },
  "WCUXLLCKKVVCTQ-UHFFFAOYSA-M": {
   "cid": 4873,
@@ -912,6 +987,14 @@
    "Expands on freezing. Temp of max density 3.98 °C. density: 1.000000g/mL at 3.98 °C; 0.917 g/cc at 0 °C (ice); 0.999868 at 0 °C/4 °C (liquid)",
    "Weight of sea water: approximately 63.93 lb/cu ft at 15 °C; density of sea water: approximately 1.025 g/cu cm at 25 °C",
    "Ice Properties[Table#8154]"
+  ]
+ },
+ "XMWRBQBLMFGWIX-UHFFFAOYSA-N": {
+  "cid": 123591,
+  "density": 1.72,
+  "temperature_c": null,
+  "texts": [
+   "1.72 g/cu cm /Solid state/"
   ]
  },
  "XSQUKJJJFZCRTK-UHFFFAOYSA-N": {

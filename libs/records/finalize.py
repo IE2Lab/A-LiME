@@ -13,6 +13,9 @@ chemical/material records retain their reported conditions without defaults:
 * the cell configuration inferred from the electrodes;
 * 25 °C for an unstated temperature.
 
+The cycle count of a retention ("after 500 cycles", "78.9% 200th") is also
+stored as a number, ``cycle_number`` (``libs.records.cycles``).
+
 Every filled value carries ``"source"`` (``paper_text``, ``inferred`` or
 ``default``). The function is idempotent, so the pipeline, the backfill
 script and the knowledge-graph builder can all run it.
@@ -26,6 +29,7 @@ from libs.figure.cell_design import (
     apply_condition_defaults, resolve_cell_design, scan_cell_design,
 )
 from libs.figure.vlm_digitizer import finalize_block
+from libs.records.cycles import annotate_cycle_numbers
 from libs.records.subjects import is_standalone
 
 
@@ -101,6 +105,9 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
                         conditions = measurement["conditions"] = {}
                     filled.update(apply_condition_defaults(
                         conditions, measurement.get("property_fom")))
+    cycles = annotate_cycle_numbers(extracted)
+    if cycles:
+        filled["cycle_number"] = cycles
     return filled
 
 

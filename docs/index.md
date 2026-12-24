@@ -5,14 +5,7 @@ structured measurements. Give it a DOI or a PDF and it reads the paper's
 figures, tables and text, and returns one JSON file per paper. It also builds a
 knowledge graph so you can query results across papers.
 
-```mermaid
-flowchart LR
-    A["DOI or PDF"] --> B["Acquire manuscript<br/>and SI"]
-    B --> C["Read figures,<br/>tables, text"]
-    C --> D["Normalise names,<br/>units, structures"]
-    D --> E["extracted_data.json"]
-    E --> F["Knowledge graph<br/>and observations"]
-```
+![A-LiME workflow from literature search and retrieval through data extraction, standardization, and knowledge graph generation](img/schematic_1.png)
 
 ## Run your first paper
 

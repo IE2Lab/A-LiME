@@ -232,3 +232,110 @@ def test_unresolved_sample_label_is_not_assumed_to_be_a_solvent(table):
     apply_formulations(output,table=table)
     assert not row(output)['electrolyte']['solvents']
     assert row(output)['electrolyte_validation']['status']=='needs_review'
+
+
+# ── Blends written as a mixture, and "..., respectively" recipe lists ───────
+
+MIXTURES = ('The resulting electrolyte, 1.5 M lithium bis(- fluorosulfonyl)imide (LiFSI) in an acetonitrile (AN)-DCM '
+            'mixture (1:4, vol) (denoted as FA-DCM electrolyte), is competitive. The 1.5 M LiFSI in an AN-TTE mixture '
+            '(1:4, vol) (denoted as FA-TTE electrolyte) is the reference. We also used 1.0 M LiPF6 in an EC-dimethyl '
+            'carbonate (DMC) mixture (1:1, vol) (denoted as BE electrolyte).')
+LISTED = ('All electrolytes were made by dissolving lithium salts. Specifically, the BE, FA-DCM electrolyte and TA-\nDCM '
+          'electrolytes were 1.0 M LiPF6/EC-\nDMC (1:1, vol), 1.5 M LiFSI/AN-DCM\n(1:4, vol) and 1.5 M LiTFSI/AN-DCM '
+          '(1:4, vol), respectively. Prior to use, solvents were dried.')
+
+
+def recipes_of(*texts):
+    return [(d['label'], [(s['name'], s['concentration']) for s in d['electrolyte']['salts']],
+             [(s['name'], s['amount']) for s in d['electrolyte']['solvents']])
+            for d in scan_formulations(list(texts), doi=DOI)['definitions']]
+
+
+def test_article_before_a_blend_is_not_a_solvent():
+    # "an" was read as the solvent and looked up as AN, acetonitrile.
+    assert recipes_of(MIXTURES) == [
+        ('FA-DCM', [('LiFSI', 1.5)], [('AN', 1), ('DCM', 4)]),
+        ('FA-TTE', [('LiFSI', 1.5)], [('AN', 1), ('TTE', 4)]),
+        ('BE', [('LiPF6', 1)], [('EC', 1), ('DMC', 1)])]
+
+
+def test_respectively_list_pairs_labels_with_recipes():
+    context = scan_formulations([LISTED], doi=DOI)
+    assert recipes_of(LISTED) == [
+        ('BE', [('LiPF6', 1)], [('EC', 1), ('DMC', 1)]),
+        ('FA-DCM', [('LiFSI', 1.5)], [('AN', 1), ('DCM', 4)]),
+        ('TA-DCM', [('LiTFSI', 1.5)], [('AN', 1), ('DCM', 4)])]
+    assert all('respectively' in d['evidence']['quote'] for d in context['definitions'])
+
+
+@pytest.mark.parametrize('text', [
+    # one label short, a recipe that cannot be read, values instead of recipes, no solvent amounts
+    'The E1 and E2 electrolytes were 1 M LiPF6/EC-DMC (1:1, vol), 1 M LiFSI/DME and 1 M LiTFSI/DME, respectively.',
+    'The E1, E2 and E3 electrolytes were 1 M LiPF6/EC-DMC (1:1, vol), a gel and 1 M LiTFSI/DME, respectively.',
+    'The CEs of 2 M LiFSI-DME and 2 M LiFSI-DMP electrolytes were 98.8% and 99.0%, respectively.',
+    'The E1 and E2 electrolytes were 1 M LiPF6/EC-DMC and 1 M LiFSI/AN-TTE, respectively.',
+    'We used 1 M LiPF6 in a mixture of EC and DMC (1:1 by volume), denoted as E1.'])
+def test_unreadable_lists_and_blends_define_nothing(text):
+    assert recipes_of(text) == []
+
+
+def labelled(label, salts=(), solvents=()):
+    item = lambda n, field, smiles: {'name': n, field: None, 'unit': None, 'SMILES': smiles}
+    return {'label': label, 'electrolyte': {'salts': [item(n, 'concentration', s) for n, s in salts],
+                                            'solvents': [item(n, 'amount', s) for n, s in solvents]}}
+
+
+def resolve(*rows, texts=(MIXTURES, LISTED)):
+    output = {'doi': DOI, 'text_measurements': {'rows': list(rows)}}
+    apply_formulations(output, scan_formulations(list(texts), doi=DOI), validate_roles=False)
+    return [([i['name'] for i in r['electrolyte'].get('salts') or []],
+             [i['name'] for i in r['electrolyte'].get('solvents') or []]) for r in output['text_measurements']['rows']]
+
+
+def test_labels_get_their_own_salt():
+    dcm = [('DCM', 'ClCCl')]
+    assert resolve(labelled('TA-DCM', solvents=dcm), labelled('FA-DCM', solvents=dcm)) == [
+        (['LiTFSI'], ['AN', 'DCM']), (['LiFSI'], ['AN', 'DCM'])]
+
+
+def test_longer_label_names_its_electrolyte():
+    # The label's first half was extracted as a salt, its second half by full name.
+    wrong = labelled('graphite||NMC811 full cell with FA-DCM electrolyte', [('FA', None)], [('dichloromethane', 'ClCCl')])
+    assert resolve(wrong, labelled('x', solvents=[('DCM', 'ClCCl')]))[0] == (['LiFSI'], ['AN', 'DCM'])
+
+
+@pytest.mark.parametrize('label,salts,solvents', [
+    ('cell with FA-DCM electrolyte', [('NaPF6', None)], []),      # another salt
+    ('cell with FA-DCM-2 electrolyte', [], [('DCM', 'ClCCl')]),   # another label
+    ('FA-DCM versus BE electrolyte', [], [('DCM', 'ClCCl')])])    # not one electrolyte
+def test_longer_label_that_does_not_fit_is_left_alone(label, salts, solvents):
+    assert resolve(labelled(label, salts, solvents)) == [([n for n, _ in salts], [n for n, _ in solvents])]
+
+
+def test_two_recipes_for_one_label_are_flagged():
+    other = MIXTURES.replace('EC-dimethyl carbonate (DMC) mixture (1:1', 'EC-dimethyl carbonate (DMC) mixture (1:3')
+    output = {'doi': DOI, 'text_measurements': {'rows': [labelled('BE', solvents=[('EC', None)])]}}
+    apply_formulations(output, scan_formulations([other, LISTED], doi=DOI))
+    assert 'Conflicting' in output['text_measurements']['rows'][0]['electrolyte_validation']['issues'][0]['issue']
+
+
+def test_names_with_nested_brackets_are_the_same_chemical():
+    row_ = labelled('FA-DCM', [('LiFSI (lithium bis(fluorosulfonyl)imide)', None)], [('DCM (dichloromethane)', None)])
+    long_ = labelled('FA-DCM', [('lithium bis(fluorosulfonyl)imide (LiFSI)', None)], [('AN', None)])
+    assert resolve(row_, long_) == [(['LiFSI'], ['AN', 'DCM'])] * 2
+
+
+def test_label_listed_as_the_only_solvent_takes_its_recipe():
+    alone = labelled('FA-DCM-based pouch cell', [], [('FA-DCM (formulation shorthand; not defined here)', None)])
+    mixed = labelled('pouch cell', [('NaPF6', None)], [('FA-DCM (shorthand)', None)])
+    assert resolve(alone, mixed) == [(['LiFSI'], ['AN', 'DCM']), (['NaPF6'], ['FA-DCM (shorthand)'])]
+
+
+def test_older_electrolyte_blocks_keep_their_other_fields():
+    block = {'name_electrolyte': 'FA-DCM electrolyte', 'Li_salt': {'material': []}, 'solvent': {'material': []},
+             'EA_ratio': {'value': 3, 'unit': 'g/Ah'}}
+    output = {'doi': DOI, 'text_extraction': [{'name_cell': 'cell with FA-DCM electrolyte', 'electrolyte': block}]}
+    apply_formulations(output, scan_formulations([MIXTURES], doi=DOI), validate_roles=False)
+    saved = output['text_extraction'][0]['electrolyte']
+    assert saved['EA_ratio'] == {'value': 3, 'unit': 'g/Ah'}
+    assert saved['Li_salt']['material'] == ['LiFSI'] and saved['solvent']['material'] == ['AN', 'DCM']

@@ -25,11 +25,16 @@ Before measurements are extracted, the manuscript and SI are scanned for
 formulation labels (`libs/formulations.py`). A label such as `1 M E1` is
 expanded only when the source defines its complete recipe: the concentration
 belongs to the conducting salt and volume ratios belong to the solvents.
-Conventional `denoted as` definitions are parsed without a model; other
-conventions can use the text model, with checks on the quotation, the
+Conventional `denoted as` definitions are parsed without a model, including
+blends ("1.5 M LiFSI in an acetonitrile (AN)-DCM mixture (1:4, vol)"), and so are
+lists that pair labels with recipes ("the BE and TA-DCM electrolytes were 1.0 M
+LiPF6/EC-DMC (1:1, vol) and 1.5 M LiTFSI/AN-DCM (1:4, vol), respectively"); a list
+that cannot be read whole defines nothing. Other conventions can use the text model, with checks on the quotation, the
 ingredients and the quantities. Definitions are scoped to their DOI, and
 main-manuscript definitions are also passed to SI extraction. A paper-local
-label is never added as a chemical alias.
+label is never added as a chemical alias. A longer label that names one
+electrolyte ("cell with FA-DCM electrolyte") takes its recipe when the record's
+own ingredients fit it.
 
 **Recipes spread over several places.** A paper often gives a label in the
 main text, the full recipe in an SI table row, the ratio basis in a caption,
@@ -45,6 +50,11 @@ propose such recipes with one quote per piece, and trusts none of it:
 Conflicting or absent evidence leaves the amounts `null` rather than assuming
 "by volume". Passages pass a deterministic gate first, and at most
 `A_LIME_RECIPE_MAX_CALLS` (default 2) calls are made per paper.
+
+**Codes defined by a table.** When a composition table lists salt, solvents and
+amounts beside a sample code ("1.5M HT12"), figures and sentences that print
+only the code take that recipe. Rows with a missing amount, codes with two
+different recipes and records that list another ingredient are left alone.
 
 **What gets recorded.** `formulation_context` holds the definitions and their
 evidence. An applied correction keeps the previous recipe in

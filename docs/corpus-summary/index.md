@@ -109,6 +109,58 @@ mixed assignments are recorded in `exclusions.csv`. A battery label alone
 does not supply an ion assignment. Conductivity and viscosity describe the
 whole sample, so these groups do not establish individual ion contributions.
 
+### Reported recipe amounts and test conditions
+
+Use `--recipe` or `--conditions` alone for all available fields in that
+category, or supply the names you want. Combine either flag with an explicit
+`--properties` list to include figures of merit in the same run.
+`--list-properties` shows the field names, units and shortcuts.
+
+```bash
+# Reported solvent ratio parts and salt concentrations by salt cation
+uv run python corpus_distributions.py --recipe volume_ratio weight_ratio molarity molality \
+    --ions Li Na Zn --out reports/corpus_distributions/recipe
+
+# Separate panels for the different bases used to report additive amounts
+uv run python corpus_distributions.py --recipe additive_amount \
+    --ions Li Na Zn --out reports/corpus_distributions/additives
+
+# Test conditions and negative-to-positive electrode capacity ratio
+uv run python corpus_distributions.py --conditions temperature current_density C_rate n_p_ratio \
+    --chemistries lithium-ion sodium-ion lithium-metal zinc-metal \
+    --out reports/corpus_distributions/conditions
+
+# Preview the number of contributing papers for each setting
+uv run python corpus_distributions.py --conditions voltage_range cycle_number cathode_loading \
+    --level paper --group-by chemistry --list-groups
+```
+
+Each recipe component contributes its own reported amount once per series
+or row. A 3:7 v/v mixture contributes 3 and 7 parts. A 30:70 mixture
+contributes 30 and 70. The plot therefore describes how authors wrote the
+ratios. Explicit percentages have separate panels. Molarity uses mol/L
+and molality uses mol/kg. The script never calculates either from density
+or from the pipeline's mole fractions.
+
+For conditions, the script counts each distinct setting once per series or
+row, including measurement-specific settings. A rate schedule of 0.1, 0.5,
+1 and 0.1 C contributes three values. `current_density` expands to
+`areal_current_density` and `gravimetric_current_density`. The existing
+`--properties current_density` selects measured results instead.
+`voltage_range` plots the lower and upper limits separately. `cycle_number`
+uses explicit cycle annotations. The script skips digitized x-axis grids
+and free-text condition descriptions. `--level point` keeps the same
+recipe and condition counts. `--level paper` takes a median per DOI,
+field and group.
+
+Reported status relies on the extraction metadata. Explicit values from
+the paper or supplement and unmarked structured values are eligible.
+The script excludes tagged defaults, inferred amounts, ambiguous percentages
+and lone-solvent ratio placeholders. Older extractions can lack provenance
+for normalized values, including room temperature stored as 25 °C.
+Review the field paths, source markers, component names and extracted
+values in `values.csv` when checking a result against the paper.
+
 ### Units, scales and source data
 
 Each panel uses one canonical unit. For example, `specific_capacity`

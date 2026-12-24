@@ -151,12 +151,14 @@ def spelling_variants(name: str) -> list[str]:
     """Other spellings of ``name`` worth one more lookup, original excluded.
 
     Only fixes that cannot change which compound is meant: a ligature the
-    PDF dropped ("fuoro" is not a word) and Greek letters spelled out
-    ("γ-valerolactone" as "gamma-valerolactone").
+    PDF dropped ("fuoro" is not a word), Greek letters spelled out
+    ("γ-valerolactone" as "gamma-valerolactone") and a hyphen left by a line
+    break ("1,2- diethoxyethane", "di- methyl carbonate").
     """
     fixed = _LOST_FL.sub(r"\1l\2", name)
     spelled = re.sub("|".join(_GREEK), lambda m: _GREEK[m.group(0)], fixed)
-    return [v for v in dict.fromkeys((fixed, spelled)) if v != name]
+    joined = [re.sub(r"(?<=\w)-\s+(?=\w)", hyphen, v) for v in (fixed, spelled) for hyphen in ("-", "")]
+    return [v for v in dict.fromkeys((fixed, spelled, *joined)) if v != name]
 
 
 def resolve_name(name: str, *, use_opsin: bool = True) -> Resolution | None:

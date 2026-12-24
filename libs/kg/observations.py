@@ -32,7 +32,7 @@ _AXIS_CONDITIONS = {"temperature": "temperature", "pressure": "pressure",
                     "c_rate": "cRate", "current_density": "currentDensity"}
 _DESIGN = ("cellFormat", "cellConfiguration", "anodeThickness", "cathodeLoading",
            "npRatio", "electrolyteAmount")
-_COPY = (ALIME.underProtocol, ALIME.hasCellDesign, ALIME.qualifier,
+_COPY = (ALIME.underProtocol, ALIME.hasCellDesign, ALIME.qualifier, ALIME.cycleNumber,
          ALIME.isThisWork, ALIME.citedReference, ALIME.valueAsStated,
          ALIME.propertyAsStated, ALIME.statement, ALIME.rowLabel, ALIME.rowIndex,
          ALIME.fromTable, ALIME.fromFigure, ALIME.fromSeries, ALIME.xCategory,
@@ -274,7 +274,12 @@ def add_curve_observations(g, result, paper, document, points, properties,
 
 def _quantity(g, node):
     result = {}
-    for pred, key in ((ALIME.value, "value"), (ALIME.minValue, "min"), (ALIME.maxValue, "max")):
+    # A rate test holds one value per tested rate; ``g.value`` would pick one
+    # of them at random. The graph keeps no order, so they are sorted.
+    values = sorted({v for v in map(_number, g.objects(node, ALIME.value)) if v is not None})
+    if values:
+        result["value"] = values if len(values) > 1 else values[0]
+    for pred, key in ((ALIME.minValue, "min"), (ALIME.maxValue, "max")):
         value = _number(g.value(node, pred))
         if value is not None:
             result[key] = value
@@ -346,6 +351,10 @@ def refresh_observations(g, reviews=None):
                    "x_unit": _text(g, node, ALIME.xUnit), "category": _text(g, node, ALIME.xCategory),
                    "qualifier": _text(g, node, ALIME.qualifier), "canonical_unit": unit,
                    "citation": _text(g, node, ALIME.citedReference), "ownership": _text(g, node, ALIME.isThisWork)}
+        # Retention at cycle 200 and at cycle 500 are two results, not a conflict.
+        cycle_number = _number(g.value(node, ALIME.cycleNumber))
+        if cycle_number is not None:
+            context["cycle_number"] = cycle_number
         # Unknown context is allowed only as a candidate; it is preserved in
         # the key and never interpreted as proof that conditions are equivalent.
         key = hashlib.sha256(_json(context).encode()).hexdigest()
@@ -421,6 +430,7 @@ def observation_rows(g, *, usable_only=False):
             "value": _number(g.value(node, ALIME.value)), "unit": _text(g, node, ALIME.unitLabel),
             "canonical_value": _number(g.value(node, ALIME.canonicalValue)), "canonical_unit": _text(g, node, ALIME.canonicalUnit),
             "value_as_stated": _text(g, node, ALIME.valueAsStated), "qualifier": _text(g, node, ALIME.qualifier),
+            "cycle_number": _number(g.value(node, ALIME.cycleNumber)),
             "property_as_stated": _text(g, node, ALIME.propertyAsStated), "statement": _text(g, node, ALIME.statement),
             "unit_source": _text(g, node, ALIME.unitSource), "value_origin": _text(g, node, ALIME.valueOrigin),
             "origin_evidence": _text(g, node, ALIME.originEvidence),
@@ -482,7 +492,7 @@ def write_observations(g, path, *, usable_only=False):
 
 _EMPTY_FIELDS = ("schema_version", "observation_id", "doi", "publication_year", "sample_id", "experiment_id",
                  "identity_status", "sample", "subject_type", "property_fom", "value", "unit", "canonical_value",
-                 "canonical_unit", "value_as_stated", "qualifier", "x", "x_quantity", "x_unit", "x_category", "x_index",
+                 "canonical_unit", "value_as_stated", "qualifier", "cycle_number", "x", "x_quantity", "x_unit", "x_category", "x_index",
                  "property_as_stated", "statement", "unit_source", "value_origin", "origin_evidence",
                  "conditions", "cell_design", "observation_kind", "source", "derivation", "review_status", "paper_review_status",
                  "review_note", "extraction",

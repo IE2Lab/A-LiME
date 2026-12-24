@@ -351,8 +351,75 @@ def _blocks(output):
                 yield row, conditions or [_conditions(row)]
 
 
+def _named_items(output):
+    """Electrolyte components, and the substances that table/text rows are about."""
+    from libs.structure.backfill import electrolyte_items
+    yield from electrolyte_items({k: output.get(k) for k in ('graph_digitization', 'table_extraction', 'text_measurements')})
+    for record in [*(output.get('table_extraction') or []), output.get('text_measurements')]:
+        for row in (record or {}).get('rows') or []:
+            subject = row.get('subject')
+            if (isinstance(subject, dict) and subject.get('type') == 'chemical_substance'
+                    and isinstance(subject.get('name'), str)):
+                yield subject
+
+
+def apply_aliases(output, facts, *, resolve_name):
+    """Name components as the paper defines them; return ``{full name: SMILES}``.
+
+    The defined name also decides the structure of an abbreviation that a
+    table lookup had resolved to something else. When the defined name itself
+    does not resolve, the looked-up structure stays but is marked
+    ``smiles_unconfirmed``, which keeps it out of the chemical registry.
+    """
+    from libs.SMILES.name_class import ABBREVIATION, classify_name
+    from libs.SMILES.standardize import standardized_smiles
+    from libs.repair.label_names import LABEL_LOOKUPS, replacement_problem
+    resolved = {}
+    for item in _named_items(output):
+        aliases = [f for f in facts if f['kind'] == 'alias' and _normal(f['target']) == _normal(item['name'])]
+        alias = _unique_alias(aliases)
+        if not alias:
+            continue
+        name = alias['value']
+        item['full_name'] = name
+        item['name_evidence'] = deepcopy(alias['evidence'])
+        old = item.get('SMILES') or item.get('smiles')
+        if old and (item.get('smiles_source') not in LABEL_LOOKUPS
+                    or classify_name(item['name']) != ABBREVIATION):
+            continue
+        if name not in resolved:
+            try:
+                resolved[name] = resolve_name(name)
+            except Exception as exc:
+                resolved[name] = None
+                output.setdefault('supplementary_enrichment_diagnostics', []).append(
+                    {'stage': 'name_lookup', 'name': name, 'error': type(exc).__name__})
+        new = resolved[name]
+        if not new:
+            if old:
+                item['smiles_unconfirmed'] = True
+            continue
+        item.pop('smiles_unconfirmed', None)
+        if old and standardized_smiles(old) == standardized_smiles(new):
+            continue
+        if old and replacement_problem(item['name'], name, old, new):
+            item['smiles_unconfirmed'] = True
+            continue
+        if old:
+            item['replaced_smiles'] = {'SMILES': old, 'smiles_source': item.get('smiles_source')}
+            for field in ('smiles', 'pubchem_cid'):   # they describe the old structure
+                item.pop(field, None)
+        item.update(SMILES=new, smiles_source='supplementary_name',
+                    smiles_evidence=deepcopy(alias['evidence']))
+    return resolved
+
+
 def apply_context(output, context, *, resolve_name=None):
-    """Fill missing/default fields only; retain cited facts and conflicts separately."""
+    """Fill missing/default fields only; retain cited facts and conflicts separately.
+
+    The exception is the structure behind an abbreviation the paper defines
+    (:func:`apply_aliases`).
+    """
     from libs.structure.backfill import electrolyte_items
     facts = (context or {}).get('facts', [])
     if not facts:
@@ -361,24 +428,7 @@ def apply_context(output, context, *, resolve_name=None):
     if resolve_name is None:
         from libs.SMILES.get_smiles import Get_smiles
         resolve_name = lambda name: Get_smiles([name], report=False).smiles_dict.get(name)
-    resolved = {}
-    for item in electrolyte_items({k: output.get(k) for k in ('graph_digitization', 'table_extraction', 'text_measurements')}):
-        aliases = [f for f in facts if f['kind'] == 'alias' and _normal(f['target']) == _normal(item['name'])]
-        alias = _unique_alias(aliases)
-        if alias:
-            item['full_name'] = alias['value']
-            item['name_evidence'] = deepcopy(alias['evidence'])
-            if not (item.get('SMILES') or item.get('smiles')):
-                if alias['value'] not in resolved:
-                    try:
-                        resolved[alias['value']] = resolve_name(alias['value'])
-                    except Exception as exc:
-                        resolved[alias['value']] = None
-                        output.setdefault('supplementary_enrichment_diagnostics', []).append(
-                            {'stage': 'name_lookup', 'name': alias['value'], 'error': type(exc).__name__})
-                if resolved[alias['value']]:
-                    item.update(SMILES=resolved[alias['value']], smiles_source='supplementary_name',
-                                smiles_evidence=deepcopy(alias['evidence']))
+    resolved = apply_aliases(output, facts, resolve_name=resolve_name)
     for block, conditions in _blocks(output):
         labels = [block.get(k) for k in ('label', 'name', 'name_cell', 'sample', 'sample_label', 'cell_label') if block.get(k)]
         applicable = [f for f in facts if f['target'] == 'all' or any(_normal(f['target']) == _normal(label) for label in labels)]
