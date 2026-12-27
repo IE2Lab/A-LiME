@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import re
+from itertools import permutations
 
 import unicodedata
 
@@ -213,6 +214,65 @@ def _listed_definitions(text, passage):
     return found
 
 
+# "Preparation of 1.5 M LiFSI in DME/TTE:" as a paragraph of its own.
+_RECIPE_HEADING = re.compile(
+    rf'^(?:Preparation|Synthesis)\s+of\s+(?:the\s+)?(?P<text>(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>M|m)\s+'
+    rf'(?P<salt>{_NAME})\s+in\s+(?P<solvents>{_NAME}(?:\s*/\s*{_NAME})+))(?:\s+electrolytes?)?\s*:?$')
+WEIGHED = 'weighed_masses'
+
+
+def _weighed_definitions(passages):
+    """Solvent ratios from the masses weighed out under a recipe's own heading.
+
+    "Preparation of 1.5 M LiFSI in DME/TTE:" followed by "LiFSI (187.0 mg) was
+    dissolved in DME (108.1 mg, 124 μL), then TTE (696.2 mg, ...) was added"
+    gives DME:TTE = 108.1:696.2 by mass. Every ingredient of the heading must
+    be weighed exactly once in the paragraph directly below it.
+    """
+    found = []
+    for heading, passage in zip(passages, passages[1:]):
+        match = _RECIPE_HEADING.match(normalize_text(heading.get('text')))
+        if not match or heading.get('asset_id') != passage.get('asset_id'):
+            continue
+        text = normalize_text(passage.get('text'))
+        solvents = re.split(r'\s*/\s*', match['solvents'])
+        masses = {}
+        for name in [match['salt'], *solvents]:
+            weighed = re.findall(rf'(?<![A-Za-z0-9]){re.escape(name)}\s*\(\s*(\d+(?:\.\d+)?)\s*(mg|g)\b', text)
+            if len(weighed) == 1:
+                masses[name] = float(weighed[0][0]) * (1000 if weighed[0][1] == 'g' else 1)
+        if len(masses) != len(solvents) + 1 or not all(masses.values()):
+            continue
+        source = {k: passage.get(k) for k in ('asset_id', 'sha256', 'location')} | {'passage_id': passage.get('id')}
+        found.append({
+            'label': match['text'], 'aliases': [],
+            'electrolyte': {'salts': [{'name': match['salt'], 'concentration': float(match['value']), 'unit': match['unit']}],
+                            'solvents': [{'name': n, 'amount': masses[n], 'unit': 'w:w', 'unit_origin': WEIGHED}
+                                         for n in solvents],
+                            'additives': [], 'fillers': []},
+            'basis': 'mass', 'salt_reading': 'stated', 'source': WEIGHED,
+            'evidence': {**source, 'quote': text, 'role': 'recipe'},
+            'evidence_pieces': [{**source, 'location': heading.get('location'), 'passage_id': heading.get('id'),
+                                 'quote': normalize_text(heading.get('text')), 'role': 'label'}]})
+    return found
+
+
+def _most_complete(candidates):
+    """``candidates`` without those another one repeats and completes.
+
+    "1.5 M LiFSI in DME/TTE" with no ratio is the same recipe as one that also
+    gives the ratio; two different ratios stay a conflict.
+    """
+    def stated(definition):
+        return {(cat, _key(i.get('name'))): (_amount_of(i, 'concentration' if cat == 'salts' else 'amount'), i.get('unit'))
+                for cat in CATEGORIES for i in definition['electrolyte'].get(cat) or [] if isinstance(i, dict)}
+
+    recipes = [stated(d) for d in candidates]
+    def completed_by(a, b):
+        return a.keys() == b.keys() and a != b and all(a[k][0] is None or a[k] == b[k] for k in a)
+    return [d for d, mine in zip(candidates, recipes) if not any(completed_by(mine, other) for other in recipes)]
+
+
 def _add_template(templates, template):
     """Add a series rule once; the same rule quoted differently is one rule."""
     rule = lambda t: (t.get('pattern'), t.get('slot_order'), t.get('components'))
@@ -237,7 +297,7 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
             context['definitions'].extend(deepcopy(prior.get('definitions') or []))
             for template in prior.get('templates') or []:
                 _add_template(templates, template)
-    pending = []
+    pending, read = [], []
     for index, value in enumerate(texts or []):
         if isinstance(value, dict):
             passage = value
@@ -247,6 +307,7 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
                        'location': f'paragraph{index+1}', 'text': value}
         else:
             continue
+        read.append(passage)
         text = normalize_text(passage.get('text', ''))
         markers = len(_MARKER.findall(text))
         found = []
@@ -277,6 +338,10 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
         for definition in found:
             if definition not in context['definitions']:
                 context['definitions'].append(definition)
+    # The same recipe can come in twice: from the SI context and from the SI's own text.
+    present = {(_key(d.get('label')), recipes.canonical(d['electrolyte'])) for d in context['definitions']}
+    context['definitions'].extend(d for d in _weighed_definitions(read)
+                                  if (_key(d['label']), recipes.canonical(d['electrolyte'])) not in present)
     if llm is not None:
         known = recipes.known_signals(inherited, doi)
         selected = [*recipes.excerpts(pending, asset_id=asset_id), *(supplementary or [])]
@@ -619,6 +684,75 @@ def _named_definitions(labels, electrolyte, definitions, identities):
     return named
 
 
+_WORKING_IONS = ('Li', 'Na', 'K', 'Mg', 'Ca', 'Zn')
+_NOT_BY_MOLE = re.compile(r'\b(?:w|wt|weight|mass|v|vol|volume)\b', re.I)
+
+
+def _precursor_ratio(text, names):
+    """Parts and stated molarity of the solutes ``names`` in an electrolyte's own name.
+
+    "0.25 M DCC (1:2 Bu2Mg/EtAlCl2 in THF)" gives ``([1, 2], 0.25)``, "Mg(TFSI)2/MgCl2
+    (2:1) in DME" gives ``([2, 1], None)``: a molarity counts only when it belongs to a
+    named complex that the parenthesis takes apart. ``None`` without such a ratio.
+    """
+    text, parts = normalize_text(text), r'(?P<ratio>\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+)'
+    for order in permutations(range(len(names))):
+        listed = r'\s*[/:+-]\s*'.join(re.escape(normalize_text(names[i])) for i in order) + r'(?![\w(\[])'
+        match = (re.search(rf'(?<![\w.:]){parts}(?P<basis>[^/]{{0,20}}?)\s+{listed}', text)
+                 or re.search(rf'(?<![\w)\]]){listed}\s*\(\s*{parts}(?P<basis>[^()]*)\)', text))
+        if not match:
+            continue
+        values = [float(v) for v in match['ratio'].split(':')]
+        if len(values) != len(names) or min(values) <= 0 or _NOT_BY_MOLE.search(match['basis']):
+            return None
+        stated = re.match(rf'(\d+(?:\.\d+)?)\s*M\s+{_NAME}\s*\(\s*$', text[:match.start()])
+        return [values[order.index(i)] for i in range(len(names))], float(stated[1]) if stated else None
+    return None
+
+
+def apply_precursor_ratio(holder):
+    """Give solutes with no amount of their own the ratio the electrolyte's name states.
+
+    A ratio of reagents counts moles. The molarity of the complex they form becomes
+    molarities of the reagents only when its two usual readings, per complex and per
+    working ion, agree (one Mg in Mg(AlCl2BuEt)2). "0.25 M" of a complex with two Mg
+    (2:1 PhMgCl/AlCl3) is used for both, so there only the ratio is filled in and the
+    readings are listed.
+    """
+    from libs.unit.molar import _atom_count
+    electrolyte = holder.get('electrolyte')
+    solutes = [i for c in ('salts', 'additives') for i in (electrolyte or {}).get(c) or []]
+    if len(solutes) not in (2, 3) or not all(
+            isinstance(i, dict) and i.get('name') and i.get('concentration') is None and i.get('amount') is None
+            for i in solutes) or len(electrolyte.get('salts') or []) != len(solutes):
+        return False
+    subject = holder.get('subject') if isinstance(holder.get('subject'), dict) else {}
+    texts = [t for t in (subject.get('name'), holder.get('label')) if isinstance(t, str)]
+    text, found = next(((t, f) for t in texts if (f := _precursor_ratio(t, [i['name'] for i in solutes]))), (None, None))
+    if not found:
+        return False
+    parts, molarity = found
+    record = {'parts': {i['name']: p for i, p in zip(solutes, parts)}, 'basis': 'mole', 'source': text}
+    amounts, unit = parts, 'mol:mol'
+    if molarity is not None:
+        smallest = min(parts)
+        per_complex = [molarity * p / smallest for p in parts]
+        ions = {ion: n for ion in _WORKING_IONS
+                if (n := sum(p / smallest * _atom_count(i.get('SMILES') or '', ion) for i, p in zip(solutes, parts)))}
+        (ion, count), = ions.items() if len(ions) == 1 else [(None, None)]
+        if count == 1:
+            amounts, unit = per_complex, 'M'
+        record['molarity'] = {'value': molarity, 'unit': 'M', 'per': 'complex' if count == 1 else None}
+        if count and count != 1:
+            record['molarity']['readings'] = [
+                {'per': name, 'concentrations': {i['name']: float(f'{c / n:.6g}') for i, c in zip(solutes, per_complex)}}
+                for name, n in (('complex', 1), (ion, count))]
+    for item, amount in zip(solutes, amounts):
+        item.update(concentration=float(f'{amount:.6g}'), unit=unit)
+    holder['precursor_ratio'] = record
+    return True
+
+
 _LABEL_KEYS = ('label','name_cell','sample','sample_label','sample_ref','electrolyte_label','name_electrolyte')
 
 
@@ -789,6 +923,11 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
             candidates = []
         if not resolve or already_resolved:
             candidates = []
+        if holder.get('is_this_work') is False or holder.get('cited_reference'):
+            # What this paper weighed out says nothing about a cited paper's
+            # electrolyte, even one printed under the same label.
+            candidates = [d for d in candidates if d.get('source') != WEIGHED]
+        candidates = _most_complete(candidates)
         recipes = {canonical(d['electrolyte']) for d in candidates}
         issues = []
         if len(recipes) == 1:
@@ -842,10 +981,16 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                         retained.append(item)
                         continue
                     if not item.get('SMILES'):
-                        local = lookup_local_smiles(item['name'], doi=output.get('doi'))
+                        local = lookup_local_smiles(item['name'], doi=output.get('doi'), role=expected)
+                        if not local and item.get('full_name') and item.get('name_evidence'):
+                            # The formula the paper gives for its own abbreviation.
+                            local = lookup_local_smiles(item['full_name'], role=expected)
                         if local:
                             item.update(SMILES=local, smiles_source='local')
+                    # A name the paper defines ("MMC", Mg(CB11H12)2) is known even
+                    # when no structure is available for it.
                     unverified = (not item.get('SMILES')
+                                  and not (item.get('full_name') and item.get('name_evidence'))
                                   and not holder.get('electrolyte_resolution')
                                   and classify_name(item['name']) == ABBREVIATION)
                     if (_key(item['name']) in formulation_names and not names.get(_key(item['name']))) or unverified:
@@ -890,4 +1035,8 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                     'concentration' if category == 'salts' else 'solvent_volume_ratio':[i.get(field) for i in items],
                     'unit':[i.get('unit') for i in items], 'SMILES':[i.get('SMILES') for i in items],
                     'density':[i.get('density') for i in items], 'mol_fraction':[None]*len(items)}
+    if resolve and validate_roles:  # the last pass: the molarity needs the solutes' structures
+        for schema, holder in iter_electrolytes(roots):
+            if schema == 'categories' and not holder.get('electrolyte_validation') and apply_precursor_ratio(holder):
+                counts['precursor_ratio'] += 1
     return dict(counts)

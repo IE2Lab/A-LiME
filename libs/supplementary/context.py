@@ -258,7 +258,9 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
         context['recipe_passages'] = recipe_excerpts(passages)
         context['recipe_gate'] = GATE_VERSION
         context['diagnostics'].extend({'stage':'formulations', **d} for d in context['formulation_context']['diagnostics'])
-        context['status'] = 'partial' if context['diagnostics'] else 'complete'
+        # An image format that cannot be read will not be readable next time either.
+        context['status'] = ('partial' if any(d.get('status') != 'unsupported_image' for d in context['diagnostics'])
+                             else 'complete')
         # A partial scan can gain facts on retry without changing input bytes.
         # Downstream extraction must invalidate in that case too.
         context['fingerprint'] = hashlib.sha256(json.dumps(
@@ -267,12 +269,36 @@ def build_context(doi, summary, *, prepare_pdf, llm_factory):
         return context
 
 
+def solvate_aliases(facts):
+    """The salt behind solvates the paper names: "Mg(DME)3(CB11H12)2 (MMC-DME)" makes MMC Mg(CB11H12)2.
+
+    Only when the name is "X-L" and its formula holds "(L)n" once; every
+    solvate of X must leave the same salt, and X must have no definition of
+    its own. The evidence stays the quote that defines the solvate.
+    """
+    aliases = [f for f in facts or [] if f.get('kind') == 'alias' and isinstance(f.get('value'), str)]
+    own = {_normal(f['target']) for f in aliases}
+    found = {}
+    for fact in aliases:
+        name, _, ligand = str(fact['target']).rpartition('-')
+        if not name or not ligand or _normal(name) in own:
+            continue
+        salt, count = re.subn(rf'\({re.escape(ligand)}\)\d*', '', re.sub(r'\s+', '', fact['value']))
+        if count == 1 and re.match(r'[A-Z][a-z]?\(?[A-Z]', salt):
+            found.setdefault(name, []).append({**deepcopy(fact), 'target': name, 'value': salt,
+                                               'derived_from': fact['target']})
+    return [group[0] for group in found.values() if len({f['value'] for f in group}) == 1]
+
+
 def prompt_context(context, limit=3000):
     facts = (context or {}).get('facts', [])
     if not facts:
         return ''
     lines = ['Supporting-information evidence. Use only for the named chemical/sample and matching experiment. '
              'Do not overwrite explicit values or transfer values between different cells. Conflicts remain unresolved.']
+    for fact in solvate_aliases(facts):
+        lines.append(f"[{fact['evidence']['passage_id']}] {fact['target']} is the salt {fact['value']} "
+                     f"(its solvate is defined as: {fact['evidence']['quote']})")
     for fact in facts:
         text = f"[{fact['evidence']['passage_id']}] {fact['evidence']['quote']}"
         if len('\n'.join(lines)) + len(text) > limit:
@@ -425,6 +451,7 @@ def apply_context(output, context, *, resolve_name=None):
     if not facts:
         return
     output['supplementary_context'] = deepcopy(context)
+    facts = [*facts, *solvate_aliases(facts)]
     if resolve_name is None:
         from libs.SMILES.get_smiles import Get_smiles
         resolve_name = lambda name: Get_smiles([name], report=False).smiles_dict.get(name)

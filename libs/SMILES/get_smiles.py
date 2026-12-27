@@ -14,7 +14,7 @@ except Exception:  # monitoring is optional — never block a SMILES lookup
 try:
     from libs.SMILES.local_lookup import lookup_local_smiles
 except Exception:  # local table is optional — fall through to PubChem
-    def lookup_local_smiles(name, doi=None):
+    def lookup_local_smiles(name, doi=None, role=None):
         return None
 
 try:
@@ -33,6 +33,18 @@ from libs.SMILES.name_class import (ABBREVIATION, FORMULA, classify_name, compos
 _SMILES_ATTRS = ("smiles", "isomeric_smiles", "connectivity_smiles", "canonical_smiles")
 
 
+def component_roles(electrolytes):
+    """``{name: "solvent" | "salt"}`` for names every electrolyte lists in that one role."""
+    seen = {}
+    for electrolyte in electrolytes:
+        for category in ("solvents", "salts", "additives", "fillers"):
+            for item in (electrolyte or {}).get(category) or []:
+                if isinstance(item, dict) and item.get("name"):
+                    seen.setdefault(item["name"], set()).add(category)
+    return {name: {"solvents": "solvent", "salts": "salt"}[next(iter(found))]
+            for name, found in seen.items() if found in ({"solvents"}, {"salts"})}
+
+
 class Get_smiles:
     """Resolve chemical names to SMILES via PubChem.
 
@@ -49,8 +61,10 @@ class Get_smiles:
     ``SMILES.name_class``). ``source_dict`` records where each SMILES came from.
     """
 
-    def __init__(self, name_list, report=True, doi=None):
+    def __init__(self, name_list, report=True, doi=None, roles=None):
+        """``roles`` maps a name to "solvent" or "salt" where every use of it agrees."""
         self.name_list = name_list
+        self.roles = roles or {}
         # doi="" means "no paper": skip paper-scoped resolutions.
         self.doi = current_doi() if doi is None else doi
         self.failures = []
@@ -116,7 +130,8 @@ class Get_smiles:
 
             # Local solvent/salt table first: legend acronyms (PC, DMC,
             # LiPF6, ...) rarely resolve through PubChem's name search.
-            local_smile = lookup_local_smiles(name, doi=self.doi)
+            role = self.roles.get(name)
+            local_smile = lookup_local_smiles(name, doi=self.doi, **({'role': role} if role else {}))
             if local_smile:
                 smiles_list.append(local_smile)
                 smiles_dict[name] = local_smile

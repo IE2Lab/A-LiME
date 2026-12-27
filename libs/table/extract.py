@@ -871,8 +871,17 @@ def extract_tables(content_path, provider: str, output_dir) -> list[TableSource]
                 previous = next((b['text'] for b in reversed(blocks[:index]) if b['text']), '')
                 match = TABLE_LABEL_RE.match(previous)
                 number = match.group(2) if match else str(len(tables) + 1)
+                # Footnotes follow the table directly, each opening with its marker.
+                footnotes = []
+                for note in blocks[index + 1:]:
+                    if note['kind'] != 'paragraph' or not note['text']:
+                        break
+                    if not (note.get('superscript_start') or _is_footnote(note['text'])):
+                        break
+                    footnotes.append(note['text'])
                 tables.append(TableSource(number=number, label=f'Table {number}',
-                                          caption=previous if match else '', rows=block['rows'], kind='docx'))
+                                          caption=previous if match else '', footnotes='\n'.join(footnotes),
+                                          rows=block['rows'], kind='docx'))
             return tables
         if suffix == ".pdf":
             return tables_from_pdf(content_path, Path(output_dir) / "tables")

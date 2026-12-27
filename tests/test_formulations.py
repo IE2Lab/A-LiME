@@ -339,3 +339,176 @@ def test_older_electrolyte_blocks_keep_their_other_fields():
     saved = output['text_extraction'][0]['electrolyte']
     assert saved['EA_ratio'] == {'value': 3, 'unit': 'g/Ah'}
     assert saved['Li_salt']['material'] == ['LiFSI'] and saved['solvent']['material'] == ['AN', 'DCM']
+
+
+def _weighed_texts(second=None):
+    return ['Preparation of 1.5 M LiFSI in DME/TTE:',
+            second or '1LiFSI-1.2DME-3TTE: LiFSI (187.0 mg) was dissolved in DME (108.1 mg, 124 μL), then TTE (696.2 mg, 462 μL) was added.']
+
+
+def _bare_record(**extra):
+    return {'subject': {'type': 'cell'}, 'label': 'Cell 1', 'measurements': [], **extra, 'electrolyte': {
+        'salts': [{'name': 'LiFSI', 'concentration': 1.5, 'unit': 'M'}],
+        'solvents': [{'name': 'DME', 'amount': None, 'unit': None}, {'name': 'TTE', 'amount': None, 'unit': None}],
+        'additives': [], 'fillers': []}}
+
+
+def test_weighed_masses_under_a_recipe_heading_give_the_solvent_ratio():
+    context = scan_formulations(_weighed_texts(), doi='10.1/w')
+    definition, = context['definitions']
+    assert definition['label'] == '1.5 M LiFSI in DME/TTE' and definition['basis'] == 'mass'
+    assert [(s['name'], s['amount'], s['unit']) for s in definition['electrolyte']['solvents']] == [
+        ('DME', 108.1, 'w:w'), ('TTE', 696.2, 'w:w')]
+    # Inherited by the SI scan of the same text, it is still one definition.
+    assert len(scan_formulations(_weighed_texts(), doi='10.1/w', inherited=[context])['definitions']) == 1
+
+    # A bare "1.5 M LiFSI in DME/TTE" elsewhere is the same recipe, not a conflicting one.
+    bare = deepcopy(definition)
+    bare.update(label=None, source='recipe_registry')
+    for solvent in bare['electrolyte']['solvents']:
+        solvent.update(amount=None, unit=None)
+    context['definitions'].insert(0, bare)
+    own, cited = _bare_record(), _bare_record(is_this_work=False, cited_reference='[6]')
+    same_label = _bare_record(is_this_work=False, cited_reference='[6]') | {'label': '1.5 M LiFSI in DME/TTE'}
+    output = {'doi': '10.1/w', 'table_extraction': [{'rows': [own, cited, same_label]}]}
+    apply_formulations(output, context)
+    assert [s['amount'] for s in own['electrolyte']['solvents']] == [108.1, 696.2]
+    assert own['electrolyte']['salts'][0]['concentration'] == 1.5
+    # Another paper's electrolyte does not take the masses weighed out here.
+    for record in (cited, same_label):
+        assert [s['amount'] for s in record['electrolyte']['solvents']] == [None, None]
+
+
+@pytest.mark.parametrize('text', [
+    'LiFSI (187.0 mg) was dissolved in DME, then TTE (696.2 mg) was added.',                     # one not weighed
+    'LiFSI (187.0 mg) in DME (108.1 mg), TTE (696.2 mg); or LiFSI (90 mg) in DME (50 mg).',      # weighed twice
+])
+def test_incompletely_or_repeatedly_weighed_recipes_define_nothing(text):
+    assert scan_formulations(_weighed_texts(text), doi='10.1/w')['definitions'] == []
+
+
+def test_a_defined_salt_without_a_structure_is_not_quarantined(table):
+    def record(**extra):
+        return {'subject': {'type': 'cell'}, 'label': 'Step 1', 'measurements': [], 'electrolyte': {
+            'salts': [{'name': 'MMC', 'concentration': 0.4, 'unit': 'm', 'SMILES': None, **extra}],
+            'solvents': [{'name': 'G4', 'amount': 1.0, 'unit': 'v:v', 'SMILES': 'COCCOCCOCCOCCOC'}],
+            'additives': [], 'fillers': []}}
+    defined = record(full_name='Mg(CB11H12)2', name_evidence={'quote': 'Mg(DME)3(CB11H12)2 (MMC-DME)'})
+    unknown = record()
+    apply_formulations({'doi': '10.1/w', 'table_extraction': [{'rows': [defined, unknown]}]}, table=table)
+    assert defined['electrolyte']['salts'][0]['name'] == 'MMC' and 'electrolyte_validation' not in defined
+    assert unknown['electrolyte']['salts'] == [] and unknown['electrolyte_validation']['status'] == 'needs_review'
+
+
+def test_defined_formula_gives_a_molecular_weight():
+    from libs.unit.molar import convert_electrolyte
+    result = convert_electrolyte({
+        'salts': [{'name': 'MMC', 'full_name': 'Mg(CB11H12)2', 'concentration': 0.4, 'unit': 'm'}],
+        'solvents': [{'name': 'G4', 'amount': 1, 'unit': 'v:v', 'SMILES': 'COCCOCCOCCOCCOC'}]}, smiles_resolver=None)
+    # 0.4 mol per kg of G4 (222.28 g/mol).
+    assert result.status == 'ok'
+    assert result.mol_fractions()['MMC'] == pytest.approx(0.4 / (0.4 + 1000 / 222.28), rel=1e-3)
+
+
+@pytest.mark.parametrize('molarity, status', [(4.0, 'ok'), (10.0, 'unresolved')])
+def test_a_salt_filling_most_of_the_solution_gets_no_mole_fraction(molarity, status):
+    from libs.unit.molar import convert_electrolyte
+    result = convert_electrolyte({
+        'salts': [{'name': 'LiFSI', 'concentration': molarity, 'unit': 'M',
+                   'SMILES': '[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F'}],
+        'solvents': [{'name': 'DMC', 'amount': 1, 'unit': 'v:v', 'SMILES': 'COC(=O)OC'}]},
+        densities=DensityLookup(cache_path=None, online=False))
+    assert result.status == status
+    assert bool(result.mol_fractions()) == (status == 'ok')
+
+
+def test_an_abbreviation_listed_for_two_roles_follows_the_role(tmp_path, monkeypatch):
+    from libs.SMILES.get_smiles import component_roles
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    path = tmp_path / 'chemicals.csv'
+    path.write_text('abbr,name,category,smiles\n'
+                    'FSA,bis(fluorosulfonyl)amide,anion,O=S(=O)(F)[N-]S(=O)(=O)F\n'
+                    'FSA,"N,N-dimethylsulfamoyl fluoride",solvent,CN(C)S(=O)(=O)F\n')
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE', str(path))
+    assert lookup_local_smiles('FSA') == 'O=S(=O)(F)[N-]S(=O)(=O)F'
+    assert lookup_local_smiles('FSA', role='solvent') == 'CN(C)S(=O)(=O)F'
+    assert lookup_local_smiles('FSA', role='salt') == 'O=S(=O)(F)[N-]S(=O)(=O)F'
+    assert component_roles([{'solvents': [{'name': 'FSA'}, {'name': 'X'}], 'salts': [{'name': 'X'}]}]) == {'FSA': 'solvent'}
+
+
+def test_a_defined_formula_gives_an_abbreviated_salt_its_structure(table):
+    with table.open('a') as stream:
+        stream.write('Mg,magnesiumion,cation,[Mg+2]\nCB11H12,carba-closo-dodecaborate,anion,B1BBC2BBBB[BH-](B1)BB2\n')
+    item = {'name': 'MMC', 'concentration': 0.4, 'unit': 'm', 'full_name': 'Mg(CB11H12)2',
+            'name_evidence': {'quote': 'Mg(DME)3(CB11H12)2 (MMC-DME)'}}
+    record = {'label': 'x', 'electrolyte': {'salts': [item], 'solvents': [], 'additives': [], 'fillers': []}}
+    apply_formulations({'doi': '10.1/w', 'table_extraction': [{'rows': [record]}]}, table=table)
+    assert item['SMILES'] == '[Mg+2].B1BBC2BBBB[BH-](B1)BB2.B1BBC2BBBB[BH-](B1)BB2'
+
+
+def test_the_listed_carborane_anion_has_the_right_composition():
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    from libs.unit.molar import formula_weight, molecular_weight
+    smiles = lookup_local_smiles('Mg(CB11H12)2')
+    assert smiles and molecular_weight(smiles) == pytest.approx(formula_weight('Mg(CB11H12)2'))
+    # Two-centre bonds cannot draw all 30 cage contacts; every vertex still carries one H.
+    anion = Chem.MolFromSmiles(lookup_local_smiles('CB11H12'))
+    assert CalcMolFormula(anion) == 'CH12B11-' and {a.GetTotalNumHs() for a in anion.GetAtoms()} == {1}
+
+
+BU2MG, ETALCL2 = 'CCC[CH2][Mg][CH2]CCC', '[Al+3].[CH2-]C.[Cl-].[Cl-]'
+PHMGCL, ALCL3 = '[Cl][Mg][c]1ccccc1', '[Al+3].[Cl-].[Cl-].[Cl-]'
+THF = 'C1CCOC1'
+
+
+def _complex(name, *salts, **amounts):
+    return {'subject': {'type': 'electrolyte_formulation', 'name': name}, 'label': 'x', 'electrolyte': {
+        'solvents': [{'name': 'THF', 'amount': 1.0, 'unit': 'v:v', 'SMILES': THF}],
+        'salts': [{'name': n, 'SMILES': s, 'concentration': amounts.get(n), 'unit': None} for n, s in salts],
+        'additives': [], 'fillers': []}}
+
+
+def _salts(record):
+    return [(s['name'], s['concentration'], s['unit']) for s in record['electrolyte']['salts']]
+
+
+def test_precursor_ratio_of_an_electrolyte_name_fills_the_salts(table):
+    dcc = _complex('DCC (1:2 Bu2Mg/EtAlCl2 in THF)', ('Bu2Mg', BU2MG), ('EtAlCl2', ETALCL2))
+    # One Mg per complex: per mole of complex and per mole of Mg are the same.
+    molar = _complex('0.25 M DCC (1:2 Bu2Mg/EtAlCl2 in THF)', ('Bu2Mg', BU2MG), ('EtAlCl2', ETALCL2))
+    # Two Mg per complex: 0.4 M is ambiguous, so only the ratio is certain. The salts are listed in the other order.
+    apc = _complex('0.4 M APC (2:1 PhMgCl/AlCl3 in THF)', ('AlCl3', ALCL3), ('PhMgCl', PHMGCL))
+    after = _complex('Mg(TFSI)2/MgCl2 (2:1) in DME', ('Mg(TFSI)2', '[Mg+2]'), ('MgCl2', '[Cl-].[Cl-].[Mg+2]'))
+    output = {'doi': '10.1/w', 'table_extraction': [{'rows': [dcc, molar, apc, after]}]}
+    apply_formulations(output, table=table)
+    apply_formulations(output, table=table)  # unchanged by a second pass
+    assert _salts(dcc) == [('Bu2Mg', 1, 'mol:mol'), ('EtAlCl2', 2, 'mol:mol')]
+    assert _salts(molar) == [('Bu2Mg', 0.25, 'M'), ('EtAlCl2', 0.5, 'M')]
+    assert _salts(apc) == [('AlCl3', 1, 'mol:mol'), ('PhMgCl', 2, 'mol:mol')]
+    assert _salts(after) == [('Mg(TFSI)2', 2, 'mol:mol'), ('MgCl2', 1, 'mol:mol')]
+    assert apc['precursor_ratio']['molarity']['readings'] == [
+        {'per': 'complex', 'concentrations': {'AlCl3': 0.4, 'PhMgCl': 0.8}},
+        {'per': 'Mg', 'concentrations': {'AlCl3': 0.2, 'PhMgCl': 0.4}}]
+    annotate_molar_composition(output, densities=DensityLookup(cache_path=None, online=False))
+    assert dcc['molar_composition']['status'] == 'partial'  # the THF share is not stated
+    assert [s['mol_fraction'] for s in dcc['electrolyte']['salts']] == pytest.approx([1 / 3, 2 / 3], rel=1e-4)
+    assert molar['molar_composition']['status'] == 'ok'
+    bu, et = (s['mol_fraction'] for s in molar['electrolyte']['salts'])
+    assert et == pytest.approx(2 * bu, rel=1e-4)
+
+
+@pytest.mark.parametrize('name, amounts', [
+    ('LiFSI/LiTFSI electrolyte', {}),                       # no ratio
+    ('LiFSI/LiTFSI (1:1 by weight) in DME', {}),            # not moles
+    ('1:1 w/w LiFSI/LiTFSI in DME', {}),
+    ('LiFSI/LiTFSI (1:1:1) in DME', {}),                    # parts do not fit
+    ('LiFSI/LiTFSI (2:1) in DME', {'LiFSI': 1.0}),          # an amount is already stated
+    ('LiFSI/LiTFSI in DME/DOL (1:1)', {}),                  # the ratio of the solvents
+])
+def test_a_ratio_that_is_not_the_salts_molar_ratio_is_not_used(table, name, amounts):
+    record = _complex(name, ('LiFSI', '[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F'), ('LiTFSI', '[Li+]'), **amounts)
+    before = deepcopy(record)
+    apply_formulations({'doi': '10.1/w', 'table_extraction': [{'rows': [record]}]}, table=table)
+    assert record == before

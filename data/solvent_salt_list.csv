@@ -695,6 +695,7 @@ DFOB,"2,2-difluoro-1,3-dioxa-2-boranuidacyclopentane-4,5-dione",anion,O=C1O[B-](
 BOB,bis(oxalato)borate,anion,O=C1O[B-]2(OC1=O)OC(=O)C(=O)O2,,,,
 OTf,trifluoromethanesulfonate,anion,O=S(=O)([O-])C(F)(F)F,,,,
 BH4,borohydride,anion,[BH4-],,,,
+CB11H12,carba-closo-dodecaborate,anion,B1BBC2BBBB[BH-](B1)BB2,,,,
 Cl,chloride,anion,[Cl-],,,,
 Br,bromide,anion,[Br-],,,,
 I,iodide,anion,[I-],,,,
@@ -964,7 +965,7 @@ VF,Vinylidene fluoride,solvent,C=C(F)F,0.617,24,PubChem CID 6369; https://pubche
 MnSO4,Manganese sulfate,salt,O=S(=O)([O-])[O-].[Mn+2],3.25,25,PubChem CID 24580; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/24580/JSON?heading=Density,
 HFME,Hexafluoroisopropyl methyl ether,solvent,COC(C(F)(F)F)C(F)(F)F,,,,diluent
 CCE,Chlorocyclohexane,solvent,ClC1CCCCC1,,,,diluent
-FM,Methyl fluoride,solvent,CF,,,,
+FM,Methyl fluoride,solvent,CF,0.557,25,PubChem CID 11638; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/11638/JSON?heading=Density,
 HFOME,"1,1,2,3,3,3-Hexafluoropropyl methyl ether",solvent,COC(F)(F)C(F)C(F)(F)F,,,,diluent
 OFB,"1,1,1,2,3,4,4,4-Octafluorobutane",solvent,FC(C(F)C(F)(F)F)C(F)(F)F,,,,diluent
 H7FB,"1,1,1,2,4,4,4-Heptafluorobutane",solvent,FC(CC(F)(F)F)C(F)(F)F,,,,diluent
@@ -1042,3 +1043,7 @@ OMIMCl,1-octyl-3-methylimidazolium chloride,solvent,CCCCCCCCn1cc[n+](C)c1.[Cl-],
 KPF6,Potassium hexafluorophosphate,salt,F[P-](F)(F)(F)(F)F.[K+],,,,
 Li2S6,Lithium hexasulfide,salt,[Li+].[Li+].[S-]SSSS[S-],,,,
 Li2S8,Lithium octasulfide,salt,[Li+].[Li+].[S-]SSSSSS[S-],,,,
+CO2,Carbon dioxide,solvent,O=C=O,0.72,25,PubChem CID 280; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/280/JSON?heading=Density,
+Bu2Mg,Dibutylmagnesium,salt,CCC[CH2][Mg][CH2]CCC,,,,
+EtAlCl2,Ethylaluminium dichloride,salt,[Al+3].[CH2-]C.[Cl-].[Cl-],,,,
+PhMgCl,Phenylmagnesium chloride,salt,[Cl][Mg][c]1ccccc1,,,,

@@ -17,6 +17,9 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -32,17 +35,63 @@ from libs.table.prompt import (PROMPT_TABLE_TEXT, PROMPT_TABLE_VLM, SCOPE_CONTIN
 logger = logging.getLogger(__name__)
 
 
-def context_block(context_text: str, max_chars: int = 3000) -> str:
+_TERM_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
+MAX_CONTEXT_CHARS = 6000
+# How a cell was assembled. A table seldom shares a word with this paragraph
+# ("Li|Cu half-cells"), so it is kept whatever the overlap.
+_CELL_BUILD_RE = re.compile(r"\bseparators?\b", re.IGNORECASE)
+
+
+def select_context(context_text: str, focus: str, max_chars: int = MAX_CONTEXT_CHARS) -> str:
+    """The lines of ``context_text`` that concern this table, in their original order.
+
+    A paper that builds Li and Mg cells describes them in separate paragraphs;
+    cutting the text at a fixed length kept whichever came first. Lines are
+    ranked by the words they share with ``focus`` (the table's label, caption,
+    footnotes and cells), rare words counting most, and taken until
+    ``max_chars`` is reached. Descriptions of a cell build come first, up to two
+    thirds of the room: the model needs all of them to tell which one applies.
+    Text that fits is returned unchanged.
+    """
+    if len(context_text) <= max_chars:
+        return context_text
+    lines = list(dict.fromkeys(line for line in context_text.splitlines() if line.strip()))
+    words = [{w.lower() for w in _TERM_RE.findall(line) if len(w) > 1} for line in lines]
+    seen_in = Counter(w for line in words for w in line)
+    wanted = {w.lower() for w in _TERM_RE.findall(focus or "") if len(w) > 1}
+    score = [sum(math.log((1 + len(lines)) / seen_in[w]) for w in line & wanted) for line in words]
+    kept, room = {}, max_chars
+    ranked = sorted(range(len(lines)), key=lambda i: (-score[i], i))
+    for i in ranked:
+        if _CELL_BUILD_RE.search(lines[i]) and room - len(lines[i]) >= max_chars // 3:
+            kept[i] = lines[i]
+            room -= len(lines[i]) + 1
+    for i in ranked:
+        if room < 200:
+            break
+        if i not in kept:
+            kept[i] = lines[i][:room]
+            room -= len(kept[i]) + 1
+    return "\n".join(kept[i] for i in sorted(kept))
+
+
+def context_block(context_text: str, max_chars: int = MAX_CONTEXT_CHARS, focus: str = "") -> str:
     """The paper-text block appended to a prompt, or nothing when there is none."""
     if not context_text:
         return ""
+    context_text = select_context(context_text, focus, max_chars)
     return (
         "**Related paper text** (use it ONLY to complete something the table "
         "or its caption actually names — a salt concentration for a salt the "
         "table lists, a temperature the caption alludes to. Never add a filler, "
         "electrode or salt that the table does not mention just because the "
-        "paper discusses it elsewhere):\n"
-        f'"""\n{context_text[:max_chars]}\n"""'
+        "paper discusses it elsewhere. A cell build applies when the text assigns "
+        "it to this table's kind of measurement or electrolyte (\"used for all "
+        "average Coulombic efficiency measurements\"). When the paper builds "
+        "several kinds of cell, take every detail from the one that applies and "
+        "none from the others: the Li electrode, separator and electrolyte volume "
+        "of a Li cell do not describe a cell with a Mg electrolyte):\n"
+        f'"""\n{context_text}\n"""'
     )
 
 
@@ -83,7 +132,8 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
         logger.info("%s has neither rows nor an image; skipping.", table.label)
         return None
 
-    context = context_block(context_text)
+    context = context_block(context_text, focus="\n".join(
+        [table.label, table.caption or "", table.footnotes or "", table.as_text()]))
     model = None
     provenance = dict(table.provenance(), warnings=list(table.warnings))
     if chosen == "vlm":
@@ -224,4 +274,4 @@ def _read_images(table, model: str, context: str, provenance: dict,
     return merged
 
 
-__all__ = ["mine_table", "context_block"]
+__all__ = ["mine_table", "context_block", "select_context"]

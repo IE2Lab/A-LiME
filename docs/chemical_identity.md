@@ -20,6 +20,9 @@ Names are tried in order until one source answers:
    paper-scoped aliases in `data/solvent_salt_list.identities.json`. Salts are
    also assembled from their cation and anion rows, so `LiPF6`, `EMIMBF4` and
    `Zn(TFSI)2` resolve without their own row.
+   Boron clusters such as `CB11H12` are drawn with ordinary two-centre bonds,
+   because the full cage exceeds the valences RDKit accepts: composition, charge
+   and mass are exact, but only 13 of the 30 cage contacts appear as bonds.
 4. **PubChem**, for full names only. Abbreviations are never sent to PubChem,
    because papers choose them freely ("PS" is propane sultone in one paper and
    polystyrene in another). A hit whose elements contradict a formula-like name

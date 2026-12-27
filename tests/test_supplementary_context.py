@@ -409,3 +409,105 @@ def test_a_defined_abbreviation_is_registered_for_its_paper_only(tmp_path, monke
     assert lookup_local_smiles('Ethylene glycol diethyl ether') == 'CCOCCOCC'
     assert lookup_local_smiles('DEE') == lookup_local_smiles('DEE', '10.1/other') == 'CCOCC'
     assert table.read_bytes() == before
+
+
+def _docx_with(path, body, images):
+    """A DOCX of ``body`` paragraphs whose images are ``{name: bytes}`` (rId = file stem)."""
+    ns = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+          'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+          'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+          'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"')
+    image_type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
+    with ZipFile(path, 'w') as z:
+        z.writestr('word/document.xml', f'<w:document {ns}><w:body>{body}</w:body></w:document>')
+        z.writestr('word/_rels/document.xml.rels', '<Relationships>' + ''.join(
+            f'<Relationship Id="{n.split(".")[0]}" Type="{image_type}" Target="media/{n}"/>' for n in images)
+            + '</Relationships>')
+        for name, content in images.items():
+            z.writestr(f'word/media/{name}', content)
+    return path
+
+
+def _png(colour):
+    stream = io.BytesIO()
+    Image.new('RGB', (40, 30), colour).save(stream, format='PNG')
+    return stream.getvalue()
+
+
+def _p(text):
+    return f'<w:p><w:r><w:t>{text}</w:t></w:r></w:p>'
+
+
+def _picture(rid, floating=''):
+    box = f'<w:txbxContent>{_p(floating)}</w:txbxContent>'
+    # Word writes a text box twice: DrawingML plus a legacy fallback.
+    note = (f'<w:r><mc:AlternateContent><mc:Choice>{box}</mc:Choice><mc:Fallback>{box}</mc:Fallback>'
+            '</mc:AlternateContent></w:r>') if floating else ''
+    return f'<w:p>{note}<w:r><w:drawing><a:blip r:embed="{rid}"/></w:drawing></w:r></w:p>'
+
+
+def test_text_floating_over_a_figure_does_not_shift_the_captions(tmp_path):
+    colours = {'S1': 'red', 'S2': 'green', 'S3': 'blue'}
+    body = ''.join(_picture(f'i{n}', f'Step {n} (1 mA cm-2)') + _p(f'Figure {n}. Profile of step {n}.') for n in colours)
+    path = _docx_with(tmp_path / 'si.docx', body, {f'i{n}.png': _png(c) for n, c in colours.items()})
+    assert read_docx(path)[0]['text'] == 'Step S1 (1 mA cm-2)'  # once, not once per copy
+    assert prepare_docx(path, tmp_path / 'out') == []
+    for name, colour in colours.items():
+        with Image.open(tmp_path / 'out' / f'Figure{name}.png') as image:
+            assert image.getpixel((0, 0)) == Image.new('RGB', (1, 1), colour).getpixel((0, 0))
+
+
+def test_a_caption_inside_the_text_box_still_names_its_figure(tmp_path):
+    body = _picture('a', 'Figure S1. Boxed caption.') + _p('Prose.') + _picture('b') + _p('Figure S2. Next.')
+    path = _docx_with(tmp_path / 'si.docx', body, {'a.png': _png('red'), 'b.png': _png('blue')})
+    prepare_docx(path, tmp_path / 'out')
+    with Image.open(tmp_path / 'out' / 'FigureS1.png') as image:
+        assert image.getpixel((0, 0)) == (255, 0, 0)
+
+
+def test_one_unreadable_image_does_not_lose_the_document(tmp_path):
+    body = _picture('bad') + _p('Figure S1. Metafile.') + _picture('good') + _p('Figure S2. Raster.')
+    path = _docx_with(tmp_path / 'si.docx', body, {'bad.emf': b'not an image', 'good.png': _png('red')})
+    diagnostics = prepare_docx(path, tmp_path / 'out')
+    assert [d['status'] for d in diagnostics] == ['unsupported_image']
+    assert (tmp_path / 'out' / 'FigureS2.png').is_file() and not (tmp_path / 'out' / 'FigureS1.png').exists()
+
+
+def test_an_image_that_opens_but_cannot_be_converted_is_only_reported(tmp_path, monkeypatch):
+    """Pillow opens an EMF and fails on convert, after which the figure had no images to size."""
+    path = _docx_with(tmp_path / 'si.docx', _picture('a') + _p('Figure S1. Metafile.'), {'a.png': _png('red')})
+    monkeypatch.setattr('PIL.Image.Image.convert', Mock(side_effect=OSError('cannot find loader')))
+    assert [d['error'] for d in prepare_docx(path, tmp_path / 'out')] == ['OSError']
+
+
+def test_docx_table_footnote_is_kept(tmp_path):
+    from libs.table.extract import extract_tables
+    table = f'<w:tbl><w:tr><w:tc>{_p("Cycles before failure1")}</w:tc></w:tr></w:tbl>'
+    note = ('<w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:t>1</w:t></w:r>'
+            '<w:r><w:t>Onset of a CE decrease of more than 1 %.</w:t></w:r></w:p>')
+    path = _docx_with(tmp_path / 'si.docx', _p('Table S2. Raw data.') + table + note + _p('Table S3. Other.') + table
+                      + _p('Body text.'), {})
+    first, second = extract_tables(path, 'supplementary', tmp_path)
+    assert first.footnotes == '1Onset of a CE decrease of more than 1 %.'
+    assert second.footnotes == ''
+
+
+def test_the_salt_of_named_solvates_is_defined_too():
+    from libs.supplementary.context import prompt_context, solvate_aliases
+    quote = 'Mg(THF)6(CB11H12)2 (MMC-THF) and Mg(DME)3(CB11H12)2 (MMC-DME)'
+    raw = [{'kind': 'alias', 'field': 'full_name', 'target': 'MMC-THF', 'value': 'Mg(THF)6(CB11H12)2'},
+           {'kind': 'alias', 'field': 'full_name', 'target': 'MMC-DME', 'value': 'Mg(DME)3(CB11H12)2'}]
+    found = [{**f, 'evidence': {'passage_id': 'p1', 'quote': quote}} for f in raw]
+    assert [(f['target'], f['value']) for f in solvate_aliases(found)] == [('MMC', 'Mg(CB11H12)2')]
+    assert 'MMC is the salt Mg(CB11H12)2' in prompt_context({'facts': found})
+    # The paper's own definition, or solvates that disagree, leave nothing to derive.
+    assert solvate_aliases([*found, {**found[0], 'target': 'MMC', 'value': 'something else'}]) == []
+    assert solvate_aliases([found[0], {**found[1], 'value': 'Mg(DME)3(B12H12)'}]) == []
+    # A hyphenated name that is not a solvate.
+    assert solvate_aliases([{**found[0], 'target': 'BM-LiH', 'value': 'ball-milled LiH'}]) == []
+
+    item = {'name': 'MMC', 'concentration': 0.4, 'unit': 'm', 'SMILES': None}
+    output = {'doi': DOI, 'table_extraction': [{'shared': {'electrolyte': {}}, 'rows': [
+        {'subject': {'type': 'cell'}, 'measurements': [], 'electrolyte': {'salts': [item], 'solvents': []}}]}]}
+    apply_context(output, {'facts': found}, resolve_name=lambda name: None)
+    assert item['full_name'] == 'Mg(CB11H12)2' and item['name_evidence']['quote'] == quote

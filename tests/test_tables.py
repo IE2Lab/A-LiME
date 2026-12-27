@@ -948,3 +948,20 @@ class TestKnowledgeGraph:
         violations = [r for r in report.get("results", [])
                       if r.get("severity", "").endswith("Violation")]
         assert not violations, json.dumps(violations, indent=2)[:2000]
+
+
+def test_table_context_keeps_the_cell_build_this_table_uses():
+    from libs.table.miner import context_block, select_context
+    li = 'Li cells: Cu foil and Li foil were separated by Celgard 2325 wetted with 40 µL of electrolyte.'
+    mg = ('For coin cells, used for all average coulombic efficiency (ACE) measurements, Mg foil was the counter '
+          'electrode, with a glass microfiber separator wetted with 80 µL of electrolyte.')
+    filler = '\n'.join(f'Step {i}: the powder was milled, dried and sieved before use in batch {i}.' for i in range(200))
+    context = f'{li}\n{filler}\n{mg}'
+    focus = 'Table S5. Average Coulombic efficiency as a function of current density. ACE cell 1 (%)'
+    chosen = select_context(context, focus, 1000)
+    # Both builds, so that the one for this table can be told from the other.
+    assert mg in chosen and li in chosen and len(chosen) <= 1000
+    # A table that shares no word with either still gets them.
+    assert li in select_context(context, 'Table S2. Raw data.', 1000)
+    assert select_context('short text', focus) == 'short text'
+    assert mg in context_block(context, focus=focus) and context_block('') == ''

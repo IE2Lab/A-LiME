@@ -1743,9 +1743,10 @@ def _annotate_smiles(result: dict, image_name: str) -> None:
     if not names:
         return
     try:
-        from libs.SMILES.get_smiles import Get_smiles
+        from libs.SMILES.get_smiles import Get_smiles, component_roles
 
-        helper = Get_smiles(names)
+        helper = Get_smiles(names, roles=component_roles(
+            block["electrolyte"] for block in [result["shared"], *result["series"]]))
         cids = getattr(helper, "cid_dict", {}) or {}
         for item in _iter_electrolyte_items(result):
             item["SMILES"] = helper.smiles_dict.get(item["name"])

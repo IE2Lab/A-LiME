@@ -118,6 +118,10 @@ _CLOSES_TO_ONE = 0.015
 _RANK_TOL = 1e-9
 _PARALLEL_TOL = 1e-7
 _CONCENTRATED = 0.20  # dissolved-salt mass fraction that triggers the ρ_e warning
+# A dissolved salt that would fill more than half of the solution was not
+# measured out per litre of solution: "10 M LiFSI in DMC" is 10 mol per litre of
+# solvent (about 1:1.1), and read per litre of solution would be 81 mol% salt.
+_MAX_SOLUTE_VOLUME = 0.50
 _SOLUTION_KINDS = ("molarity", "mass_concentration")
 
 
@@ -130,6 +134,7 @@ class Component:
     smiles: str | None = None
     index: int | None = None         # position in its category's list in the source
     basis: str | None = None         # "solvent" | "solution": what a concentration is per
+    formula: str | None = None       # the paper's full name, when it is a formula
     mw: float | None = None
     density: float | None = None
     density_source: str | None = None
@@ -189,6 +194,21 @@ def molecular_weight(smiles: str) -> float | None:
 
 
 @lru_cache(maxsize=1024)
+def formula_weight(name: str) -> float | None:
+    """Average molecular weight of a name that is a formula ("Mg(CB11H12)2"), else ``None``."""
+    from libs.SMILES.name_class import FORMULA, classify_name, formula_counts
+    counts = formula_counts(name) if classify_name(name) == FORMULA else None
+    if not counts:
+        return None
+    try:
+        from rdkit import Chem
+        table = Chem.GetPeriodicTable()
+        return sum(table.GetAtomicWeight(element) * n for element, n in counts.items())
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=1024)
 def _atom_count(smiles: str, symbol: str) -> int:
     try:
         from rdkit import Chem
@@ -235,7 +255,8 @@ def collect_components(electrolyte: dict) -> list[Component]:
             components.append(Component(category=category, name=item["name"].strip(),
                                         value=value, unit=unit, index=index,
                                         basis=basis if basis in BASES else None,
-                                        smiles=item.get("SMILES") or item.get("smiles")))
+                                        smiles=item.get("SMILES") or item.get("smiles"),
+                                        formula=item.get("full_name") or item["name"]))
     return components
 
 
@@ -460,7 +481,8 @@ def _resolve_weights(components, result, smiles_resolver):
             continue
         if not c.smiles and smiles_resolver is not None and c.issue is None:
             c.smiles = smiles_resolver(c.name)
-        c.mw = molecular_weight(c.smiles) if c.smiles else None
+        # A defined composition is enough for a molecular weight, without a structure.
+        c.mw = molecular_weight(c.smiles) if c.smiles else formula_weight(str(c.formula or c.name))
         if c.mw is None and c.issue is None:
             c.issue = "no molecular weight (SMILES missing or invalid)"
 
@@ -746,6 +768,22 @@ def _finish(result, active, amounts, inconsistent, rho_e, source, blend=None):
         c.mol_fraction = amounts[c] / total
     result.status = "ok" if len(resolved) == len(components) else "partial"
 
+    if source == "ideal_mixing":
+        volumes = {c: amounts[c] * c.mw / (c.density if c.density is not None else blend) for c in resolved}
+        dissolved = [c for c in resolved if c.spec and c.spec.kind in _SOLUTION_KINDS and c.density is not None]
+        share = sum(volumes[c] for c in dissolved) / sum(volumes.values())
+        if share > _MAX_SOLUTE_VOLUME:
+            names = ", ".join(c.name for c in dissolved)
+            result.status = "unresolved"
+            result.electrolyte_density = result.electrolyte_density_source = None
+            result.warnings.append(
+                f"{names} alone would fill {100 * share:.0f} % of the solution at the stated concentration, "
+                "which is therefore probably not per litre of solution; mole fractions withheld")
+            for c in components:
+                c.mol_fraction = None
+            for c in dissolved:
+                c.issue = "stated concentration is not plausible per litre of solution"
+            return
     solutes = [c for c in resolved if c.spec and c.spec.kind in _SOLUTION_KINDS]
     all_mass = sum(amounts[c] * c.mw for c in resolved)
     salt_mass = sum(amounts[c] * c.mw for c in solutes)

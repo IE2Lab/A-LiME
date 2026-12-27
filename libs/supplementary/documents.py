@@ -28,9 +28,18 @@ def _xml(archive, name):
     return etree.fromstring(_read(archive, name), etree.XMLParser(resolve_entities=False, no_network=True))
 
 
-def _text(node):
+# Word stores a text box twice: as DrawingML and as a legacy fallback copy.
+_FALLBACK = '{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback'
+_TEXT_BOX = f'{{{W}}}txbxContent'
+
+
+def _text(node, text_boxes=True):
+    """The visible text once; ``text_boxes=False`` leaves out text floating over the paragraph."""
+    skipped = {_FALLBACK} if text_boxes else {_FALLBACK, _TEXT_BOX}
     parts = []
     for element in node.iter():
+        if any(a.tag in skipped for a in element.iterancestors()):
+            continue
         if element.tag == f'{{{W}}}t':
             parts.append(element.text or '')
         elif element.tag in {f'{{{W}}}tab', f'{{{W}}}br'}:
@@ -38,8 +47,21 @@ def _text(node):
     return re.sub(r'\s+', ' ', ''.join(parts)).strip()
 
 
+def _opens_superscript(paragraph):
+    """Whether the first printed run is a superscript, as in a table footnote's marker."""
+    for run in paragraph.iter(f'{{{W}}}r'):
+        if ''.join(t.text or '' for t in run.iter(f'{{{W}}}t')).strip():
+            align = run.find('w:rPr/w:vertAlign', NS)
+            return align is not None and align.get(f'{{{W}}}val') == 'superscript'
+    return False
+
+
 def read_docx(path):
-    """Ordered paragraphs and real table cells; stable block IDs replace pages."""
+    """Ordered paragraphs and real table cells; stable block IDs replace pages.
+
+    A paragraph that carries text only in a floating text box is marked
+    ``floating_text``; one that opens with a superscript marker, ``superscript_start``.
+    """
     with ZipFile(path) as archive:
         infos = archive.infolist()
         if len(infos) > 10000 or sum(i.file_size for i in infos) > 500 * 1024**2:
@@ -70,6 +92,10 @@ def read_docx(path):
                 block.update(rows=rows, text='\n'.join(' | '.join(row) for row in rows))
             else:
                 block['text'] = _text(element)
+                if block['text'] and not _text(element, text_boxes=False):
+                    block['floating_text'] = True
+                if _opens_superscript(element):
+                    block['superscript_start'] = True
             block['images'] = element.xpath('.//@r:embed | .//@r:id', namespaces=NS)
             blocks.append(block)
         return blocks
@@ -91,6 +117,9 @@ def prepare_docx(path, directory):
                        'original_label': match.group(0)[:match.start(2)].strip(' .:'), 'block': block['id']}
             captions.append(caption)
             by_index[i] = (number, caption)
+    # An annotation floating over a figure ("Step 1 (1 mA cm-2)") is not the
+    # paragraph beside it, unless the text box holds the caption itself.
+    readable = [bool(b['text']) and (i in by_index or not b.get('floating_text')) for i, b in enumerate(blocks)]
     groups = {}
     with ZipFile(path) as archive:
         rels_name = 'word/_rels/document.xml.rels'
@@ -110,8 +139,8 @@ def prepare_docx(path, directory):
             if not targets:
                 continue
             # Ignore blank image paragraphs when finding the neighboring caption.
-            following = next((i for i in range(index, len(blocks)) if blocks[i]['text']), None)
-            previous = next((i for i in range(index - 1, -1, -1) if blocks[i]['text']), None)
+            following = next((i for i in range(index, len(blocks)) if readable[i]), None)
+            previous = next((i for i in range(index - 1, -1, -1) if readable[i]), None)
             nearby = following if following in by_index else previous if previous in by_index else None
             label = 'Figure' + by_index[nearby][0] if nearby is not None else f'Structure{index + 1}'
             if nearby is None:
@@ -122,7 +151,10 @@ def prepare_docx(path, directory):
                     with Image.open(io.BytesIO(_read(archive, target))) as img:
                         if img.width * img.height > 40_000_000:
                             raise ValueError('Image exceeds pixel limit')
-                        groups.setdefault(label, []).append(img.convert('RGB'))
+                        converted = img.convert('RGB')
+                    # Only once it is readable: Pillow opens an EMF but cannot
+                    # convert it, and a figure without images has no size.
+                    groups.setdefault(label, []).append(converted)
                 except Exception as exc:
                     diagnostics.append({'part': target, 'status': 'unsupported_image', 'error': type(exc).__name__})
         for label, images in groups.items():

@@ -129,6 +129,22 @@
   "temperature_c": null,
   "texts": []
  },
+ "CURLTUGMZLYLDI-UHFFFAOYSA-N": {
+  "cid": 280,
+  "density": 0.72,
+  "temperature_c": 25.0,
+  "texts": [
+   "1.56 at -110.2 °F (USCG, 1999) - Denser than water; will sink",
+   "Absolute density: 0.1146 lb/cu ft at 25 °C; density: (gas at 0 °C) 1.976 g/L at 760 mm Hg; (liq at 0 °C) 0.914 at 34.3 atm; (solid) at -56.6 °C) 1.512; critical density: 0.464",
+   "Density: 1.799 g/L",
+   "Liquid: volatile, odorless, density 1.101 at -37 °C, specific volume 8.76 cu ft/lb at 70 °F",
+   "Absolute density, gas at 101.325 kPa at 0 °C: 1.9770 kg/cu m; relative density, gas at 101.325 kPa at 0 °C (Air = 1): 1.53",
+   "Latent heat of vaporization = 353.4 J/g at the triple point; 231.3 J/g at 0 °C; viscosity = 0.015 mPa-sec at 298 K and 101.3 kPa; gas density = 1.976 g/L at 273 K and 101.3 kPa",
+   "1.56 at -110.2 °F",
+   "0.72 @25 °C",
+   "1.53(relative gas density)"
+  ]
+ },
  "CZVJIVYLYOVBRP-UHFFFAOYSA-N": {
   "cid": 19895,
   "density": null,
@@ -602,6 +618,14 @@
   "temperature_c": null,
   "texts": []
  },
+ "NBVXSUQYWXRMNV-UHFFFAOYSA-N": {
+  "cid": 11638,
+  "density": 0.557,
+  "temperature_c": 25.0,
+  "texts": [
+   "0.557 @25 °C"
+  ]
+ },
  "NDBANWNKTSVTKB-UHFFFAOYSA-N": {
   "cid": 168719911,
   "density": null,
@@ -624,6 +648,12 @@
    "Relative density (water = 1): 0.75",
    "0.7519"
   ]
+ },
+ "NVIANCROYQGROD-UHFFFAOYSA-N": {
+  "cid": 5257893,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "NVPHGEQQMPGMNU-UHFFFAOYSA-N": {
   "cid": 169768916,

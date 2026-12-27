@@ -160,7 +160,7 @@ class TestAnnotateSmiles:
         seen = {}
 
         class FakeGetSmiles:
-            def __init__(self, names):
+            def __init__(self, names, roles=None):
                 seen["names"] = list(names)
                 self.smiles_dict = {"PC": "CC1COC(=O)O1", "KOH": "[K+].[OH-]",
                                     "LiPF6": "[Li+].F[P-](F)(F)(F)(F)F", "EC": "O=C1OCCO1", "DMC": "COC(=O)OC"}

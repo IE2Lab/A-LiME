@@ -43,6 +43,7 @@ def _index_row(table, row):
         return
     if abbr:
         table["abbr_exact"].setdefault(abbr, (smiles, category))
+        table["abbr_roles"].setdefault(abbr, {}).setdefault(category, smiles)
         table["abbr"].setdefault(abbr.lower(), (smiles, category))
         if abbr in ELEMENTS:
             table["abbr"].setdefault(abbr, (smiles, category))
@@ -82,7 +83,7 @@ def _load_table() -> dict:
     stamp = (_file_stamp(path), _file_stamp(sidecar))
     if _cache is not None and stamp == _cache_stamp:
         return _cache
-    table = {key: {} for key in ("abbr", "abbr_exact", "name", "cations", "cation_names", "anions", "anion_names", "paper_names",
+    table = {key: {} for key in ("abbr", "abbr_exact", "abbr_roles", "name", "cations", "cation_names", "anions", "anion_names", "paper_names",
                                  "paper_names_exact")}
     rows = []
     try:
@@ -181,13 +182,17 @@ def _resolve_salt(name: str, table: dict) -> str | None:
     return None
 
 
-def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
+def lookup_local_smiles(name: str, doi: str | None = None, role: str | None = None) -> str | None:
     """Resolve a chemical name/acronym to SMILES using the local CSV.
 
     Tries, in order: the paper's own names (with ``doi``), abbreviation match,
     full-name match, and salt (cation + anion) combination. Case is ignored
     only when no entry is spelled exactly like ``name``: "tFEP" and "TFEP" are
     two compounds. Returns ``None`` when nothing matches.
+
+    ``role`` ("solvent" or "salt") settles an abbreviation the table lists for
+    several roles: "FSA" is the bis(fluorosulfonyl)amide anion, but as a
+    solvent it is N,N-dimethylsulfamoyl fluoride.
     """
     if not isinstance(name, str) or not name.strip():
         return None
@@ -198,6 +203,12 @@ def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
     cleaned = _CONC_PREFIX.sub("", name).strip()
 
     exact = table["abbr_exact"].get(cleaned)
+    roles = table["abbr_roles"].get(cleaned) or {}
+    if role in roles and len(set(roles.values())) > 1:
+        # A paper's own structure still wins, unless it is another role's entry.
+        others = {smiles for category, smiles in roles.items() if category != role}
+        own = lookup_local_smiles(name, doi) if doi else None
+        return own if own and own not in others else roles[role]
     if doi:
         from libs.SMILES.paper_resolutions import normalize_doi
         key = normalize_doi(doi)

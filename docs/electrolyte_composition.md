@@ -64,6 +64,17 @@ solvent/salt assignments that contradict the lookup table go to
 role, and mole fractions are withheld for those recipes. Existing extractions
 must be re-run to gain these corrections.
 
+### Salts named by a precursor ratio
+
+"DCC (1:2 Bu2Mg/EtAlCl2 in THF)" states the reagents only as a ratio. When none
+of the salts has an amount of its own, the ratio in the electrolyte's name is
+read in moles and filled in as `mol:mol`; the salts' `mol_fraction` then covers
+the salts only (`status: partial`), because the solvent's share is not stated.
+The molarity of the complex ("0.25 M DCC") is converted to molarities of the
+reagents only when the complex holds one working ion. For "0.4 M APC (2:1
+PhMgCl/AlCl3)" the molarity may count complexes or Mg, so only the ratio is
+filled in and both readings are listed in `precursor_ratio`.
+
 ## Mole fractions
 
 Once SMILES are final, every electrolyte entry gets a `mol_fraction` beside its
