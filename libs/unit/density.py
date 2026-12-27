@@ -8,7 +8,9 @@ fallback, consulted in order:
 1. ``overrides`` passed by the caller (name or SMILES -> g/mL);
 2. ``data/solvent_salt_list.csv``, the curated solvent/salt list
    (``density_g_mL`` column, matched by structure, then by name or
-   abbreviation) — add or fix densities there rather than in code;
+   abbreviation unless that row is another compound: TM is trimethyl
+   phosphate in one paper and trifluoroethyl methanesulfonate in the
+   next) — add or fix densities there rather than in code;
 3. ``data/density_cache.json``, every earlier PubChem answer (including
    "no density on record", so a miss is not re-queried);
 4. PubChem's "Density" section (PUG View), whose free-text entries are
@@ -39,6 +41,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from functools import lru_cache
 from pathlib import Path
 
 from libs.SMILES.registry import EMPIRICAL_DENSITY_SOURCE, EMPIRICAL_DENSITY_REFERENCE
@@ -146,6 +149,10 @@ def parse_reported_density(raw) -> float | None:
 
 # ── Lookup ─────────────────────────────────────────────────────────────────
 
+# Li, Na, K, Rb, Cs, Mg, Ca, Al, Zn: the cations of the salts in the table.
+_METALS = {3, 11, 19, 37, 55, 12, 20, 13, 30}
+
+
 def _inchikey(smiles: str | None) -> str | None:
     if not smiles:
         return None
@@ -160,6 +167,49 @@ def _inchikey(smiles: str | None) -> str | None:
 
 def _norm_name(name) -> str:
     return re.sub(r"\s+", "", name).lower() if isinstance(name, str) else ""
+
+
+@lru_cache(maxsize=8192)
+def _compound(smiles: str) -> tuple[str, ...] | None:
+    """What a SMILES is made of, however its stereo and salt charges are drawn.
+
+    ``[Li].FS(=O)(=O)NS(=O)(=O)F`` and ``[Li+].FS(=O)(=O)[N-]S(=O)(=O)F`` are
+    one salt: metals count by element, the other fragments by the connectivity
+    of their neutral form. ``None`` when the structure cannot be read.
+    """
+    from libs.SMILES.standardize import standardized_smiles
+    standard = standardized_smiles(smiles)
+    if not standard:
+        return None
+    from rdkit import Chem, rdBase
+    from rdkit.Chem.MolStandardize import rdMolStandardize
+    parts = []
+    with rdBase.BlockLogs():
+        for fragment in Chem.GetMolFrags(Chem.MolFromSmiles(standard), asMols=True):
+            atom = fragment.GetAtomWithIdx(0)
+            if fragment.GetNumAtoms() == 1 and atom.GetAtomicNum() in _METALS:
+                parts.append(atom.GetSymbol())
+                continue
+            key = Chem.MolToInchiKey(rdMolStandardize.Uncharger().uncharge(fragment))
+            if not key:
+                return None
+            parts.append(key.split("-")[0])
+    return tuple(sorted(parts))
+
+
+def _by_name(table: dict, norm: str, smiles: str | None):
+    """The ``(value, source)`` a name has in ``table``, unless it is another compound's.
+
+    A name decides alone only where a structure is missing on either side.
+    """
+    if not norm or norm not in table:
+        return None
+    value, source, structures = table[norm]
+    wanted = _compound(smiles) if smiles else None
+    known = {_compound(s) for s in structures if s}
+    if wanted and known and None not in known and wanted not in known:
+        return None
+    return value, source
 
 
 class DensityLookup:
@@ -201,6 +251,8 @@ class DensityLookup:
     def _load_table(path):
         """Rows with a density, keyed by name/abbreviation and by InChIKey.
 
+        The name entries also hold the structures of the rows using the name.
+
         Columns: ``smiles``, ``name``, ``abbr`` and ``density_g_mL`` (any
         case); ``source`` labels the hit, defaulting to the file name. A
         name or abbreviation that two rows give different densities (DEE:
@@ -224,12 +276,13 @@ class DensityLookup:
                 continue
             if not math.isfinite(value) or value <= 0:
                 continue
+            smiles = (row.get('smiles') or '').strip()
             if str(row.get('ref_density') or '').startswith(EMPIRICAL_DENSITY_SOURCE):
                 entry = (value, EMPIRICAL_DENSITY_SOURCE)
                 for label in (row.get('name'), row.get('abbr')):
                     if _norm_name(label):
-                        predicted_names.setdefault(_norm_name(label), entry)
-                key = _inchikey((row.get('smiles') or '').strip())
+                        predicted_names.setdefault(_norm_name(label), (*entry, set()))[2].add(smiles)
+                key = _inchikey(smiles)
                 if key:
                     predicted_keys.setdefault(key, entry)
                 continue
@@ -240,8 +293,8 @@ class DensityLookup:
                     continue
                 if norm in by_name and by_name[norm][0] != value:
                     ambiguous.add(norm)
-                by_name.setdefault(norm, entry)
-            key = _inchikey((row.get("smiles") or "").strip())
+                by_name.setdefault(norm, (*entry, set()))[2].add(smiles)
+            key = _inchikey(smiles)
             if key:
                 by_key.setdefault(key, entry)
         for norm in ambiguous:
@@ -307,8 +360,9 @@ class DensityLookup:
             return self._overrides_by_name[norm], "override"
         if key and key in self._table_by_key:
             return self._table_by_key[key]
-        if norm and norm in self._table_by_name:
-            return self._table_by_name[norm]
+        named = _by_name(self._table_by_name, norm, smiles)
+        if named:
+            return named
         cache_key = key or (f"name:{norm}" if norm else None)
         if cache_key is None:
             return None, None
@@ -333,7 +387,7 @@ class DensityLookup:
         # Pure-component liquid estimation must never be applied to salts,
         # fillers, additives of unknown role, or a whole electrolyte solution.
         if category == 'solvent' and self.empirical:
-            predicted = self._predicted_keys.get(key) or self._predicted_names.get(norm)
+            predicted = self._predicted_keys.get(key) or _by_name(self._predicted_names, norm, smiles)
             if predicted:
                 return predicted
             from libs.unit.ie6b03809_si_002 import predict_density

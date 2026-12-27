@@ -15,6 +15,7 @@ the looked-up structure as it was.
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 
@@ -187,3 +188,63 @@ def apply_text_definitions(output: dict, corpus: PaperCorpus | None = None, *, l
 
 __all__ = ["LABEL_LOOKUPS", "SOURCE", "apply_text_definitions", "article_corpus", "defined_structure",
            "replacement_problem"]
+
+
+def align_definitions(output: dict, context: dict | None = None) -> list[dict]:
+    """Give the paper's recipe definitions the structures its records settled on.
+
+    A definition names its ingredients without structures, and the mole-fraction
+    conversion then reads each name from the table: "HFC" as a decafluoropentane
+    in a paper whose records say heptafluorocyclopentane. The structure is copied
+    only when every record of the name agrees and the table reads it otherwise.
+    ``context`` defaults to the paper's own; pass the one of its SI document to
+    align that. Returns the definitions that changed; no model, no lookup online.
+    """
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    from libs.structure.backfill import LEGACY_RECORD_KEYS, legacy_components, legacy_smiles
+    from libs.supplementary.context import _named_items
+    from libs.unit.density import _compound
+
+    own = output.get("formulation_context") or {}
+    context = own if context is None else context
+    categories = ("salts", "solvents", "additives", "fillers")
+
+    def ingredients(definition):
+        return [i for c in categories for i in (definition.get("electrolyte") or {}).get(c) or []
+                if isinstance(i, dict) and isinstance(i.get("name"), str)]
+
+    def stated(item):
+        return bool(item.get("smiles_evidence")), bool(item.get("smiles_source"))
+
+    # Definitions count too: an SI document without records inherits aligned ones.
+    records = [*_named_items(output), *(i for d in own.get("definitions") or [] for i in ingredients(d))]
+    for key in LEGACY_RECORD_KEYS:
+        records += [{"name": name, "SMILES": legacy_smiles(block, index)}
+                    for block, index, name in legacy_components(output.get(key))]
+    known: dict[str, dict] = {}
+    for item in records:
+        compound = _compound(item.get("SMILES") or item.get("smiles") or "")
+        if compound:
+            donors = known.setdefault(item["name"].strip(), {})
+            # Prefer the entry that says where its structure comes from.
+            if compound not in donors or stated(item) > stated(donors[compound]):
+                donors[compound] = item
+
+    changed = []
+    for definition in context.get("definitions") or []:
+        touched = False
+        for item in ingredients(definition):
+            donors = known.get(item["name"].strip()) or {}
+            if item.get("SMILES") or len(donors) != 1:
+                continue
+            compound, donor = next(iter(donors.items()))
+            if _compound(lookup_local_smiles(item["name"]) or "") == compound:
+                continue
+            item["SMILES"] = donor.get("SMILES") or donor["smiles"]
+            for field in ("smiles_source", "full_name", "smiles_evidence"):
+                if donor.get(field):
+                    item[field] = deepcopy(donor[field])
+            touched = True
+        if touched:
+            changed.append(definition)
+    return changed

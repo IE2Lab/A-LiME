@@ -3,7 +3,7 @@ import pytest
 
 from libs.repair.corpus import Passage, PaperCorpus, normalize_text
 from libs.repair.definitions import find_definitions
-from libs.repair.label_names import apply_text_definitions, article_corpus
+from libs.repair.label_names import align_definitions, apply_text_definitions, article_corpus
 
 DEE, GLYCOL = 'CCOCC', 'CCOCCOCC'
 NAMES = {'1,2-diethoxyethane': GLYCOL, 'dimethyl ether': 'COC', 'dichloroethane': 'CC(Cl)Cl',
@@ -132,3 +132,58 @@ def test_the_database_keeps_a_structure_the_paper_established():
     rows = chemical_rows({'additives': [{'name': 'DEE', 'SMILES': malic, 'smiles_source': 'main_text_name'},
                                         {'name': 'DEE', 'SMILES': malic, 'smiles_source': 'local'}]}, '10.1/x')
     assert [r['smiles'] for r in rows] == [malic, DEE]
+
+
+def context_of(*names):
+    return {'fingerprint': 'f', 'definitions': [{'label': 'E1', 'electrolyte': {
+        'salts': [], 'solvents': [{'name': n, 'amount': 1.0, 'unit': 'v:v'} for n in names]}}]}
+
+
+@pytest.mark.parametrize('source', ['main_text_name', 'supplementary_name', 'paper_resolution'])
+def test_recipe_definitions_follow_the_records(source):
+    output, _ = output_of(smiles=GLYCOL, source=source, full_name='1,2-diethoxyethane')
+    context = output['formulation_context'] = context_of('DEE', 'EC')
+    assert align_definitions(output) == context['definitions']
+    dee, ec = context['definitions'][0]['electrolyte']['solvents']
+    assert (dee['SMILES'], dee['smiles_source'], dee['full_name']) == (GLYCOL, source, '1,2-diethoxyethane')
+    assert (dee['amount'], context['fingerprint']) == (1.0, 'f') and 'SMILES' not in ec
+    assert align_definitions(output) == []   # nothing left to do
+
+
+def test_definitions_are_left_alone_when_the_table_agrees_or_the_records_do_not():
+    output, item = output_of()
+    context = output['formulation_context'] = context_of('DEE')
+    assert align_definitions(output) == []
+    output['graph_digitization']['Figure2'] = {'series': [{'electrolyte': {
+        'solvents': [{**item, 'SMILES': GLYCOL}]}}]}
+    assert align_definitions(output) == [] and 'SMILES' not in context['definitions'][0]['electrolyte']['solvents'][0]
+
+
+def test_an_si_context_is_aligned_with_its_paper_or_with_inherited_definitions():
+    output, _ = output_of(smiles=GLYCOL, source='main_text_name')
+    si = context_of('DEE')
+    assert align_definitions(output, si) == si['definitions']
+    # An SI document without records: one definition inherited, one read again.
+    inherited = {'formulation_context': {'definitions': si['definitions'] + context_of('DEE')['definitions']}}
+    assert len(align_definitions(inherited)) == 1
+
+
+def test_mole_fractions_of_a_definition_use_the_aligned_structure():
+    from libs.unit import DensityLookup, annotate_molar_composition
+    output, _ = output_of(smiles=GLYCOL, source='main_text_name')
+    output['formulation_context'] = context_of('DEE', 'DMC')
+    solvents = output['formulation_context']['definitions'][0]['electrolyte']['solvents']
+    solvents[1]['SMILES'] = 'COC(=O)OC'
+    align_definitions(output)
+    lookup = DensityLookup({GLYCOL: .842, DEE: .7134, 'COC(=O)OC': 1.07}, table_path=None, cache_path=None, online=False)
+    annotate_molar_composition(output, densities=lookup)
+    assert solvents[0]['mol_fraction'] == pytest.approx((.842/118.17) / (.842/118.17 + 1.07/90.08), rel=1e-3)
+
+
+def test_an_older_record_without_a_source_does_not_hide_where_the_structure_is_from():
+    output, _ = output_of(smiles=GLYCOL, source='paper_resolution')
+    output['text_extraction'] = [{'Li_salt': {'material': []}, 'solvent': {'material': ['DEE'], 'SMILES': [GLYCOL]}}]
+    output['formulation_context'] = context_of('DEE')
+    align_definitions(output)
+    dee = output['formulation_context']['definitions'][0]['electrolyte']['solvents'][0]
+    assert (dee['SMILES'], dee['smiles_source']) == (GLYCOL, 'paper_resolution')

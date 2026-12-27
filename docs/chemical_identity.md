@@ -80,7 +80,10 @@ rows; a shared ion alone is not a duplicate of the salt.
 aliases such as LiFSI and LiFSA that share a structure. Only unseen structures
 are appended. Extra names and the source DOI, CAS and CID evidence go to the
 identities JSON. Full names are reusable everywhere; paper-specific names such
-as `C1-2Cl` are scoped to their DOI. A chemical with no name gets a
+as `C1-2Cl` are scoped to their DOI. A known structure whose row has no
+abbreviation takes the paper's when it is a matching formula (`Mg(CF3SO3)2`) or
+an acronym of the full name the paper gives (`NMF`), unless that label already
+means something else. A chemical with no name gets a
 paper-qualified name until a full name turns up. Names that resolve to
 conflicting structures are flagged, never overwritten. Keep the CSV and its
 identities JSON together.

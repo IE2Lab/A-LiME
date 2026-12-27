@@ -41,7 +41,7 @@ from typing import Any
 
 from libs.figure.cell_design import (
     CELL_DESIGN_JSON, CELL_DESIGN_RULES, DESIGN_KEYS, VALUE_SOURCES, apply_condition_defaults,
-    empty_cell_design, normalize_cell_design, resolve_cell_design,
+    drop_borrowed_design, empty_cell_design, is_bulk_measurement, normalize_cell_design, resolve_cell_design,
 )
 from libs.figure.component_names import (
     BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry, normalize_component,
@@ -640,9 +640,17 @@ def digitize_figure_vlm(
     # ── Call the VLM: once per located panel, once for whatever is left ─
     regions: dict[str, Any] = {}
     use_crops = os.getenv("A_LIME_PANEL_CROP", "on").strip().lower() not in ("off", "0", "false")
+    own_regions: set[str] = set()
     if wanted and use_crops:
-        from libs.figure.panels import locate_panels
-        regions = locate_panels(image_path, caption_text, wanted)
+        from libs.figure.panels import caption_letters, locate_panels
+        letters = caption_letters(caption_text)
+        located_all = locate_panels(image_path, caption_text, list(dict.fromkeys(letters + wanted)))
+        regions = {p: located_all[p] for p in wanted if p in located_all}
+        # With every printed letter found, a region no other panel shares is
+        # that panel and nothing else, whatever the model's box says.
+        if letters and set(letters) <= set(located_all):
+            boxes = list(located_all.values())
+            own_regions = {p for p, r in located_all.items() if boxes.count(r) == 1}
     if panel_inventory:
         shared_regions = {r for r in regions.values() if list(regions.values()).count(r) > 1}
         for panel, item in plan.items():
@@ -652,8 +660,8 @@ def digitize_figure_vlm(
             # cuts off the tick labels and axis titles the readings depend on.
             if candidate and use_crops and panel != "main":
                 area = (candidate[2] - candidate[0]) * (candidate[3] - candidate[1])
-                if (not located or located in shared_regions or
-                        (located[2]-located[0])*(located[3]-located[1]) > 2 * area):
+                if (not located or located in shared_regions or (panel not in own_regions and
+                        (located[2]-located[0])*(located[3]-located[1]) > 2 * area)):
                     regions[panel] = _pad_for_axis_text(candidate, image_path)
         requests = [([p], regions.get(p)) for p in wanted]
     else:
@@ -1087,10 +1095,31 @@ def _axis_property(panel: dict, y_axis: str) -> str | None:
     return fom[0] if len(fom) == 1 and fom[0] != "other" else None
 
 
+# "1000/T", "10³ T⁻¹", "1/T": a reciprocal temperature axis.
+_RECIPROCAL_T_RE = re.compile(r"/\s*\(?\s*T\b|\bT\s*(?:⁻¹|\^?\s*[-−]1)")
+# "s¹²" or "s⁻¹²" for s^1/2, the exponent of a Warburg coefficient.
+_HALF_POWER_RE = re.compile(r"(?<![A-Za-z])s([⁻⁺]?)¹²(?![⁰¹²³⁴⁵⁶⁷⁸⁹])")
+
+
+def _repair_axis_text(panel: dict) -> None:
+    """Undo two misreadings of axis text that change what the numbers mean.
+
+    A 1000/T axis printed or read as "(K)" would make 3.14 a temperature of
+    3.14 K, and a superscript 1/2 copied without its slash reads as a power
+    of twelve.
+    """
+    for key, text in panel.items():
+        if isinstance(text, str):
+            panel[key] = _HALF_POWER_RE.sub(lambda m: f"s^{'-' if m[1] == '⁻' else ''}1/2", text)
+    if panel.get("x_unit") == "K" and _RECIPROCAL_T_RE.search(panel.get("x_label") or ""):
+        panel["x_unit"] = "K⁻¹"
+
+
 def _normalize_panel(raw) -> dict[str, Any]:
     """One panel -> axes text plus canonical ``property_fom`` / ``x_quantity``."""
     raw = raw if isinstance(raw, dict) else {}
     panel: dict[str, Any] = {key: _clean_value(raw.get(key)) for key in PANEL_AXIS_KEYS}
+    _repair_axis_text(panel)
     fom, fom_as_stated = normalize_property_fom(
         raw.get("property_fom"), panel["y_label"], panel["y_unit"]
     )
@@ -1170,10 +1199,16 @@ def finalize_block(block: dict, property_fom=None, x_quantity=None,
     and an unstated temperature becomes 25 °C. Every value filled here is
     marked with ``"source"``, so it is never mistaken for a stated one.
     Idempotent: a field already filled is left alone.
+
+    A bulk property of the electrolyte (viscosity, conductivity) takes nothing
+    from the paper's battery build, and loses what an earlier version filled in.
     """
     design = block.get("cell_design")
     if not isinstance(design, dict):
         design = block["cell_design"] = empty_cell_design()
+    if is_bulk_measurement(block, property_fom, x_quantity):
+        paper_scan = None
+        drop_borrowed_design(block)
     filled = resolve_cell_design(design, block.get("cell_components"), paper_scan)
     conditions = block.get("conditions")
     if isinstance(conditions, dict):

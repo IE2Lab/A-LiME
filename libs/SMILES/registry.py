@@ -20,7 +20,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from libs.SMILES.name_class import ABBREVIATION, classify_name
+from libs.SMILES.name_class import (ABBREVIATION, ELEMENTS, FORMULA, classify_name,
+                                    composition_matches, normalize)
 from libs.SMILES.paper_resolutions import normalize_doi, lookup as paper_lookup
 from libs.SMILES.standardize import STANDARDIZATION, standardized_smiles
 
@@ -121,6 +122,37 @@ def collect_candidates(output):
             yield candidate
 
 
+def _formula_label(label, key):
+    """True when ``label`` is a formula with exactly the composition of the structure."""
+    if classify_name(label) != FORMULA:
+        return False
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    # Drop the net charge RDKit appends; composition is all that is compared.
+    formula = re.sub(r'[+-]\d*$', '', CalcMolFormula(Chem.MolFromSmiles(key)))
+    return composition_matches(label, formula)
+
+
+def _abbreviates(label, full_name):
+    """True when ``label`` is an acronym of ``full_name`` (NMF, N-methyl formamide).
+
+    Its characters must occur in order in the name, the first one starting a
+    word. A sample code ("S1", "C1-2Cl"), a single letter ("U" for urea) and an
+    element symbol are the paper's own shorthand and stay scoped to its DOI.
+    """
+    if label in ELEMENTS or re.search(r'\s', label):
+        return False
+    wanted = re.sub(r'[^a-z0-9]', '', label.lower())
+    if len(wanted) < 2:
+        return False
+    name = str(full_name or '').lower()
+    for start in re.finditer(r'(?<![a-z0-9])[a-z0-9]', name):
+        rest = iter(name[start.start():])
+        if all(char in rest for char in wanted):
+            return True
+    return False
+
+
 def _observation(candidate, key):
     name = str(candidate.get('full_name') or candidate['name']).strip()
     global_name = classify_name(name) != ABBREVIATION
@@ -140,6 +172,9 @@ def _observation(candidate, key):
     label = str(candidate['name']).strip()
     abbr = label if classify_name(label) == ABBREVIATION else ''
     csv_name = name if global_name else ''
+    # A formula beside its full name is the abbr too: Mg(CF3SO3)2.
+    if not abbr and normalize(label) != normalize(name) and _formula_label(label, key):
+        abbr = normalize(label)
     if abbr == csv_name:
         abbr = ''
     return observation, {'abbr': abbr, 'name': csv_name, 'category': candidate['category'], 'smiles': key}
@@ -221,6 +256,7 @@ def update_registry(candidates, *, table=None, write=False):
         before_state = deepcopy(state)
         rows, identities, names = [], {}, defaultdict(set)
         roles = defaultdict(set)
+        abbreviated = set()   # structures with an abbreviation on any of their rows
         report = {'table': str(table), 'write': write, 'standardization': STANDARDIZATION,
                   'rdkit_version': rdBase.rdkitVersion, 'decisions': [], 'duplicates_removed': 0}
         for row in original_rows:
@@ -236,6 +272,8 @@ def update_registry(candidates, *, table=None, write=False):
                     names[('', name_key(token))].add(key)
             if row.get('category') in ('solvent','salt'):
                 roles[key].add(row['category'])
+            if existing.get('abbr'):
+                abbreviated.add(key)
             rows.append(existing)
             identities.setdefault(key, existing)
         for key, entry in state['identities'].items():
@@ -275,6 +313,10 @@ def update_registry(candidates, *, table=None, write=False):
             role_claims[key].add(observation['category'])
             for token in _names(observation):
                 claims[token].add(key)
+        abbr_claims = deepcopy(names)
+        for key, _, row, _ in prepared:
+            if row['abbr']:
+                abbr_claims[('', name_key(row['abbr']))].add(key)
         # Prefer a full name when a batch also contains a paper-local alias for
         # the same new structure (e.g. a figure label and a substance table).
         prepared.sort(key=lambda item: not item[1]['global_name'])
@@ -290,6 +332,8 @@ def update_registry(candidates, *, table=None, write=False):
             if key not in identities:
                 identities[key] = {h: row.get(h, '') for h in headers}
                 rows.append(identities[key])
+                if row['abbr']:
+                    abbreviated.add(key)
             elif observation['global_name']:
                 scoped_names = {f"{o['name']} [{o['doi']}]"
                                 for o in state['identities'].get(key, {}).get('observations', [])
@@ -300,6 +344,16 @@ def update_registry(candidates, *, table=None, write=False):
                     # Legacy "ABBR [doi]" names: keep the abbreviation in its own column.
                     if current and not identities[key].get('abbr'):
                         identities[key]['abbr'] = current.rsplit(' [', 1)[0]
+                        abbreviated.add(key)
+                # A known structure still lacking an abbreviation takes the paper's,
+                # unless the label is only a local code or means something else too.
+                abbr = row['abbr']
+                if (abbr and key not in abbreviated
+                        and identities[key].get('category') == observation['category']
+                        and abbr_claims[('', name_key(abbr))] == {key}
+                        and (_formula_label(abbr, key) or _abbreviates(abbr, observation['name']))):
+                    identities[key]['abbr'] = decision['abbr_added'] = abbr
+                    abbreviated.add(key)
             _add_observation(state, key, observation)
         state['rdkit_version'] = rdBase.rdkitVersion
         if write:

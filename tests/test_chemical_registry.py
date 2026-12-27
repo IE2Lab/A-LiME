@@ -162,6 +162,80 @@ def test_full_name_fills_blank_name_of_abbreviation_row(tmp_path):
     assert (rows(table)[0]['abbr'],rows(table)[0]['name'])==('X1','ethanol')
 
 
+def test_paper_abbreviation_fills_blank_abbr_of_a_known_structure(tmp_path,monkeypatch):
+    table=csv_table(tmp_path,[{'name':'N-Methylformamide','category':'solvent','smiles':'CNC=O','density_g_mL':'.9961'}])
+    report=update_registry([candidate('NMF','CNC=O',full_name='N-methyl formamide')],table=table,write=True)
+    assert report['counts']=={'existing':1} and report['decisions'][0]['abbr_added']=='NMF'
+    assert len(rows(table))==1
+    assert (rows(table)[0]['abbr'],rows(table)[0]['name'],rows(table)[0]['density_g_mL'])==('NMF','N-Methylformamide','.9961')
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
+    assert local_lookup.lookup_local_smiles('NMF')=='CNC=O'
+    # A curated abbreviation is never replaced by another paper's.
+    update_registry([candidate('MFA','CNC=O',full_name='methylformamide')],table=table,write=True)
+    assert rows(table)[0]['abbr']=='NMF'
+
+
+@pytest.mark.parametrize('label,name,smiles', [
+    ('U','urea','NC(N)=O'),                      # single letter / uranium
+    ('C1-2Cl','dichloromethane','ClCCl'),        # sample code
+    ('S1','ethyl alcohol','CCO')])
+def test_paper_local_codes_do_not_become_global_abbreviations(tmp_path,label,name,smiles):
+    table=csv_table(tmp_path,[{'name':name,'category':'solvent','smiles':smiles}])
+    update_registry([candidate(label,smiles,full_name=name)],table=table,write=True)
+    assert rows(table)[0]['abbr']==''
+
+
+def test_abbreviation_with_two_meanings_is_not_filled_in(tmp_path):
+    # Taken by another row.
+    table=csv_table(tmp_path,[{'name':'N-Methylformamide','category':'solvent','smiles':'CNC=O'},
+                              {'abbr':'NMF','name':'other','category':'solvent','smiles':'CCO'}])
+    update_registry([candidate('NMF','CNC=O',full_name='N-methyl formamide')],table=table,write=True)
+    assert rows(table)[0]['abbr']==''
+    # Used for two structures by two papers of the same batch.
+    table=csv_table(tmp_path,[{'name':'propyl ether','category':'solvent','smiles':'CCCOCCC'},
+                              {'name':'pentyl ether','category':'solvent','smiles':'CCCCCOCCCCC'}])
+    update_registry([candidate('PE','CCCOCCC',full_name='propyl ether'),
+                     dict(candidate('PE','CCCCCOCCCCC',full_name='pentyl ether'),doi='10.test/two')],table=table,write=True)
+    assert [r['abbr'] for r in rows(table)]==['','']
+
+
+@pytest.mark.parametrize('order', [1,-1])
+def test_abbreviations_differing_only_in_case_are_two_compounds(tmp_path,monkeypatch,order):
+    ester,ether='CCOC(=O)CC(F)(F)F','CCCOC(F)(F)C(F)F'
+    table=csv_table(tmp_path,[{'abbr':'tFEP','name':'ester','category':'solvent','smiles':ester},
+                              {'abbr':'TFEP','name':'ether','category':'solvent','smiles':ether}][::order])
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
+    # Also in a paper that has registered only one of the two spellings.
+    update_registry([candidate('ester',ester,aliases=['tFEP'])],table=table,write=True)
+    for doi in (None,'10.test/new'):
+        assert local_lookup.lookup_local_smiles('tFEP',doi)==ester
+        assert local_lookup.lookup_local_smiles('TFEP',doi)==ether
+
+
+def test_case_is_still_ignored_when_no_entry_is_spelled_exactly(tmp_path,monkeypatch):
+    table=csv_table(tmp_path,[{'abbr':'TM','name':'trimethyl phosphate','category':'solvent','smiles':'COP(=O)(OC)OC'}])
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE',str(table))
+    assert local_lookup.lookup_local_smiles('tm')=='COP(=O)(OC)OC'
+    # A paper's own meaning beats the table, whatever its case.
+    update_registry([candidate('ethanol','CCO',aliases=['Tm'])],table=table,write=True)
+    assert local_lookup.lookup_local_smiles('TM','10.test/new')=='CCO'
+    assert local_lookup.lookup_local_smiles('TM','10.test/other')=='COP(=O)(OC)OC'
+
+
+def test_formula_label_is_kept_beside_the_full_name(tmp_path):
+    smiles='O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Mg+2]'
+    name='magnesium trifluoromethanesulfonate'
+    salt=dict(candidate('Mg(CF₃SO₃)₂',smiles,full_name=name),category='salt')
+    for existing in ([],[{'name':name,'category':'salt','smiles':smiles}]):
+        table=csv_table(tmp_path,existing)
+        update_registry([salt],table=table,write=True)
+        assert [(r['abbr'],r['name']) for r in rows(table)]==[('Mg(CF3SO3)2',name)]
+    # A formula whose composition differs from the structure is not its label.
+    table=csv_table(tmp_path)
+    update_registry([dict(salt,name='Mg(CF3SO3)3')],table=table,write=True)
+    assert rows(table)[0]['abbr']==''
+
+
 def test_conflicting_existing_or_same_batch_names_never_get_added(tmp_path):
     table=csv_table(tmp_path,[{'name':'ethanol','category':'solvent','smiles':'CCO'}])
     report=update_registry([candidate('ethanol','CCCC'),candidate('propanol','CCCO'),

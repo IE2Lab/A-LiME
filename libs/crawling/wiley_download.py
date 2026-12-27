@@ -19,6 +19,7 @@ from wiley_tdm.download_result import DownloadStatus
 
 from pdfminer.high_level import extract_text
 
+from libs.reader.pdf import parse_ignoring_bad_info
 from libs.reader.pdf_glyphs import (
     clean_pdf_text, install_pdfminer_hook, pymupdf_char_maps, span_text,
 )
@@ -549,7 +550,8 @@ def extract_captions_from_pdf(pdf_path: str | Path) -> list[dict]:
 def _captions_from_plain_text(pdf_path: str | Path) -> list[dict]:
     """Regex caption extraction over the whole text (pdfminer)."""
     install_pdfminer_hook()
-    text = clean_pdf_text(extract_text(str(pdf_path)))
+    text = clean_pdf_text(parse_ignoring_bad_info(
+        lambda data: extract_text(io.BytesIO(data)), Path(pdf_path).read_bytes()))
 
     # Pattern: "Figure N" or "Fig. N" followed by caption text until the next
     # figure label, a double newline, or end of text.

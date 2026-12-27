@@ -42,6 +42,7 @@ def _index_row(table, row):
     if not smiles or not (abbr or name):
         return
     if abbr:
+        table["abbr_exact"].setdefault(abbr, (smiles, category))
         table["abbr"].setdefault(abbr.lower(), (smiles, category))
         if abbr in ELEMENTS:
             table["abbr"].setdefault(abbr, (smiles, category))
@@ -81,7 +82,8 @@ def _load_table() -> dict:
     stamp = (_file_stamp(path), _file_stamp(sidecar))
     if _cache is not None and stamp == _cache_stamp:
         return _cache
-    table = {key: {} for key in ("abbr", "name", "cations", "cation_names", "anions", "anion_names", "paper_names")}
+    table = {key: {} for key in ("abbr", "abbr_exact", "name", "cations", "cation_names", "anions", "anion_names", "paper_names",
+                                 "paper_names_exact")}
     rows = []
     try:
         with path.open(newline="", encoding="utf-8-sig") as stream:
@@ -104,6 +106,7 @@ def _load_table() -> dict:
                 doi = observation.get("doi")
                 if doi:
                     for name in observation.get("paper_names") or []:
+                        table["paper_names_exact"].setdefault((doi, "".join(name.split())), smiles)
                         table["paper_names"].setdefault((doi, _norm_name(name)), smiles)
     _cache, _cache_stamp = table, stamp
     return table
@@ -181,8 +184,10 @@ def _resolve_salt(name: str, table: dict) -> str | None:
 def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
     """Resolve a chemical name/acronym to SMILES using the local CSV.
 
-    Tries, in order: abbreviation match, full-name match, and salt
-    (cation + anion) combination. Returns ``None`` when nothing matches.
+    Tries, in order: the paper's own names (with ``doi``), abbreviation match,
+    full-name match, and salt (cation + anion) combination. Case is ignored
+    only when no entry is spelled exactly like ``name``: "tFEP" and "TFEP" are
+    two compounds. Returns ``None`` when nothing matches.
     """
     if not isinstance(name, str) or not name.strip():
         return None
@@ -192,11 +197,23 @@ def lookup_local_smiles(name: str, doi: str | None = None) -> str | None:
 
     cleaned = _CONC_PREFIX.sub("", name).strip()
 
+    exact = table["abbr_exact"].get(cleaned)
     if doi:
         from libs.SMILES.paper_resolutions import normalize_doi
-        hit = table["paper_names"].get((normalize_doi(doi), _norm_name(cleaned)))
+        key = normalize_doi(doi)
+        hit = table["paper_names_exact"].get((key, "".join(cleaned.split())))
         if hit:
             return hit
+        # The paper's other-case spelling still wins over the global table, unless
+        # the table itself tells the two spellings apart.
+        distinct = exact and any(
+            spelling.lower() == cleaned.lower() and entry[0] != exact[0]
+            for spelling, entry in table["abbr_exact"].items())
+        hit = None if distinct else table["paper_names"].get((key, _norm_name(cleaned)))
+        if hit:
+            return hit
+    if exact:
+        return exact[0]
 
     # An element symbol can differ from a compound abbreviation only by case (Hf/HF).
     hit = table["abbr"].get(cleaned if cleaned in ELEMENTS else cleaned.lower())

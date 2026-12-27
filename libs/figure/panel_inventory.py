@@ -3,7 +3,10 @@
 import json
 import re
 
+import numpy as np
 from PIL import Image
+
+from .panels import grow_past_frame
 
 
 def inventory(image_path, caption, model, wanted, cycling_only, ollama_options=None):
@@ -31,6 +34,7 @@ Caption: """ + caption
         return {}
     with Image.open(image_path) as img:
         w, h = img.size
+        gray = np.asarray(img.convert("L"))
     output = {}
     for item in parsed["panels"]:
         if not isinstance(item, dict):
@@ -45,6 +49,7 @@ Caption: """ + caption
                 and box[2] - box[0] >= 35 and box[3] - box[1] >= 35):
             region = (max(0, int((box[0]-10)*w/1000)), max(0, int((box[1]-10)*h/1000)),
                       min(w, int((box[2]+10)*w/1000)), min(h, int((box[3]+10)*h/1000)))
+            region = grow_past_frame(gray, region)
         entries = item.get("series")
         output[key] = {"region": region, "series": [s for s in entries if isinstance(s, dict)
                        and isinstance(s.get("label"), str)] if isinstance(entries, list) else []}

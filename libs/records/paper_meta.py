@@ -8,12 +8,14 @@ papers changes for both reasons, and only the pair tells them apart.
 The publication date comes, in order, from the search hit that found the
 paper (OpenAlex ``publication_date``, Crossref ``published``), from the
 provenance database, and finally from one OpenAlex/Crossref lookup by DOI.
-The lookup is the only network call here; ``A_LIME_FETCH_METADATA=0``
-switches it off (the test suite does).
+``fetch_title`` looks up the title of a paper read from a PDF the same way.
+These lookups are the only network calls here; ``A_LIME_FETCH_METADATA=0``
+switches them off (the test suite does).
 """
 
 from __future__ import annotations
 
+import html
 import logging
 import os
 import re
@@ -107,6 +109,45 @@ def fetch_publication_date(doi: str, timeout: float = 10.0) -> str | None:
     return None
 
 
+def _clean_title(title) -> str | None:
+    """A registry title without its markup: ``"Li<sub>2</sub>S"`` -> ``"Li2S"``."""
+    if isinstance(title, (list, tuple)):
+        title = title[0] if title else None
+    if not isinstance(title, str):
+        return None
+    # Some records escape their markup: "Ni&lt;sub&gt;0.5&lt;/sub&gt;".
+    text = html.unescape(re.sub(r"</?[A-Za-z][^>]*>", "", html.unescape(title)))
+    return re.sub(r"\s+", " ", text).strip() or None
+
+
+def fetch_title(doi: str, timeout: float = 10.0) -> str | None:
+    """Look the title up by DOI: Crossref first, OpenAlex second. ``None`` on any failure.
+
+    A PDF gives no reliable title of its own (its first page may be a
+    repository cover sheet), so the publisher's registered one is used.
+    """
+    if os.getenv("A_LIME_FETCH_METADATA", "1") == "0":
+        return None
+    doi = _clean_doi(doi)
+    if not doi or "/" not in doi:
+        return None
+    try:
+        import requests
+    except ImportError:
+        return None
+    for name, url, read in (
+            ("Crossref", f"https://api.crossref.org/works/{doi}", lambda r: (r.get("message") or {}).get("title")),
+            ("OpenAlex", f"https://api.openalex.org/works/https://doi.org/{doi}", lambda r: r.get("title"))):
+        try:
+            response = requests.get(url, timeout=timeout)
+            found = _clean_title(read(response.json())) if response.ok else None
+            if found:
+                return found
+        except Exception as e:  # network, JSON: try the next one
+            logger.info("%s title lookup failed for %s: %s", name, doi, e)
+    return None
+
+
 def resolve_publication_date(doi: str, hint=None, store=None, fetch: bool = True) -> str | None:
     """The best publication date available for ``doi``; recorded in the store when found.
 
@@ -140,5 +181,5 @@ def publication_year(value) -> int | None:
     return int(found[:4]) if found else None
 
 
-__all__ = ["crossref_publication_date", "fetch_publication_date", "normalize_date",
+__all__ = ["crossref_publication_date", "fetch_publication_date", "fetch_title", "normalize_date",
            "now_iso", "publication_year", "resolve_publication_date"]

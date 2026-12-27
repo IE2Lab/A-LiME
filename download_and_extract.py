@@ -34,7 +34,7 @@ from libs.monitor import get_store, report_issue, run_context
 from libs.figure.cell_design import cell_design_statements
 from libs.records import count_measurements
 from libs.records.finalize import finalize_extracted, scan_paper
-from libs.records.paper_meta import now_iso, resolve_publication_date
+from libs.records.paper_meta import fetch_title, now_iso, resolve_publication_date
 from libs.structure import backfill_structure_smiles
 from libs.repair.pipeline import repair_extracted_output
 from libs.table.extract import extract_tables
@@ -689,6 +689,11 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
     pp = Preprocessing(content_path, provider=provider, image_base_dir=image_dir, paper_image_dir=paper_image_dir)
     if parent_statements:
         pp.electrolyte_statements = with_parent_statements(pp.electrolyte_statements, parent_statements)
+    if not pp.metadata.get("title") and provider != "supplementary":
+        # Only the XML readers find a title; a PDF's comes from the DOI's record.
+        title = fetch_title(doi)
+        if title:
+            pp.metadata["title"] = title
     print(f"-> Extracted Title: {pp.metadata.get('title', 'N/A')}")
     print(f"-> Total paragraphs parsed: {len(pp.texts)}")
 
@@ -933,6 +938,19 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
         print(f"   Warning: checking abbreviations against the article failed: {e}")
         report_issue("label_definition_check_failed",
                      f"Checking abbreviations against the article failed for {doi}: {e}",
+                     details={"error": str(e)})
+
+    # The recipe definitions follow the records, whichever step above settled a
+    # name; their mole fractions are computed below too. Never fatal.
+    try:
+        from libs.repair.label_names import align_definitions
+        aligned = align_definitions(final_output)
+        if aligned:
+            print(f"-> Recipe definitions given the paper's own structures: {len(aligned)}")
+    except Exception as e:
+        print(f"   Warning: aligning recipe definitions failed: {e}")
+        report_issue("definition_alignment_failed",
+                     f"Aligning recipe definitions with the records failed for {doi}: {e}",
                      details={"error": str(e)})
 
     # Register resolved identities only after structure/name repair. The CSV

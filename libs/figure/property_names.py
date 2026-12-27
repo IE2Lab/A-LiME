@@ -46,7 +46,10 @@ PROPERTY_FOMS = (
     "capacitance_retention",
     "energy_density", "power_density",
     "ionic_conductivity", "electronic_conductivity", "transference_number",
-    "diffusion_coefficient", "viscosity",
+    # "warburg_coefficient" is the slope read from impedance (S s^1/2, or its
+    # inverse in ohm s^-1/2); papers also call it a "Warburg diffusion
+    # coefficient", but it is not in cm2/s.
+    "diffusion_coefficient", "warburg_coefficient", "viscosity",
     "overpotential", "open_circuit_voltage",
     # "voltage", "overpotential", "open_circuit_voltage", ## removing voltage on 10-21-26 as too many irrelevant figures are being digitized
     "electrochemical_stability_window", "oxidative_stability", "reductive_stability",
@@ -72,6 +75,15 @@ PROPERTY_FOMS = (
     "solubility",
     "other",
 )
+
+# Measured on the electrolyte or solvent itself, not on a battery: how the
+# paper's cells were built (housing, cathode loading) says nothing about them.
+BULK_PROPERTIES = frozenset({
+    "ionic_conductivity", "viscosity", "density", "solubility", "diffusion_coefficient",
+    "dielectric_constant", "donor_number", "thermal_conductivity", "vapor_pressure",
+    "melting_point", "boiling_point", "flash_point", "glass_transition_temperature",
+    "decomposition_temperature", "molecular_weight",
+})
 
 X_QUANTITIES = (
     "cycle_number", "time", "c_rate", "current_density", "current",
@@ -146,6 +158,7 @@ _Y_LABEL_PHRASES = [
     ("currentdensity", "current_density"), ("current", "current"),
     ("chargetransferresistance", "resistance"), ("resistance", "resistance"),
     ("impedance", "impedance"), ("z''", "impedance"), ('z"', "impedance"), ("zim", "impedance"), ("zimag", "impedance"),
+    ("warburg", "warburg_coefficient"),   # after "diffusioncoefficient" and "impedance"
     ("cyclelife", "cycle_life"), ("selfdischarge", "self_discharge"), ("leakagecurrent", "leakage_current"),
     ("dvdlog", "pore_size_distribution"), ("poresize", "pore_size_distribution"),
     ("porevolume", "pore_size_distribution"), ("porewidth", "pore_size_distribution"),
@@ -187,7 +200,10 @@ _Y_UNIT_MAP = [
     ("ma", "current"), ("µa", "current"), ("ua", "current"),
     ("mv", "voltage"), ("v", "voltage"),
     ("cm3g", "pore_size_distribution"), ("mpa", "stress"), ("gpa", "stress"), ("m2g", "surface_area"),
-    ("mpas", "viscosity"), ("cp", "viscosity"), ("cm2s", "diffusion_coefficient"), ("°", "contact_angle"),
+    ("mpas", "viscosity"), ("cp", "viscosity"), ("cm2s", "diffusion_coefficient"),
+    ("ss12", "warburg_coefficient"), ("ss05", "warburg_coefficient"),
+    ("ωs12", "warburg_coefficient"), ("ohms12", "warburg_coefficient"), ("ωs05", "warburg_coefficient"),
+    ("°", "contact_angle"),
     ("gcm3", "density"), ("gml", "density"), ("kgm3", "density"),
     ("hpa", "vapor_pressure"), ("mbar", "vapor_pressure"),
     ("gmol", "molecular_weight"), ("kcalmol", "donor_number"),
@@ -267,11 +283,13 @@ def _from_unit(unit, table) -> str | None:
 
 # A valid but coarse choice is sharpened when the unit is unambiguous about the
 # specific sibling: the model says "current" for an A/g axis, "specific
-# capacitance" for F cm-3, "specific capacity" for mAh cm-2.
+# capacitance" for F cm-3, "specific capacity" for mAh cm-2, "diffusion
+# coefficient" for a Warburg coefficient in S s^1/2.
 _REFINEMENTS = {
     "current": {"current_density"},
     "specific_capacity": {"areal_capacity", "volumetric_capacity"},
     "specific_capacitance": {"areal_capacitance", "volumetric_capacitance"},
+    "diffusion_coefficient": {"warburg_coefficient"},
 }
 
 

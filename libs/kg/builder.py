@@ -1048,7 +1048,8 @@ class PaperGraphBuilder:
 def _series_warnings(fom, metrics, panel, y_axis) -> list[str]:
     """Why a curve cannot be right as digitised; empty when nothing is suspect.
 
-    Two checks: a capacity that ends far above where it started, and values
+    Three checks: a capacity that ends far above where it started, an
+    Arrhenius plot's ln(D) standing where D itself is expected, and values
     outside the property's plausible range (``_range_warnings``).
     """
     if not isinstance(fom, list) or len(fom) != 1 or "yMin" not in metrics:
@@ -1059,6 +1060,10 @@ def _series_warnings(fom, metrics, panel, y_axis) -> list[str]:
         warnings.append(
             f"final value is {retention:.3g}x the initial one; a missing first point, a "
             "mixed-up axis or two curves merged into one series is the usual cause.")
+    label = (panel or {}).get("y2_label" if y_axis == "right" else "y_label")
+    if fom[0] == "diffusion_coefficient" and re.match(r"\s*(?:ln|log)", str(label or ""), re.IGNORECASE):
+        warnings.append(f"values are the logarithm of the diffusion coefficient (axis: {label}), "
+                        "not the coefficient itself.")
     return warnings + _range_warnings(fom[0], metrics, panel, y_axis)
 
 

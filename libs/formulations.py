@@ -298,6 +298,11 @@ def scan_formulations(texts, *, doi, llm=None, asset_id='main', inherited=None, 
             _add_template(templates, template)
     if templates:
         context['templates'] = templates
+    default = _default_concentration(t.get('text') if isinstance(t, dict) else t for t in texts or [])
+    default = default or next((prior['default_concentration'] for prior in inherited or [] if prior
+                               and prior.get('default_concentration') and _key(prior.get('doi')) == _key(doi)), None)
+    if default:
+        context['default_concentration'] = default
     return _finish(context)
 
 
@@ -392,6 +397,21 @@ def _same_kind(a, b):
     return left is None or right is None or left.kind == right.kind
 
 
+def _is_unquantified_solute(holder, electrolyte):
+    """The record reports how much of one of its own ingredients dissolves.
+
+    "LiHDI could be prepared at 3.0 M" lists LiHDI without an amount because
+    the solubility is the amount; the 2.0 M of the paper's LiHDI electrolyte
+    is another solution.
+    """
+    solutes = {_key(m['solute']) for m in holder.get('measurements') or []
+               if isinstance(m, dict) and m.get('property_fom') == 'solubility' and m.get('solute')}
+    return any(_name_keys(item) & solutes
+               and _amount_of(item, 'concentration') is None and _amount_of(item, 'amount') is None
+               for cat in ('salts', 'additives') for item in electrolyte.get(cat) or []
+               if isinstance(item, dict) and item.get('name'))
+
+
 def _signature_match(electrolyte, definition):
     """The record lists exactly the defined ingredients, one amount agrees, none disagrees.
 
@@ -446,6 +466,69 @@ def _signature_match(electrolyte, definition):
             return False
         agreed += 1
     return agreed > 0
+
+
+# Properties a neat solvent does not have, so a record giving one is about an
+# electrolyte even when it names only the solvent. Viscosity, density or a
+# computed oxidation potential may well be the solvent's own.
+_ELECTROLYTE_ONLY = frozenset({'activation_energy', 'ionic_conductivity', 'overpotential', 'warburg_coefficient'})
+
+
+def _solvent_match(holder, electrolyte, definitions, default=None):
+    """The recipe of a record that names only the solvent: "≈4 mV for DME".
+
+    Only when nothing is left to choose: one recipe has this solvent, and every
+    electrolyte the paper defines has the same salts at the same concentrations.
+    A paper with several concentrations must state its ``default`` ("1.0 M
+    unless otherwise stated"), and only the recipes at that one count.
+    """
+    if not any(isinstance(m, dict) and m.get('property_fom') in _ELECTROLYTE_ONLY
+               for m in holder.get('measurements') or []):
+        return []
+    items = [i for i in electrolyte.get('solvents') or [] if isinstance(i, dict) and i.get('name')]
+    named = [i for i in electrolyte.get('salts') or [] if isinstance(i, dict)]
+    if not items or any(electrolyte.get(c) for c in CATEGORIES if c not in ('solvents', 'salts')):
+        return []
+    # An amount in the record is _signature_match's to compare. One solvent's says nothing.
+    if (len(items) > 1 and any(_amount_of(i, 'amount') is not None for i in items)
+            or any(_amount_of(i, f) is not None for i in named for f in ('concentration', 'amount'))):
+        return []
+
+    def salts(definition):
+        return tuple(sorted((_key(i.get('name')), _amount_of(i, 'concentration') or 0, _key(i.get('unit')))
+                            for i in definition['electrolyte'].get('salts') or []))
+
+    recipes = {salts(d) for d in definitions}
+    if len(recipes) > 1 and default:
+        recipes = {r for r in recipes if len(r) == 1 and r[0][1:] == (default['value'], _key(default['unit']))}
+    if len(recipes) != 1:
+        return []
+    (usual,) = recipes
+    if not usual or not all(name and value for name, value, _ in usual):
+        return []
+    found = []
+    for definition in definitions:
+        recipe = definition['electrolyte']
+        solvents = recipe.get('solvents') or []
+        if (salts(definition) == usual and len(solvents) == len(items)
+                and not any(recipe.get(c) for c in CATEGORIES if c not in ('salts', 'solvents'))
+                and all(sum(bool(_name_keys(i) & _name_keys(o)) for o in solvents) == 1 for i in items)
+                and all(any(_name_keys(i) & _name_keys(o) for o in recipe['salts']) for i in named)):
+            found.append(definition)
+    return found
+
+
+_DEFAULT_CONCENTRATION = re.compile(
+    r'(?<![\w.])(?P<value>\d+(?:\.\d+)?)\s*M\b[^.;()]{0,40}?\bunless\s+(?:otherwise\s+)?'
+    r'(?:stated|noted|specified|indicated|mentioned)(?:\s+otherwise)?', re.I)
+
+
+def _default_concentration(texts):
+    """The concentration a paper uses "unless otherwise stated", if it states just one."""
+    found = [m for text in texts if isinstance(text, str) for m in _DEFAULT_CONCENTRATION.finditer(normalize_text(text))]
+    if len({float(m['value']) for m in found}) != 1:
+        return None
+    return {'value': float(found[0]['value']), 'unit': 'M', 'quote': found[0][0]}
 
 
 # What may follow a table's sample code when a record names it in passing.
@@ -697,6 +780,13 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
             if len(candidates) != 1 or any(not _name_keys(i) & defined[0] for c in CATEGORIES
                                            for i in electrolyte.get(c) or [] if isinstance(i, dict)):
                 candidates = []
+        if not candidates and holder.get('is_this_work') is not False and not holder.get('cited_reference'):
+            match = 'solvents'
+            candidates = _solvent_match(holder, electrolyte, definitions, context.get('default_concentration'))
+        # These two match on the ingredients rather than on the electrolyte's own
+        # label, so they would give a solute the amount it has in another solution.
+        if match in ('salt_label', 'ingredients') and _is_unquantified_solute(holder, electrolyte):
+            candidates = []
         if not resolve or already_resolved:
             candidates = []
         recipes = {canonical(d['electrolyte']) for d in candidates}

@@ -32,6 +32,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from libs.figure.property_names import BULK_PROPERTIES
 from libs.figure.property_units import CANONICAL_UNITS
 
 # ── Vocabularies ──────────────────────────────────────────────────────────
@@ -338,6 +339,13 @@ _LOADING_RE = re.compile(
     r"mAh\s*cm\s*(?:-|−|⁻)\s*2|mAh\s*/\s*cm2|mAh\s*cm⁻²|mAh\s*/\s*cm²)", re.IGNORECASE)
 
 
+# "a sandwich configuration similar to a coin cell" compares the cell to one
+# housing; it does not say the cell is one.
+_COMPARISON_RE = re.compile(
+    r"\b(?:similar|analogous|akin|comparable|equivalent)\s+to\s+(?:that\s+of\s+)?(?:an?\s+|the\s+)?"
+    r"(?:[\w-]+\s+){1,3}?(?:cells?|batter(?:y|ies))\b", re.IGNORECASE)
+
+
 def _sentences(texts) -> list[str]:
     if isinstance(texts, str):
         texts = [texts]
@@ -352,8 +360,9 @@ def _candidates_in(sentence: str) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {key: [] for key in DESIGN_KEYS}
     lowered = sentence.lower()
     if re.search(r"\bcells?\b|\bbatter(?:y|ies)\b|\bassembled\b", lowered):
+        housing = _COMPARISON_RE.sub(" ", sentence)
         for canonical, pattern in _FORMAT_PATTERNS:
-            match = pattern.search(sentence)
+            match = pattern.search(housing)
             if match and not (canonical == "split" and "cell" not in lowered):
                 found["cell_format"].append({"value": canonical, "as_stated": match.group(0)})
     for pattern in _THICKNESS_PATTERNS:
@@ -516,6 +525,37 @@ def resolve_cell_design(design, components=None, paper_scan=None) -> list[str]:
     return filled
 
 
+# A diffusion coefficient plotted against these was measured on an electrode
+# while its cell cycled (GITT, EIS), not on the electrolyte.
+_CYCLING_AXES = {"voltage", "capacity", "cycle_number", "state_of_charge", "depth_of_discharge"}
+
+
+def is_bulk_measurement(block: dict, property_fom, x_quantity=None) -> bool:
+    """A property of the electrolyte itself, in a result that names no electrode."""
+    properties = [property_fom] if isinstance(property_fom, str) else list(property_fom or [])
+    components = block.get("cell_components") or {}
+    return (bool(properties) and all(p in BULK_PROPERTIES for p in properties)
+            and x_quantity not in _CYCLING_AXES
+            and not any(components.get(role) for role in
+                        ("cathode", "anode", "counter_or_reference_electrode")))
+
+
+def drop_borrowed_design(block: dict) -> list[str]:
+    """Clear the fields filled from the paper's battery build; return their names.
+
+    Values the figure, table or sentence stated itself carry no
+    ``"paper_text"`` marker and stay.
+    """
+    design = block.get("cell_design")
+    if not isinstance(design, dict):
+        return []
+    dropped = [key for key, value in design.items()
+               if isinstance(value, dict) and value.get("source") == "paper_text"]
+    for key in dropped:
+        design[key] = None
+    return dropped
+
+
 # ── Prompt fragments ──────────────────────────────────────────────────────
 # Shared by the figure, table and text prompts, which are all ``str.format``
 # templates: braces are doubled.
@@ -524,7 +564,9 @@ CELL_DESIGN_RULES = """\
 **How the cell was built — "cell_design"** (read it from the experimental \
 section and the "Cell build statements" block; null for anything not stated):
 - "cell_format": {{"value": <one of: """ + ", ".join(CELL_FORMATS) + """>, \
-"as_stated": "<as printed, e.g. CR2032>"}}.
+"as_stated": "<as printed, e.g. CR2032>"}}. A cell built for operando or in situ \
+spectroscopy, diffraction or imaging describes only those measurements; cycling \
+data comes from the cells of the battery-testing section.
 - "cell_configuration": {{"value": <one of: """ + ", ".join(CELL_CONFIGURATIONS) + """>}}. \
 symmetric = the same metal on both sides (Li||Li); asymmetric = a metal against \
 a bare substrate (Li||Cu, Li||SS) for plating/stripping; anode_free = a bare \
@@ -558,9 +600,10 @@ CELL_DESIGN_JSON = (
 # ── Condition defaults ────────────────────────────────────────────────────
 
 DEFAULT_TEMPERATURE = {"value": 25.0, "unit": "°C"}
-# Properties that *are* a temperature: "measured at 25 °C" is meaningless for
-# a melting point, so they never get the default.
-_TEMPERATURE_PROPERTIES = frozenset(p for p, u in CANONICAL_UNITS.items() if u == "°C")
+# Properties that *are* a temperature ("measured at 25 °C" is meaningless for a
+# melting point) or come from a fit over a range of them (an activation energy)
+# never get the default.
+_TEMPERATURE_PROPERTIES = frozenset(p for p, u in CANONICAL_UNITS.items() if u == "°C") | {"activation_energy"}
 
 
 def apply_condition_defaults(conditions, property_fom=None, x_quantity=None) -> list[str]:
@@ -570,7 +613,7 @@ def apply_condition_defaults(conditions, property_fom=None, x_quantity=None) -> 
     assumption, 25 °C with ``"source": "default"``; this is not evidence of
     the actual measurement temperature. Skipped
     for a curve plotted *against* temperature and for a property that is
-    itself a temperature. Returns the keys filled.
+    itself a temperature or an activation energy. Returns the keys filled.
     """
     if not isinstance(conditions, dict) or conditions.get("temperature") is not None:
         return []
@@ -586,7 +629,7 @@ def apply_condition_defaults(conditions, property_fom=None, x_quantity=None) -> 
 __all__ = [
     "CELL_CONFIGURATIONS", "CELL_DESIGN_JSON", "CELL_DESIGN_RULES", "CELL_FORMATS",
     "DEFAULT_TEMPERATURE", "DESIGN_KEYS",
-    "DESIGN_PARSERS", "VALUE_SOURCES", "apply_condition_defaults", "cell_design_statements",
-    "empty_cell_design", "infer_configuration", "normalize_cell_design",
+    "DESIGN_PARSERS", "VALUE_SOURCES", "apply_condition_defaults", "cell_design_statements", "drop_borrowed_design",
+    "empty_cell_design", "infer_configuration", "is_bulk_measurement", "normalize_cell_design",
     "resolve_cell_design", "scan_cell_design",
 ]

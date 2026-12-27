@@ -34,6 +34,10 @@ _LABEL_OFFSET = 2.5        # label heights between a panel's edge and its label
 # the next label's edge, and how far that label's region reaches back. Indexed
 # by direction (0: columns, 1: rows).
 _OVERLAP = ((1.0, 1.0), (1.3, 2.5))
+# A frame line cut by a panel box: the share of the box it fills up to the edge,
+# how far it goes on beyond, the most of the edge such lines can take up, and
+# the margin kept after the line's end for tick labels and the axis title.
+_FRAME_INSIDE, _FRAME_BEYOND, _FRAME_MAX_SHARE, _FRAME_MARGIN = 0.3, 0.05, 0.03, 0.12
 # Tesseract reads a letter whose cases look alike as both at once ("Cc").
 _LABEL_RE = re.compile(r"[\(\[]?([A-Za-z])\1?[\)\]\.]?", re.IGNORECASE)
 
@@ -229,6 +233,40 @@ def split_panels(gray, labels: dict[str, Box]) -> dict[str, Box]:
         whole = (0, 0, width, height)
         recurse(whole, whole, labels)
     return regions
+
+
+def grow_past_frame(gray, box: Box) -> Box:
+    """``box`` with a top or bottom edge that cuts through a plot moved past it.
+
+    A model's panel box can stop halfway down a plot, which loses the x-axis
+    and every reading below the cut. The frame gives it away: a thin vertical
+    line that fills the box up to the edge and carries on beyond it. The edge
+    moves to the end of that line, plus a margin for the tick labels and axis
+    title that follow. Left and right edges are not checked: a horizontal line
+    crossing one is as often the neighbouring panel's.
+    """
+    import numpy as np
+
+    left, top, right, bottom = box
+
+    def grown(area, low: int, high: int) -> int:
+        size = high - low
+        beyond = max(3, int(_FRAME_BEYOND * size))
+        if size <= 0 or high + beyond > len(area):
+            return high
+        strip = area[high - int(_FRAME_INSIDE * size):high + beyond]
+        lines = np.flatnonzero(strip.all(axis=0))
+        # Many solid columns are a photo or a filled area, not a frame.
+        if not len(lines) or len(lines) > _FRAME_MAX_SHARE * strip.shape[1]:
+            return high
+        end = high + max(int(np.argmin(line)) if not line.all() else len(line)
+                         for line in area[high:, lines].T)
+        return min(len(area), end + int(_FRAME_MARGIN * (end - low)))
+
+    ink = gray[:, left:right] < _INK
+    height = len(ink)
+    new_top = height - grown(ink[::-1], height - bottom, height - top)
+    return left, new_top, right, grown(ink, top, bottom)
 
 
 def locate_panels(image_path: str | Path, caption: str, wanted: list[str]) -> dict[str, Box]:

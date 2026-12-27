@@ -165,6 +165,15 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1002/advs.78606": {
+  "DMF (dimethylformamide, Lewis base solvent)": {
+   "method": "current_lookup",
+   "resolver": "local",
+   "smiles": "CN(C)C=O",
+   "status": "resolved",
+   "verified_at": "2026-12-25T01:16:32+05:30"
+  }
+ },
  "10.1002/aenm.71422": {
   "G2": {
    "evidence": {
@@ -962,6 +971,33 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1016/j.jma.2026.102431": {
+  "Mg(CF3SO3)2": {
+   "evidence": {
+    "quote": "Among the electrolytes studied, magnesium trifluoromethanesulfonate (Mg(CF3SO3)2)-based electrolytes have received attention because the triflate anion is weakly coordinating and the system has relatively high oxidative stability [ 17 ].",
+    "source": "main"
+   },
+   "full_name": "magnesium trifluoromethanesulfonate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Mg+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-25T07:38:43+05:30"
+  },
+  "OMIMCl": {
+   "evidence": {
+    "quote": "To address this, we demonstrate the efficacy of 1-octyl-3-methylimidazolium chloride (OMIMCl) as a multifunctional electrolyte cosolvent in a Mg(CF3SO3)2-dimethoxyethane (DME) electrolyte.",
+    "source": "main"
+   },
+   "full_name": "1-octyl-3-methylimidazolium chloride",
+   "method": "definition",
+   "pubchem_cid": 2734223,
+   "resolver": "pubchem:2734223",
+   "smiles": "CCCCCCCCn1cc[n+](C)c1.[Cl-]",
+   "status": "resolved",
+   "verified_at": "2026-12-25T07:38:43+05:30"
+  }
+ },
  "10.1016/j.mtsust.2026.101457": {
   "Pb(ClO4)2·3H2O": {
    "evidence": {
@@ -974,6 +1010,73 @@
    "smiles": "O.O.O.[O-][Cl+3]([O-])([O-])[O-].[O-][Cl+3]([O-])([O-])[O-].[Pb+2]",
    "status": "resolved",
    "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1016/j.nxener.2026.101259": {
+  "EG (C2H6O2)": {
+   "method": "current_lookup",
+   "resolver": "local",
+   "smiles": "OCCO",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
+  },
+  "Gly": {
+   "evidence": {
+    "quote": "Temesgen Atnafu Yihun, Fantahun Aklog In this study, four deep eutectic solvents (DESs) were synthesized from ZNH (zinc nitrate hexahydrate) (and various HBD (hydrogen bond donor) atoms namely ethylene glycol (EG), glycerol (Gly), urea (U), and a mixture of urea and ethylene glycol (U/E) using the heating approach for reversible zinc (Zn) anode reactions.",
+    "source": "main"
+   },
+   "full_name": "glycerol",
+   "method": "definition",
+   "pubchem_cid": 753,
+   "resolver": "pubchem:753",
+   "smiles": "OCC(O)CO",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
+  },
+  "K2S2O4 (potassium persulfate)": {
+   "method": "current_lookup",
+   "resolver": "pubchem",
+   "smiles": "O=S(=O)([O-])OOS(=O)(=O)[O-].[K+].[K+]",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
+  },
+  "U": {
+   "evidence": {
+    "quote": "Yihun, Fantahun Aklog In this study, four deep eutectic solvents (DESs) were synthesized from ZNH (zinc nitrate hexahydrate) (and various HBD (hydrogen bond donor) atoms namely ethylene glycol (EG), glycerol (Gly), urea (U), and a mixture of urea and ethylene glycol (U/E) using the heating approach for reversible zinc (Zn) anode reactions.",
+    "source": "main"
+   },
+   "full_name": "urea",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "NC(N)=O",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
+  },
+  "ZNH": {
+   "evidence": {
+    "quote": "Currently, there are fewer reports on hydrated DESs (Type IV) that comprise zinc nitrate hexahydrate (ZNH), ethylene glycol (EG), glycerol (Gly), and urea (U) for an electrolyte for the chemical reactions of Zn anodes in RZABs system.",
+    "source": "main"
+   },
+   "full_name": "zinc nitrate hexahydrate",
+   "method": "definition",
+   "pubchem_cid": 15865313,
+   "resolver": "pubchem:15865313",
+   "smiles": "O.O.O.O.O.O.O=[N+]([O-])[O-].O=[N+]([O-])[O-].[Zn+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
+  },
+  "ZNH (Zn(NO3)2·6H2O)": {
+   "evidence": {
+    "quote": "Currently, there are fewer reports on hydrated DESs (Type IV) that comprise zinc nitrate hexahydrate (ZNH), ethylene glycol (EG), glycerol (Gly), and urea (U) for an electrolyte for the chemical reactions of Zn anodes in RZABs system.",
+    "source": "main"
+   },
+   "full_name": "zinc nitrate hexahydrate",
+   "method": "definition",
+   "pubchem_cid": 15865313,
+   "resolver": "pubchem:15865313",
+   "smiles": "O.O.O.O.O.O.O=[N+]([O-])[O-].O=[N+]([O-])[O-].[Zn+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-24T21:09:45+05:30"
   }
  },
  "10.1021/jacs.6c06055": {
@@ -1909,6 +2012,30 @@
    "verified_at": "2026-12-22T13:38:18+05:30"
   }
  },
+ "10.1039/d6sc05344k": {
+  "MOF-30IL": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-12-26T19:38:51+05:30"
+  },
+  "MOF-IL": {
+   "kind": "material",
+   "method": "material_name",
+   "status": "non_molecular",
+   "verified_at": "2026-12-26T19:38:51+05:30"
+  },
+  "PVDF-HFP": {
+   "evidence": {
+    "quote": "Poly (vinylidene fluoride-co-hexafluoropropylene) (PVDF-HFP, average Mw~400,000, average Mn~130,000) was purchased from Sigma-Aldrich.",
+    "source": "main"
+   },
+   "kind": "polymer",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-12-26T19:38:51+05:30"
+  }
+ },
  "10.1039_d6cc01108j": {
   "3FTHF": {
    "evidence": {
@@ -1933,6 +2060,32 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.21203/rs.3.rs-11439566/v1": {
+  "Mg(CF3SO3)2": {
+   "evidence": {
+    "quote": "[24] Among the various candidate salts, magnesium trifluoromethanesulfonate (Mg(CF3SO3)2, commonly abbreviated as Mg(OTf)2 or Mg triflate) has attracted particular attention due to its favorable combination of properties: commercial availability at",
+    "source": "main"
+   },
+   "full_name": "magnesium trifluoromethanesulfonate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Mg+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-24T23:02:32+05:30"
+  },
+  "Mg(CF₃SO₃)₂": {
+   "evidence": {
+    "quote": "[24] Among the various candidate salts, magnesium trifluoromethanesulfonate (Mg(CF3SO3)2, commonly abbreviated as Mg(OTf)2 or Mg triflate) has attracted particular attention due to its favorable combination of properties: commercial availability at",
+    "source": "main"
+   },
+   "full_name": "magnesium trifluoromethanesulfonate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Mg+2]",
+   "status": "resolved",
+   "verified_at": "2026-12-24T23:02:32+05:30"
+  }
+ },
  "10.26599/cf.2026.9200087": {
   "Na0.45K0.55FSI": {
    "kind": "non_stoichiometric",
@@ -1942,6 +2095,19 @@
   }
  },
  "10.26599/nr.2026.94909122": {
+  "AA": {
+   "evidence": {
+    "quote": "Cyclic voltammetry (CV) shows that methanol increases the nucleation overpotential by 50.3 mV, and ascorbic acid (AA) further raises it by 22.73 mV, forcing nucleation at energy-favorable sites and suppressing random nucleation on high- surface- energy planes (Figure 2i).",
+    "source": "main"
+   },
+   "full_name": "ascorbic acid",
+   "method": "definition",
+   "pubchem_cid": 54670067,
+   "resolver": "pubchem:54670067",
+   "smiles": "O=C1O[C@H]([C@@H](O)CO)C(O)=C1O",
+   "status": "resolved",
+   "verified_at": "2026-12-25T06:16:37+05:30"
+  },
   "H2Asc": {
    "evidence": {
     "quote": "ascorbic acid (H2Asc, AA) as a functional additive",

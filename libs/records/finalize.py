@@ -26,7 +26,8 @@ from __future__ import annotations
 from collections import Counter
 
 from libs.figure.cell_design import (
-    apply_condition_defaults, resolve_cell_design, scan_cell_design,
+    apply_condition_defaults, drop_borrowed_design, is_bulk_measurement, resolve_cell_design,
+    scan_cell_design,
 )
 from libs.figure.vlm_digitizer import finalize_block
 from libs.records.cycles import annotate_cycle_numbers
@@ -56,6 +57,36 @@ def _record_sets(extracted: dict):
     text = extracted.get("text_measurements")
     if isinstance(text, dict):
         yield text
+
+
+def is_bulk_row(row: dict) -> bool:
+    """A record of electrolyte properties only, not said to describe a cell."""
+    properties = [m.get("property_fom") for m in row.get("measurements") or [] if isinstance(m, dict)]
+    subject = row.get("subject") or {}
+    if not isinstance(subject, dict):
+        return False  # an older record's free-text subject does not say what it is
+    return subject.get("type") != "cell" and is_bulk_measurement(row, properties)
+
+
+def drop_borrowed_details(extracted: dict) -> Counter:
+    """Clear battery-build fields earlier versions copied onto bulk electrolyte
+    properties, in place, embedded SI documents included. Fills nothing."""
+    dropped: Counter = Counter()
+    for entry in (extracted.get("graph_digitization") or {}).values():
+        if isinstance(entry, dict):
+            panels = entry.get("panels") or {}
+            for series in entry.get("series") or []:
+                if isinstance(series, dict) and is_bulk_measurement(
+                        series, series.get("property_fom"), _series_x_quantity(series, panels)):
+                    dropped.update(drop_borrowed_design(series))
+    for record_set in _record_sets(extracted):
+        for row in record_set.get("rows") or []:
+            if isinstance(row, dict) and is_bulk_row(row):
+                dropped.update(drop_borrowed_design(row))
+    for document in extracted.get("supplementary_extraction") or []:
+        if isinstance(document, dict):
+            dropped.update(drop_borrowed_details(document))
+    return dropped
 
 
 def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Counter:
@@ -97,7 +128,10 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
                 design = row.get("cell_design")
                 if not isinstance(design, dict):
                     design = row["cell_design"] = {}
-                filled.update(resolve_cell_design(design, row.get("cell_components"), scan))
+                bulk = is_bulk_row(row)
+                if bulk:
+                    drop_borrowed_design(row)
+                filled.update(resolve_cell_design(design, row.get("cell_components"), None if bulk else scan))
             for measurement in row.get("measurements") or []:
                 if isinstance(measurement, dict):
                     conditions = measurement.get("conditions")
@@ -111,4 +145,4 @@ def finalize_extracted(extracted: dict, paper_scan: dict | None = None) -> Count
     return filled
 
 
-__all__ = ["finalize_extracted", "scan_paper"]
+__all__ = ["drop_borrowed_details", "finalize_extracted", "is_bulk_row", "scan_paper"]

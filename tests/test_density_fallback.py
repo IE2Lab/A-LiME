@@ -190,3 +190,44 @@ def test_density_writer_rejects_conflicting_name_and_never_predicts_salt(tmp_pat
     assert not remember_density('ethanol','CCCO','solvent',.8,'PubChem CID 1',table=table)
     assert not remember_density('salt',ETHANOL,'salt',.8,EMPIRICAL_DENSITY_SOURCE,table=table)
     assert table.read_bytes() == original
+
+
+TFEMS, TMP = 'CS(=O)(=O)OCC(F)(F)F', 'COP(=O)(OC)OC'
+LITFSI = '[Li+].FC(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F'
+
+
+@pytest.mark.parametrize('reference', ['https://example.org', EMPIRICAL_DENSITY_SOURCE])
+def test_abbreviation_of_another_compound_does_not_lend_its_density(tmp_path, reference):
+    """A paper's "TM" is trifluoroethyl methanesulfonate; the table's is trimethyl phosphate."""
+    table = table_file(tmp_path, [dict(name='trimethylphosphate', abbr='TM', category='solvent', smiles=TMP,
+                                       density_g_mL='1.197', ref_density=reference),
+                                  dict(name='trifluoroethyl mesylate', category='solvent', smiles=TFEMS)])
+    lookup = lookup_for(table, online=False, write_back=False)
+    assert lookup.lookup('TM', TFEMS, category='solvent')[0] != 1.197
+    assert lookup_for(table, online=False, empirical=False).lookup('TM', TFEMS, category='solvent') == (None, None)
+    assert lookup.lookup('TM', TMP, category='solvent')[0] == 1.197
+
+
+def test_name_still_decides_where_a_structure_is_missing(tmp_path):
+    table = table_file(tmp_path, [dict(name='mystery', category='solvent', density_g_mL='1.1'),
+                                  dict(name='TM', category='solvent', smiles=TMP, density_g_mL='1.197')])
+    lookup = lookup_for(table, online=False, empirical=False)
+    assert lookup.lookup('mystery', ETHANOL)[0] == 1.1
+    assert lookup.lookup('TM')[0] == lookup.lookup('TM', 'not a smiles')[0] == 1.197
+
+
+@pytest.mark.parametrize('name,row,query', [
+    ('LiTFSI', LITFSI, '[Li].C(F)(F)(F)S(=O)(=O)NS(=O)(=O)C(F)(F)F'),   # charges not drawn
+    ('PC', 'CC1COC(=O)O1', 'C[C@H]1COC(=O)O1'),                         # stereo drawn
+])
+def test_same_compound_drawn_differently_keeps_its_density(tmp_path, name, row, query):
+    table = table_file(tmp_path, [dict(name=name, category='solvent', smiles=row, density_g_mL='1.5')])
+    assert _inchikey(row) != _inchikey(query)
+    assert lookup_for(table, online=False, empirical=False).lookup(name, query)[0] == 1.5
+
+
+@pytest.mark.parametrize('query', ['[Na+].FC(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F',
+                                   'FC(F)(F)S(=O)(=O)NS(=O)(=O)C(F)(F)F'])
+def test_another_salt_or_the_acid_is_not_the_same_compound(tmp_path, query):
+    table = table_file(tmp_path, [dict(name='TFSI', category='salt', smiles=LITFSI, density_g_mL='1.33')])
+    assert lookup_for(table, online=False).lookup('TFSI', query) == (None, None)

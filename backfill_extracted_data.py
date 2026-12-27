@@ -26,7 +26,13 @@ the original JSON is kept once as ``extracted_data.pre-backfill.json`` and
 the paper's knowledge_graph.ttl is rebuilt; add ``--merge`` to rebuild (and
 snapshot) the corpus graph afterwards.
 
+With --corrections, only two errors of earlier versions are repaired and
+nothing else is filled in: missing titles are looked up by DOI, and battery
+details copied onto bulk electrolyte properties are cleared, in SI documents
+too. Originals are kept as ``*.pre-corrections.json``.
+
     python backfill_extracted_data.py                      # every paper, dry run
+    python backfill_extracted_data.py --corrections --write
     python backfill_extracted_data.py 'wiley_LMB_image/*' --write
     python backfill_extracted_data.py --write --merge
 """
@@ -261,6 +267,84 @@ def backfill_paper(json_path: Path, store, offline: bool, write: bool, *, electr
     return report
 
 
+def _correct(job):
+    """One paper or SI manifest, for a worker process."""
+    from libs.records.corrections import Busy, correct_paper, correct_supplementary
+    kind, path, title, si_directories, write = job
+    try:
+        if kind == "si":
+            return correct_supplementary(path, write)
+        return [correct_paper(path, title, si_directories, write)]
+    except Busy as e:
+        return [{"path": str(path), "skipped": str(e)}]
+    except Exception as e:
+        return [{"path": str(path), "error": f"{type(e).__name__}: {e}"}]
+
+
+def run_corrections(paths, *, supplementary: bool, write: bool, offline: bool, jobs: int = 3) -> int:
+    from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+    from libs import paper_registry
+    from libs.monitor.extractions import supplementary_dirs, sync_paper
+    from libs.monitor.store import Store
+    from libs.records.corrections import full_doi, lacks_title
+    from libs.records.paper_meta import fetch_title
+
+    dois, untitled = {}, set()
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        dois[path] = full_doi(data.get("doi") or path.parent.name)
+        if lacks_title(data):
+            untitled.add(dois[path])
+    titles = {}
+    if untitled and not offline:
+        with ThreadPoolExecutor(3) as pool:
+            titles = dict(zip(sorted(untitled), pool.map(fetch_title, sorted(untitled))))
+
+    # Papers before SI files: both take a paper's SI lock.
+    main_jobs = [("main", p, titles.get(d), supplementary_dirs(d), write) for p, d in dois.items()]
+    manifests = sorted((PROJECT_ROOT / "data" / "supplementary").glob("*/manifest.json")) if supplementary else []
+    reports = []
+    with ProcessPoolExecutor(jobs) as pool:
+        for batch in (main_jobs, [("si", m, None, (), write) for m in manifests]):
+            reports += [r for result in pool.map(_correct, batch) for r in result]
+
+    totals: Counter = Counter(untitled=len(untitled), titles_not_found=sum(not titles.get(d) for d in untitled))
+    for report in reports:
+        for outcome in ("error", "skipped"):
+            if outcome in report:
+                totals[outcome] += 1
+                print(f"{outcome.upper()} {report['path']}: {report[outcome]}")
+        if report.get("title"):
+            totals["titles"] += 1
+            print(f"TITLE {report['doi']}: {report['title']}")
+        if report.get("dropped"):
+            totals["files with borrowed details"] += 1
+            totals["fields cleared"] += sum(report["dropped"].values())
+            print(f"CLEAR {report['path']}: {report['dropped']}")
+    for doi in sorted(d for d in untitled if not titles.get(d)):
+        print(f"NO TITLE FOUND {doi}")
+
+    if write:
+        store, rows = Store(), paper_registry.load()
+        # By the DOI as recorded: a local PDF may be listed as "10.1002-bte2.1",
+        # in a folder of that name, which only its explicit path finds.
+        files: dict[str, list[str]] = {}
+        for report in reports:
+            if report.get("title") or report.get("dropped"):
+                files.setdefault(report["doi"], []).append(report["path"])
+        for doi, changed in sorted(files.items()):
+            title = titles.get(full_doi(doi))
+            # Only papers already listed: a new row would queue one for extraction.
+            if title and store.get_paper(doi):
+                store.register_paper(doi, title=title)
+            if title and not (rows.get(doi.lower()) or {"title": "-"})["title"]:
+                paper_registry.update(doi, {"title": title})
+            sync_paper(full_doi(doi), changed, store=store)
+    print(f"\n{len(paths)} paper(s): " + ", ".join(f"{k} {v}" for k, v in totals.items())
+          + ("" if write else ". Dry run: nothing written (--write)."))
+    return 1 if totals["error"] else 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -274,6 +358,8 @@ def main(argv=None) -> int:
                         help="Do not look publication dates up on OpenAlex/Crossref")
     parser.add_argument("--electrodes", action="store_true",
                         help="Scan local main/SI text with the configured LLM for electrode metadata")
+    parser.add_argument("--corrections", action="store_true",
+                        help="Only add missing titles and clear borrowed cell details; fill nothing in")
     parser.add_argument("--merge", action="store_true",
                         help="With --write: rebuild and snapshot data/alime_kg.ttl afterwards")
     args = parser.parse_args(argv)
@@ -294,6 +380,8 @@ def main(argv=None) -> int:
     if not paths:
         print("No extracted_data.json files found.")
         return 1
+    if args.corrections:
+        return run_corrections(paths, supplementary=not args.paper_dirs, write=args.write, offline=args.offline)
 
     try:
         from libs.monitor.store import Store
