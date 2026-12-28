@@ -124,8 +124,9 @@ def _passages(path, asset):
         chunks = [(b['id'], b['text']) for b in read_docx(path) if b['text']]
     else:
         import pymupdf
-        from libs.reader.pdf_glyphs import clean_pdf_text
+        from libs.reader.pdf_glyphs import clean_pdf_text, repair_molar_glyphs
         with pymupdf.open(path) as doc:
+            repair_molar_glyphs(doc)
             chunks = [(f'page{i + 1}', clean_pdf_text(page.get_text(sort=True))) for i, page in enumerate(doc) if i < 200]
     result = []
     for location, text in chunks:

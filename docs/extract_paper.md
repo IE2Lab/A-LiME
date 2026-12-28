@@ -100,6 +100,14 @@ endpoints and sharp changes on crowded traces. `A_LIME_PANEL_CROP=off` sends
 the whole figure instead of one crop per panel, and a positive
 `A_LIME_VLM_MAX_POINTS` caps readings per series.
 
+### Digitize figures the captions do not select
+
+Only cycling plots and plots of electrolyte properties are digitized by
+default. `--extra-figures 2a,5b,10` adds panels of the main manuscript by name,
+whatever they plot (voltammograms, spectra, simulation results). A number
+without a letter means the whole figure. Each added figure costs the same model
+calls as a selected one. The MCP tools take the same list as `extra_figures`.
+
 ### Reuse figures digitized earlier
 
 `--figures-from PATH` keeps figures that were already digitized and skips

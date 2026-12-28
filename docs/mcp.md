@@ -49,7 +49,7 @@ from.
 
 | Tool | What it does |
 |---|---|
-| `extract_from_pdf` | Queue a PDF already on disk. Options: `sources` (`figures`, `tables`, `text`, `all`), `doi`, `si_paths`, `digitization_method`, `table_method`, `model`. |
+| `extract_from_pdf` | Queue a PDF already on disk. Options: `sources` (`figures`, `tables`, `text`, `all`), `doi`, `si_paths`, `digitization_method`, `table_method`, `model`, `extra_figures` (e.g. `2a,5b,10`, plots the captions do not select). |
 | `extract_from_doi` | Download a paper by DOI, then extract. Also takes `supplementary` (`off`, `download`, `extract`). |
 | `get_job` | Report a job's state. `wait_seconds` (up to 55) waits for it to finish. A finished job includes a summary of each paper. |
 | `get_results` | Read a summary, or one section or item of `extracted_data.json` (e.g. `section="graph_digitization", item="Figure4"`). |

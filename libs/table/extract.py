@@ -73,6 +73,8 @@ _MAX_ROW_BLOCK_HEIGHT = 60.0
 # Rows sit ~12 pt apart and a caption ~14 pt above its header; prose after a
 # table starts after a larger gap.
 _MAX_ROW_GAP = 30.0
+# Two cells of one row are at least this far apart; words of a sentence are not.
+_CELL_GAP = 6.0
 # A double-spaced document (an SI written in Word) gives every caption line
 # its own block, ~6-8 pt below the last, and leaves a wider gap (~25-40 pt)
 # between the caption's last line and the column header.
@@ -317,12 +319,15 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
     tables: list[TableSource] = []
     seen: set[str] = set()
 
+    from libs.reader.pdf_glyphs import repair_molar_glyphs
     with pymupdf.open(str(pdf_path)) as doc:
+        repair_molar_glyphs(doc)
         layouts: dict[int, tuple] = {}
+        running = _running_texts(doc)
 
         def layout(page_index: int):
             if page_index not in layouts:
-                layouts[page_index] = _page_layout(doc[page_index])
+                layouts[page_index] = _page_layout(doc[page_index], running)
             return layouts[page_index]
 
         for page_index in range(len(doc)):
@@ -336,7 +341,8 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                 if not match:
                     continue
                 number = match.group(2)
-                if number in seen:
+                continued = _CONTINUED_RE.match(match.group(4))
+                if number in seen and not continued:
                     continue
 
                 accepted, column = _walk_region(blocks, index, columns)
@@ -345,6 +351,11 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                 top = block[1] - 4
                 bottom = max(blocks[j][3] for j in accepted) + 4
                 if bottom - top < min_region_height:
+                    continue
+                # "Table 1. Continued." repeats the column header, so its region
+                # is one more page of the table already found, as it stands.
+                head = next((t for t in tables if t.number == number), None) if continued else None
+                if number in seen and head is None:
                     continue
                 seen.add(number)
 
@@ -368,6 +379,13 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                 except Exception as e:
                     logger.warning("Could not render table region on page %d: %s",
                                    page_index + 1, e)
+                    continue
+                if head is not None:
+                    head.pages = [*(head.pages or [head.page]), page_index + 1]
+                    head.continuation_images.append(image_path)
+                    head.footnotes = " ".join(p for p in (head.footnotes, footnotes) if p)
+                    head.warnings = [w for w in head.warnings if w != _CUT_OFF_WARNING]
+                    logger.info("%s continues on page %d.", head.label, page_index + 1)
                     continue
 
                 # Rows that run on over the following pages (no new caption,
@@ -412,10 +430,7 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
                 if (last_bottom >= doc[last_page].rect.height - 40
                         and _continuation_regions(layout, len(doc), last_page,
                                                   None, None, probe=True)):
-                    warnings.append(
-                        "The table region reaches the bottom of the page; it may "
-                        "continue onto the next page, which is not captured."
-                    )
+                    warnings.append(_CUT_OFF_WARNING)
                 if continuation_images:
                     logger.info("Table %s continues over pages %s.", number,
                                 ", ".join(str(p) for p in pages))
@@ -432,6 +447,10 @@ def tables_from_pdf(pdf_path, output_dir, dpi: int = 200,
 
 # ── PDF: tables that run on over several pages ────────────────────────────
 
+# The caption a journal prints over the rest of a table: "Table 1. Continued."
+_CONTINUED_RE = re.compile(r"^\W*(?:continued|cont(?:\.|['’]d))\W*$", re.I)
+_CUT_OFF_WARNING = ("The table region reaches the bottom of the page; it may "
+                    "continue onto the next page, which is not captured.")
 # The start of a new SI section, which no table row ever is.
 _SECTION_START_RE = re.compile(
     r"^\s*(?:Supplementary\s+(?:Notes?|Methods?|Discussions?|References?|Figures?|Tables?)\b"
@@ -446,16 +465,47 @@ _NUMERIC_CELL_RE = re.compile(r"^[-−–+]?(?:\d+(?:[.,]\d+)?%?|--|—|–)$")
 _DIGIT_RE = re.compile(r"\d")
 
 
-def _page_layout(page):
+def _running_key(block, height: float) -> tuple | None:
+    """Identity of a page-edge block across pages, or ``None`` away from the edge.
+
+    Digits are masked because a footer carries its page number ("8 of 22").
+    Captions and blocks without words are never running text.
+    """
+    if not (block[3] < 0.08 * height or block[1] > 0.92 * height):
+        return None
+    text = re.sub(r"\s+", " ", block[4]).strip()
+    if _caption_match(text) or not re.search(r"[A-Za-z]{4}", text):
+        return None
+    return block[1] > height / 2, re.sub(r"\d+", "#", text)
+
+
+def _running_texts(doc) -> set[tuple]:
+    """Journal headers and footers: page-edge text printed on three or more pages.
+
+    A footer sits a row gap below a table that fills its page. Taken for a
+    row, it makes the table look as if it ran on over the next page.
+    """
+    counts: dict[tuple, int] = {}
+    for page in doc:
+        height = page.rect.height
+        keys = {_running_key(b, height) for b in page.get_text("blocks") if b[6] == 0}
+        for key in keys - {None}:
+            counts[key] = counts.get(key, 0) + 1
+    return {key for key, n in counts.items() if n >= 3}
+
+
+def _page_layout(page, running=frozenset()):
     """The page's text and image blocks in reading order, and its columns.
 
-    Running page numbers in the margins are dropped: they are never part of
-    a table, and they sit right under the last row of a full page.
+    Running page numbers in the margins and the ``running`` headers and
+    footers (see ``_running_texts``) are dropped: they are never part of a
+    table, and they sit right under the last row of a full page.
     """
     height = page.rect.height
     blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
     blocks = [b for b in blocks
-              if not (_PAGE_NUMBER_RE.match(b[4]) and (b[1] > 0.85 * height or b[3] < 0.12 * height))]
+              if not (_PAGE_NUMBER_RE.match(b[4]) and (b[1] > 0.85 * height or b[3] < 0.12 * height))
+              and _running_key(b, height) not in running]
     # A searchable caption can sit above a raster-only table. Include
     # image geometry in the same caption-anchored walk; the VLM reads
     # the rendered region, so no OCR text is required here.
@@ -463,9 +513,39 @@ def _page_layout(page):
     for rect in image_rects:
         if rect[2] - rect[0] >= 40 and rect[3] - rect[1] >= 20:
             blocks.append((*rect, "", -1, 1))
+    # An eighth field marks the blocks that hold cells side by side.
+    rows = _side_by_side_blocks(page)
+    blocks = [(*b[:7], b[6] == 0 and b[5] in rows) for b in blocks]
     blocks.sort(key=lambda b: (round(b[1], 1), b[0]))
     columns = _page_columns([b for b in blocks if b[6] == 0], page.rect.width)
     return blocks, columns
+
+
+def _side_by_side_blocks(page) -> set[int]:
+    """Numbers of the text blocks in which cells stand next to each other.
+
+    PyMuPDF often returns a whole table row as one block. When its cells are
+    phrases ("Soak Mg electrodes in the solution") the row has as many words
+    and as few numbers as a paragraph, but its text lines share one baseline
+    with clear gaps between them, which the lines of a paragraph never do.
+    """
+    lines: dict[tuple[int, int], list[float]] = {}
+    for x0, y0, x1, y1, _word, block, line, _n in page.get_text("words"):
+        box = lines.setdefault((block, line), [x0, y0, x1, y1])
+        box[:] = min(box[0], x0), min(box[1], y0), max(box[2], x1), max(box[3], y1)
+    by_block: dict[int, list[list[float]]] = {}
+    for (block, _line), box in lines.items():
+        by_block.setdefault(block, []).append(box)
+    found = set()
+    for block, boxes in by_block.items():
+        for box in boxes:
+            middle = (box[1] + box[3]) / 2
+            level = sorted((b for b in boxes if b[1] < middle < b[3]), key=lambda b: b[0])
+            gaps = [right[0] - left[2] for left, right in zip(level, level[1:])]
+            if sum(gap >= _CELL_GAP for gap in gaps) >= 2:
+                found.add(block)
+                break
+    return found
 
 
 def _horizontal_overlap(a, b) -> float:
@@ -515,7 +595,7 @@ def _continuation_regions(layout, n_pages: int, page_index: int, accepted, regio
         if (_caption_match(first[4]) or _OTHER_LABEL_RE.match(first[4])
                 or _HEADING_RE.match(first[4]) or _SECTION_START_RE.match(first[4])
                 or (first[6] == 0 and (first[3] - first[1] > _MAX_ROW_BLOCK_HEIGHT
-                                       or _looks_like_prose(first[4])))):
+                                       or (_looks_like_prose(first[4]) and not _is_row(first))))):
             break
         if probe:
             return [(next_index, None, None)]
@@ -746,6 +826,11 @@ def _looks_like_prose(text: str) -> bool:
     return numeric / len(words) < 0.1
 
 
+def _is_row(block) -> bool:
+    """Was the block seen to hold cells side by side (see ``_side_by_side_blocks``)?"""
+    return len(block) > 7 and bool(block[7])
+
+
 def _looks_like_stacked_cells(text: str) -> bool:
     """Several table rows that PyMuPDF merged into one tall block.
 
@@ -801,7 +886,7 @@ def _walk_region(blocks, label_index: int, columns, span=None,
         is_footnote = _is_footnote(text)
         if not is_footnote and block[6] != 1:
             if ((height > _MAX_ROW_BLOCK_HEIGHT and not _looks_like_stacked_cells(text))
-                    or _looks_like_prose(text)):
+                    or (_looks_like_prose(text) and not _is_row(block))):
                 break
         accepted.append(index)
         last_y1 = max(last_y1, block[3])

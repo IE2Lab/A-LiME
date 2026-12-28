@@ -293,11 +293,12 @@ def _xml_text(path: Path) -> str:
 
 def _pdf_pages(path: Path, limit: int = 60) -> list[str]:
     import pymupdf
-    from libs.reader.pdf_glyphs import clean_pdf_text
+    from libs.reader.pdf_glyphs import clean_pdf_text, repair_molar_glyphs
     # The content-stream order, not ``sort=True``: sorting by position
     # interleaves the two columns of a journal page, which glues a name in
     # one column to an abbreviation in the other.
     with pymupdf.open(path) as doc:
+        repair_molar_glyphs(doc)
         return [clean_pdf_text(page.get_text()) for i, page in enumerate(doc) if i < limit]
 
 

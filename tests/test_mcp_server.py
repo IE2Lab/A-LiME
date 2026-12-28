@@ -267,3 +267,11 @@ def test_job_can_be_cancelled(stub_manager):
     stub_manager.cancel(job.job_id)
     job = _wait(stub_manager, job, 5)
     assert job.state == "cancelled"
+
+
+def test_extra_figures_argument():
+    args = mcp_server.common_args("all", "auto", None, "off", "2a,5b")
+    assert args[-2:] == ["--extra-figures", "2a,5b"]
+    for sources, figures in (("all", "nope"), ("tables", "2a")):
+        with pytest.raises(mcp_server.ToolInputError):
+            mcp_server.common_args(sources, "auto", None, "off", figures)

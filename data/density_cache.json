@@ -123,6 +123,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "CSFOUFFZHWDNJD-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "CUNYTRQQXKCRTJ-UHFFFAOYSA-N": {
   "cid": 2769348,
   "density": null,
@@ -672,6 +678,12 @@
    "3.74 @ 15°C"
   ]
  },
+ "ODHFJIDDBSDWNU-UHFFFAOYSA-N": {
+  "cid": 70929,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "OEPRBXUJOQLYID-UHFFFAOYSA-N": {
   "cid": 11603,
   "density": null,
@@ -945,6 +957,16 @@
    "3.25 @25 °C"
   ]
  },
+ "TWRXJAOTZQYOKJ-UHFFFAOYSA-L": {
+  "cid": 5360315,
+  "density": 2.325,
+  "temperature_c": 25.0,
+  "texts": [
+   "2.32",
+   "2.3 g/cm³",
+   "2.325 @25 °C"
+  ]
+ },
  "UAYWVJHJZHQCIE-UHFFFAOYSA-L": {
   "cid": 9883512,
   "density": null,
@@ -1053,6 +1075,12 @@
    "0.786 @ 20°C",
    "0.78"
   ]
+ },
+ "WFABOCFDABTAPE-UHFFFAOYSA-N": {
+  "cid": 46242197,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
  },
  "WINXNKPZLFISPD-UHFFFAOYSA-M": {
   "cid": 656582,
@@ -1168,6 +1196,12 @@
    "0.986 @ 20°C"
   ]
  },
+ "YDNOTKTUCPTDJM-UHFFFAOYSA-M": {
+  "cid": 87454880,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "YOQDYZUWIQVZSF-UHFFFAOYSA-N": {
   "cid": 4311764,
   "density": 1.07,
@@ -1211,6 +1245,12 @@
    "1.13"
   ]
  },
+ "ZPTRYWVRCNOTAS-UHFFFAOYSA-M": {
+  "cid": 2758874,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "ZUHZGEOKBKGPSW-UHFFFAOYSA-N": {
   "cid": 8925,
   "density": null,
@@ -1218,6 +1258,18 @@
   "texts": []
  },
  "ZWBYRDGUXVDRLR-UHFFFAOYSA-N": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "name:ca(bhfip)2": {
+  "cid": null,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "name:zn(cf3so3)2": {
   "cid": null,
   "density": null,
   "temperature_c": null,

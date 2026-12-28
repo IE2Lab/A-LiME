@@ -402,7 +402,9 @@ def scan_source(path, llm, *, asset_id="main", sha256=""):
     kind = document_kind(path)
     if kind == "pdf":
         import pymupdf
+        from libs.reader.pdf_glyphs import repair_molar_glyphs
         with pymupdf.open(path) as doc:
+            repair_molar_glyphs(doc)
             texts = [page.get_text(sort=True) for page in doc]
         location_prefix = "page"
     elif kind == "docx":

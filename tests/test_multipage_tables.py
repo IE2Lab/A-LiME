@@ -202,3 +202,65 @@ class TestReadingPageByPage:
         result = miner.mine_table(table, vlm_model="openai/gpt-4o")
         assert "page" not in result["rows"][0]
         assert "one complete table" in prompts[0]
+
+
+# ── Tables of phrases, journal footers and "Continued." captions ──────────
+
+PHRASES = ("Soak Mg electrodes in the solution", "No evidence of solvent reduction at the surface")
+
+
+def _phrase_table(path, rows=(30, 4), continued="Table 1. Continued."):
+    """A table whose rows read like prose, continued under a caption of its own."""
+    doc = pymupdf.open()
+    n = 0
+    for index, count in enumerate((*rows, 0)):
+        page = doc.new_page(width=A4[0], height=A4[1])
+        page.insert_text((50, 40), "www.example-journal.com", fontsize=8)
+        page.insert_text((50, 800), f"Journal of Examples 2022, 9 ({index + 1} of 3)", fontsize=8)
+        y = 70
+        if count:
+            page.insert_text((50, y), "Table 1. Decomposition products of the electrolytes." if index == 0
+                             else continued, fontsize=9)
+            y += 22
+            for x, head in zip((50, 90, 200, 380), ("Entry", "Electrolyte", "Conditions", "Products")):
+                page.insert_text((x, y), head, fontsize=8)
+        for _ in range(count):
+            n += 1
+            y += 22
+            for x, cell in zip((50, 90, 200, 380), (str(n), "Pure PC solvent", *PHRASES)):
+                page.insert_text((x, y), cell, fontsize=8)
+        text = ("These results show that the surface of the electrode was covered by the products "
+                "of the solvent, which is discussed further in the following section of the text. ") * 4
+        if index:
+            page.insert_textbox(pymupdf.Rect(50, y + 60, 540, y + 200), text, fontsize=10)
+    doc.save(str(path))
+    doc.close()
+
+
+class TestPhraseTables:
+    @pytest.fixture
+    def table(self, tmp_path):
+        _phrase_table(tmp_path / "a.pdf")
+        (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
+        return table
+
+    def test_rows_of_phrases_are_not_taken_for_prose(self, table):
+        from PIL import Image
+        with Image.open(table.image_path) as img:
+            assert img.height > 30 * 22
+
+    def test_the_journal_footer_is_not_a_row(self, table):
+        from PIL import Image
+        with Image.open(table.image_path) as img:
+            assert 66 + img.height < 790          # the footer is printed at y=800
+
+    def test_a_continued_caption_adds_a_page_to_the_same_table(self, table):
+        assert table.caption == "Decomposition products of the electrolytes."
+        assert table.pages == [1, 2]
+        assert [p.name for p in table.images] == ["Table1_p1.png", "Table1_p2.png"]
+        assert table.warnings == []
+
+    def test_a_repeated_label_that_is_not_a_continuation_is_ignored(self, tmp_path):
+        _phrase_table(tmp_path / "a.pdf", continued="Table 1. Another table of the supplement.")
+        (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
+        assert table.continuation_images == []

@@ -264,3 +264,56 @@ def test_blank_line_in_the_caption_block_does_not_hide_its_next_line():
     first, second = SI_LINES
     captions = _find_captions(0, [block(" \n" + first, 249, 544, top=232), block(second, 272, 370)])
     assert captions[0]["text"].endswith("(b) Cycling performance")
+
+
+# ── Small-capital M (Wiley's molar unit) ───────────────────────────────────
+
+def _small_cap_pdf(path, glyph="/m.sc", extra=""):
+    """"1.6 <small-cap M> Mg m": code 16 draws ``glyph``, which ToUnicode calls "m"."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=300, height=200)
+    page.insert_text((20, 50), "x", fontname="helv")
+    font = page.get_fonts(full=True)[0][0]
+    cmap = doc.get_new_xref()
+    doc.update_object(cmap, "<<>>")
+    codes = [(0x10, 0x6D)] + [(c, c) for c in b"1.6 Mgmx"]
+    doc.update_stream(cmap, (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "/CMapName /Adobe-Identity-UCS def /CMapType 2 def\n"
+        "1 begincodespacerange <00> <FF> endcodespacerange\n"
+        f"{len(codes)} beginbfchar\n" + "\n".join(f"<{a:02X}> <{b:04X}>" for a, b in codes)
+        + "\nendbfchar endcmap CMapName currentdict /CMap defineresource pop end end").encode())
+    doc.xref_set_key(font, "Encoding",
+                     f"<</Type/Encoding/BaseEncoding/WinAnsiEncoding/Differences[16 {glyph}{extra}]>>")
+    doc.xref_set_key(font, "ToUnicode", f"{cmap} 0 R")
+    doc.update_stream(page.get_contents()[0], b"BT /helv 12 Tf 20 100 Td (1.6 \x10 Mg m) Tj ET")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+class TestSmallCapMolar:
+    def test_glyph_name_decides(self):
+        assert glyph_overrides("ABCDEF+ScalaPro", "WinAnsiEncoding", [16, "m.sc", "nine.lf"]) == {16: "M"}
+        assert glyph_overrides("ABCDEF+ScalaPro", "WinAnsiEncoding", [16, "m", "nine.lf"]) == {}
+
+    def test_words_in_small_capitals_are_left_alone(self):
+        assert glyph_overrides("ABCDEF+ScalaPro", None, [16, "m.sc", "e.sc", "t.sc"]) == {}
+
+    def test_pymupdf_text(self, tmp_path):
+        from libs.reader.pdf_glyphs import repair_molar_glyphs
+        with pymupdf.open(_small_cap_pdf(tmp_path / "a.pdf")) as doc:
+            assert repair_molar_glyphs(doc) == 1
+            assert doc[0].get_text().strip() == "1.6 M Mg m"
+
+    def test_pymupdf_leaves_a_real_small_m(self, tmp_path):
+        from libs.reader.pdf_glyphs import repair_molar_glyphs
+        with pymupdf.open(_small_cap_pdf(tmp_path / "a.pdf", glyph="/m")) as doc:
+            assert repair_molar_glyphs(doc) == 0
+            assert doc[0].get_text().strip() == "1.6 m Mg m"
+
+    def test_pdfminer_text(self, tmp_path):
+        from pdfminer.high_level import extract_text
+        from libs.reader.pdf_glyphs import install_pdfminer_hook
+        install_pdfminer_hook()
+        assert extract_text(str(_small_cap_pdf(tmp_path / "a.pdf"))).strip() == "1.6 M Mg m"

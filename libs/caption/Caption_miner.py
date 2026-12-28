@@ -1,3 +1,5 @@
+import re
+
 from langchain.prompts import PromptTemplate
 from libs.llm import build_text_llm, parse_last_llm_json
 from .prompt import PROMPT_CAPTION, PROMPT_FIGURE
@@ -8,6 +10,29 @@ RETRY_NOTE = """
 Your previous reply could not be parsed. Reply with one JSON array and nothing
 else: no explanation, no reconsidering in the reply, no second array.
 """
+
+
+_FIGURE_PANEL_RE = re.compile(r"(?:fig(?:ure)?\.?\s*)?(S?\d+)\s*\(?([a-z])?\)?", re.I)
+
+
+def parse_figure_panels(value) -> list[list[str]]:
+    """``"2a, 5b, 10"`` -> ``[["2", "a"], ["5", "b"], ["10", ""]]``.
+
+    Figures a user asks for by name, in the form of ``CaptionMiner.index``; an
+    empty label is the whole figure. Raises ``ValueError`` on anything else.
+    """
+    parts = value.split(",") if isinstance(value, str) else list(value or [])
+    panels = []
+    for part in (str(p).strip() for p in parts):
+        if not part:
+            continue
+        match = _FIGURE_PANEL_RE.fullmatch(part)
+        if not match:
+            raise ValueError(f"{part!r} is not a figure or panel; write e.g. '2a,5b,10'.")
+        panel = [match.group(1).upper(), (match.group(2) or "").lower()]
+        if panel not in panels:
+            panels.append(panel)
+    return panels
 
 
 class CaptionMiner:
@@ -28,6 +53,11 @@ class CaptionMiner:
             self.cycle_figure_index = None
         else:
             self.cycle_figure_index = self.index
+
+    def add_panels(self, panels):
+        """Add panels the user asked for to the ones picked from the captions."""
+        self.index = [*self.index, *(p for p in panels if p not in self.index)]
+        self.cycle_figure_index = self.index or None
 
     def get_cycle_figure_index(self):
         self.error = None

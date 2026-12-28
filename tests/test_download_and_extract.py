@@ -1771,3 +1771,30 @@ class TestCliFiguresFrom:
     def test_missing_path_exits(self, monkeypatch, tmp_path):
         with pytest.raises(SystemExit):
             self._parse(monkeypatch, ["10.1038/x", "--figures-from", str(tmp_path / "nope")])
+
+
+class TestCliExtraFigures(TestCliFiguresFrom):
+    test_existing_path_is_accepted = test_missing_path_exits = None
+
+    def test_accepted(self, monkeypatch):
+        args = self._parse(monkeypatch, ["10.1038/x", "--sources", "all", "--extra-figures", "2a,5b,10"])
+        assert args.extra_figures == "2a,5b,10"
+
+    @pytest.mark.parametrize("argv", [["--extra-figures", "nope"],
+                                      ["--extra-figures", "2a", "--sources", "tables"]])
+    def test_rejected(self, monkeypatch, argv):
+        with pytest.raises(SystemExit):
+            self._parse(monkeypatch, ["10.1038/x", *argv])
+
+    def test_si_documents_never_get_them(self, monkeypatch):
+        import download_and_extract as D
+        seen = {}
+        monkeypatch.setattr(D, "_extract_one", lambda doi, keys, **kw: seen.setdefault("main", kw) and
+                            {"status": "extracted", "output_path": None})
+        def fake_si(paper, keys, mode, options, extraction_options, **kw):
+            seen["si"] = extraction_options
+            return None, []
+        monkeypatch.setattr(D, "run_supplementary_extraction", fake_si)
+        D._run_download_and_extraction("10.1/x", {}, extra_figures="2a")
+        assert seen["main"]["extra_figures"] == "2a"
+        assert "extra_figures" not in seen["si"]

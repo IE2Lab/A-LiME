@@ -184,7 +184,9 @@ def prepare_structure_pages(path, directory):
     captions = json.loads(captions_path.read_text()) if captions_path.exists() else []
     count = 0
     diagnostics = []
+    from libs.reader.pdf_glyphs import repair_molar_glyphs
     with pymupdf.open(path) as doc:
+        repair_molar_glyphs(doc)
         for index in range(min(200, len(doc))):
             page = doc[index]
             text = page.get_text(sort=True)

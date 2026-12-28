@@ -21,7 +21,8 @@ from pdfminer.high_level import extract_text
 
 from libs.reader.pdf import parse_ignoring_bad_info
 from libs.reader.pdf_glyphs import (
-    clean_pdf_text, install_pdfminer_hook, pymupdf_char_maps, span_text,
+    clean_pdf_text, install_pdfminer_hook, pymupdf_char_maps, repair_molar_glyphs,
+    span_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -396,6 +397,7 @@ def locate_figures(pdf_path: str | Path) -> list[dict]:
     """
     doc = fitz.open(str(pdf_path))
     try:
+        repair_molar_glyphs(doc)
         char_maps = pymupdf_char_maps(doc)
         located = {}
         pages = [_page_text_blocks(page, char_maps) for page in doc]

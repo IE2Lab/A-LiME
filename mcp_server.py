@@ -368,11 +368,20 @@ def backend_args(model: str | None, digitization_method: str) -> list[str]:
 
 
 def common_args(sources: str, table_method: str, si_paths: list[str] | None,
-                supplementary: str) -> list[str]:
+                supplementary: str, extra_figures: str | None = None) -> list[str]:
     args = ["--sources", _sources(sources), "--table-method", table_method,
             "--supplementary", supplementary]
     if si_paths:
         args += ["--si", *[_existing_file(p, "SI file") for p in si_paths]]
+    if extra_figures:
+        from libs.caption.Caption_miner import parse_figure_panels
+        try:
+            parse_figure_panels(extra_figures)
+        except ValueError as e:
+            raise ToolInputError(f"extra_figures: {e}") from None
+        if not {"figures", "all"} & set(_sources(sources).split(",")):
+            raise ToolInputError("extra_figures requires 'figures' in sources.")
+        args += ["--extra-figures", extra_figures]
     return args
 
 
@@ -572,6 +581,7 @@ def build_server():
         digitization_method: Literal["vlm", "ocr", "calibrated"] = "vlm",
         table_method: Literal["auto", "vlm", "text"] = "auto",
         model: str | None = None,
+        extra_figures: str | None = None,
     ) -> dict:
         """Run the A-LiME pipeline on a paper PDF that is already on disk.
 
@@ -592,6 +602,9 @@ def build_server():
                 PDF text layer instead.
             model: Optional model alias/id for the extraction calls (e.g. 'sonnet', 'haiku').
                 Defaults to the server's configured model.
+            extra_figures: Figures or panels to digitize besides the cycling and
+                electrolyte-property plots picked from the captions, e.g. '2a,5b,10'
+                (voltammograms, spectra, ...). Requires 'figures' in sources.
         """
         try:
             pdf = _existing_file(pdf_path, "PDF")
@@ -601,7 +614,7 @@ def build_server():
             if si_paths and not doi:
                 raise ToolInputError("si_paths requires the paper's doi.")
             argv += common_args(sources, table_method, si_paths,
-                                "extract" if si_paths else "off")
+                                "extract" if si_paths else "off", extra_figures)
             argv += backend_args(model, digitization_method)
         except ToolInputError as e:
             return {"error": str(e)}
@@ -616,6 +629,7 @@ def build_server():
         digitization_method: Literal["vlm", "ocr", "calibrated"] = "vlm",
         table_method: Literal["auto", "vlm", "text"] = "auto",
         model: str | None = None,
+        extra_figures: str | None = None,
     ) -> dict:
         """Download a paper by DOI and run the A-LiME pipeline on it.
 
@@ -632,12 +646,15 @@ def build_server():
             digitization_method: 'vlm' for panel readings, 'calibrated' for pixel refinement, or 'ocr' for OpenCV/Tesseract.
             table_method: 'auto', 'vlm' or 'text'.
             model: Optional model alias/id for the extraction calls.
+            extra_figures: Figures or panels to digitize besides the cycling and
+                electrolyte-property plots picked from the captions, e.g. '2a,5b,10'
+                (voltammograms, spectra, ...). Requires 'figures' in sources.
         """
         try:
             clean = _doi(doi)
             if si_paths and supplementary == "off":
                 supplementary = "extract"
-            argv = [clean, *common_args(sources, table_method, si_paths, supplementary),
+            argv = [clean, *common_args(sources, table_method, si_paths, supplementary, extra_figures),
                     *backend_args(model, digitization_method)]
         except ToolInputError as e:
             return {"error": str(e)}
