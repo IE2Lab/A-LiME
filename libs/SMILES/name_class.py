@@ -63,11 +63,18 @@ def pubchem_query(name: str) -> str:
     """The part of ``name`` worth sending to PubChem.
 
     Drops a leading concentration ("1 M LiPF6") and a trailing parenthesised
-    acronym ("fluoroethylene carbonate (FEC)").
+    acronym ("fluoroethylene carbonate (FEC)"). Parentheses attached to a
+    formula or acronym are part of the name: "Li(BETI-FSI)" is a lithium salt,
+    and searching for the "Li" before them finds lithium metal.
     """
     text = _CONC_PREFIX.sub("", normalize(name))
-    stripped = _TRAILING_ABBR.sub("", text).strip()
-    return stripped or text
+    match = _TRAILING_ABBR.search(text)
+    if not match:
+        return text
+    stem = text[:match.start()]
+    if match.group(0)[0] == "(" and not _WORD.search(stem):
+        return text
+    return stem.strip() or text
 
 
 def _parse_group(text: str, pos: int, depth: int = 0) -> tuple[Counter, int] | None:

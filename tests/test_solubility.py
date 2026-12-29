@@ -256,6 +256,66 @@ class TestCurves:
         assert all("canonical_y" not in p for p in series["data_points"])
 
 
+class TestStackedMolarPercentBars:
+    """10.1021/acscentsci.5c01711, Figure S13: LiFSI, LiBETI and solvent stacked in mol%."""
+
+    LIBETI = "[Li+].O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F"
+    PANEL = {"y_label": "Molar percentage", "y_unit": "%", "x_quantity": "category",
+             "description": "Molar percentage of components at maximum LiBETI solubility"}
+
+    def segment(self, legend, value, salts=("LiFSI", "LiBETI"), **panel):
+        smiles = {"LiFSI": "[Li+].[N-](S(=O)(=O)F)S(=O)(=O)F", "LiBETI": self.LIBETI}
+        series = {"label": "Ely2", "source_series_label": legend, "panel": "main", "y_axis": "left",
+                  "property_fom": ["solubility"], "x_quantity": "category",
+                  "electrolyte": {"solvents": [{**item("DME"), "amount": 1.0, "unit": "mol:mol"},
+                                               {**item("TTE"), "amount": 1.0, "unit": "mol:mol"}],
+                                  "salts": [{"name": n, "SMILES": smiles[n], "concentration": None,
+                                             "unit": None} for n in salts]},
+                  "data_points": [{"x": "Ely2", "y": value}]}
+        return series, {"graph_digitization": {"FigureS13": {
+            "panels": {"main": {**self.PANEL, **panel}}, "series": [series]}}}
+
+    def test_the_axis_name_makes_a_bare_percent_molar(self, densities):
+        series, doc = self.segment("LiBETI", 20.5)
+        assert annotate_solubility(doc, densities=densities) == {"ok": 1}
+        assert series["data_points"][0]["canonical_y"] == pytest.approx(0.205)
+        assert series["solubility"]["solute"] == "LiBETI"
+        assert not any("wt%" in a for a in series["solubility"]["assumptions"])
+
+    def test_an_axis_naming_no_share_keeps_the_weight_reading(self, densities):
+        series, doc = self.segment("LiBETI", 20.5, y_label="Solubility")
+        annotate_solubility(doc, densities=densities)
+        assert "LiBETI: bare % read as wt%" in series["solubility"]["assumptions"]
+        assert series["data_points"][0]["canonical_y"] != pytest.approx(0.205)
+
+    def test_a_co_salt_segment_is_not_the_other_salts_solubility(self, densities):
+        series, doc = self.segment("LiFSI", 4.8)
+        assert annotate_solubility(doc, densities=densities) == {"unresolved": 1}
+        assert "amount of LiFSI" in series["solubility"]["issue"]
+        assert "canonical_y" not in series["data_points"][0]
+
+    def test_an_empty_segment_is_not_given_to_the_only_salt(self, densities, monkeypatch):
+        monkeypatch.setattr("libs.unit.solubility._local_smiles", {"LiBETI": self.LIBETI}.get)
+        series, doc = self.segment("LiBETI", 0, salts=("LiFSI",))
+        assert annotate_solubility(doc, densities=densities) == {"unresolved": 1}
+        assert series["solubility"]["issue"] == "LiBETI is not a component of this sample"
+        series, doc = self.segment("LiFSI", 6.0, salts=("LiFSI",))
+        annotate_solubility(doc, densities=densities)
+        assert series["data_points"][0]["canonical_y"] == pytest.approx(0.06)
+
+    def test_a_table_heading_names_the_share_too(self, densities):
+        block = convert_solubility(electrolyte("DME"),
+                                   measurement(12, "%", property_as_stated="Solubility (molar percentage)"),
+                                   densities=densities)
+        assert (block["mol_fraction"], block["method"]) == (pytest.approx(0.12), "reported_mole_fraction")
+
+
+def test_libeti_is_registered_without_a_counter_molecule():
+    from rdkit import Chem
+    from libs.SMILES.local_lookup import lookup_local_smiles
+    assert Chem.CanonSmiles(lookup_local_smiles("LiBETI")) == Chem.CanonSmiles(TestStackedMolarPercentBars.LIBETI)
+
+
 # ── Vocabulary, records, the unit-repair agent, text harvesting ───────────
 
 def test_vocabulary_and_record_fields():

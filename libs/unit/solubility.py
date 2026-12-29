@@ -59,7 +59,7 @@ import re
 from copy import deepcopy
 
 from libs.unit.density import DensityLookup, parse_reported_density
-from libs.unit.molar import CATEGORIES, convert_electrolyte, molecular_weight
+from libs.unit.molar import CATEGORIES, _local_smiles, convert_electrolyte, molecular_weight
 from libs.unit.units import BASES, classify_unit, split_basis
 
 PROPERTY = "solubility"
@@ -153,6 +153,28 @@ def _stated_basis(measurement, *texts):
     return unit, None, None
 
 
+# A share printed as a bare "%": the property name says of what.
+_SHARE_KINDS = (("mol:mol", re.compile(r"\bmol(?:e|ar)?\b|mol\s*%|\bx\s*\(", re.I)),
+                ("v:v", re.compile(r"\bvol(?:ume)?\b|vol\s*%|v/v", re.I)),
+                ("w:w", re.compile(r"\bwt\b|wt\s*%|\bweight\b|\bmass\b|w/w", re.I)))
+_PERCENT_UNITS = {"mol:mol": "mol%", "v:v": "vol%", "w:w": "wt%"}
+
+
+def _named_percent(unit, spec, text):
+    """``unit`` and ``spec``, with a bare "%" replaced by the share ``text`` names.
+
+    "Molar percentage" in "%" is mol%, not the wt% a bare "%" on a solute
+    otherwise means. A text naming no share, or more than one, changes nothing.
+    """
+    if spec is None or spec.kind != "percent" or not isinstance(text, str):
+        return unit, spec
+    kinds = [ratio for ratio, pattern in _SHARE_KINDS if pattern.search(text)]
+    if len(kinds) != 1:
+        return unit, spec
+    unit = _PERCENT_UNITS[kinds[0]]
+    return unit, classify_unit(unit)
+
+
 def _conversion_electrolyte(electrolyte, solute, value, unit, basis, blend=None):
     """The mixture at saturation: the row's electrolyte with the solute at ``value``.
 
@@ -234,7 +256,6 @@ def _cross_check(electrolyte, solute, spec, value, unit, sibling, densities, rep
     item = solute[2] or {}
     smiles = item.get("SMILES") or item.get("smiles")
     if not smiles:
-        from libs.unit.molar import _local_smiles
         smiles = _local_smiles(solute[1])
     weight = molecular_weight(smiles) if smiles else None
     if not weight:
@@ -270,7 +291,7 @@ def convert_solubility(electrolyte, measurement, *, solute=None, sibling_molarit
     block["solute"] = found[1]
     value = _number(measurement.get("value"))
     unit, basis, basis_source = _stated_basis(measurement, *printed)
-    spec = classify_unit(unit)
+    unit, spec = _named_percent(unit, classify_unit(unit), measurement.get("property_as_stated"))
     if value is None or spec is None or spec.kind not in _CONCENTRATIONS:
         block["issue"] = (f"unit {measurement.get('unit')!r} is not a concentration"
                           if measurement.get("unit") else "no unit reported")
@@ -393,9 +414,6 @@ def annotate_rows(rows, densities, options) -> collections.Counter:
 
 # ── Digitized curves ──────────────────────────────────────────────────────
 
-_SHARE_KINDS = (("mol:mol", re.compile(r"\bmol(?:e|ar)?\b|mol\s*%|\bx\s*\(", re.I)),
-                ("v:v", re.compile(r"\bvol(?:ume)?\b|vol\s*%|v/v", re.I)),
-                ("w:w", re.compile(r"\bwt\b|wt\s*%|\bweight\b|\bmass\b|w/w", re.I)))
 # x-axes along which the mixture itself changes.
 _VARIES_COMPOSITION = frozenset({"composition", "concentration", "filler_content"})
 
@@ -437,6 +455,30 @@ def blend_from_axis(panel, solvents):
     return blend
 
 
+def _series_solute(series, electrolyte, texts):
+    """``(solute, issue)`` for one curve, or one segment of a stacked bar.
+
+    A legend entry that is itself a component ("LiFSI") says what the values
+    are the amount of. If the panel is about the solubility of another
+    component, they are that co-solute's share, not a solubility. An entry
+    that is a known compound but not in this sample (the empty LiBETI segment
+    of a LiFSI-only bar) belongs to nothing here.
+    """
+    label = str(series.get("source_series_label") or series.get("label") or "").strip()
+    own = next(((c, i["name"].strip(), i) for c, i in _items(electrolyte)
+                if c in ("salts", "additives") and i["name"].strip().casefold() == label.casefold()), None)
+    if own is None:
+        if series.get("source_series_label") and label and _local_smiles(label) and not any(
+                _named_in(label, i["name"].strip()) for _, i in _items(electrolyte)):
+            return None, f"{label} is not a component of this sample"
+        return find_solute(electrolyte, None, texts), None
+    subjects = [i["name"].strip() for c, i in _items(electrolyte) if c in ("salts", "additives")
+                and any(isinstance(t, str) and _named_in(t, i["name"].strip()) for t in texts[:2])]
+    if subjects and own[1] not in subjects:
+        return None, f"the values are the amount of {own[1]}, not the solubility of {', '.join(subjects)}"
+    return own, None
+
+
 def annotate_series(series, panel, densities, options) -> dict | None:
     """Mole fractions for one digitized solubility curve; ``None`` if it is not one."""
     if series.get("property_fom") != [PROPERTY]:
@@ -456,9 +498,9 @@ def annotate_series(series, panel, densities, options) -> dict | None:
     if (series.get("electrolyte_validation") or {}).get("status") == "needs_review":
         summary["issue"] = "electrolyte composition needs review"
         return summary
-    solute = find_solute(electrolyte, None, texts)
+    solute, issue = _series_solute(series, electrolyte, texts)
     if solute is None or solute[2] is None:
-        summary["issue"] = "the dissolved species could not be told from the other components"
+        summary["issue"] = issue or "the dissolved species could not be told from the other components"
         return summary
     summary["solute"] = solute[1]
 

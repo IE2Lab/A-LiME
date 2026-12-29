@@ -712,6 +712,10 @@
             "Density (g/ML)": NaN
         },
         "LiFNFSI": {
+            "SMILES": "[Li+].FS(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+            "Density (g/ML)": NaN
+        },
+        "LiTNFSI": {
             "SMILES": "[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
             "Density (g/ML)": NaN
         },
@@ -740,7 +744,7 @@
             "Density (g/ML)": NaN
         },
         "LiBETI": {
-            "SMILES": "[Li+].C1=CN=CN1.C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F",
+            "SMILES": "[Li+].C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F",
             "Density (g/ML)": NaN
         },
         "LiFTA": {

@@ -93,6 +93,18 @@ class TestClassifyName:
     def test_query_drops_concentration_and_trailing_acronym(self):
         assert nc.pubchem_query("fluoroethylene carbonate (FEC)") == "fluoroethylene carbonate"
         assert nc.pubchem_query("1 M LiPF6") == "LiPF6"
+        assert nc.pubchem_query("fluoroethylene carbonate(FEC)") == "fluoroethylene carbonate"
+        assert nc.pubchem_query("Li1.4Al0.4Ti1.6(PO4)3 (LATP)") == "Li1.4Al0.4Ti1.6(PO4)3"
+
+    @pytest.mark.parametrize("name", ["Li(BETI-FSI)", "Li(BNTI-TFSI)", "Li(BETI-BETI)", "Li(TFSI)"])
+    def test_anion_in_parentheses_is_not_dropped(self, name):
+        # Dropping it left "Li", which PubChem answers with lithium metal.
+        assert nc.pubchem_query(name) == name
+        assert nc.classify_name(name) == nc.ABBREVIATION
+
+    def test_attached_formula_group_counts_toward_the_composition(self):
+        assert nc.pubchem_query("Mg(BH4)") == "Mg(BH4)"
+        assert not nc.composition_matches("Mg(BH4)", "Mg")
 
 
 # ── Get_smiles gate ──────────────────────────────────────────────────────

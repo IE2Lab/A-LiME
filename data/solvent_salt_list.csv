@@ -70,12 +70,15 @@ CPME,Methoxycyclopentane,solvent,COC1CCCC1,0.8629834,,empirical:10.1021/acs.iecr
 MTBE,Methyl tert-butyl ether,solvent,COC(C)(C)C,0.7404,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB2853178.htm,
 TBEE,Tert-butyl ethyl ether,solvent,CCOC(C)(C)C,0.74395,25,PubChem CID 12512; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/12512/JSON?heading=Density,
 MNFE,methyl nonafluorobutyl ether,solvent,COC(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1.52,25,https://www.sigmaaldrich.com/US/en/product/apolloscientificltd/apo455837211?context=bbe&msockid=270177f907216061287e643d0654613c,
-PFME,"2,2,3,3,3-pentafluoropropyl methyl ether",solvent,COCC(F)(F)C(F)(F)F,,,,
+PFME,"2,2,3,3,3-pentafluoropropyl methyl ether",solvent,COCC(F)(F)C(F)(F)F,1.29,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),
+MPFE,"methyl 2,2,3,3,3-pentafluoropropyl ether",solvent,COCC(F)(F)C(F)(F)F,1.29,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),
 TFME,"1,1,2,2-Tetrafluoro-1-methoxyethane",solvent,COC(F)(F)C(F)F,1.2891302,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,
-EHFP,"1-Ethoxy-1,1,2,3,3,3-hexafluoropropane",solvent,CCOC(F)(F)C(F)C(F)(F)F,,,,
+EHFP,"1-Ethoxy-1,1,2,3,3,3-hexafluoropropane",solvent,CCOC(F)(F)C(F)C(F)(F)F,1.32,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),
+,"1,1,2,3,3,3-hexafluoropropyl ethyl ether",solvent,CCOC(F)(F)C(F)C(F)(F)F,1.32,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),
 ENFB,"1-Ethoxy-1,1,2,2,3,3,4,4,4-nonafluorobutane",solvent,CCOC(F)(F)C(F)(F)C(F)(F)C(F)(F)F,,,,
 TFEP,"1-(1,1,2,2-Tetrafluoroethoxy)propane",solvent,CCCOC(F)(F)C(F)F,,,,
-OETE,"1H,1H,5H-octafluoropentyl 1,1,2,2-tetrafluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)C(F)(F)C(F)(F)C(F)F,1.5832478,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
+OETE,"1H,1H,5H-octafluoropentyl 1,1,2,2-tetrafluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)C(F)(F)C(F)(F)C(F)F,1.66,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),diluent
+OTE,"1H,1H,5H-perfluoropentyl-1,1,2,2-tetrafluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)C(F)(F)C(F)(F)C(F)F,1.66,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1; compiled by the authors from public records),diluent
 TFTE,"1,1,2,2-tetrafluoroethyl 2,2,2-trifluoroethyl ether",solvent,FC(F)C(F)(F)OCC(F)(F)F,1.487,25,,diluent
 TFEO,"Tris(2,2,2-trifluoroethoxy)methane",solvent,FC(F)(F)COC(OCC(F)(F)F)OCC(F)(F)F,1.457,25,,diluent
 SFE,Sevoflurane,solvent,FCOC(C(F)(F)F)C(F)(F)F,1.4938174,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
@@ -113,6 +116,7 @@ TFMC,(Trifluoromethyl)cyclohexane,solvent,FC(F)(F)C1CCCCC1,1.0965555,,empirical:
 CPC,Cyclopentyl chloride,solvent,ClC1CCCC1,0.99188939,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,
 HFCP,"1,1,2,2,3,3,4-Heptafluorocyclopentane",solvent,FC1CC(F)(F)C(F)(F)C1(F)F,1.58,25,https://www.chemicalbook.com/ProductChemicalPropertiesCB4712619_EN.htm,diluent
 HTC,1H-tridecafluorohexane,solvent,FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1.6843,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB5303407.htm,diluent
+,1H-perfluorohexane,solvent,FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,1.6843,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB5303407.htm,diluent
 HFC,"2H,3H-decafluoropentane",solvent,FC(C(F)C(F)(F)C(F)(F)F)C(F)(F)F,1.58,25,PubChem CID 86240; https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/86240/JSON?heading=Density,diluent
 OFBE,"1H,4H-octafluorobutane",solvent,FC(F)C(F)(F)C(F)(F)C(F)F,1.5169937,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
 PFB,"1,1,1,3,3-pentafluorobutane",solvent,CC(F)(F)CC(F)(F)F,1.2598395,,empirical:10.1021/acs.iecr.6b03809; Mathieu-Bouteloup additive-volume increments; ie6b03809_si_002.py,diluent
@@ -621,7 +625,7 @@ DFDMC,Carbonic acid bis(fluoromethyl) ester,solvent,O=C(OCF)OCF,,,,
 ,,solvent,FC(F)(F)C1COCO1,,,,
 ,,solvent,CCOCCOCCOCC,,,,
 ,,solvent,FC1(F)CCCCC1,,,,
-,,solvent,COC(F)(C(F)(F)C(F)(F)F)C(F)(C(F)(F)F)C(F)(F)F,,,,
+TMMP,2-trifluoromethyl-3-methoxyperfluoropentane,solvent,COC(F)(C(F)(F)C(F)(F)F)C(F)(C(F)(F)F)C(F)(F)F,1.67,,https://doi.org/10.1021/acscentsci.5c01711 (SI Table S1),
 ,,solvent,COCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOC,,,,
 ,,solvent,O=S(=O)(CCOCC(F)(F)F)CC(F)(F)F,,,,
 ,,solvent,COCCOCCOCCNC(=S)OCCOCCOCCOC,,,,
@@ -821,12 +825,15 @@ LiNO3,Lithium nitrate,salt,[Li+].[N+](=O)([O-])[O-],2.38,25,https://en.wikipedia
 LiDFOB,Lithium difluoro(oxalato)borate,salt,[Li+].[B-]1(OC(=O)C(=O)O1)(F)F,2.01,20,https://www.sigmaaldrich.com/US/en/sds/aldrich/774138?userType=anonymous,
 LiTFPFB,,salt,[Li+].F[B-](F)(F)OC(C(F)(F)(F))(C(F)(F)(F))C(F)(F)(F),,,,
 LiBF4,Lithium tetrafluoroborate,salt,[Li+].F[B-](F)(F)(F),,,,
-LiFNFSI,LiFNFSI,salt,[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,,,,
+LiFNFSI,Lithium (fluorosulfonyl)(nonafluorobutanesulfonyl)imide,salt,[Li+].FS(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,,,,
+LiTNFSI,Lithium (trifluoromethanesulfonyl)(nonafluorobutanesulfonyl)imide,salt,[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,,,,
+Li(BNTI-TFSI),Lithium (trifluoromethanesulfonyl)(nonafluorobutanesulfonyl)imide,salt,[Li+].C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F,,,,
+Li(BETI-FSI),Lithium (fluorosulfonyl)(pentafluoroethanesulfonyl)imide,salt,[Li+].FS(=O)(=O)[N-]S(=O)(=O)C(F)(F)C(F)(F)F,,,,
 LiAsF6,Lithium hexafluoroarsenate,salt,[Li+].F[As-](F)(F)(F)(F)F,,,,
 LiClO4,Lithium perchlorate,salt,[Li+].[O-]Cl(=O)(=O)=O,2.29,20,https://en.wikipedia.org/wiki/Lithium_perchlorate,
 Li2S5,,salt,[Li+][S-]SSS[S-][Li+],,,,
 RbNO3,,salt,[Rb+].[N+](=O)([O-])[O-],,,,
-LiBETI,,salt,[Li+].C1=CN=CN1.C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F,,,,
+LiBETI,,salt,[Li+].C(C(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(C(F)(F)F)(F)F)(F)(F)F,,,,
 LiFTA,,salt,[Li+].[N-]([S](=O)(=O)F)[S](=O)(=O)C(F)(F)F,,,,
 LiTFA,CF3COOLi,salt,[Li+].C(=O)(C(F)(F)F)[O-],,,,
 LiOTf,Lithium trifluoromethanesulfonate,salt,[Li+].C(F)(F)(F)S(=O)(=O)[O-],1.9,25,https://www.chemicalbook.com/ChemicalProductProperty_EN_CB8719494.htm,

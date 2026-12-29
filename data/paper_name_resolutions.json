@@ -1079,24 +1079,104 @@
    "verified_at": "2026-12-24T21:09:45+05:30"
   }
  },
+ "10.1021/acscentsci.5c01711": {
+  "CHF": {
+   "evidence": {
+    "quote": "1H-perfluorohexane (CFH, with an F/H molar ratio of 13), as detailed in Table S2 and Figure S12",
+    "source": "main"
+   },
+   "full_name": "1H-perfluorohexane",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "FC(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:29:33+05:30"
+  },
+  "MFE": {
+   "evidence": {
+    "quote": "methyl nonafluorobutyl ether (MFE, with an F/H molar ratio of 3)",
+    "source": "main"
+   },
+   "full_name": "methyl nonafluorobutyl ether",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "COC(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:29:33+05:30"
+  }
+ },
  "10.1021/jacs.6c06055": {
+  "Li(BETI-BETI)": {
+   "evidence": {
+    "quote": "lithium bis(pentafluoroethanesulfonyl)imide (LiBETI-BETI)",
+    "source": "SI"
+   },
+   "full_name": "lithium bis(pentafluoroethanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
+  },
+  "Li(BETI-FSI)": {
+   "evidence": {
+    "quote": "lithium (fluorosulfonyl) (pentafluoroethanesulfonyl)imide (LiBETI-FSI)",
+    "source": "SI"
+   },
+   "full_name": "lithium (fluorosulfonyl)(pentafluoroethanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
+  },
+  "Li(BNTI-TFSI)": {
+   "evidence": {
+    "quote": "Lithium (trifluoromethanesulfonyl) (nonafluorobutane sulfonyl)imide (LiBNTI-TFSI)",
+    "source": "SI"
+   },
+   "full_name": "lithium (trifluoromethanesulfonyl)(nonafluorobutanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
+  },
+  "LiBETI-BETI": {
+   "evidence": {
+    "quote": "lithium bis(pentafluoroethanesulfonyl)imide (LiBETI-BETI)",
+    "source": "SI"
+   },
+   "full_name": "lithium bis(pentafluoroethanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
+  },
   "LiBETI-FSI": {
-   "components": [
-    {
-     "name": "LiBETI",
-     "resolver": "local",
-     "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)F)C(F)(F)C(F)(F)F.[Li+].c1c[nH]cn1"
-    },
-    {
-     "name": "FSI",
-     "resolver": "local",
-     "smiles": "O=S(=O)(F)[N-]S(=O)(=O)F"
-    }
-   ],
-   "kind": "mixture",
-   "method": "mixture_split",
-   "status": "non_molecular",
-   "verified_at": "2026-12-02T11:03:13+05:30"
+   "evidence": {
+    "quote": "lithium (fluorosulfonyl) (pentafluoroethanesulfonyl)imide (LiBETI-FSI)",
+    "source": "SI"
+   },
+   "full_name": "lithium (fluorosulfonyl)(pentafluoroethanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)(F)[N-]S(=O)(=O)C(F)(F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
+  },
+  "LiBNTI-TFSI": {
+   "evidence": {
+    "quote": "Lithium (trifluoromethanesulfonyl) (nonafluorobutane sulfonyl)imide (LiBNTI-TFSI)",
+    "source": "SI"
+   },
+   "full_name": "lithium (trifluoromethanesulfonyl)(nonafluorobutanesulfonyl)imide",
+   "method": "definition",
+   "resolver": "definition",
+   "smiles": "O=S(=O)([N-]S(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F)C(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2026-12-29T13:34:33+05:30"
   }
  },
  "10.1021/jacs.6c20703": {
