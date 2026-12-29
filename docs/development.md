@@ -29,6 +29,7 @@
 | `table/`, `text/` | Table and prose measurement extraction |
 | `records/` | The measurement-record schema, normalisation and plausibility bounds |
 | `formulations.py`, `recipes.py` | Paper-local electrolyte labels and recipe composition |
+| `components/` | Curated names of separators, binders, current collectors and carbons, and their review list |
 | `SMILES/` | Name-to-SMILES lookup, standardisation and the lookup-table registry |
 | `structure/` | SMILES from structure drawings (client for the mol2sm worker) |
 | `unit/` | Unit classification, densities, mole fractions, solubility conversion |
@@ -49,7 +50,9 @@
 [`benchmarks/source_data/`](benchmark.md).
 
 **Data** (`data/`): the lookup tables (`solvent_salt_list.csv` with its
-identities JSON, `cathode_anode_list.csv`), `paper_registry.csv`,
+identities JSON, `cathode_anode_list.csv`, `separator_list.csv`,
+`binder_list.csv`, `current_collector_list.csv`,
+`conductive_additive_list.csv`), `component_review.csv`, `paper_registry.csv`,
 `paper_name_resolutions.json`, `density_cache.json`, the merged graph and its
 snapshots, and the untracked `alime.db` and `supplementary/`.
 

@@ -63,7 +63,8 @@ ALIASES = {
 NAMES = {v.casefold(): name for name, variants in ALIASES.items() for v in (name, *variants)}
 DIMENSIONS = {"publisher": "Publisher", **{k: title for k, title, _ in cs.HISTOGRAMS}}
 # Histories created before the first extension had no dimension list.
-ORIGINAL_DIMENSIONS = set(DIMENSIONS) - {"separator", "binder", "current_collector", "cell_format"}
+ORIGINAL_DIMENSIONS = set(DIMENSIONS) - {"separator", "binder", "current_collector", "cell_format",
+                                          "conductive_additive"}
 # Sparse rows: (document kind, origin, dimension, label) -> [papers, units, records].
 Key = tuple[str, str, str, str]
 Counts = dict[Key, list[int]]

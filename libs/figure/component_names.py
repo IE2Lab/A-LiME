@@ -222,7 +222,7 @@ _FORM_RE = re.compile(r"\b(" + "|".join(_FORMS) + r")s?\b", re.IGNORECASE)
 _ROLE_WORDS = re.compile(
     r"\b(cathode|anode|electrode|electrodes|separator|membrane|binder|current\s+collector|"
     r"counter|reference|working|composite|composites|material|materials|based|"
-    r"with|and|the|a|an|as|of)\b", re.IGNORECASE)
+    r"with|and|the|(?<![/\-])a|an|as|of)\b", re.IGNORECASE)     # the A of "GF/A" is a grade
 
 # alphanumeric key -> canonical name. Keys are matched after stripping form
 # and role words, so "Ni foam current collector" and "nickel" both hit "Ni".
@@ -248,7 +248,7 @@ _COMPONENT_SYNONYMS = {
     "Si": ["si", "silicon"],
     "LTO": ["lto", "li4ti5o12", "lithiumtitanate"],
     "sulfur": ["s", "sulfur", "sulphur", "s8"],
-    "PVDF": ["pvdf", "pvdf", "polyvinylidenefluoride", "polyvinylidenedifluoride", "polyvinylidenefluoride", "kynar", "pvdfhfp"],
+    "PVDF": ["pvdf", "pvdf", "polyvinylidenefluoride", "polyvinylidenedifluoride", "kynar"],
     "PTFE": ["ptfe", "polytetrafluoroethylene", "teflon"],
     "CMC": ["cmc", "carboxymethylcellulose", "nacmc", "sodiumcarboxymethylcellulose", "carboxymethylcellulosesodium"],
     "SBR": ["sbr", "styrenebutadienerubber"],
@@ -289,7 +289,7 @@ for canonical, synonyms in _COMPONENT_SYNONYMS.items():
     _COMPONENT_LOOKUP.setdefault(_key(canonical), canonical)
 
 
-def normalize_component(value, form=None) -> dict | None:
+def normalize_component(value, form=None, role=None) -> dict | None:
     """Canonicalise one component mention.
 
     Accepts a string ("Ni-foam current collector") or a dict with ``name``
@@ -297,6 +297,10 @@ def normalize_component(value, form=None) -> dict | None:
     ``as_stated`` on re-normalization. Returns ``{"name", "form", "as_stated", ...}`` or
     ``None`` when there is no usable name. Unknown names are kept, minus
     form/role words, so "RGO-CMK-5 composite electrode" -> "RGO-CMK-5".
+
+    With ``role`` "separator", "binder" or "current_collector" the curated
+    tables of ``libs.components`` decide the name, and add ``product`` (the
+    grade, "Whatman GF/A") and ``category`` where they apply.
     """
     metadata = {}
     if isinstance(value, dict):
@@ -341,8 +345,10 @@ def normalize_component(value, form=None) -> dict | None:
         if canonical:
             break
     name = canonical or (stripped if stripped else raw)
-    return {**metadata, "name": name, "form": form,
-            "as_stated": stated if isinstance(stated, str) and stated.strip() else raw}
+    component = {**metadata, "name": name, "form": form,
+                 "as_stated": stated if isinstance(stated, str) and stated.strip() else raw}
+    from libs.components.names import COMPONENT_ROLES, apply
+    return apply(role, component) if role in COMPONENT_ROLES else component
 
 
 # ── Quantities: amounts, concentrations, solvent ratios ───────────────────

@@ -58,6 +58,8 @@ Covered in detail in [Choose a model backend](model_backends.md).
 | `A_LIME_PAPER_REGISTRY` | `data/paper_registry.csv` | Paper registry |
 | `A_LIME_CHEMICAL_TABLE` | `data/solvent_salt_list.csv` | Chemical lookup table |
 | `A_LIME_UPDATE_CHEMICAL_REGISTRY` | `1` | `0` stops extraction from adding identities and densities to the lookup table |
+| `A_LIME_COMPONENT_REVIEW` | `data/component_review.csv` | Separator, binder, current-collector and carbon names to review |
+| `A_LIME_UPDATE_COMPONENT_REVIEW` | `1` | `0` stops extraction from adding names to that list |
 | `A_LIME_NAME_RESOLUTIONS` | `data/paper_name_resolutions.json` | Verified paper-specific name resolutions |
 | `A_LIME_FETCH_METADATA` | `1` | `0` skips the publication-date lookup |
 | `A_LIME_KG` | `data/alime_kg.ttl` | Merged knowledge-graph corpus |

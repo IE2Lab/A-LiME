@@ -1,0 +1,26 @@
+name,product,category,manufacturer,full_name,aliases,notes,cas,density_g_cm3,electrical_conductivity_S_m,melting_point_C,crystal_structure,references
+Cu,,,,copper,copper,,7440-50-8,8.935,5.96e+07,1084.62,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Copper"
+Al,,,,aluminium,aluminium|aluminum,,7429-90-5,2.699,3.77e+07,660.32,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Aluminium"
+Al,carbon-coated Al,,,carbon-coated aluminium,carbon-coated Al foil|carbon-coated aluminum|carbon-coated aluminium|carbon-coated aluminum foil|carbon-coated aluminium foil|carbon coated Al current collector|Al foil with carbon coating|aluminum foil with carbon coating|Al@C|Al/C|C-Al|C@Al|CCAl|CC-Al,,,,,,,
+Ni,,,,nickel,nickel,,7440-02-0,8.907,1.44e+07,1455,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Nickel"
+Ti,,,,titanium,titanium,,7440-32-6,4.502,2.38e+06,1668,hcp,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Titanium"
+Mo,,,,molybdenum,molybdenum,,7439-98-7,10.223,1.87e+07,2623,bcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Molybdenum"
+W,,,,tungsten,tungsten,,7440-33-7,19.254,1.89e+07,3422,bcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Tungsten"
+Ta,,,,tantalum,tantalum,,7440-25-7,16.678,7.63e+06,3017,bcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Tantalum"
+Pt,,,,platinum,platinum,,7440-06-4,21.452,9.52e+06,1768.3,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Platinum"
+Au,,,,gold,gold,,7440-57-5,19.283,4.52e+07,1064.18,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Gold"
+Ag,,,,silver,silver,,7440-22-4,10.503,6.3e+07,961.78,fcc,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Silver"
+Zn,,,,zinc,zinc,,7440-66-6,7.14,1.69e+07,419.53,hcp,"cas, density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://en.wikipedia.org/wiki/Zinc"
+stainless-steel,,,,stainless steel,stainless steel|stainlesssteel|SS|SUS|steel,,,,,,,
+stainless-steel,SS304,,,,304 stainless steel|stainless steel 304|304 SS|SUS304|SS 304,,,8.03,1.39e+06,1399 to 1454,fcc,"density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://d1io3yog0oux5.cloudfront.net/_7ce3a04c09e74bf31ff5f89fc888db25/clevelandcliffs/db/1190/10510/file/CLF_ProductData_304-304LSS_052021.pdf"
+stainless-steel,SS316,,,,316 stainless steel|stainless steel 316|316 SS|SUS316|SS 316,,,8.03,1.35e+06,1371 to 1399,fcc,"density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://d1io3yog0oux5.cloudfront.net/_464c1f648dd1e0c96c45d68cdce1cf31/clevelandcliffs/db/1190/10513/file/CLF_ProductData_316-316LSS_052021.pdf"
+stainless-steel,SS316L,,,,316L stainless steel|stainless steel 316L|316L SS|SUS316L|SS 316L,,,8.03,1.35e+06,1371 to 1399,fcc,"density_g_cm3, electrical_conductivity_S_m, melting_point_C, crystal_structure: https://d1io3yog0oux5.cloudfront.net/_464c1f648dd1e0c96c45d68cdce1cf31/clevelandcliffs/db/1190/10513/file/CLF_ProductData_316-316LSS_052021.pdf"
+carbon,,,,carbon,C,Form not stated,,,,,,
+carbon-paper,,,,carbon fiber paper,carbon paper|C paper|carbon fiber paper|carbon fibre paper|CFP|gas diffusion layer|GDL,,,,,,,
+carbon-cloth,,,,carbon cloth,carbon cloth|C cloth|carbon fiber cloth|carbon fibre cloth,,,,,,,
+carbon-cloth,activated carbon cloth,,,,active carbon cloth|ACC|ACC cloth,,,,,,,
+carbon-felt,,,,carbon felt,carbon felt|graphite felt,,,,,,,
+glassy-carbon,,,,glassy carbon,glassy carbon|glassy carbon electrode|GCE,,,1.42 to 1.54,2e+04 to 2.22e+04,,amorphous,"density_g_cm3, electrical_conductivity_S_m, crystal_structure: https://www.2spi.com/catalog/documents/Glassy-Vitreous-Carbon-Info.pdf"
+graphite,,,,graphite,graphite foil|graphite sheet,,,,,,,
+graphite-paper,,,,graphite paper,graphite paper,,,,,,,
+unspecified,,unspecified,,,current collector|metal foil|foil,Says only that there was a current collector,,,,,,

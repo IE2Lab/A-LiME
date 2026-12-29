@@ -50,6 +50,7 @@ data/alime.db-wal
 data/alime.db-shm
 data/cathode_anode_list.lock
 data/solvent_salt_list.lock
+data/component_review.lock
 # Lock for data/paper_registry.csv (the CSV itself is tracked).
 data/paper_registry.lock
 data/solvent_salt_list.csv.pre-registry.bak

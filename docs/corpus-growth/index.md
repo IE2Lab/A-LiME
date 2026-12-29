@@ -5,6 +5,10 @@ other cell formats over time.
 Use the dashboard filters to compare main articles and supplementary
 information across figures, tables, and text.
 
+Separator, binder and current collector names were unified on 29 December 2026.
+Older snapshots keep their original labels, so part of the change on that date is
+[relabelling](../component_tables.md#effect-on-the-corpus-and-charts).
+
 ```{raw} html
 <p><a href="../_static/corpus-growth/index.html">Open the full-width dashboard</a></p>
 <iframe src="../_static/corpus-growth/index.html" title="Interactive dataset growth dashboard"

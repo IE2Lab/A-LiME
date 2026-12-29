@@ -4,8 +4,8 @@ Runs offline: no model, no network. ``data/alime.db`` tracks pipeline status
 per DOI; the extracted content itself lives in each paper's
 ``extracted_data.json``. This walks every extraction on disk (see
 ``discover_paths``), merges the copies of one paper, and counts battery
-chemistries, cathodes, anodes, separators, binders, current collectors,
-electrolyte classes, solvents, salts, salt
+chemistries, cathodes, anodes, separators, binders, conductive additives,
+current collectors, electrolyte classes, solvents, salts, salt
 anion families and cations, additives, figures of merit and x quantities.
 
 What is read, per paper (``load_papers``):
@@ -57,6 +57,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from libs.figure.cell_design import parse_cell_format  # noqa: E402
+from libs.components.names import SOLID_ELECTROLYTE, resolve_component, UNSPECIFIED as UNNAMED_MATERIAL  # noqa: E402
 from libs.figure.component_names import normalize_component  # noqa: E402
 from libs.figure.property_names import normalize_property_fom, normalize_x_quantity  # noqa: E402
 from libs.monitor.figure_export import export_script  # noqa: E402
@@ -87,6 +88,7 @@ HISTOGRAMS = (
     ("anode", "Anode", "records"),
     ("separator", "Separator", "records"),
     ("binder", "Binder", "records"),
+    ("conductive_additive", "Conductive additive", "records"),
     ("current_collector", "Current collector", "records"),
     ("electrolyte_class", "Electrolyte class (per formulation)", "records"),
     ("solvent_class", "Solvent class (per solvent mention)", "records"),
@@ -872,34 +874,27 @@ def _fill_chemistry(record: dict, electrolyte: dict, doi) -> None:
     record["additive"] = _names(electrolyte.get("additives"))
 
 
-def _material_label(value) -> str | None:
-    """Use the extractor's canonical material name, excluding bare role labels."""
-    name = _component_name(value)
-    if not name or _is_placeholder(name) or name.lower().replace("_", " ") in {
-            "separator", "binder", "current collector"}:
-        return None
-    if isinstance(value, dict) and name.lower() == "carbon" and value.get("form") in ("paper", "cloth"):
-        name += " " + value["form"]
-    normalized = normalize_component(name)
-    return normalized["name"] if normalized else None
+def _material_labels(role: str, value) -> list[str]:
+    """Families of a separator, binder, current collector or conductive additive.
 
-
-def _binder_labels(value) -> list[str]:
-    """Electrode recipes also contain free-text grades and mixtures of binders."""
+    Read from the reported wording with the tables of ``libs.components``, so a
+    chart never waits for a backfill. A blend counts once under each material;
+    "polymer binder" and the like count under none; a name the tables do not
+    know keeps its own bar.
+    """
     name = _component_name(value)
-    if not name:
+    if not name or _is_placeholder(name):
         return []
-    if re.fullmatch(r"PVDF\s*\d+", name, re.I):
-        return ["PVDF"]
-    if re.fullmatch(r"lithiated poly\(acrylic acid\) \(PAALi\)", name, re.I):
-        return ["PAALi"]
-    # Only split known blends. A slash can also be part of a product name.
-    parts = re.split(r"\s*/\s*|,\s*(?=SBR\b)", name, flags=re.I)
-    labels = [_material_label(part) for part in parts]
-    if len(labels) > 1 and all(v in {"PVDF", "PTFE", "CMC", "SBR", "PAA", "PEO"} for v in labels):
-        return labels
-    label = _material_label(name)
-    return [label] if label else []
+    match = resolve_component(role, value)
+    if match.resolved:
+        return ["solid electrolyte" if category == SOLID_ELECTROLYTE else family
+                for family, _, category in match.parts]
+    if match.status == UNNAMED_MATERIAL:
+        return []
+    if match.base_category == SOLID_ELECTROLYTE:        # "PNT-SPE"
+        return ["solid electrolyte"]
+    normalized = normalize_component(name)
+    return [normalized["name"]] if normalized else []
 
 
 def _fill_cell(record: dict, chemistry, components) -> None:
@@ -912,7 +907,7 @@ def _fill_cell(record: dict, chemistry, components) -> None:
 
 
 def _fill_materials(record: dict, item: dict, shared: dict) -> None:
-    """Read cell format and components, including both electrodes' binder recipes."""
+    """Read cell format and components, including both electrodes' binders and carbons."""
     if isinstance(item.get("subject"), dict) and is_standalone(item):
         return
     # A row can override just one design field and inherit the rest.
@@ -930,15 +925,16 @@ def _fill_materials(record: dict, item: dict, shared: dict) -> None:
     shared = shared.get("cell_components")
     shared = shared if isinstance(shared, dict) else {}
     for key in ("separator", "current_collector"):
-        label = _material_label(components.get(key) or shared.get(key))
-        if label:
-            record[key] = [label]
-    binders = _binder_labels(components.get("binder") or shared.get("binder"))
+        record[key] = _material_labels(key, components.get(key) or shared.get(key))
+    binders = _material_labels("binder", components.get("binder") or shared.get("binder"))
+    carbons = []
     for key in ("cathode", "anode"):
         electrode = components.get(key) or shared.get(key)
         if isinstance(electrode, dict):
-            binders.extend(_binder_labels(electrode.get("binder")))
+            binders.extend(_material_labels("binder", electrode.get("binder")))
+            carbons.extend(_material_labels("conductive_additive", electrode.get("conductive_additive")))
     record["binder"] = list(dict.fromkeys(binders))
+    record["conductive_additive"] = list(dict.fromkeys(carbons))
 
 
 def _figure_records(unit: dict, doi=None) -> list[dict]:

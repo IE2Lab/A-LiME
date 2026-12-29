@@ -12,6 +12,8 @@ def _no_structure_worker(monkeypatch):
     monkeypatch.setenv("A_LIME_STRUCTURE_SMILES", "0")
     # Pipeline tests must never mutate the real chemical registry.
     monkeypatch.setenv("A_LIME_UPDATE_CHEMICAL_REGISTRY", "0")
+    # Nor the real list of material names to review.
+    monkeypatch.setenv("A_LIME_UPDATE_COMPONENT_REVIEW", "0")
 
 
 @pytest.fixture(autouse=True)

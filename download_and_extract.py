@@ -976,6 +976,19 @@ def _run_extraction_pipeline(doi, provider, content_path, paper_image_dir,
                      f"Chemical registry update failed for {doi}: {e}",
                      details={"error": str(e)})
 
+    # Separator, binder, current-collector and carbon names the curated tables
+    # do not know go on a list for a person to settle, never into the tables.
+    try:
+        from libs.components.review import register_extracted as review_components
+        to_review = review_components(final_output, pp.texts)
+        if to_review:
+            print("-> Material names to review: " + ", ".join(to_review))
+    except Exception as e:
+        print(f"   Warning: component review list update failed: {e}")
+        report_issue("component_review_failed",
+                     f"Component review list update failed for {doi}: {e}",
+                     details={"error": str(e)})
+
     # Every electrolyte entry also in mole fractions, beside the reported
     # amount and unit. Needs the final SMILES, hence after the backfill; an
     # enrichment like the SMILES, so never fatal either.

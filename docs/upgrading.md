@@ -9,6 +9,7 @@ previews by default and writes only when asked.
 | The current JSON schema: publication dates, cell design, 25 °C defaults, retention cycle numbers, electrode lookup fields | `backfill_extracted_data.py` | none (optional with `--electrodes`) |
 | SMILES from structure drawings | `resolve_structure_smiles.py` | vision model |
 | Lookup-table identities from older results | `python -m libs.SMILES.registry` | none |
+| One name per separator, binder, current collector and carbon | `update_component_names.py` | none |
 | Repaired chemical names | `python -m libs.repair` | optional |
 | Repaired units | `python -m libs.repair.units` | optional |
 | Rebuilt graphs and observations | `build_knowledge_graph.py` | none |
@@ -37,6 +38,21 @@ crystallography defaults. Pre-schema-4 figures are upgraded first.
 | `--merge` | With `--write`, rebuild and snapshot `data/alime_kg.ttl` |
 
 Facts not recovered from local files stay `null`.
+
+## Unify separator, binder and current-collector names
+
+```bash
+uv run python update_component_names.py                   # every paper and its SI, dry run
+uv run python update_component_names.py --write --merge
+```
+
+The dry run writes `changes.csv` (every name change, with its papers) and
+`review.csv` (names the tables do not know) to `reports/component_names/`. With
+`--write`, each changed file keeps its original once as `*.pre-components.json`,
+its graph and database rows are refreshed, and the review list is saved. Files
+keep their modification time, which decides the extraction in use when a
+document has several. Run it again after editing the tables; see
+[Separators, binders, current collectors and carbons](chemical_identity.md#separators-binders-current-collectors-and-carbons).
 
 ## Recover SMILES from structure drawings
 

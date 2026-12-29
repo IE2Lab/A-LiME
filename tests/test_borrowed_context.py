@@ -200,7 +200,7 @@ def test_correction_changes_only_the_title_and_borrowed_details(tmp_path):
         block["cell_design"]["cell_format"] = None
     assert json.loads(path.read_text()) == expected
     assert json.loads(path.with_name("extracted_data.pre-corrections.json").read_text()) == before
-    os.utime(path, (1, 1))
+    assert path.stat().st_mtime == 1        # still the same extraction, not a newer one
     assert not correct_paper(path, "Another", [directory], write=True)["changed"]
 
 

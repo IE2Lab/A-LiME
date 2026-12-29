@@ -373,6 +373,7 @@ _DATATYPE_PROPERTIES = [
     ("valueOrigin", None, XSD.string),
     ("originEvidence", None, XSD.string),
     ("composition", "CellComponent", XSD.string),
+    ("product", "CellComponent", XSD.string), ("materialCategory", "CellComponent", XSD.string),
     ("crystalSystem", "CellComponent", XSD.string), ("spaceGroup", "CellComponent", XSD.string),
     ("phase", "CellComponent", XSD.string), ("coating", "CellComponent", XSD.string),
     ("morphology", "CellComponent", XSD.string), ("conductiveAdditive", "CellComponent", XSD.string),

@@ -1061,7 +1061,7 @@ def _normalize_components(raw) -> dict[str, Any]:
     if not isinstance(raw, dict):
         return components
     for key in COMPONENT_KEYS:
-        components[key] = normalize_component(raw.get(key))
+        components[key] = normalize_component(raw.get(key), role=key)
         if key in {"cathode", "anode"}:
             normalize_electrode(components[key], key)
     other = raw.get("other") or []

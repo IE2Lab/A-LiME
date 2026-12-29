@@ -237,6 +237,10 @@ alime:cycleCount a owl:DatatypeProperty ;
     rdfs:domain alime:DataSeries ;
     rdfs:range xsd:decimal .
 
+alime:cycleNumber a owl:DatatypeProperty ;
+    rdfs:label "cycleNumber" ;
+    rdfs:range xsd:decimal .
+
 alime:dataFile a owl:DatatypeProperty ;
     rdfs:label "dataFile" ;
     rdfs:domain alime:DataSeries ;
@@ -443,6 +447,11 @@ alime:material a owl:ObjectProperty ;
     rdfs:domain alime:CellComponent ;
     rdfs:range alime:Material .
 
+alime:materialCategory a owl:DatatypeProperty ;
+    rdfs:label "materialCategory" ;
+    rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
+
 alime:maxValue a owl:DatatypeProperty ;
     rdfs:label "maxValue" ;
     rdfs:domain alime:Quantity ;
@@ -562,6 +571,11 @@ alime:pressure a owl:ObjectProperty ;
     rdfs:label "pressure" ;
     rdfs:domain alime:TestProtocol ;
     rdfs:range alime:Quantity .
+
+alime:product a owl:DatatypeProperty ;
+    rdfs:label "product" ;
+    rdfs:domain alime:CellComponent ;
+    rdfs:range xsd:string .
 
 alime:propertyAsStated a owl:DatatypeProperty ;
     rdfs:label "propertyAsStated" ;
@@ -1411,6 +1425,11 @@ prop:volumetric_capacity a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "volumetric_capacity" ;
     skos:prefLabel "volumetric capacity"@en .
+
+prop:warburg_coefficient a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "warburg_coefficient" ;
+    skos:prefLabel "warburg coefficient"@en .
 
 prop:weight_loss a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;

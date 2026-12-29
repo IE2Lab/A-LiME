@@ -105,6 +105,7 @@ the original wording is kept in an `_as_stated` field, and a warning is added.
 | `property_fom` | list (two for a dual-axis panel) | `PROPERTY_FOMS` in `libs/figure/property_names.py` (`discharge_capacity`, `coulombic_efficiency`, `capacity_retention`, `ionic_conductivity`, …) |
 | `x_quantity` | string | `X_QUANTITIES` in the same file (`cycle_number`, `c_rate`, `time`, `voltage`, `temperature`, …) |
 | cell component | `{"name", "form", "as_stated"}` | `Ni-foam` becomes `{"name": "Ni", "form": "foam"}` |
+| `separator`, `binder`, `current_collector` | the same, plus `product` (the stated grade) and `category` where they apply | `data/separator_list.csv`, `binder_list.csv`, `current_collector_list.csv`; `GF/D` becomes `{"name": "glass-fiber", "product": "Whatman GF/D"}`. See [Separators, binders, current collectors and carbons](chemical_identity.md#separators-binders-current-collectors-and-carbons) |
 | condition | `{"value", "unit"}` | `voltage_range` is `[low, high]` in V; `temperature` in °C or K (room temperature is 25 °C); `current_density` such as `A/g` or `mA/cm2`; `C_rate` in C (`C/10` is `0.1`) |
 
 If the model gives no property, it is inferred from the axis label and unit.

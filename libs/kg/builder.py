@@ -620,6 +620,9 @@ class PaperGraphBuilder:
             g.add((node, ALIME.form, concept_iri(FORM, str(comp["form"]))))
         if comp.get("as_stated"):
             g.add((node, ALIME.asStated, Literal(str(comp["as_stated"]))))
+        for field, predicate in (("product", "product"), ("category", "materialCategory")):
+            if comp.get(field):
+                g.add((node, ALIME[predicate], Literal(str(comp[field]))))
         from libs.figure.electrodes import TEXT_FIELDS, CONTENT_FIELDS
         predicates = {"composition": "composition", "crystal_system": "crystalSystem",
                       "space_group": "spaceGroup", "phase": "phase", "coating": "coating",
@@ -1008,7 +1011,7 @@ class PaperGraphBuilder:
                     continue
                 block = {
                     "battery_chemistry": [],
-                    "cell_components": {role: normalize_component((raw.get("cell_components") or {}).get(role) or raw.get(field))
+                    "cell_components": {role: normalize_component((raw.get("cell_components") or {}).get(role) or raw.get(field), role=role)
                                         for field, role in _TEXT_COMPONENT_FIELDS.items()},
                     "electrolyte": {},
                 }

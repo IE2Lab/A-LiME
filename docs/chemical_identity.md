@@ -138,3 +138,61 @@ and sample. Conflicts go to `electrode_conflicts` and supporting quotes to
 the source defines it with its formula; additions record their DOI and quote in
 `data/cathode_anode_list.evidence.jsonl`, and existing rows are never
 overwritten.
+
+## Separators, binders, current collectors and carbons
+
+Four curated tables in `data/` give each material one name:
+`separator_list.csv`, `binder_list.csv`, `current_collector_list.csv` and
+`conductive_additive_list.csv`. A row is a family (`glass-fiber`) or, with
+`product`, one commercial grade of it (`Whatman GF/D`). `aliases` holds other
+spellings, separated by `|`.
+
+**Properties.** Each table also has reference properties, with the unit in the
+column name:
+
+| Table | Properties |
+|---|---|
+| Separators | material, structure, coating, thickness, porosity, pore size, particle retention, Gurley number, basis weight, melting point |
+| Binders | CAS number, repeat unit (SMILES), polymer class, fluorinated or not, density, glass transition, melting point, molecular weight, solvent |
+| Current collectors | CAS number, density, electrical conductivity at 20 °C, melting point, crystal structure |
+| Conductive additives | BET surface area, oil absorption, primary particle size, D50 |
+
+A value is a number (`25`) or a range (`1.76 to 1.78`). `references` gives its
+source as `field, field: URL | field: URL`; the repeat unit, polymer class and
+fluorination follow from the structure and need none. A blank means that the row
+does not fix the property (a bare `Celgard` has no thickness) or that no source
+was found. The values are typical ones from datasheets and references, not what
+a paper measured, and they are not copied into extracted records. The
+assumptions behind them and the remaining gaps are listed in
+[Component lookup tables](component_tables.md).
+
+**Matching.** The reported wording in `as_stated` is looked up and never
+changed. Every word must be accounted for by an alias, a role or form word, a
+supplier or a dimension. `Al2O3-coated PP` and `m-Cu` therefore keep their own
+names. `product` is set only when the paper states the grade. Known blends are
+joined in alphabetical order (`CMC/SBR`), and solid electrolytes reported as the
+separator get `category` = `solid-electrolyte`. The binder and conductive
+additive of an electrode recipe stay as reported; the corpus charts look them up
+when they count.
+
+**Review list.** The tables never grow on their own, since a name alone cannot
+show whether it is a new material or a new spelling. Extraction adds unknown
+names and grades to `data/component_review.csv` with their papers, location and,
+where the text has one, a sentence. Fill in `decision`:
+
+| `decision` | Effect |
+|---|---|
+| `alias` | `name` becomes a spelling of the row `table_name` / `table_product` |
+| `add` | A new material `table_name` or, with `table_product`, a new grade of it |
+| `paper_only` | A lab-made material: stays out of the tables and is not asked about again |
+
+Then apply the decisions and update the papers already extracted. No model is
+called:
+
+```bash
+uv run python update_component_names.py --apply-review           # preview
+uv run python update_component_names.py --apply-review --write --merge
+```
+
+If any decision is invalid, no table is changed.
+`A_LIME_UPDATE_COMPONENT_REVIEW=0` stops extraction from adding names.

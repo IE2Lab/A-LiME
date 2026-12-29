@@ -1,0 +1,26 @@
+name,product,category,manufacturer,full_name,aliases,notes,material,structure,coating,thickness_um,porosity_pct,pore_size_um,particle_retention_um,gurley_s_100mL,basis_weight_g_m2,melting_point_C,references
+Celgard,,,Celgard,,,Grade not stated; Celgard sells PP and PP/PE/PP films,,,,,,,,,,,
+Celgard,Celgard 2325,,Celgard,,Celgard2325,,PP/PE/PP,trilayer,,25,39,0.028,,620,,,"material, structure, thickness_um, gurley_s_100mL, porosity_pct: https://cambridge-energy-solutions-ltd.odoo.com/shop/celgard-2325-25um-trilayer-pp-pe-pp-separator-roll-1757 | pore_size_um: https://digital.lib.washington.edu/researchworks/bitstreams/829e86d2-1a05-47ee-9d31-2262fbbf49ec/download"
+Celgard,Celgard 2320,,Celgard,,Celgard2320,,PP/PE/PP,trilayer,,20,39,0.027,,530,,,"material, structure, thickness_um, gurley_s_100mL, porosity_pct, pore_size_um: https://cambridge-energy-solutions-ltd.odoo.com/shop/celgard-2320-20um-trilayer-pp-pe-pp-separator-roll-1756"
+Celgard,Celgard 2340,,Celgard,,Celgard2340,,,,,,,,,,,,
+Celgard,Celgard 2300,,Celgard,,Celgard2300,,,,,,,,,,,,
+Celgard,Celgard 2400,,Celgard,,Celgard2400|Celgard PP2400,,PP,monolayer,,25,41,0.043,,620,,,"material, structure, thickness_um, pore_size_um, gurley_s_100mL, porosity_pct: https://digital.lib.washington.edu/researchworks/bitstreams/829e86d2-1a05-47ee-9d31-2262fbbf49ec/download"
+Celgard,Celgard 2500,,Celgard,,Celgard2500|Celgard PP2500,,PP,monolayer,,25,55,0.064,,200,,,"material, structure, thickness_um, pore_size_um, gurley_s_100mL, porosity_pct: https://digital.lib.washington.edu/researchworks/bitstreams/829e86d2-1a05-47ee-9d31-2262fbbf49ec/download"
+Celgard,Celgard 3501,,Celgard,,Celgard3501,,PP,,surfactant,25,,,,,,,"material, coating, thickness_um: https://patents.google.com/patent/US5902696A/en"
+glass-fiber,,,,glass fiber filter,glass fiber|glass fibers|glass fibre|glass fibres|glassfiber|glass microfiber|glass microfibers|glass microfibre|glass microfibres|glass microfiber filter|glass|glass filter|glass filters|glassy filter|glassy fiber|GF|Whatman|Whatman GF|Whatman microfiber,Grade not stated,,,,,,,,,,,
+glass-fiber,Whatman GF/A,,Whatman,,GF/A|Whatman GF/A,,borosilicate glass,,,260,,,1.6,4.3,53,,"particle_retention_um, gurley_s_100mL, thickness_um, basis_weight_g_m2, material: https://info.cytivalifesciences.com/rs/614-VFU-334/images/Whatman-filtration-product-guide.pdf"
+glass-fiber,Whatman GF/B,,Whatman,,GF/B|Whatman GF/B,,borosilicate glass,,,675,,,1.0,12,143,,"particle_retention_um, gurley_s_100mL, thickness_um, basis_weight_g_m2, material: https://info.cytivalifesciences.com/rs/614-VFU-334/images/Whatman-filtration-product-guide.pdf"
+glass-fiber,Whatman GF/C,,Whatman,,GF/C|Whatman GF/C,,borosilicate glass,,,260,,,1.2,6.7,53,,"particle_retention_um, gurley_s_100mL, thickness_um, basis_weight_g_m2, material: https://info.cytivalifesciences.com/rs/614-VFU-334/images/Whatman-filtration-product-guide.pdf"
+glass-fiber,Whatman GF/D,,Whatman,,GF/D|Whatman GF/D|GF/D 1823|Whatman 1823,1823 is the Whatman catalogue number of GF/D,borosilicate glass,,,675,,,2.7,2.6,121,,"particle_retention_um, gurley_s_100mL, thickness_um, basis_weight_g_m2, material: https://info.cytivalifesciences.com/rs/614-VFU-334/images/Whatman-filtration-product-guide.pdf"
+glass-fiber,Whatman GF/F,,Whatman,,GF/F|Whatman GF/F,,borosilicate glass,,,420,,,0.7,19,75,,"particle_retention_um, gurley_s_100mL, thickness_um, basis_weight_g_m2, material: https://info.cytivalifesciences.com/rs/614-VFU-334/images/Whatman-filtration-product-guide.pdf"
+PP,,,,polypropylene,polypropylene|poly(propylene),,PP,,,,,,,,,130 to 171,"material, melting_point_C: https://en.wikipedia.org/wiki/Polypropylene"
+PE,,,,polyethylene,polyethylene|poly(ethylene),,PE,,,,,,,,,115 to 135,"material, melting_point_C: https://en.wikipedia.org/wiki/Polyethylene"
+PP/PE/PP,,,,polypropylene/polyethylene/polypropylene trilayer,PP-PE-PP|polypropylene/polyethylene/polypropylene,,,,,,,,,,,,
+SPE,,solid-electrolyte,,solid polymer electrolyte,solid polymer electrolyte|solid polymer electrolytes,Unspecified composition,,,,,,,,,,,
+LPSC,,solid-electrolyte,,lithium argyrodite Li6PS5Cl,LPSCl|Li6PS5Cl,,,,,,,,,,,,
+LATP,,solid-electrolyte,,lithium aluminium titanium phosphate,,,,,,,,,,,,,
+LAGP,,solid-electrolyte,,lithium aluminium germanium phosphate,,,,,,,,,,,,,
+LGPS,,solid-electrolyte,,Li10GeP2S12,Li10GeP2S12,,,,,,,,,,,,
+LLZO,,solid-electrolyte,,lithium lanthanum zirconium oxide,Li7La3Zr2O12,,,,,,,,,,,,
+LLZTO,,solid-electrolyte,,Ta-substituted lithium lanthanum zirconium oxide,,,,,,,,,,,,,
+unspecified,,unspecified,,,separator|membrane|porous|porous separator|porous membrane|commercial separator|polymer separator,Says only that there was a separator,,,,,,,,,,,

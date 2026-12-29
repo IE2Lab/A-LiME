@@ -15,8 +15,10 @@ vector bars. PNGs are 4,200 pixels wide at 600 dpi. For the two-panel
 comparison of papers and records across all origins, run
 `python corpus_stats.py --out reports/corpus_stats --format pdf png --dpi 600`.
 
-Separator and current collector counts use material names across physical
-forms. Binder counts include the cell description and both electrode
+Separator, binder, current collector and conductive additive counts use the
+[curated names](../chemical_identity.md#separators-binders-current-collectors-and-carbons)
+across spellings, grades and physical forms. Solid electrolytes reported as the
+separator share one bar. Binder counts include the cell description and both electrode
 recipes. A recognized blend such as CMC/SBR contributes once to each
 named binder. Repeated mentions of the same binder count once per record.
 Missing names and generic labels such as “binder” are excluded.

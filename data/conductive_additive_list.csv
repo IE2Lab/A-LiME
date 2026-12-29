@@ -1,0 +1,18 @@
+name,product,category,manufacturer,full_name,aliases,notes,bet_surface_area_m2_g,oil_absorption_mL_100g,primary_particle_nm,d50_um,references
+Super-P,,,Imerys,Super P carbon black,Super P Li|SuperP|Super-P Li|C-NERGY Super P,,62,,40,,"bet_surface_area_m2_g, primary_particle_nm: https://cdn.shopify.com/s/files/1/1463/5926/files/super-p-li-technical-brouchure-lithium-anode-cathode-conductive-carbon-specifications.pdf"
+Super-C65,,,Imerys,Super C65 carbon black,C65|C-NERGY Super C65|carbon black C65,,62,,,,bet_surface_area_m2_g: https://cambridge-energy-solutions-ltd.odoo.com/shop/timcal-super-c65-conductive-carbon-black-powder-1729
+Super-C45,,,Imerys,Super C45 carbon black,C45|C-NERGY Super C45|carbon black C45,,45,,,,bet_surface_area_m2_g: https://cambridge-energy-solutions-ltd.odoo.com/shop/timcal-super-c45-conductive-carbon-black-powder-1675
+Ketjen-black,,,,Ketjenblack,Ketjenblack|KB|Ketjen,,,,,,
+Ketjen-black,Ketjenblack EC-600JD,,,,EC-600JD|EC600JD|Ketjenblack EC600JD|KB600,,1400,480 to 510,,,"bet_surface_area_m2_g, oil_absorption_mL_100g: https://media.knowde.com/image/upload/v1733488476/ProductDataSheet-KetjenblackEC-600JD.pdf20241206-1-x3pefw.pdf"
+Ketjen-black,Ketjenblack EC-300J,,,,EC-300J|EC300J|Ketjenblack EC300J,,800,310 to 345,,,"bet_surface_area_m2_g, oil_absorption_mL_100g: https://media.knowde.com/image/upload/v1733488475/ProductDataSheet-KetjenblackEC-300J.pdf20241206-1-7knpnm.pdf"
+acetylene-black,,,,acetylene black,acetylene black|AB,,,,,,
+acetylene-black,Denka Black,,Denka,,Denka|Li-100|Denka Li-100,,,,,,
+carbon-black,,,,carbon black,carbon black|CB|conductive carbon black|conducting carbon black,Grade not stated,,,,,
+carbon-black,Vulcan,,Cabot,,Vulcan carbon|Vulcan XC-72|Vulcan XC72|XC-72|XC72|XC-72R,,,174,,,oil_absorption_mL_100g: https://cdn.shopify.com/s/files/1/1463/5926/files/Datasheet-VULCAN-XC72pdf.pdf
+CNT,,,,carbon nanotubes,CNTs|carbon nanotube|carbon nanotubes|MWCNT|MWCNTs|SWCNT|SWCNTs|multi-walled carbon nanotubes|multiwalled carbon nanotubes|single-walled carbon nanotubes,,,,,,
+CNT,Tuball,,OCSiAl,,Tuball SWCNT,,,,,,
+graphene,,,,graphene,rGO|reduced graphene oxide,,,,,,
+VGCF,,,,vapor-grown carbon fiber,vapor grown carbon fiber|vapor-grown carbon fibers|vapour grown carbon fibre,,,,,,
+KS6,,,Imerys,KS6 graphite,KS-6|Timrex KS6,,20,,,3,"bet_surface_area_m2_g, d50_um: https://cdn.shopify.com/s/files/1/1463/5926/files/super-p-li-technical-brouchure-lithium-anode-cathode-conductive-carbon-specifications.pdf"
+graphite,,,,graphite,,,,,,,
+unspecified,,unspecified,,,conductive carbon|conducting carbon|carbon|C|conductive additive|conductive agent|carbon additive,Says only that carbon was added,,,,,
