@@ -13,7 +13,7 @@ import json
 import pytest
 
 from libs.table import miner
-from libs.table.extract import TableSource, tables_from_pdf
+from libs.table.extract import TableSource, _caption_match, tables_from_pdf
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -264,3 +264,42 @@ class TestPhraseTables:
         _phrase_table(tmp_path / "a.pdf", continued="Table 1. Another table of the supplement.")
         (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
         assert table.continuation_images == []
+
+    def test_a_bare_lower_case_continued_caption_is_a_continuation(self, tmp_path):
+        """"Table S1 continued", without punctuation (ACS SI documents)."""
+        _phrase_table(tmp_path / "a.pdf", continued="Table 1 continued")
+        (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
+        assert table.pages == [1, 2]
+
+
+class TestContentsLines:
+    """A table of contents names the tables pages before they are printed."""
+
+    @pytest.mark.parametrize("line", (
+        "Table S1-3 (page 52-59)", "Table S1–S3 (pages 52–59)", "Table S1 (p. 52)",
+        "Table S1 page 52", "Table 1 ........ 12", "Table S1....... S12"))
+    def test_a_contents_line_is_not_a_caption(self, line):
+        assert _caption_match(line) is None
+
+    @pytest.mark.parametrize("line", (
+        "Table S1. Solvation configurations", "Table 2-1. Composition of the cells",
+        "Table 2 – 1 M LiPF6 electrolytes", "Table 1-Properties", "Table 1", "Table S1 continued",
+        "Table 1. Continued.", "TABLE 1 Page-wise overview"))
+    def test_captions_still_match(self, line):
+        assert _caption_match(line)
+
+    def test_prose_about_a_table_is_still_rejected(self):
+        assert _caption_match("Table 1 continued to be used in the next section.") is None
+        assert _caption_match("Table 1 provides an overview") is None
+
+    def test_the_table_is_found_behind_the_contents_page(self, tmp_path):
+        _phrase_table(tmp_path / "a.pdf", continued="Table 1 continued")
+        with pymupdf.open(str(tmp_path / "a.pdf")) as doc:
+            page = doc.new_page(0, width=A4[0], height=A4[1])
+            for y, line in ((80, "Figures 1-49 (page 3-51)"), (110, "Table 1-3 (page 52-59)"),
+                            (140, "Supplementary Notes 1-3 (page 60-64)"), (170, "References")):
+                page.insert_text((90, y), line, fontsize=11)
+            doc.save(str(tmp_path / "b.pdf"))
+        (table,) = tables_from_pdf(tmp_path / "b.pdf", tmp_path / "tables", dpi=72)
+        assert table.caption == "Decomposition products of the electrolytes."
+        assert table.pages == [2, 3]

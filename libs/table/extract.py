@@ -40,6 +40,10 @@ logger = logging.getLogger(__name__)
 TABLE_LABEL_RE = re.compile(
     r"^\s*(?i:Supplementary\s+)?(TABLE|Table|table)\s*([Ss]?\d+[A-Za-z]?)\b\s*([.:|]?)\s*(.*)", re.DOTALL)
 _OTHER_LABEL_RE = re.compile(r"^\s*(?:Supplementary\s+)?(FIGURE|Figure|fig\.|Fig\.|SCHEME|Scheme)\s*[Ss]?\d", re.IGNORECASE)
+# A line of a table of contents, which names tables without being one:
+# "Table S1-3 (page 52-59)", "Table S2 ........ 58". Matched after the number.
+_CONTENTS_LINE_RE = re.compile(
+    r"^(?:[-−–—]\s*[Ss]?\d+)?\s*(?:\(?\s*(?:pages?|pp?\.)\s*[Ss]?\d|\.{4,}|…{2,})")
 # A numbered section heading: "3.3. Modification of Local Structures ...".
 # Number and title share a line; "14 \nEthyl acetate" is a table row whose
 # ID cell and name cell the text layer put in one block.
@@ -763,13 +767,18 @@ def _caption_match(text: str):
 
     "Table 2. Composite ..." and "TABLE 1 Physicochemical ..." are captions;
     "Table 1 provides an overview ..." is prose that happens to begin a
-    block, and is told apart by the lower-case word after the number.
+    block, and is told apart by the lower-case word after the number, unless
+    that word is all there is and says "continued". A table-of-contents line
+    ("Table S1-3 (page 52-59)") is not a caption either: taken for one, it
+    would claim the number and hide the real table further on.
     """
     match = TABLE_LABEL_RE.match(text)
     if not match:
         return None
     separator, rest = match.group(3), match.group(4).lstrip()
-    if separator or not rest:
+    if _CONTENTS_LINE_RE.match(rest):
+        return None
+    if separator or not rest or _CONTINUED_RE.match(rest):
         return match
     return match if not rest[0].islower() else None
 

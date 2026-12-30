@@ -338,6 +338,12 @@
   "temperature_c": null,
   "texts": []
  },
+ "HSFDLPWPRRSVSM-UHFFFAOYSA-M": {
+  "cid": 23661853,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
  "HSLXOARVFIWOQF-UHFFFAOYSA-N": {
   "cid": 11048104,
   "density": null,
@@ -391,6 +397,12 @@
  },
  "IFYCAQIXDKZDTB-UHFFFAOYSA-N": {
   "cid": 79124,
+  "density": null,
+  "temperature_c": null,
+  "texts": []
+ },
+ "IGILRSKEFZLPKG-UHFFFAOYSA-M": {
+  "cid": 23697195,
   "density": null,
   "temperature_c": null,
   "texts": []
