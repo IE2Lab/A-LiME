@@ -21,6 +21,7 @@ def _isolated_resolutions(monkeypatch, tmp_path):
     monkeypatch.setenv("A_LIME_MONITOR", "off")
     # These tests intentionally repair an unknown G2. Keep that premise stable
     # as real extraction runs learn new names in the persistent registry.
+    # Likewise SO4, or CuSO4 is joined from its ions and never reaches PubChem.
     from libs.SMILES.registry import DEFAULT_TABLE
     with DEFAULT_TABLE.open(newline="") as stream:
         reader = csv.DictReader(stream)
@@ -29,7 +30,7 @@ def _isolated_resolutions(monkeypatch, tmp_path):
     with table.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=headers)
         writer.writeheader()
-        writer.writerows(r for r in rows if r.get("abbr") != "G2")
+        writer.writerows(r for r in rows if r.get("abbr") not in ("G2", "SO4"))
     monkeypatch.setenv("A_LIME_CHEMICAL_TABLE", str(table))
 
 

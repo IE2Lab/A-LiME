@@ -23,6 +23,7 @@ from __future__ import annotations
 PLAUSIBLE_RANGES = {
     "ionic_conductivity": (1e-12, 1.0),            # S/cm; 1 S/cm beats any electrolyte
     "electronic_conductivity": (1e-16, 1e6),       # S/cm
+    "electrical_conductivity": (1e-16, 1e6),       # S/cm
     "transference_number": (0.0, 1.0),             # dimensionless by definition
     "specific_capacity": (0.0, 4000.0),            # mAh/g; Li metal is ~3860
     "discharge_capacity": (0.0, 4000.0),
@@ -70,7 +71,7 @@ PLAUSIBLE_RANGES = {
 # Properties whose canonical unit is unambiguous, so a value arriving with no
 # unit at all is suspicious rather than merely unannotated.
 _UNIT_EXPECTED = frozenset({
-    "ionic_conductivity", "electronic_conductivity", "specific_capacity",
+    "ionic_conductivity", "electronic_conductivity", "electrical_conductivity", "specific_capacity",
     "discharge_capacity", "charge_capacity", "areal_capacity",
     "specific_capacitance", "energy_density", "power_density",
     "diffusion_coefficient", "viscosity", "thermal_conductivity",

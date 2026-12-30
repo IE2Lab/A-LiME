@@ -26,6 +26,7 @@ import re
 from typing import Any
 
 from libs.figure.component_names import BATTERY_CHEMISTRIES
+from libs.figure.conductivity import label_records
 from libs.figure.property_names import PROPERTY_FOMS
 from libs.figure.property_units import normalize_property_unit
 from libs.llm import build_text_llm, parse_llm_json
@@ -433,7 +434,10 @@ def mine_statements(sentences, *, llm=None, openai_api_key: str | None = None,
         provenance = {"kind": "text", "label": "In-text statements",
                       "number": None, "caption": None, "footnotes": None,
                       "page": None, "source_kind": "text", "image": None}
-        batch_result = normalize_records(parsed, provenance, method="text-llm")
+        batch_result = normalize_records(
+            label_records(parsed, caption_of=lambda statement: next(
+                (c for s, c in captions.items() if _same_sentence(statement, s)), None)),
+            provenance, method="text-llm")
         merged = batch_result if merged is None else _merge(merged, batch_result)
 
     if merged is None:

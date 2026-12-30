@@ -49,6 +49,32 @@ class TestComponent:
         assert out["name"] == name and out["form"] == form
         assert out["as_stated"] == stated
 
+    @pytest.mark.parametrize("stated,name", [
+        ("Na2Fe2(SO4)3 cathode", "Na2Fe2(SO4)3"), ("Na2.5Fe1.75(SO4)3", "Na2.5Fe1.75(SO4)3"),
+        ("Na2.5−xFe1.75(SO4)3", "Na2.5−xFe1.75(SO4)3"), ("Na₂Fe₂(SO₄)₃", "Na₂Fe₂(SO₄)₃"),
+        ("Na3V2(PO4)2F3", "Na3V2(PO4)2F3"), ("Na4Mn3(PO4)2(P2O7)", "Na4Mn3(PO4)2(P2O7)"),
+        ("Li(Ni0.7Co0.1Mn0.2)O2", "Li(Ni0.7Co0.1Mn0.2)O2"), ("Na2Fe(CN)6", "Na2Fe(CN)6"),
+        ("Na3V2(PO4)3", "NVP"), ("Na4Fe3(PO4)2(P2O7)", "NFPP"),
+        ("Na2Fe2(SO4)3 (synthesised, polished pellet, d = 12 mm)", "Na2Fe2(SO4)3"),
+    ])
+    def test_formula_groups_are_kept(self, stated, name):
+        assert normalize_component(stated)["name"] == name
+
+    @pytest.mark.parametrize("stated,name", [
+        ("Na0.67MnO2(P2)", "Na0.67MnO2"), ("LiNiPO4(C)", "LiNiPO4"),
+        ("Li4Ti5O12 (LTO)", "LTO"), ("NaCrO2 (80 mg)", "NaCrO2"), ("FeS2(MTI)", "FeS2"),
+        ("Na2Fe2(SO4)3(NFS)", "Na2Fe2(SO4)3"),
+        ("Na2Fe2(SO4)3 (Au/Na2Fe2(SO4)3/Au sample; d = 12 mm)", "Na2Fe2(SO4)3"),
+        ("LiNiPO4 (coin cell", "LiNiPO4 (coin cell"),
+    ])
+    def test_comments_in_parentheses_are_dropped(self, stated, name):
+        assert normalize_component(stated)["name"] == name
+
+    def test_electrode_composition_keeps_its_anion(self):
+        from libs.figure.electrodes import normalize_electrode
+        comp = normalize_electrode(normalize_component("Na2Fe2(SO4)3 cathode"), "cathode", fill_crystal_defaults=False)
+        assert comp["composition"] == "Na2Fe2(SO4)3"
+
     def test_dict_input_and_explicit_form(self):
         assert normalize_component({"name": "Ni", "form": "Foam"}) == {"name": "Ni", "form": "foam", "as_stated": "Ni"}
 
@@ -142,7 +168,7 @@ class TestConditionParsers:
         ("3.0 V", {"value": [3.0], "unit": "V"}),
         ([0, 4.3], {"value": [0.0, 4.3], "unit": "V"}),
         ({"value": [2.5, 4.2], "unit": "V"}, {"value": [2.5, 4.2], "unit": "V"}),
-        ("500 mV", {"value": [500.0], "unit": "mV"}),
+        ("500 mV", {"value": [500.0], "unit": "mV"}), ("2.0 V–4.5 V", {"value": [2.0, 4.5], "unit": "V"}),
         ("Not specified", None), (None, None),
     ])
     def test_voltage_range(self, raw, expected):
@@ -154,6 +180,10 @@ class TestConditionParsers:
         ("298 K", {"value": 298.0, "unit": "K"}), ("room temperature", {"value": 25.0, "unit": "°C"}),
         ({"value": 60, "unit": "C"}, {"value": 60.0, "unit": "°C"}), ("-20 °C", {"value": -20.0, "unit": "°C"}),
         (25, {"value": 25.0, "unit": "°C"}), ("25 and 60 °C", {"value": [25.0, 60.0], "unit": "°C"}),
+        ("25 °C–300 °C", {"value": [25.0, 300.0], "unit": "°C"}), ("25-300 °C", {"value": [25.0, 300.0], "unit": "°C"}),
+        ("25 °C – 300 °C", {"value": [25.0, 300.0], "unit": "°C"}), ("298 K−373 K", {"value": [298.0, 373.0], "unit": "K"}),
+        ("−20 °C–60 °C", {"value": [-20.0, 60.0], "unit": "°C"}), ("25 °C to −20 °C", {"value": [25.0, -20.0], "unit": "°C"}),
+        ("25, −20 °C", {"value": [25.0, -20.0], "unit": "°C"}), ("-40--20 °C", {"value": [-40.0, -20.0], "unit": "°C"}),
     ])
     def test_temperature(self, raw, expected):
         from libs.figure.component_names import parse_temperature

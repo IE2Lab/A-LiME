@@ -10,6 +10,7 @@ notation.
 """
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+from libs.figure.conductivity import CONDUCTIVITY_RULES
 from libs.figure.electrodes import ELECTRODE_RULES
 from libs.records.subjects import SUBJECT_RULES
 from libs.solubility.prompt import SOLUBILITY_RULES
@@ -132,6 +133,7 @@ every value in that column**
 **Property vocabulary** — "property_fom" for each measurement comes ONLY
 from this list (use "other" if none fits, never invent a name):
 {fom_vocab}
+""" + CONDUCTIVITY_RULES + """\
 Put the column header's own wording in "property_as_stated".
 
 **Shared vs per-row**

@@ -289,6 +289,57 @@ for canonical, synonyms in _COMPONENT_SYNONYMS.items():
     _COMPONENT_LOOKUP.setdefault(_key(canonical), canonical)
 
 
+# A parenthetical in a component mention is usually a comment ("Whatman GF/D",
+# "80 wt%") and is dropped from the name. A group of a chemical formula is not:
+# it is attached to the formula and followed by its multiplier or by more
+# formula, as in "Na2Fe2(SO4)3", "Li(Ni0.8Co0.1Mn0.1)O2", "Na4Fe3(PO4)2(P2O7)".
+_FORMULA_GROUP_RE = re.compile(
+    r"(?<=[A-Za-z0-9₀-₉)])\(((?:[A-Z][a-z]?[\d.₀-₉xyzδ+\-−–]*)+)\)(?=[\d₀-₉A-Z(])")
+
+
+def _closing_paren(text: str, start: int) -> int | None:
+    """Index just past the parenthesis that closes the one at ``start``."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        if depth == 0:
+            return i + 1
+    return None
+
+
+def _drop_comments(text: str) -> str:
+    """``text`` without its parentheticals, except the groups of a formula.
+
+    A comment goes as a whole, including any formula inside it.
+    """
+    from libs.SMILES.name_class import ELEMENTS
+
+    def elements_only(group):
+        return all(e in ELEMENTS for e in re.findall(r"[A-Z][a-z]?", group))
+
+    groups = {m.start() for m in _FORMULA_GROUP_RE.finditer(text) if elements_only(m.group(1))}
+    out, i, group_end = [], 0, None
+    while i < len(text):
+        end = _closing_paren(text, i) if text[i] == "(" else None
+        if end is None:
+            out.append(text[i])
+            i += 1
+            continue
+        group = text[i:end]
+        # The last group of a formula has nothing after it: "...(PO4)2(P2O7)".
+        # An acronym there ("...(SO4)3(NFS)") is a comment, as is a phase ("(P2)").
+        last = (group_end is not None and re.fullmatch(r"[\d.₀-₉]*", text[group_end:i])
+                and re.fullmatch(r"\((?:[A-Z][a-z]?[\d.₀-₉]*){2,}\)", group)
+                and re.search(r"[\d₀-₉]", group) and elements_only(group))
+        if i in groups or last:
+            out.append(group)
+            group_end = end
+        else:
+            out.append(" ")
+        i = end
+    return "".join(out)
+
+
 def normalize_component(value, form=None, role=None) -> dict | None:
     """Canonicalise one component mention.
 
@@ -333,12 +384,12 @@ def normalize_component(value, form=None, role=None) -> dict | None:
     stripped = _FORM_RE.sub(" ", raw)
     stripped = _ROLE_WORDS.sub(" ", stripped)
     if not qualified:
-        stripped = re.sub(r"\(.*?\)", " ", stripped)
+        stripped = _drop_comments(stripped)
     stripped = re.sub(r"\s+", " ", stripped).strip(" -–—/,;:")
 
     # Try the full mention first (so "glass fiber" is not reduced to "glass"
     # by form stripping), then the mention minus form/role words.
-    sans_parens = raw if qualified else re.sub(r"\(.*?\)", " ", raw)
+    sans_parens = raw if qualified else _drop_comments(raw)
     canonical = None
     for candidate in (sans_parens, _ROLE_WORDS.sub(" ", sans_parens), stripped, raw):
         canonical = _COMPONENT_LOOKUP.get(_key(candidate))
@@ -529,7 +580,9 @@ def split_leading_concentration(name):
 # ── Measurement conditions: {value, unit} for every field ─────────────────
 
 _MINUS = str.maketrans({"−": "-", "–": "-", "—": "-", "‐": "-"})
-_SIGNED_NUMBER = re.compile(r"(?<![\d.])-?\d+(?:[.,]\d+)?")
+# A dash straight after a number or its unit separates a range ("25-300 °C",
+# "25 °C-300 °C", "2.0 V-4.5 V"); anywhere else it is a minus sign.
+_SIGNED_NUMBER = re.compile(r"(?<![\d.])(?:(?<![CFKV℃])-)?\d+(?:[.,]\d+)?")
 _TEMP_UNIT_RE = re.compile(r"(°\s*C|℃|\bdeg(?:rees?)?\s*C\b|\boC\b|\bC\b|°\s*F|\bK\b)", re.IGNORECASE)
 _ROOM_TEMPERATURE_RE = re.compile(r"\b(room[\s-]*temperature|ambient(?:\s+temperature)?|RT)\b", re.IGNORECASE)
 _C_RATE_RE = re.compile(r"(?:C\s*/\s*(\d+(?:\.\d+)?))|(?:(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*C)|(?:(\d+(?:\.\d+)?)\s*C\b)", re.IGNORECASE)

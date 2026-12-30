@@ -45,7 +45,10 @@ PROPERTY_FOMS = (
     "specific_capacitance", "areal_capacitance", "volumetric_capacitance",
     "capacitance_retention",
     "energy_density", "power_density",
-    "ionic_conductivity", "electronic_conductivity", "transference_number",
+    # "electrical_conductivity" is what a paper calls electrical, whichever
+    # carriers it is due to. See libs/figure/conductivity.py.
+    "ionic_conductivity", "electronic_conductivity", "electrical_conductivity",
+    "transference_number",
     # "warburg_coefficient" is the slope read from impedance (S s^1/2, or its
     # inverse in ohm s^-1/2); papers also call it a "Warburg diffusion
     # coefficient", but it is not in cm2/s.
@@ -79,7 +82,7 @@ PROPERTY_FOMS = (
 # Measured on the electrolyte or solvent itself, not on a battery: how the
 # paper's cells were built (housing, cathode loading) says nothing about them.
 BULK_PROPERTIES = frozenset({
-    "ionic_conductivity", "viscosity", "density", "solubility", "diffusion_coefficient",
+    "ionic_conductivity", "electrical_conductivity", "viscosity", "density", "solubility", "diffusion_coefficient",
     "dielectric_constant", "donor_number", "thermal_conductivity", "vapor_pressure",
     "melting_point", "boiling_point", "flash_point", "glass_transition_temperature",
     "decomposition_temperature", "molecular_weight",
@@ -145,6 +148,7 @@ _Y_LABEL_PHRASES = [
     ("energydensity", "energy_density"), ("specificenergy", "energy_density"),
     ("powerdensity", "power_density"), ("specificpower", "power_density"),
     ("ionicconductivity", "ionic_conductivity"), ("electronicconductivity", "electronic_conductivity"),
+    ("electricalconductivity", "electrical_conductivity"), ("electricconductivity", "electrical_conductivity"),
     ("thermalconductivity", "thermal_conductivity"), ("conductivity", "ionic_conductivity"),
     ("transferencenumber", "transference_number"), ("transportnumber", "transference_number"),
     ("diffusioncoefficient", "diffusion_coefficient"), ("diffusivity", "diffusion_coefficient"),

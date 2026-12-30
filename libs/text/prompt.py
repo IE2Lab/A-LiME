@@ -9,6 +9,7 @@ result it is: a review sentence such as "Lin et al. developed ... achieving
 """
 
 from libs.figure.cell_design import CELL_DESIGN_JSON, CELL_DESIGN_RULES
+from libs.figure.conductivity import CONDUCTIVITY_RULES
 from libs.figure.electrodes import ELECTRODE_RULES
 from libs.records.subjects import SUBJECT_RULES
 from libs.solubility.prompt import SOLUBILITY_RULES
@@ -80,6 +81,7 @@ measurement's "conditions".
 **Property vocabulary** — "property_fom" comes ONLY from this list (use \
 "other" if none fits, never invent a name):
 {fom_vocab}
+""" + CONDUCTIVITY_RULES + """\
 
 **Battery chemistry vocabulary** — "battery_chemistry" entries come ONLY \
 from this list: {chemistry_vocab}

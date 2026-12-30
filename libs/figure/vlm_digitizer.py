@@ -47,6 +47,7 @@ from libs.figure.component_names import (
     BATTERY_CHEMISTRIES, CONDITION_PARSERS, normalize_chemistry, normalize_component,
     parse_quantity, reconcile_chemistry_with_anode, split_leading_concentration,
 )
+from libs.figure.conductivity import CONDUCTIVITY_RULES, label_figure
 from libs.figure.property_names import (
     PROPERTY_FOMS, X_QUANTITIES, method_of, normalize_property_fom, normalize_x_quantity,
     statistic_of,
@@ -186,6 +187,7 @@ ONLY from this vocabulary (use "other" if none fits; never invent a name):
   such as capacity + Coulombic efficiency lists both; use "other" if \
   none fits, never invent a name):
   {fom_vocab}
+""" + CONDUCTIVITY_RULES + """\
 - Each series' own "property_fom" is the ONE entry its y-axis shows: on a \
   capacity + Coulombic efficiency panel the left-axis series get \
   ["discharge_capacity"] (or whichever capacity it is) and the right-axis \
@@ -622,7 +624,7 @@ def digitize_figure_vlm(
             _limit_to_panels(parsed, panels)
 
         # ── Normalise into the per-series schema ───────────────────────
-        result = normalize_vlm_result(parsed)
+        result = normalize_vlm_result(parsed, caption_text or "")
         if panel_inventory:
             result["series"] = [s for s in result["series"] if
                                 str(s.get("panel") or "main").lower().removeprefix("panel ").strip(" ()") in panels]
@@ -631,7 +633,7 @@ def digitize_figure_vlm(
             added = _recover_right_axis(vlm_model, parsed, result, missing, b64_image,
                                         mime_type, caption_block, label, point_cap=point_cap, ollama_options=ollama_options)
             if added:
-                result = normalize_vlm_result(parsed)
+                result = normalize_vlm_result(parsed, caption_text or "")
                 result["warnings"].append(
                     f"{added} right-axis series of dual y-axis panel(s) {', '.join(missing)} "
                     "recovered by a follow-up VLM call")
@@ -1297,7 +1299,7 @@ def _annotation_series(parsed: dict, panels: dict) -> list[dict]:
     return out
 
 
-def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
+def normalize_vlm_result(parsed: dict, caption_text: str | None = None) -> dict[str, Any]:
     """Coerce a raw VLM response into the per-series result schema.
 
     Every series ends up self-contained: its ``battery_chemistry``,
@@ -1316,6 +1318,10 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
     Responses in the earlier layouts (top-level ``cell_components`` /
     ``metadata`` + ``axes``) are mapped onto this one, so a model that
     ignores the schema still yields usable output.
+
+    ``caption_text`` is given for a new reading only: a conductivity the
+    figure calls electrical is then labelled so (``libs.figure.conductivity``).
+    A stored result normalised again keeps the label it has.
     """
     parsed = parsed if isinstance(parsed, dict) else {}
     legacy = parsed.get("metadata") if isinstance(parsed.get("metadata"), dict) else {}
@@ -1429,6 +1435,8 @@ def normalize_vlm_result(parsed: dict) -> dict[str, Any]:
             series["x_quantity"] = "category"
         series_out.append(series)
     _narrow_dual_axis_properties([s for s in series_out if not s.get("annotation")], panels)
+    if caption_text is not None:
+        label_figure(panels, series_out, caption_text)
     for series in series_out:
         finalize_block(series, series["property_fom"], series["x_quantity"])
         if series["x_quantity"] == "category":

@@ -702,7 +702,7 @@ You must follow rules below:
 - "EA_ratio" is ratio of electrolyte(in mL) and active materials(in mg). In Lithium sulfur battery, it is same as ES ratio.
 - If the "EA_ratio" value is mentioned multiple times, extract each with a different electrolyte.
 - The "unit" of "solvent" is typically v, v% or wt%, each means volume, volume% and weight%.
-- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. 
+- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. A conductivity the paper calls "electrical" is not an "ionic_conductivity"; leave that field null.
 - For temperature of measurement, if "room temperature" is mentioned, extract it as 25 °C.
 - If you're uncertain, fill "null".
 
@@ -1239,7 +1239,7 @@ You must follow rules below:
 - "EA_ratio" is ratio of electrolyte(in mL) and active materials(in mg). In Lithium sulfur battery, it is same as ES ratio.
 - If the "EA_ratio" value is mentioned multiple times, extract each with a different electrolyte.
 - The "unit" of "solvent" is typically v, v% or wt%, each means volume, volume% and weight%.
-- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. 
+- Extract physical/chemical properties of the electrolyte, solvents, or salts: "ionic_conductivity", "viscosity", and "density" if mentioned. A conductivity the paper calls "electrical" is not an "ionic_conductivity"; leave that field null.
 - For temperature of measurement, if "room temperature" is mentioned, extract it as 25 °C.
 - If you're uncertain, fill "null".
 

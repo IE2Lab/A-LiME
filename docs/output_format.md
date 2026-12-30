@@ -102,7 +102,7 @@ the original wording is kept in an `_as_stated` field, and a warning is added.
 | Field | Shape | Vocabulary |
 |---|---|---|
 | `battery_chemistry` | list | `BATTERY_CHEMISTRIES` in `libs/figure/component_names.py` (`lithium-ion`, `lithium-metal`, `sodium-ion`, `zinc-ion`, `supercapacitor`, …) |
-| `property_fom` | list (two for a dual-axis panel) | `PROPERTY_FOMS` in `libs/figure/property_names.py` (`discharge_capacity`, `coulombic_efficiency`, `capacity_retention`, `ionic_conductivity`, …) |
+| `property_fom` | list (two for a dual-axis panel) | `PROPERTY_FOMS` in `libs/figure/property_names.py` (`discharge_capacity`, `coulombic_efficiency`, `capacity_retention`, `ionic_conductivity`, …). A conductivity the paper calls "electrical" is `electrical_conductivity`, never `ionic_conductivity` |
 | `x_quantity` | string | `X_QUANTITIES` in the same file (`cycle_number`, `c_rate`, `time`, `voltage`, `temperature`, …) |
 | cell component | `{"name", "form", "as_stated"}` | `Ni-foam` becomes `{"name": "Ni", "form": "foam"}` |
 | `separator`, `binder`, `current_collector` | the same, plus `product` (the stated grade) and `category` where they apply | `data/separator_list.csv`, `binder_list.csv`, `current_collector_list.csv`; `GF/D` becomes `{"name": "glass-fiber", "product": "Whatman GF/D"}`. See [Separators, binders, current collectors and carbons](chemical_identity.md#separators-binders-current-collectors-and-carbons) |

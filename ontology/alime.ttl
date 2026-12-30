@@ -1226,6 +1226,11 @@ prop:donor_number a skos:Concept ;
     skos:notation "donor_number" ;
     skos:prefLabel "donor number"@en .
 
+prop:electrical_conductivity a skos:Concept ;
+    skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
+    skos:notation "electrical_conductivity" ;
+    skos:prefLabel "electrical conductivity"@en .
+
 prop:electrochemical_stability_window a skos:Concept ;
     skos:inScheme <https://ie2lab.github.io/A-LiME/ns/vocab/property> ;
     skos:notation "electrochemical_stability_window" ;

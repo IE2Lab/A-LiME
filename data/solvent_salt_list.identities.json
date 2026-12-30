@@ -49518,6 +49518,149 @@
           "source": "local",
           "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
           "location": "graph_digitization.FigureS7.series[19].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure6.shared.electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure6.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure6.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure6.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure6.series[3].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure7.series[0].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "graph_digitization.Figure7.series[1].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "text_measurements.rows[12].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "text_measurements.rows[13].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "text_measurements.rows[15].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaPF6",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaPF6"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].F[P-](F)(F)(F)(F)F",
+          "location": "text_measurements.rows[16].electrolyte.salts[0]"
         }
       ]
     },
@@ -61002,6 +61145,45 @@
           "source": "local",
           "original_smiles": "[Na+].[O-]Cl(=O)(=O)=O",
           "location": "text_measurements.rows[4].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaClO4",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaClO4"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].[O-]Cl(=O)(=O)=O",
+          "location": "graph_digitization.Figure7.series[2].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaClO4",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaClO4"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].[O-]Cl(=O)(=O)=O",
+          "location": "text_measurements.rows[14].electrolyte.salts[0]"
+        },
+        {
+          "name": "NaClO4",
+          "abbr": "",
+          "category": "salt",
+          "global_name": true,
+          "paper_names": [
+            "NaClO4"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "[Na+].[O-]Cl(=O)(=O)=O",
+          "location": "text_measurements.rows[17].electrolyte.salts[0]"
         }
       ]
     },
@@ -72690,6 +72872,110 @@
           "source": "local",
           "original_smiles": "O=C1OCCO1",
           "location": "graph_digitization.FigureS42.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure6.shared.electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure6.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure6.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure6.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure6.series[3].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "graph_digitization.Figure7.series[0].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "text_measurements.rows[12].electrolyte.solvents[0]"
+        },
+        {
+          "name": "EC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "EC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "O=C1OCCO1",
+          "location": "text_measurements.rows[15].electrolyte.solvents[0]"
         }
       ]
     },
@@ -76856,6 +77142,84 @@
           "source": "local",
           "original_smiles": "CC1COC(=O)O1",
           "location": "text_measurements.rows[6].electrolyte.solvents[1]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure7.series[1].electrolyte.solvents[0]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "graph_digitization.Figure7.series[2].electrolyte.solvents[0]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "text_measurements.rows[13].electrolyte.solvents[0]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "text_measurements.rows[14].electrolyte.solvents[0]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "text_measurements.rows[16].electrolyte.solvents[0]"
+        },
+        {
+          "name": "PC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "PC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CC1COC(=O)O1",
+          "location": "text_measurements.rows[17].electrolyte.solvents[0]"
         }
       ]
     },
@@ -111868,6 +112232,110 @@
           "source": "local",
           "original_smiles": "CCOC(=O)OCC",
           "location": "text_measurements.rows[6].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure6.shared.electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure6.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure6.series[1].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure6.series[2].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure6.series[3].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "graph_digitization.Figure7.series[0].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "text_measurements.rows[12].electrolyte.solvents[1]"
+        },
+        {
+          "name": "DEC",
+          "abbr": "",
+          "category": "solvent",
+          "global_name": false,
+          "paper_names": [
+            "DEC"
+          ],
+          "doi": "10.1016/j.ssi.2019.02.007",
+          "source": "local",
+          "original_smiles": "CCOC(=O)OCC",
+          "location": "text_measurements.rows[15].electrolyte.solvents[1]"
         }
       ]
     },

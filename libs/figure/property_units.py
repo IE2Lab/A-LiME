@@ -132,6 +132,7 @@ def normalize_property_unit(unit) -> str | None:
 
 CANONICAL_UNITS = {
     "ionic_conductivity": "S/cm", "electronic_conductivity": "S/cm",
+    "electrical_conductivity": "S/cm",
     "specific_capacity": "mAh/g", "discharge_capacity": "mAh/g", "charge_capacity": "mAh/g",
     "areal_capacity": "mAh/cm2", "volumetric_capacity": "mAh/cm3",
     "specific_capacitance": "F/g", "areal_capacitance": "F/cm2", "volumetric_capacitance": "F/cm3",

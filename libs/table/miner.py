@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from libs.figure.component_names import BATTERY_CHEMISTRIES
+from libs.figure.conductivity import label_records
 from libs.figure.property_names import PROPERTY_FOMS
 from libs.figure.vlm_digitizer import call_vlm, encode_image_b64, normalize_vlm_model
 from libs.llm import build_text_llm, parse_llm_json
@@ -169,6 +170,7 @@ def mine_table(table, *, method: str = "auto", vlm_model: str = "openai/gpt-4o",
         parsed = _parse(raw_text, table.label)
         if parsed is None:
             return None
+        label_records(parsed, table.caption)
         result = normalize_records(parsed, provenance, method=f"table-{chosen}", model=model)
     annotate_smiles(result, table.label)
 
@@ -252,6 +254,7 @@ def _read_images(table, model: str, context: str, provenance: dict,
             merged["warnings"].append(
                 f"Page {pages[position]} of this table could not be read; its rows are missing.")
             continue
+        label_records(parsed, table.caption)
         part = normalize_records(parsed, provenance, method="table-vlm", model=model)
         if n_pages > 1:
             for row in part["rows"]:
