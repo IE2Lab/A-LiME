@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from libs.crawling.wiley_download import (
-    _CAPTION_START_RE, _find_captions, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
+    _CAPTION_START_RE, _find_captions, _page_text_blocks, extract_captions_from_pdf, extract_figures_from_pdf, locate_figures,
 )
 from libs.reader.pdf_glyphs import clean_pdf_text, glyph_overrides
 
@@ -317,3 +317,116 @@ class TestSmallCapMolar:
         from libs.reader.pdf_glyphs import install_pdfminer_hook
         install_pdfminer_hook()
         assert extract_text(str(_small_cap_pdf(tmp_path / "a.pdf"))).strip() == "1.6 M Mg m"
+
+
+# Lines as PyMuPDF reports them for paragraphs Word sets in Cambria Math: the
+# box of a 9.5 pt line is 53 pt tall (NRE 10.26599/NRE.2027.9120310, page 7).
+def _tall_line(text, baseline, x0=60, x1=557, size=9.5):
+    return {"bbox": (x0, baseline - 29.6, x1, baseline + 23.4), "dir": (1.0, 0.0),
+            "spans": [{"text": text, "size": size, "font": "CambriaMath", "origin": (x0, baseline),
+                       "bbox": (x0, baseline - 29.6, x1, baseline + 23.4)}]}
+
+
+class _FakePage:
+    def __init__(self, *blocks):
+        self.blocks = [{"type": 0, "lines": lines, "bbox": (
+            min(l["bbox"][0] for l in lines), min(l["bbox"][1] for l in lines),
+            max(l["bbox"][2] for l in lines), max(l["bbox"][3] for l in lines))} for lines in blocks]
+
+    def get_text(self, kind):
+        return {"blocks": self.blocks}
+
+
+class TestTallMathFontLines:
+    def test_the_caption_box_starts_at_its_letters(self):
+        # The image above ends at 459; a caption box from 446 cut its axis labels.
+        page = _FakePage([_tall_line("Fig. 1. Electrolyte properties.", 475, x1=300)])
+        block = _page_text_blocks(page, {})[0]
+        assert 463 < block["rect"].y0 < 467 and block["rect"].y1 < 480
+
+    def test_a_caption_split_into_overlapping_blocks_is_joined(self):
+        page = _FakePage([_tall_line("Fig 3. Composition of the SEI. Na was deposited at 0.5 mA", 700)],
+                         [_tall_line("to a capacity of 4.0 mAh. XPS spectra of deposited Na.", 712, x1=300)])
+        caption, = _find_captions(0, _page_text_blocks(page, {}))
+        assert caption["text"].endswith("0.5 mA to a capacity of 4.0 mAh. XPS spectra of deposited Na")
+
+    def test_column_text_merged_into_the_caption_block_is_cut_off(self):
+        page = _FakePage([_tall_line("Fig. 1. Solvation structure. (a) Energy levels of", 475),
+                          _tall_line("the solvents. (g) Raman spectra of the electrolytes and", 487),
+                          _tall_line("their pure solvents.", 499, x1=265),
+                          _tall_line("Raman spectra are consistent with the", 511, x1=298),
+                          _tall_line("simulations. Free G4 shows two bands", 523, x1=299)])
+        caption, = _find_captions(0, _page_text_blocks(page, {}))
+        assert caption["text"].endswith("their pure solvents")
+
+    def test_a_numbered_section_under_the_caption_is_not_joined(self):
+        page = _FakePage([_tall_line("Fig 2. Compatibility with sodium metal.", 490)],
+                         [_tall_line("3.3 Morphology of the SEI " + BODY, 502, x1=290)])
+        caption, = _find_captions(0, _page_text_blocks(page, {}))
+        assert caption["text"] == "Compatibility with sodium metal"
+
+    def test_ordinary_lines_keep_their_boxes(self):
+        line = {**_tall_line("Fig. 1. Text.", 475), "bbox": (60, 466, 300, 478)}
+        assert _page_text_blocks(_FakePage([line]), {})[0]["rect"] == pymupdf.Rect(60, 466, 300, 478)
+
+
+@pytest.mark.parametrize("pages, in_region", [(3, False), (1, True)])
+def test_a_repeated_watermark_does_not_widen_the_figure(tmp_path, pages, in_region):
+    """Type at one place on every page is a watermark; on one page it is a label."""
+    doc = pymupdf.open()
+    for n in range(pages):
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((120, 250), "Just Accepted", fontsize=60)
+        _image(page, (200, 260, 400, 400), seed=n)
+        _text(page, (200, 410, 520, 440), f"Figure {n + 1}. Voltage curves of the cells.")
+    doc.save(tmp_path / "w.pdf")
+    region = locate_figures(tmp_path / "w.pdf")[0]["region"]
+    assert (region.x0 < 150) is in_region
+
+
+def _across_pages(tmp_path, first, following, *, following_rect=(60, 60, 540, 100), below=None, header=None):
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    _image(page, (60, 400, 540, 700), seed=1)
+    _text(page, (60, 712, 542, 740), first, size=9)
+    if below:
+        _text(page, (60, 742, 300, 770), below, size=9)
+    _text(doc.new_page(width=595, height=842), following_rect, following, size=9)
+    if header:
+        doc.new_page(width=595, height=842)
+        for n in range(3):
+            _text(doc[n], (60, 70, 540, 90), header, size=9)
+    doc.save(tmp_path / "c.pdf")
+    return locate_figures(tmp_path / "c.pdf")[0]["text"]
+
+
+CUT = ("Fig 4. Electrochemical performance of the cells at high cut-off voltages. (a) Chronoamperometry "
+       "and leakage curves of")
+REST = ("sodium cells held at 4.5 V for 12 h. (b) Self-discharge in the ether electrolyte and in the fluorinated "
+        "co-solvent electrolyte.")
+
+
+class TestCaptionOverAPageBreak:
+    def test_the_rest_is_read_from_the_next_page(self, tmp_path):
+        assert _across_pages(tmp_path, CUT, REST).endswith("co-solvent electrolyte")
+
+    def test_a_finished_caption_takes_nothing(self, tmp_path):
+        text = _across_pages(tmp_path, CUT.replace(" curves of", " curves."), REST)
+        assert "sodium cells" not in text
+
+    def test_a_column_of_body_text_is_not_the_rest(self, tmp_path):
+        text = _across_pages(tmp_path, CUT, "Body text. " + BODY, following_rect=(60, 60, 290, 200))
+        assert "Body text" not in text
+
+    def test_a_caption_with_text_below_it_has_ended(self, tmp_path):
+        text = _across_pages(tmp_path, CUT, REST, below="Coin cells were cycled at 2 C.")
+        assert "co-solvent electrolyte" not in text
+
+    def test_the_next_figure_is_not_the_rest(self, tmp_path):
+        text = _across_pages(tmp_path, CUT, "Fig. 5. " + REST)
+        assert "co-solvent electrolyte" not in text
+
+    def test_a_running_header_is_passed_over(self, tmp_path):
+        text = _across_pages(tmp_path, CUT, REST, following_rect=(60, 110, 540, 150),
+                             header="This is an accepted version, keep updated with the journal site for changes")
+        assert "accepted version" not in text and text.endswith("co-solvent electrolyte")

@@ -53,7 +53,7 @@ from libs.figure.property_names import (
     statistic_of,
 )
 from libs.llm import parse_llm_json, repair_truncated_json
-from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT, ollama_model_info, ollama_thinking_level
+from libs.llm.client import DEFAULT_OLLAMA_NUM_CTX, DEFAULT_OLLAMA_NUM_PREDICT, ollama_model_info, ollama_thinking_level, post_ollama_chat
 from libs.monitor import report_issue
 from libs.figure.electrodes import ELECTRODE_RULES, normalize_electrode
 from libs.figure.categorical import CATEGORY_FIELDS, expand_series
@@ -1869,7 +1869,8 @@ def _ollama_vlm_chat(
         payload["think"] = think
 
     try:
-        response = requests.post(f"{base}/api/chat", json=payload, timeout=timeout)
+        response = post_ollama_chat(f"{base}/api/chat", payload, timeout=timeout,
+                                    keep_options=ollama_options is not None)
     except requests.exceptions.ConnectionError as e:
         raise RuntimeError(
             f"Could not reach Ollama at {base}. Is `ollama serve` running?"
@@ -1887,7 +1888,7 @@ def _ollama_vlm_chat(
         logger.warning(
             "Ollama stopped %s after num_predict=%d tokens; the response is "
             "truncated. Raise A_LIME_VLM_NUM_PREDICT if this recurs.",
-            model_tag, options["num_predict"])
+            model_tag, body.get("eval_count") or options["num_predict"])
     return (body.get("message") or {}).get("content") or ""
 
 

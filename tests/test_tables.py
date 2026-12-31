@@ -329,6 +329,50 @@ class TestTableUnderAWrappedCaption:
         assert _walk_region([caption, far], 0, SI_COLUMNS)[0] == [0]
 
 
+# Page 33 of 10.26599/NRE.2027.9120310: the caption and table are centred on the
+# page, so the header ("Content (at. %)") starts right of the page's middle and
+# its first data row is too far below the caption for the row gap.
+NRE_COLUMNS = ((49.0, 306.2), (306.2, 563.4), 257.2)
+NRE_TABLE_S2 = [
+    (91, 356, 523, 372, "Table S2. Elemental contents (at. %) of the samples determined from XPS survey spectra.\n", 0, 0),
+    (319, 390, 399, 406, "Content (at. %)\n", 1, 0),
+    (227, 415, 490, 431, "C\nO\nF\nNa\nP\nV\n", 2, 0),
+    (139, 440, 497, 456, "Blank\n47.83\n36.65\n2.11\n8.32\n2.87\n2.22\n", 3, 0),
+    (119, 465, 497, 481, "NPF-EC-DEC\n43.99\n39.35\n2.49\n10.60\n1.78\n1.78\n", 4, 0),
+]
+
+
+class TestCentredTable:
+    def test_a_header_beyond_the_left_column_is_found(self):
+        accepted, _ = _walk_region(NRE_TABLE_S2, 0, NRE_COLUMNS)
+        assert accepted == list(range(len(NRE_TABLE_S2)))
+
+    def test_tables_side_by_side_stay_apart(self):
+        left = [(49, 100, 300, 112, "Table 1. Solvents.\n", 0, 0), (49, 120, 300, 132, "EC\n89.8\n", 2, 0)]
+        right = [(312, 100, 560, 112, "Densities, 25 C\n", 1, 0), (312, 120, 560, 132, "DEC\n0.97\n", 3, 0)]
+        blocks = [left[0], right[0], left[1], right[1]]
+        assert _walk_region(blocks, 0, NRE_COLUMNS)[0] == [0, 2]
+
+    def test_a_watermark_over_the_rows_does_not_end_the_table(self, tmp_path):
+        import pymupdf
+        doc = pymupdf.open()
+        for n in range(3):
+            page = doc.new_page(width=595, height=842)
+            # A slanted watermark: one line of text, a box hundreds of points tall.
+            page.insert_text((130, 420), "Just Accepted", fontsize=60,
+                             morph=(pymupdf.Point(130, 420), pymupdf.Matrix(50)))
+            page.insert_text((72, 100), f"Table S{n + 1}. Contents of the samples by XPS survey spectra in at. %.", fontsize=11)
+            for row in range(12):
+                for column, value in enumerate((f"Sample {row}", "47.8", "36.6", "2.1")):
+                    page.insert_text((90 + 110 * column, 125 + 24 * row), value, fontsize=10)
+        doc.save(tmp_path / "t.pdf")
+        tables = tables_from_pdf(tmp_path / "t.pdf", tmp_path / "out")
+        assert [t.number for t in tables] == ["S1", "S2", "S3"]
+        from PIL import Image
+        with Image.open(tables[0].image_path) as img:
+            assert img.height * 72 / 200 > 280
+
+
 # Page 16 of the Energy Environ. Sci. review 10.1039/d6ee03563a: PyMuPDF merges
 # the last eight rows of the full-width Table 1 into one block 81 pt tall. The
 # height ceiling used to end the walk there, cutting those rows from the crop.

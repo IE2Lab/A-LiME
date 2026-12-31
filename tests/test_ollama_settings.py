@@ -3,9 +3,10 @@
 from unittest.mock import Mock
 
 import pytest
+import requests
 
 from libs.figure.vlm_digitizer import _default_ollama_vision_thinking, _ollama_vlm_chat
-from libs.llm.client import build_text_llm
+from libs.llm.client import OllamaLLM, build_text_llm
 from libs.repair.pipeline import _repair_llm
 from libs.repair.units.pipeline import _model as unit_repair_llm
 
@@ -200,3 +201,98 @@ def test_ask_error_names_the_endpoint(monkeypatch):
     monkeypatch.setenv("A_LIME_LLM_BASE_URL", "http://localhost:11434")
     with pytest.raises(SystemExit, match="gpt-6-sol at http://localhost:11434: SPARQL generation failed"):
         run_ask("list out all entries with viscosity data collected")
+
+
+class _Reply:
+    def __init__(self, status=200, content="[]", text=""):
+        self.status_code, self.text = status, text
+        self._body = {"message": {"content": content}, "done_reason": "stop"}
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(str(self.status_code), response=self)
+
+    def json(self):
+        return self._body
+
+
+CRASH = _Reply(500, text='{"error":"mlx runner failed: Resource limit (499000) exceeded"}')
+
+
+@pytest.fixture
+def ollama(monkeypatch):
+    """Queue Ollama's replies; returns (replies, options of each request, waits)."""
+    replies, sent, waits = [], [], []
+    monkeypatch.delenv("A_LIME_OLLAMA_RETRIES", raising=False)
+    monkeypatch.setattr("time.sleep", waits.append)
+    monkeypatch.setattr("libs.llm.client.ollama_model_info", lambda *a, **kw: {})
+    monkeypatch.setattr("libs.figure.vlm_digitizer.ollama_model_info", lambda *a, **kw: {})
+
+    def post(url, json, timeout):
+        sent.append(json["options"])
+        return replies.pop(0)
+
+    monkeypatch.setattr("requests.post", post)
+    return replies, sent, waits
+
+
+@pytest.mark.parametrize("vision", [False, True])
+def test_a_crashed_request_is_sent_again_with_a_bounded_answer(ollama, monkeypatch, vision):
+    replies, sent, waits = ollama
+    replies += [CRASH, _Reply(content="[[2, 'a']]")]
+    monkeypatch.setenv("A_LIME_VLM_NUM_PREDICT", "196608")
+    if vision:
+        answer = _ollama_vlm_chat("qwen4", "Extract data", "b64")
+    else:
+        answer = OllamaLLM("qwen4", max_tokens=196608).predict("Pick figures")
+    assert answer == "[[2, 'a']]"
+    # A runaway answer is what crashes the runner; resent as is it would again.
+    assert [o["num_predict"] for o in sent] == [196608, 65536]
+    assert sent[0]["num_ctx"] == sent[1]["num_ctx"] and waits == [5]
+
+
+def test_a_small_generation_cap_is_not_raised_by_the_retry(ollama):
+    replies, sent, _ = ollama
+    replies += [CRASH, _Reply(content="ok")]
+    assert OllamaLLM("qwen4", max_tokens=2048).predict("p") == "ok"
+    assert [o["num_predict"] for o in sent] == [2048, 2048]
+
+
+def test_benchmark_settings_survive_the_retry(ollama):
+    from libs.figure.vlm_digitizer import OllamaVisionOptions
+
+    replies, sent, _ = ollama
+    replies += [CRASH, _Reply(content="ok")]
+    options = OllamaVisionOptions(think="low", seed=1, num_ctx=262144, num_predict=196608)
+    assert _ollama_vlm_chat("qwen4", "p", "b64", ollama_options=options) == "ok"
+    assert sent[0] == sent[1]
+
+
+@pytest.mark.parametrize("setting, requests_sent", [(None, 3), ("0", 1), ("1", 2)])
+def test_retries_end_with_ollamas_own_message(ollama, monkeypatch, setting, requests_sent):
+    replies, sent, _ = ollama
+    replies += [CRASH] * 5
+    if setting is not None:
+        monkeypatch.setenv("A_LIME_OLLAMA_RETRIES", setting)
+    with pytest.raises(requests.HTTPError, match="Resource limit") as error:
+        OllamaLLM("qwen4").predict("p")
+    assert error.value.response.status_code == 500
+    assert len(sent) == requests_sent
+
+
+@pytest.mark.parametrize("status", [400, 404])
+def test_a_rejected_request_is_not_repeated(ollama, status):
+    replies, sent, waits = ollama
+    replies += [_Reply(status)] * 3
+    with pytest.raises((RuntimeError, requests.HTTPError)):
+        OllamaLLM("qwen4").predict("p")
+    assert len(sent) == 1 and waits == []
+
+
+def test_figure_selection_survives_one_ollama_crash(ollama):
+    from libs.caption.Caption_miner import CaptionMiner
+
+    replies, _, _ = ollama
+    replies += [CRASH, _Reply(content='[["2", "a"]]')]
+    miner = CaptionMiner([{"label": "Figure 2", "caption": "(a) Cycling."}], llm=OllamaLLM("qwen4"))
+    assert miner.error is None and miner.index == [["2", "a"]]

@@ -483,8 +483,22 @@ def _running_key(block, height: float) -> tuple | None:
     return block[1] > height / 2, re.sub(r"\d+", "#", text)
 
 
+def _watermark_key(block) -> tuple | None:
+    """Identity of a one-line block far taller than a line of text, or ``None``.
+
+    A slanted "Just Accepted" across the page has a box hundreds of points
+    high, and so has a "Downloaded from ..." notice printed up the margin.
+    """
+    text = block[4].strip()
+    if "\n" in text or block[3] - block[1] <= _MAX_ROW_BLOCK_HEIGHT or not re.search(r"[A-Za-z]{4}", text):
+        return None
+    return "watermark", text, *(round(v) for v in block[:4])
+
+
 def _running_texts(doc) -> set[tuple]:
     """Journal headers and footers: page-edge text printed on three or more pages.
+
+    Watermarks repeated at one place count too (see ``_watermark_key``).
 
     A footer sits a row gap below a table that fills its page. Taken for a
     row, it makes the table look as if it ran on over the next page.
@@ -492,7 +506,8 @@ def _running_texts(doc) -> set[tuple]:
     counts: dict[tuple, int] = {}
     for page in doc:
         height = page.rect.height
-        keys = {_running_key(b, height) for b in page.get_text("blocks") if b[6] == 0}
+        keys = {key(b) for b in page.get_text("blocks") if b[6] == 0
+                for key in (lambda b: _running_key(b, height), _watermark_key)}
         for key in keys - {None}:
             counts[key] = counts.get(key, 0) + 1
     return {key for key, n in counts.items() if n >= 3}
@@ -509,7 +524,7 @@ def _page_layout(page, running=frozenset()):
     blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
     blocks = [b for b in blocks
               if not (_PAGE_NUMBER_RE.match(b[4]) and (b[1] > 0.85 * height or b[3] < 0.12 * height))
-              and _running_key(b, height) not in running]
+              and _running_key(b, height) not in running and _watermark_key(b) not in running]
     # A searchable caption can sit above a raster-only table. Include
     # image geometry in the same caption-anchored walk; the VLM reads
     # the rendered region, so no OCR text is required here.
@@ -872,6 +887,10 @@ def _walk_region(blocks, label_index: int, columns, span=None,
     label = blocks[label_index]
     (left, right), column_width = columns[:2], columns[2]
     x0, x1 = span if span else (left if label[0] < left[1] else right)
+    # A caption that runs well into the other column belongs to a table set
+    # across the page, whose centred header may touch neither column alone.
+    if not span and label[0] < left[1] and label[2] > left[1] + 0.25 * (right[1] - right[0]):
+        x0, x1 = min(x0, label[0]), max(x1, label[2])
     # A caption wrapped over one block per line is taken whole first, and
     # the table under it may then start after a double-spaced gap.
     caption = [] if span else _caption_lines(blocks, label_index)

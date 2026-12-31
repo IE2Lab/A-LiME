@@ -63,6 +63,7 @@ flow add it themselves when the backend is `ollama`.
 | `A_LIME_VLM_NUM_PREDICT` | `65536` | Vision generation cap, including reasoning |
 | `A_LIME_LLM_TIMEOUT` | `3600` | Seconds per text request |
 | `A_LIME_VLM_TIMEOUT` | `3600` | Seconds per vision request |
+| `A_LIME_OLLAMA_RETRIES` | `2` | Resends after a server error (5xx); `0` turns them off |
 
 **Reasoning level.** Vision requests use the `xhigh` thinking level when the
 model advertises it. Text mining, name repair (`--repair llm`) and unit repair
@@ -75,6 +76,13 @@ a model offers.
 `Ollama stopped <model> after num_predict=... tokens`. The figure keeps the
 part of the answer that arrived and gets a "response was cut off" warning.
 Raising the cap recovers the missing series.
+
+**Server errors.** A 500 from Ollama usually means the model runner crashed,
+which also fails the requests waiting behind it. A-LiME waits a few seconds and
+sends the request again with the generation cap held to 65,536 tokens. On Apple
+silicon the MLX runner has been seen to crash (`[metal::malloc] Resource limit
+(499000) exceeded`) from about 150,000 tokens into one answer, so keep both
+`NUM_PREDICT` settings below that.
 
 ## Hosted models through OpenRouter
 

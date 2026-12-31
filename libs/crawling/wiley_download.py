@@ -98,6 +98,7 @@ _MIN_IMAGE_PT = (40.0, 25.0)  # badges, icons and logo strips are smaller
 _STACK_GAP_PT = 40.0         # figure parts / caption separated by at most this
 _BODY_TEXT_CHARS = 150       # a text block this long is prose, not a figure label
 _MIN_FIGURE_PT = 40.0        # a figure is at least this big in both directions
+_WATERMARK_PT = 30.0         # type this large, repeated in place, is a watermark
 # Where a caption's run-on blocks stop: the next labelled float.
 _FLOAT_LABEL_RE = re.compile(r"^\s*(?i:(?:Supplementary\s+)?(?:F\s*I\s*G\s*U\s*R\s*E|Figure|Fig\.?|Table|Scheme))\s*[Ss]?\s*\d")
 
@@ -107,6 +108,42 @@ def _block_text(block, char_maps):
     for line in block.get("lines", []):
         lines.append("".join(span_text(span, char_maps) for span in line["spans"]))
     return clean_pdf_text("\n".join(lines))
+
+
+def _line_rect(line):
+    """Where a text line is, in points.
+
+    Fonts drawn for formulas declare line boxes several times taller than
+    their letters: Cambria Math, which Word puts in whole paragraphs, makes a
+    9.5 pt line 53 pt tall. Such a box covers the lines around it and the
+    bottom of the figure above, so it is cut down to the letters.
+    """
+    rect = fitz.Rect(line["bbox"])
+    size = max((span["size"] for span in line["spans"]), default=0.0)
+    if tuple(line.get("dir", (1.0, 0.0))) != (1.0, 0.0) or rect.height <= 2.2 * size:
+        return rect
+    top = min(span["origin"][1] - 0.95 * span["size"] for span in line["spans"])
+    bottom = max(span["origin"][1] + 0.3 * span["size"] for span in line["spans"])
+    return fitz.Rect(rect.x0, max(rect.y0, top), rect.x1, min(rect.y1, bottom))
+
+
+def _caption_line_count(lines):
+    """How many of a caption block's ``[(rect, text)]`` lines are the caption.
+
+    A full-width caption set closely above two-column text can come out in
+    one block with the first lines of the left column. The caption's last
+    line stops short and ends a sentence, and no line after it is more than
+    about half as wide as the caption.
+    """
+    left, right = min(r.x0 for r, _ in lines), max(r.x1 for r, _ in lines)
+    width = right - left
+    for i in range(1, len(lines) - 2):
+        rect, text = lines[i]
+        if (rect.x1 < right - 0.1 * width and re.search(r"[.!?]\s*$", text)
+                and all(r.x1 >= right - 0.1 * width for r, _ in lines[:i])
+                and all(r.x1 <= left + 0.6 * width for r, _ in lines[i + 1:])):
+            return i + 1
+    return len(lines)
 
 
 def _block_font_size(block):
@@ -122,14 +159,46 @@ def _page_text_blocks(page, char_maps):
             continue
         text = _block_text(block, char_maps)
         if text.strip():
-            # Where the visible text is: Word leaves blank lines in a block.
-            ink = fitz.Rect()
-            for line in block["lines"]:
-                if any(span.get("text", "").strip() for span in line["spans"]):
-                    ink |= fitz.Rect(line["bbox"])
-            blocks.append({"rect": fitz.Rect(block["bbox"]), "ink": ink, "text": text,
-                           "size": _block_font_size(block)})
+            parts = [block]
+            if len(block["lines"]) > 3 and _CAPTION_START_RE.match(text):
+                kept = _caption_line_count([(_line_rect(line), "".join(s["text"] for s in line["spans"]))
+                                            for line in block["lines"]])
+                if kept < len(block["lines"]):
+                    parts = [{**block, "lines": block["lines"][:kept]}, {**block, "lines": block["lines"][kept:]}]
+            blocks += [_text_block(part, _block_text(part, char_maps), whole=len(parts) == 1) for part in parts]
+            blocks[-1]["below_caption"] = len(parts) == 2
     return blocks
+
+
+def _text_block(block, text, whole=True):
+    rects = [_line_rect(line) for line in block["lines"]]
+    # Where the visible text is: Word leaves blank lines in a block.
+    ink = fitz.Rect()
+    for line, line_rect in zip(block["lines"], rects):
+        if any(span.get("text", "").strip() for span in line["spans"]):
+            ink |= line_rect
+    rect = fitz.Rect(block["bbox"])
+    if not whole or any(r != fitz.Rect(line["bbox"]) for line, r in zip(block["lines"], rects)):
+        rect = fitz.Rect(rects[0])
+        for line_rect in rects[1:]:
+            rect |= line_rect
+    return {"rect": rect, "ink": ink, "text": text, "size": _block_font_size(block)}
+
+
+def _drop_watermarks(pages):
+    """``pages`` of text blocks without the watermark, e.g. "Just Accepted".
+
+    A watermark is large type at the same place on three or more pages. Its
+    box covers the middle of the page, so it would join any figure there.
+    """
+    def key(block):
+        return block["text"].strip(), *(round(v) for v in block["rect"])
+
+    counts = {}
+    for blocks in pages:
+        for k in {key(b) for b in blocks if b["size"] >= _WATERMARK_PT}:
+            counts[k] = counts.get(k, 0) + 1
+    return [[b for b in blocks if b["size"] < _WATERMARK_PT or counts[key(b)] < 3] for blocks in pages]
 
 
 def _h_overlap(a, b, fraction=0.3):
@@ -210,11 +279,11 @@ def _find_captions(page_num, blocks, body_size=None):
             # Body text set in the caption's font: a finished sentence
             # followed by a new paragraph.
             starts_paragraph = (re.search(r"[.!?]\s*$", text)
-                                and follower["text"][:1].isupper()
+                                and re.match(r"(?:\d+(?:\.\d+)*\.?\s+)?[A-Z]", follower["text"])
                                 and len(follower["text"]) >= _BODY_TEXT_CHARS)
             close = -1.0 <= gap <= max(3.0, 0.8 * block["size"])
             wide = gap > 0 and not close and _wraps_onto(last, follower, margin, block["size"], pitch)
-            if (starts_paragraph or _FLOAT_LABEL_RE.match(follower["text"])
+            if (starts_paragraph or follower.get("below_caption") or _FLOAT_LABEL_RE.match(follower["text"])
                     or not (close or wide)
                     or not _h_overlap(rect, follower["rect"], 0.5)
                     or abs(follower["size"] - block["size"]) > 0.6):
@@ -232,8 +301,57 @@ def _find_captions(page_num, blocks, body_size=None):
         number = re.sub(r"\s+", "", match.group(1)).upper()
         captions.append({"num": number if number.startswith("S") else int(number), "page": page_num,
                          "original_label": block["text"][:match.end()].strip(" .:|"),
-                         "rect": rect, "text": caption_text})
+                         "rect": rect, "text": caption_text, "size": block["size"],
+                         "last_x1": last["ink"].x1,
+                         "ended": bool(re.search(r"[.!?)]\s*$", text)) or not caption_text})
     return captions
+
+
+def _repeated_texts(pages):
+    """Running headers and footers: the texts printed on three or more pages."""
+    counts = {}
+    for blocks in pages:
+        for text in {re.sub(r"\d+", "#", b["text"].strip()) for b in blocks if len(b["text"].strip()) >= 8}:
+            counts[text] = counts.get(text, 0) + 1
+    return {text for text, n in counts.items() if n >= 3}
+
+
+def _continue_on_next_page(caption, blocks, next_blocks, page_rect, running=frozenset()):
+    """The rest of a caption cut off by the end of its page, or ``""``.
+
+    The caption must be the last text in its column, break off in the middle
+    of a sentence at the end of a full line, and the next page must open with
+    text of the same size and position. Body text rarely passes: under a
+    full-width caption it is a column, and it seldom starts mid-sentence
+    where a caption stopped mid-sentence.
+    """
+    rect, size = caption["rect"], caption["size"]
+    top, bottom = 0.08 * page_rect.height, 0.92 * page_rect.height
+    if caption["ended"]:
+        return ""
+    blocks, next_blocks = ([b for b in page if re.sub(r"\d+", "#", b["text"].strip()) not in running]
+                           for page in (blocks, next_blocks))
+    margin = max([rect.x1] + [b["rect"].x1 for b in blocks if _h_overlap(rect, b["rect"], 0.5)])
+    if (rect.width < 0.5 * page_rect.width or caption["last_x1"] < margin - 2 * size
+            or any(b["rect"].y0 > rect.y1 - 1 and b["rect"].y0 < bottom and _h_overlap(rect, b["rect"], 0.1)
+                   for b in blocks)):
+        return ""
+    # A header is a line of its own above the text, with a number or a title.
+    body = sorted((b for b in next_blocks if not (b["rect"].y1 < top and len(b["text"].strip()) < 100)),
+                  key=lambda b: (round(b["rect"].y0), b["rect"].x0))
+    parts, last = [], None
+    for block in body:
+        r = block["rect"]
+        if last is None:
+            fits = (r.y0 < 0.15 * page_rect.height and abs(r.x0 - rect.x0) <= 2 * size
+                    and (r.width >= 0.9 * rect.width or (r.height < 2 * size and block["text"].strip()[:1].islower())))
+        else:
+            fits = -1.0 <= r.y0 - last.y1 <= max(3.0, 0.8 * size) and not re.search(r"[.!?]\s*$", parts[-1])
+        if not fits or abs(block["size"] - size) > 0.6 or _FLOAT_LABEL_RE.match(block["text"]):
+            break
+        parts.append(block["text"])
+        last = r
+    return re.sub(r"\s+", " ", " ".join(parts)).strip(" .:|")
 
 
 def _page_graphics(page):
@@ -400,8 +518,9 @@ def locate_figures(pdf_path: str | Path) -> list[dict]:
         repair_molar_glyphs(doc)
         char_maps = pymupdf_char_maps(doc)
         located = {}
-        pages = [_page_text_blocks(page, char_maps) for page in doc]
+        pages = _drop_watermarks([_page_text_blocks(page, char_maps) for page in doc])
         body_size = _body_font_size(pages)
+        running = _repeated_texts(pages)
         for page_num, page in enumerate(doc):
             text_blocks = pages[page_num]
             page_captions = _find_captions(page_num, text_blocks, body_size)
@@ -411,6 +530,10 @@ def locate_figures(pdf_path: str | Path) -> list[dict]:
             for caption in page_captions:
                 others = [c for c in page_captions if c is not caption]
                 region, dpi = _figure_region(caption, graphics, text_blocks, others, page.rect)
+                if region is not None and page_num + 1 < len(pages):
+                    rest = _continue_on_next_page(caption, text_blocks, pages[page_num + 1], page.rect, running)
+                    if rest:
+                        caption = {**caption, "text": f"{caption['text']} {rest}"}
                 entry = {**caption, "region": region, "dpi": dpi}
                 previous = located.get(caption["num"])
                 # The same number can head more than one block (a caption

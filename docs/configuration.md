@@ -20,6 +20,7 @@ Covered in detail in [Choose a model backend](model_backends.md).
 | `A_LIME_VLM_TIMEOUT` | `3600` (`600` OpenRouter, `1800` Claude Code) | Seconds per vision call |
 | `A_LIME_VLM_NUM_PREDICT` | `65536` | Ollama vision generation cap |
 | `A_LIME_OLLAMA_NUM_CTX` | `262144` | Ollama context window |
+| `A_LIME_OLLAMA_RETRIES` | `2` | Resends after an Ollama server error (5xx) |
 | `A_LIME_OPENROUTER_REASONING` | model default | `minimal`, `low`, `medium`, `high` or `none` |
 | `A_LIME_OPENROUTER_MAX_TOKENS` | model default | Output cap on OpenRouter |
 | `A_LIME_OPENROUTER_RETRIES` | `2` | Retries after a 429 or 5xx |

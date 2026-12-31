@@ -174,6 +174,20 @@
    "verified_at": "2026-12-25T01:16:32+05:30"
   }
  },
+ "10.1002/advs.79340": {
+  "DFPPN": {
+   "evidence": {
+    "quote": "Herein, a novel fluorinated nitrile solvent, 3-((1,3-difluoropropan- 2-yl)oxy)propanenitrile (DFPPN), is reported.",
+    "source": "main"
+   },
+   "full_name": "3-((1,3-difluoropropan- 2-yl)oxy)propanenitrile",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "N#CCCOC(CF)CF",
+   "status": "resolved",
+   "verified_at": "2026-12-31T05:39:08+05:30"
+  }
+ },
  "10.1002/aenm.71422": {
   "G2": {
    "evidence": {
@@ -213,6 +227,110 @@
    "smiles": "O=C([O-])C(=O)[O-].[Li+].[Li+]",
    "status": "resolved",
    "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.1002/cnl2.70235": {
+  "1NM3": {
+   "evidence": {
+    "figure": "Figure6.png",
+    "note": "Structure drawn and labelled 1NM3 in Figure 6b",
+    "quote": "(b) Linear sweep voltammograms of 1 M LiTFSI in DG, FDG, and 1NM3.",
+    "source": "main"
+   },
+   "full_name": "2-[2-(2-methoxyethoxy)ethoxy]ethoxy-trimethylsilane",
+   "method": "manual",
+   "resolver": "figure structure, checked by hand",
+   "smiles": "COCCOCCOCCO[Si](C)(C)C",
+   "status": "resolved",
+   "verified_at": "2026-12-31"
+  },
+  "DFME": {
+   "evidence": {
+    "quote": "recently designed a series of asymmetric difluorinated methoxy ethoxy methane derivatives, among which difluoroethoxy methoxy methane (DFME, containing a -CHF2 terminal group) and tetrafluoropropyl methoxy methane (TFME, containing a -CF2CF2H group) were systematically compared [76].",
+    "source": "main"
+   },
+   "full_name": "difluoroethoxy methoxy methane",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "COCOCC(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-31T05:38:51+05:30"
+  },
+  "EMP": {
+   "evidence": {
+    "figure": "Figure4.png",
+    "quote": "synthesized a six‐membered chelating ether backbone (1‐methoxy‐3‐ethoxypropane, EMP) via an asymmetric single‐side fluorination strategy in which one terminal group remains unmodified –OCH3, whereas the ethyl end on the opposite side is grafted with fluorinated alkyl chains of different fluorination extents, namely –CH2F (F1EMP), –CHF2 (F2EMP), and –CF3 (F3EMP), as shown in Figure 4a [59].",
+    "source": "main"
+   },
+   "full_name": "1-methoxy-3-ethoxypropane",
+   "method": "manual",
+   "resolver": "figure structure, checked by hand",
+   "smiles": "CCOCCCOC",
+   "status": "resolved",
+   "verified_at": "2026-12-31"
+  },
+  "F1EMP": {
+   "evidence": {
+    "figure": "Figure4.png",
+    "quote": "synthesized a six‐membered chelating ether backbone (1‐methoxy‐3‐ethoxypropane, EMP) via an asymmetric single‐side fluorination strategy in which one terminal group remains unmodified –OCH3, whereas the ethyl end on the opposite side is grafted with fluorinated alkyl chains of different fluorination extents, namely –CH2F (F1EMP), –CHF2 (F2EMP), and –CF3 (F3EMP), as shown in Figure 4a [59].",
+    "source": "main"
+   },
+   "full_name": "1-(2-fluoroethoxy)-3-methoxypropane",
+   "method": "manual",
+   "resolver": "figure structure, checked by hand",
+   "smiles": "COCCCOCCF",
+   "status": "resolved",
+   "verified_at": "2026-12-31"
+  },
+  "F2EMP": {
+   "evidence": {
+    "figure": "Figure4.png",
+    "quote": "synthesized a six‐membered chelating ether backbone (1‐methoxy‐3‐ethoxypropane, EMP) via an asymmetric single‐side fluorination strategy in which one terminal group remains unmodified –OCH3, whereas the ethyl end on the opposite side is grafted with fluorinated alkyl chains of different fluorination extents, namely –CH2F (F1EMP), –CHF2 (F2EMP), and –CF3 (F3EMP), as shown in Figure 4a [59].",
+    "source": "main"
+   },
+   "full_name": "1-(2,2-difluoroethoxy)-3-methoxypropane",
+   "method": "manual",
+   "resolver": "figure structure, checked by hand",
+   "smiles": "COCCCOCC(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-31"
+  },
+  "F3EMP": {
+   "evidence": {
+    "figure": "Figure4.png",
+    "quote": "synthesized a six‐membered chelating ether backbone (1‐methoxy‐3‐ethoxypropane, EMP) via an asymmetric single‐side fluorination strategy in which one terminal group remains unmodified –OCH3, whereas the ethyl end on the opposite side is grafted with fluorinated alkyl chains of different fluorination extents, namely –CH2F (F1EMP), –CHF2 (F2EMP), and –CF3 (F3EMP), as shown in Figure 4a [59].",
+    "source": "main"
+   },
+   "full_name": "1-methoxy-3-(2,2,2-trifluoroethoxy)propane",
+   "method": "manual",
+   "resolver": "figure structure, checked by hand",
+   "smiles": "COCCCOCC(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-31"
+  },
+  "FDG": {
+   "evidence": {
+    "quote": "The structural properties of a series of analogous fluoro-ethers (1,1,1-trifluoro-2-(2-(2-(2,2,2-trifluoroethoxy)ethoxy)ethoxy) ethane, FDG) were examined and compared with their respective non-fluorinated (DG) and methylsilyl (1NM3) analogs",
+    "source": "main"
+   },
+   "full_name": "1,1,1-trifluoro-2-(2-(2-(2,2,2-trifluoroethoxy)ethoxy)ethoxy) ethane",
+   "method": "agent",
+   "resolver": "opsin",
+   "smiles": "FC(F)(F)COCCOCCOCC(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-31T05:38:51+05:30"
+  },
+  "HFMEP": {
+   "evidence": {
+    "quote": "This workflow successfully identified two promising candidates, which were synthesized and experimentally validated, that demonstrated excellent high-voltage stability and performance in full cells [HFMEP (1,1,1,3,3,3-hexafluoro-2-(2- methoxyethoxy)propane) and TFDMTOTD (7,7,8,8-tetrafluoro- 3,12-dimethoxy-2,5,10,13-tetraoxatetradecane)].",
+    "source": "main"
+   },
+   "full_name": "1,1,1,3,3,3-hexafluoro-2-(2- methoxyethoxy)propane",
+   "method": "definition",
+   "resolver": "opsin",
+   "smiles": "COCCOC(C(F)(F)F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-31T05:38:51+05:30"
   }
  },
  "10.1002/rar2.70736": {
@@ -2218,6 +2336,20 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1149/1945-7111/aecdb6": {
+  "EP": {
+   "evidence": {
+    "quote": "Halifax B3H 3J5, Canada 3Department of Chemistry, Dalhousie University, Halifax B3H 4R2, Nova Scotia, Canada This study systematically investigates methyl acetate (MA), methyl propionate (MP), ethyl acetate (EA), and ethyl propionate (EP) as co-solvents in O3-layered oxide/hard carbon sodium-ion pouch cells (NaMO2/HC).",
+    "source": "main"
+   },
+   "full_name": "ethyl propionate",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "CCOC(=O)CC",
+   "status": "resolved",
+   "verified_at": "2026-12-31T13:14:14+05:30"
+  }
+ },
  "10.21203/rs.3.rs-11439566/v1": {
   "Mg(CF3SO3)2": {
    "evidence": {
@@ -2293,6 +2425,20 @@
    "smiles": "O=C1O[C@H]([C@@H](O)CO)C(O)=C1O",
    "status": "resolved",
    "verified_at": "2026-10-11T16:11:18+05:30"
+  }
+ },
+ "10.26599/nre.2027.9120310": {
+  "MFE": {
+   "evidence": {
+    "quote": "Herein, we report an optimized ether-based electrolyte (1 M NaPF6 in G4/MFE, 9/1 by volume) for high-voltage SMBs, with methylnonafluorobutyl ether (MFE) serving as a minor co-solvent in tetraethylene glycol dimethyl ether (G4) at a conventional salt concentration.",
+    "source": "main"
+   },
+   "full_name": "methylnonafluorobutyl ether",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "COC(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+   "status": "resolved",
+   "verified_at": "2026-12-30T21:23:26+05:30"
   }
  },
  "10.3389_fchem.2020.00261": {

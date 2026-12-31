@@ -8,10 +8,14 @@ from environment variables.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shlex
 import subprocess
+import time
 from dataclasses import dataclass, field
+
+logger = logging.getLogger(__name__)
 
 
 def _env(name: str, default: str | None = None) -> str | None:
@@ -75,6 +79,8 @@ DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 DEFAULT_OLLAMA_MODEL = "llama3.1"
 DEFAULT_OLLAMA_NUM_CTX = 262144
 DEFAULT_OLLAMA_NUM_PREDICT = 65536
+DEFAULT_OLLAMA_RETRIES = 2
+_OLLAMA_RETRY_STATUSES = {500, 502, 503, 504}
 
 
 def ollama_model_info(model_tag: str, *, base_url: str | None = None) -> dict:
@@ -84,6 +90,41 @@ def ollama_model_info(model_tag: str, *, base_url: str | None = None) -> dict:
     response = requests.post(f"{base}/api/show", json={"model": model_tag}, timeout=10)
     response.raise_for_status()
     return response.json()
+
+
+def post_ollama_chat(url: str, payload: dict, *, timeout: int, keep_options: bool = False):
+    """POST to Ollama's ``/api/chat``, resending after a server error (5xx).
+
+    A 5xx is usually the model runner crashing, which fails the request being
+    answered and every request queued behind it. The queued ones only need
+    sending again. The one being answered is typically a runaway: Ollama's MLX
+    runner runs out of Metal buffers from about 150k tokens into one answer,
+    and would do so again. So a resend is capped at
+    ``DEFAULT_OLLAMA_NUM_PREDICT`` tokens, which nearly every complete answer
+    fits in and which ends a runaway as a cut-off answer instead of another
+    crash. ``keep_options`` resends the request unchanged (benchmarks).
+
+    ``A_LIME_OLLAMA_RETRIES`` sets the number of resends (default 2, 0 turns
+    them off). Other statuses are returned for the caller to handle; a 5xx
+    that persists raises ``requests.HTTPError`` with Ollama's own message.
+    """
+    import requests
+
+    retries = max(0, int(_env("A_LIME_OLLAMA_RETRIES", str(DEFAULT_OLLAMA_RETRIES))))
+    for attempt in range(retries + 1):
+        response = requests.post(url, json=payload, timeout=timeout)
+        if response.status_code not in _OLLAMA_RETRY_STATUSES:
+            return response
+        detail = " ".join((response.text or "").split())[:300]
+        message = f"Ollama returned {response.status_code} for '{payload['model']}': {detail or 'no details'}"
+        if attempt == retries:
+            raise requests.HTTPError(message, response=response)
+        options = payload.get("options") or {}
+        if not keep_options and options.get("num_predict", 0) > DEFAULT_OLLAMA_NUM_PREDICT:
+            payload = {**payload, "options": {**options, "num_predict": DEFAULT_OLLAMA_NUM_PREDICT}}
+        delay = 5 * 2 ** attempt               # the runner needs a few seconds to reload
+        logger.warning("%s. Retrying in %ds (%d of %d).", message, delay, attempt + 1, retries)
+        time.sleep(delay)
 
 
 def ollama_thinking_level(info: dict, *, prefer_xhigh: bool, minimize: bool = False) -> str | bool | None:
@@ -153,7 +194,7 @@ class OllamaLLM:
         if think is not None:
             payload["think"] = think
         try:
-            response = requests.post(url, json=payload, timeout=self.timeout)
+            response = post_ollama_chat(url, payload, timeout=self.timeout)
         except requests.exceptions.ConnectionError as e:
             raise RuntimeError(
                 f"Could not reach Ollama at {self.base_url}. "
