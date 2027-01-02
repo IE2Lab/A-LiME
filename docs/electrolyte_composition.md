@@ -56,6 +56,13 @@ amounts beside a sample code ("1.5M HT12"), figures and sentences that print
 only the code take that recipe. Rows with a missing amount, codes with two
 different recipes and records that list another ingredient are left alone.
 
+**Series that vary the electrolyte.** A figure series plotted against
+concentration takes the recipe's ingredients and solvent ratio, but never a
+fixed concentration: salt, additive and filler amounts it does not state itself
+stay `null`. Against composition, an unstated solvent ratio stays `null` too.
+`electrolyte_resolution.swept` names the ingredients left open. This includes a
+salt whose constant concentration is given only in the text.
+
 **What gets recorded.** `formulation_context` holds the definitions and their
 evidence. An applied correction keeps the previous recipe in
 `electrolyte_resolution`. Conflicting definitions, unverified abbreviations and

@@ -84,6 +84,7 @@ benchmarks/source_data/data/*
 
 # Supplementary attachment payloads, manifests and acquisition locks.
 data/supplementary/
+data/structures/
 tests/fixtures/*
 # Keep the offline publisher test fixtures.
 !tests/fixtures/supplementary/

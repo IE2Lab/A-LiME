@@ -32,17 +32,19 @@ recipes incomplete. Chemical identity/SMILES alone does not establish its role.
 # High-confidence conventional definitions; other explicit conventions use the
 # grounded model scan below. No names or recipes are hardcoded to any paper.
 _NAME = r'[A-Za-z][A-Za-z0-9+_.()\[\]-]*'
+# "v/v", "v:v" and "vol:vol", also right after the ratio ("3:7v/v").
+_V_V = r'(?<![A-Za-z])v(?:ol)?\s*[:/]\s*v(?:ol)?(?![A-Za-z])'
 _DEFINITION = re.compile(
     rf'(?P<value>\d+(?:\.\d+)?)\s*M\s+(?P<salt>{_NAME})\s+in\s+'
     rf'(?:(?-i:an?|the)\s+)?(?:(?:pure|neat)\s+)?(?P<solvents>{_NAME}(?:\s*/\s*{_NAME})*)'
     r'(?:\s*\(\s*(?P<ratio>\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+)'
-    r'\s*(?:by\s+volume|v\s*/\s*v|vol(?:ume)?\s+ratio)[^)]*\))?'
+    rf'\s*(?:by\s+volume|{_V_V}|vol(?:ume)?\s+ratio)[^)]*\))?'
     r'(?P<gap>[^.;]{0,140}?)\b(?:denoted|designated|labelled|labeled|referred\s+to)\s+as\s+'
     rf'(?P<label>(?:\d+(?:\.\d+)?\s*M\s+)?{_NAME})', re.I)
 _MARKER = re.compile(r'denot|designat|label(?:led|ed)|refer(?:red)?\s+to|named|called', re.I)
 # Words of the sentence, never a solvent: "in an EC-DMC mixture", "in a mixture of".
 _NOT_SOLVENT = {'a', 'an', 'the', 'mixture', 'mixed', 'blend', 'binary', 'ternary', 'solvent', 'solvents'}
-_BY_VOLUME = r'by\s+volume|v\s*/\s*v|vol(?:ume)?\.?\s+ratio|(?<=\d),?\s*vol(?:ume)?\.?\s*(?=\))'
+_BY_VOLUME = rf'by\s+volume|{_V_V}|vol(?:ume)?\.?\s+ratio|(?<=\d),?\s*vol(?:ume)?\.?\s*(?=\))'
 _RATIO = r'\(\s*(?P<ratio>\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+)\s*(?P<basis>[^()]*)\)'
 # "1.5 M lithium bis(fluorosulfonyl)imide (LiFSI) in an acetonitrile (AN)-DCM
 # mixture (1:4, vol) (denoted as FA-DCM electrolyte)"
@@ -533,6 +535,46 @@ def _signature_match(electrolyte, definition):
     return agreed > 0
 
 
+def _leave_swept(holder, electrolyte, definition):
+    """``(definition, names)`` without the amounts a figure series varies.
+
+    Along a concentration axis the solutes have no fixed concentration, along a
+    composition axis the solvents have no fixed ratio either. A recipe still
+    gives the ingredients and whatever is not varied, but it may not fill an
+    amount the record left empty. An amount the record states itself, in its
+    ingredients or its label, is one it holds constant.
+    """
+    axis = holder.get('x_quantity')
+    if axis not in ('concentration', 'composition'):
+        return definition, []
+    groups = [('salts', 'additives', 'fillers')] + ([('solvents',)] if axis == 'composition' else [])
+    labels = [normalize_text(holder[k]) for k in _LABEL_KEYS if isinstance(holder.get(k), str)]
+    definition, swept = deepcopy(definition), []
+    for group in groups:
+        mine = [(i, {_amount_of(i, 'concentration'), _amount_of(i, 'amount')} - {None})
+                for c in group for i in electrolyte.get(c) or [] if isinstance(i, dict)]
+        entries = [(i, 'concentration' if c == 'salts' else 'amount')
+                   for c in group for i in definition['electrolyte'].get(c) or [] if isinstance(i, dict)]
+        if group == ('solvents',):
+            ratio = r'\s*:\s*'.join(_number_pattern(v) if (v := _amount_of(i, f)) is not None else '(?!)' for i, f in entries)
+            if len(entries) < 2 or any(re.search(rf'(?<![\d.:]){ratio}(?![\d.:])', label) for label in labels):
+                continue  # one solvent has no ratio to vary
+        for item, field in entries:
+            value = _amount_of(item, field)
+            if value is None:
+                continue
+            same = [a for i, a in mine if _name_keys(i) & _name_keys(item)]
+            # "1 M MFS" states the molarity of the KFSI its recipe names.
+            stated = any(same) if same else any(value in a for _, a in mine)
+            if stated or (item.get('unit') and re.search(
+                    rf'(?<![\d.]){_number_pattern(value)}\s*{re.escape(item["unit"])}(?![A-Za-z])',
+                    ' | '.join(labels))):
+                continue
+            item.update({field: None, 'unit': None})
+            swept.append(item.get('name'))
+    return definition, swept
+
+
 # Properties a neat solvent does not have, so a record giving one is about an
 # electrolyte even when it names only the solvent. Viscosity, density or a
 # computed oxidation potential may well be the solvent's own.
@@ -927,7 +969,11 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
             # What this paper weighed out says nothing about a cited paper's
             # electrolyte, even one printed under the same label.
             candidates = [d for d in candidates if d.get('source') != WEIGHED]
-        candidates = _most_complete(candidates)
+        # Before the recipes are compared: those of a concentration series differ
+        # only in the amount this record varies.
+        varied = [_leave_swept(holder, original, d) for d in candidates]
+        candidates = _most_complete([d for d, _ in varied])
+        swept = sorted({name for _, names_ in varied for name in names_})
         recipes = {canonical(d['electrolyte']) for d in candidates}
         issues = []
         if len(recipes) == 1:
@@ -965,6 +1011,7 @@ def apply_formulations(output, context=None, *, table=None, resolve=True, valida
                                     item[field] = deepcopy(donor[field])
             holder['electrolyte_resolution'] = {'label':chosen['label'], 'source':'paper_formulation',
                 'match':match, **({'replicate':replicate} if replicate else {}),
+                **({'swept':swept} if swept else {}),
                 'evidence':deepcopy(chosen['evidence']), 'original_electrolyte':original,
                 **{k: deepcopy(chosen[k]) for k in ('basis','salt_reading','checks','unresolved','equivalent_ratios',
                                                      'alternative_readings','evidence_pieces','template')

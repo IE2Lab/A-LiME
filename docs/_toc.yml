@@ -33,6 +33,8 @@ parts:
     title: Supplementary materials
   - file: chemical_identity
     title: Chemical names and structures
+  - file: electrode_structures
+    title: Electrode crystal structures
   - file: component_tables
     title: Component lookup tables
   - file: electrolyte_composition

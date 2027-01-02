@@ -76,13 +76,14 @@ MARKER = re.compile(r'denot|designat|label(?:l)?ed|refer(?:red)?\s+to|\bnamed\b|
 ELECTROLYTE = re.compile(r'electrolyt|solvent|\bsalt', re.I)
 COUNTS = re.compile(r'molecul|\bMD\b|simulat|number\s+of', re.I)
 COMPOSITION_HEADER = re.compile(r'abbreviat|electrolyte|composition|formulation', re.I)
+# "v/v" and "v:v" are both printed, as are "mol:mol" and "w:w".
 BASIS = {
-    'volume': re.compile(r'by\s+volume|\bv(?:ol)?\s*/\s*v(?:ol)?\b|\bvol(?:ume)?\.?\s*ratio|volumetric\s+ratio|'
+    'volume': re.compile(r'by\s+volume|\bv(?:ol)?\s*[:/]\s*v(?:ol)?\b|\bvol(?:ume)?\.?\s*ratio|volumetric\s+ratio|'
                          r'\bin\s+volume\b|(?<=\d)\s+(?:in|by)\s+vol\b|(?<=\d),\s*vol\.?\s*(?=\))', re.I),
-    'mole': re.compile(r'molar\s+ratio|\bmole?\s+ratio|\bby\s+moles?\b|\bmol\s*/\s*mol\b|\bn\s*/\s*n\b|'
+    'mole': re.compile(r'molar\s+ratio|\bmole?\s+ratio|\bby\s+moles?\b|\bmol\s*[:/]\s*mol\b|\bn\s*[:/]\s*n\b|'
                        # "3:7 in mole", but not "1.2 in mol L-1"
                        r'(?<=\d)\s+(?:in|by)\s+mol(?:es?)?\b(?!\s*(?:/|per\b|L\b|kg\b|dm))', re.I),
-    'mass': re.compile(r'by\s+(?:weight|mass)|\bwt?\s*/\s*wt?\b|\bwt\.?\s*ratio|weight\s+ratio|mass\s+ratio|'
+    'mass': re.compile(r'by\s+(?:weight|mass)|\bwt?\s*[:/]\s*wt?\b|\bwt\.?\s*ratio|weight\s+ratio|mass\s+ratio|'
                        r'(?<=\d)\s+(?:in|by)\s+(?:wt|weight|mass)\b', re.I),
 }
 _SPLIT = re.compile(r'(?<!\bFig\.)(?<!\bFigs\.)(?<!\bRef\.)(?<!\bRefs\.)(?<!\bEq\.)(?<!\bvs\.)'

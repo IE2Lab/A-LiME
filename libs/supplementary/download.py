@@ -19,6 +19,8 @@ import zipfile
 
 import requests
 
+from libs.structures import FORMATS as STRUCTURES, structure_format
+
 from .manifest import locked
 from .models import AcquisitionError, now
 
@@ -67,7 +69,8 @@ def validate_file(path, filename, content_type):
         raise AcquisitionError("invalid_content", "Empty response")
     if re.search(br"<(?:!doctype\s+html|html|head|body|script)\b", head.lower()):
         raise AcquisitionError("invalid_content", "HTML received instead of an attachment")
-    suffix = Path(filename).suffix.lower().lstrip(".")
+    suffix = structure_format(filename) or Path(filename).suffix.lower().lstrip(".")
+    text_formats = {"csv", "tsv", "txt", *STRUCTURES}
     if head.startswith(b"%PDF-"):
         try:
             import pymupdf
@@ -103,14 +106,14 @@ def validate_file(path, filename, content_type):
             raise AcquisitionError("invalid_content", "Invalid or encrypted ZIP/OOXML container") from None
     elif head.startswith(bytes.fromhex("d0cf11e0a1b11ae1")) and suffix in {"xls", "doc"}:
         detected = suffix
-    elif suffix in {"csv", "tsv", "txt", "cif"} or content_type.split(";")[0] in {"text/plain", "text/csv", "text/tab-separated-values"}:
+    elif suffix in text_formats or content_type.split(";")[0] in {"text/plain", "text/csv", "text/tab-separated-values"}:
         try:
             text = head.decode("utf-8-sig")
             if "\x00" in text:
                 raise ValueError("Binary response")
         except (UnicodeError, ValueError):
             raise AcquisitionError("invalid_content", "Expected a text attachment") from None
-        detected = suffix if suffix in {"csv", "tsv", "txt", "cif"} else "txt"
+        detected = suffix if suffix in text_formats else "txt"
     elif len(head) > 12 and head[4:8] == b"ftyp":
         detected = "mov" if suffix == "mov" else "mp4"
     elif head[:4] == b"RIFF" and head[8:12] == b"AVI ":
@@ -118,7 +121,7 @@ def validate_file(path, filename, content_type):
     else:
         raise AcquisitionError("invalid_content", "Unrecognized attachment format")
     # A file advertised as PDF/OOXML must actually be that type.
-    if suffix in {"pdf", "xlsx", "xlsm", "docx", "zip"} and detected != suffix:
+    if suffix in {"pdf", "xlsx", "xlsm", "docx", "zip", *STRUCTURES} and detected != suffix:
         raise AcquisitionError("invalid_content", "Attachment format disagrees with filename")
     if "application/pdf" in content_type and detected != "pdf":
         raise AcquisitionError("invalid_content", "Attachment format disagrees with Content-Type")

@@ -13,7 +13,7 @@ import json
 import pytest
 
 from libs.table import miner
-from libs.table.extract import TableSource, _caption_match, tables_from_pdf
+from libs.table.extract import TableSource, _caption_match, _number_from_label, _sort_key, tables_from_pdf
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -270,6 +270,40 @@ class TestPhraseTables:
         _phrase_table(tmp_path / "a.pdf", continued="Table 1 continued")
         (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
         assert table.pages == [1, 2]
+
+
+class TestRomanNumerals:
+    """ECS journals print "Table I.", which was once not seen as a table at all."""
+
+    @pytest.mark.parametrize("line, number", (
+        ("Table I. Empirical fitting equations", "I"), ("TABLE II Cell parameters", "II"),
+        ("Table IV", "IV"), ("Table XII: Densities", "XII"), ("Table II. (Continued).", "II")))
+    def test_a_roman_caption_matches(self, line, number):
+        assert _caption_match(line).group(2) == number
+
+    @pytest.mark.parametrize("line", (
+        "Table I shows the fitting parameters", "Table Values", "Table IIII. Not a numeral",
+        "Table C. Lettered", "Table "))
+    def test_prose_and_other_words_do_not(self, line):
+        assert _caption_match(line) is None
+
+    def test_numbers_and_order(self):
+        assert _number_from_label("Table IV") == "IV"
+        assert _number_from_label("Table 3") == "3"
+        assert sorted(["X", "V", "IX", "I", "IV", "II"], key=_sort_key) == ["I", "II", "IV", "V", "IX", "X"]
+        assert sorted(["S1", "10", "2"], key=_sort_key) == ["2", "10", "S1"]
+
+    def test_the_table_is_found_in_a_pdf(self, tmp_path):
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=A4[0], height=A4[1])
+            page.insert_text((90, 80), "Table I. Conductivity of the electrolytes.", fontsize=9)
+            for i in range(6):
+                for x, cell in ((90, f"Solvent {i}"), (250, f"1.{i}"), (400, f"2.{i}")):
+                    page.insert_text((x, 105 + 14 * i), cell, fontsize=9)
+            doc.save(str(tmp_path / "a.pdf"))
+        (table,) = tables_from_pdf(tmp_path / "a.pdf", tmp_path / "tables", dpi=72)
+        assert (table.number, table.label) == ("I", "Table I")
+        assert table.image_path.name == "TableI_p1.png"
 
 
 class TestContentsLines:

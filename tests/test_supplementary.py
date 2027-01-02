@@ -379,10 +379,10 @@ def test_page_limits_and_linked_index_identity(tmp_path, pdf):
     assert result["discovery_status"] == "partial" and result["total"] == 0
 
 
-def test_unknown_format_is_recorded_not_downloaded(tmp_path, pdf):
+def test_excluded_format_is_recorded_not_downloaded(tmp_path, pdf):
     html = '<a href="https://cdn.example/model.cif">Supplementary Data</a>'
     transport = FakeTransport(pdf, html)
-    result = collect(DOI, root=tmp_path, transport=transport)
+    result = collect(DOI, root=tmp_path, transport=transport, policy=Policy(formats=("pdf",)))
     assert result["counts"]["skipped_policy"] == 1 and not transport.downloads
 
 

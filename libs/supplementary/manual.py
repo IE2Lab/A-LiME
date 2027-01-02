@@ -96,6 +96,7 @@ def import_files(doi, files, *, root="data/supplementary", policy=None, label=No
     with locked(directory / ".lock"):
         path = directory / "manifest.json"
         manifest = load_manifest(path, doi)
+        manifest["policy"] = policy.to_dict()
         reports = _import_into(manifest, directory, files, policy, label)
         save(path, manifest)
     return {"doi": doi, "manifest_path": str(path), "files": reports}

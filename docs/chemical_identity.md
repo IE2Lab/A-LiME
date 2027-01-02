@@ -152,6 +152,8 @@ Each default is marked `crystal_system_source` or `space_group_source` =
 `table:cathode_anode_list.csv`, with the matched rows in `electrode_lookup`.
 These are reference values, not evidence that the paper measured the structure.
 
+For coordinates and occupancies, see [electrode crystal structures](electrode_structures.md).
+
 **Evidence.** A dedicated scan collects electrode facts from the whole
 manuscript and SI. Missing fields are filled only for the matching electrode
 and sample. Conflicts go to `electrode_conflicts` and supporting quotes to

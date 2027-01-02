@@ -512,3 +512,91 @@ def test_a_ratio_that_is_not_the_salts_molar_ratio_is_not_used(table, name, amou
     before = deepcopy(record)
     apply_formulations({'doi': '10.1/w', 'table_extraction': [{'rows': [record]}]}, table=table)
     assert record == before
+
+
+# ── "v:v" and figure series that vary the electrolyte along x ─────────────
+
+@pytest.mark.parametrize('basis', ['v/v', 'v:v', 'v : v', 'vol:vol', 'vol/vol'])
+def test_a_volume_basis_is_read_with_a_colon_or_a_slash(basis):
+    assert recipes_of(f'We used 1 M LiPF6 in EC/DEC (3:7 {basis}), denoted as E1.') == [
+        ('E1', [('LiPF6', 1)], [('EC', 3), ('DEC', 7)])]
+    assert recipes_of(f'The E1 and E2 electrolytes were 1 M LiPF6/EC-DMC (1:1 {basis}) and 1 M LiFSI/AN-TTE '
+                      f'(1:4{basis}), respectively.') == [
+        ('E1', [('LiPF6', 1)], [('EC', 1), ('DMC', 1)]), ('E2', [('LiFSI', 1)], [('AN', 1), ('TTE', 4)])]
+
+
+@pytest.mark.parametrize('basis', ['w:w', 'mol:mol', 'at 4.2 V: very stable'])
+def test_another_basis_is_not_a_volume_basis(basis):
+    assert recipes_of(f'We used 1.5 M LiFSI in an AN-TTE mixture (1:4 {basis}) (denoted as E1).') == []
+
+
+def recipe(label, molarity, parts=(1.0, 1.0), **more):
+    salts = [{'name': 'NaPF6', 'concentration': molarity, 'unit': 'M'}]
+    return {'label': label, 'evidence': {'quote': label}, 'electrolyte': {
+        'salts': salts, 'additives': [], 'fillers': [], **more,
+        'solvents': [{'name': n, 'amount': a, 'unit': 'v:v'} for n, a in zip(('EC', 'DEC'), parts)]}}
+
+
+def curve(label, x_quantity, *, salt=None, parts=(1.0, 1.0), definitions, roles=False, **more):
+    """One figure series after its recipe was applied: salts, solvents and the whole record."""
+    series = {'label': label, 'x_quantity': x_quantity, 'electrolyte': {
+        'salts': [{'name': 'NaPF6', 'concentration': salt, 'unit': salt and 'M'}], 'additives': [], 'fillers': [], **more,
+        'solvents': [{'name': n, 'amount': a, 'unit': a and 'v:v'} for n, a in zip(('EC', 'DEC'), parts)]}}
+    output = {'doi': DOI, 'graph_digitization': {'Figure1': {'series': [series]}}}
+    context = {'doi': DOI, 'definitions': definitions}
+    apply_formulations(output, context, validate_roles=roles)
+    once = deepcopy(series)
+    apply_formulations(output, context, validate_roles=roles)
+    assert series == once
+    electrolyte = series['electrolyte']
+    return ([s['concentration'] for s in electrolyte['salts']], [s['amount'] for s in electrolyte['solvents']], series)
+
+
+def test_a_concentration_sweep_gets_no_fixed_concentration():
+    # 10.1149/1945-7111/abf8d9, Fig. 1a: conductivity against c was given the
+    # 1.5 M of the one sample the text describes.
+    definitions = [recipe('1.5 M NaPF6', 1.5)]
+    salts, solvents, series = curve('NaPF6', 'concentration', definitions=definitions)
+    assert (salts, solvents) == ([None], [1.0, 1.0])
+    assert series['electrolyte']['salts'][0]['unit'] is None
+    assert series['electrolyte_resolution']['swept'] == ['NaPF6']
+    for axis in ('temperature', 'cycle_number', None):  # a single sample still gets it
+        salts, _, series = curve('NaPF6', axis, definitions=definitions)
+        assert salts == [1.5] and 'swept' not in series['electrolyte_resolution']
+
+
+def test_recipes_differing_only_in_the_swept_amount_do_not_conflict():
+    definitions = [recipe('0.5 M NaPF6', 0.5), recipe('1.5 M NaPF6', 1.5)]
+    salts, solvents, series = curve('NaPF6', 'concentration', definitions=definitions, roles=True)
+    assert (salts, solvents) == ([None], [1.0, 1.0]) and 'electrolyte_validation' not in series
+    assert 'electrolyte_validation' in curve('NaPF6', 'temperature', definitions=definitions, roles=True)[2]
+
+
+def test_an_amount_the_record_states_is_held_constant():
+    fec = lambda amount: {'additives': [{'name': 'FEC', 'amount': amount, 'unit': amount and 'wt%'}]}
+    definitions = [recipe('E1', 1.0, **fec(5.0))]
+    for label, salt in (('E1', 1.0), ('E1', None)):
+        salts, _, series = curve(label, 'concentration', salt=salt, definitions=definitions, **fec(None))
+        assert salts == [salt] and series['electrolyte']['additives'][0]['amount'] is None
+    # printed in the label only
+    salts, _, series = curve('1 M NaPF6', 'concentration', definitions=[recipe('1 M NaPF6', 1.0, **fec(5.0))], **fec(None))
+    assert salts == [1.0] and series['electrolyte_resolution']['swept'] == ['FEC']
+
+
+def test_the_molarity_of_a_shorthand_is_a_stated_amount(table):
+    output = doc()
+    row(output)['x_quantity'] = 'concentration'
+    apply_formulations(output, scan_formulations([TEXT], doi=DOI), table=table)
+    assert [(s['name'], s['concentration']) for s in row(output)['electrolyte']['salts']] == [('KFSI', 1)]
+
+
+def test_a_solvent_ratio_sweep_gets_no_fixed_ratio():
+    # 10.1016/j.joule.2024.101811, Fig. 1: conductivity against "THF ratio (%)"
+    # was given the 4:1 of the optimized blend.
+    definitions = [recipe('NaPF6-EC/DEC', 1.0, (4.0, 1.0))]
+    sweep = dict(salt=1.0, parts=(None, None), definitions=definitions)
+    salts, solvents, series = curve('NaPF6-EC/DEC', 'composition', **sweep)
+    assert (salts, solvents) == ([1.0], [None, None]) and series['electrolyte_resolution']['swept'] == ['DEC', 'EC']
+    assert curve('NaPF6-EC/DEC', 'temperature', **sweep)[1] == [4.0, 1.0]
+    named = dict(sweep, definitions=[recipe('NaPF6-EC/DEC 4:1', 1.0, (4.0, 1.0))])
+    assert curve('NaPF6-EC/DEC 4:1', 'composition', **named)[1] == [4.0, 1.0]

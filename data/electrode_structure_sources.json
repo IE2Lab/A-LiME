@@ -1,0 +1,39 @@
+[
+  {
+    "material_id": "nmc811-o3",
+    "lookup": {
+      "category": "cathode",
+      "composition": "LiNi0.8Mn0.1Co0.1O2",
+      "structure_type": "O3 layered alpha-NaFeO2 type",
+      "space_group_no": "166"
+    },
+    "sha256": "241e4045cbfaa026ef7f69e041b710f49d92b1a3cfe024f7096584fff476ba71",
+    "block": "NMC811_Nguyen_S1",
+    "kind": "refinement_table",
+    "doi": "10.1021/acsenergylett.5c03296",
+    "source": "https://doi.org/10.1021/acsenergylett.5c03296.s001",
+    "location": "Table S1, p. 12 and Note S2, p. 8",
+    "sample": "As-purchased NMC811 powder",
+    "method": "Synchrotron powder diffraction, Rietveld refinement",
+    "license": "CC BY-NC 4.0",
+    "notes": "Reconstructed CIF. Refined Li and Ni contents differ slightly from nominal values. Mn, Co and O occupancies were fixed."
+  },
+  {
+    "material_id": "graphite-2h",
+    "lookup": {
+      "category": "anode",
+      "composition": "C",
+      "structure_type": "2H graphite (AB stacking)",
+      "space_group_no": "194"
+    },
+    "sha256": "2d4d20772a3d5fd084099ffa8216b6460bde97648dc4528b0e9e41363f8b3ec2",
+    "block": "9011577",
+    "kind": "experimental_reference",
+    "doi": "10.1038/258136a0",
+    "source": "https://www.crystallography.net/cod/9011577.html",
+    "accession": "COD 9011577 revision 291877",
+    "sample": "Natural graphite crystals",
+    "method": "Neutron diffraction",
+    "license": "CC0 1.0"
+  }
+]

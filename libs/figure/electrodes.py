@@ -18,6 +18,7 @@ import tempfile
 import os
 
 from libs.SMILES.name_class import ELEMENTS, FORMULA, classify_name, formula_counts
+from libs.structures import reference_links
 
 DEFAULT_TABLE = Path(__file__).resolve().parents[2] / "data/cathode_anode_list.csv"
 TEXT_FIELDS = ("composition", "crystal_system", "space_group", "phase", "coating",
@@ -113,14 +114,19 @@ def formula(value):
 
 
 def composition_key(value):
-    value = formula(value)
+    # Respect explicitly supplied elemental compositions during comparisons.
+    value = text_value(value)
+    if value not in ELEMENTS:
+        value = formula(value)
     counts = formula_counts(value) if value else None
     return tuple(sorted((e, round(n, 10)) for e, n in counts.items())) if counts else value
 
 
 def name_key(value):
     # Keep digits and qualifiers: NMC811-C is not NMC811.
-    return re.sub(r"[\s‐‑–—-]", "", str(value or "")).casefold()
+    key = re.sub(r"[\s‐‑–—-]", "", str(value or "")).casefold()
+    # The shipped MnO2 aliases use Latin alpha and delta.
+    return {"ɑmno2": "amno2", "ẟmno2": "dmno2"}.get(key, key)
 
 
 def content(value):
@@ -138,7 +144,8 @@ def field_value(field, value):
     if field in CONTENT_FIELDS:
         return content(value)
     if field == "composition":
-        return formula(value)
+        element = text_value(value)
+        return element if element in ELEMENTS else formula(value)
     if field == "space_group" and isinstance(value, int) and not isinstance(value, bool):
         return str(value) if 1 <= value <= 230 else None
     value = text_value(value)
@@ -243,6 +250,9 @@ def _crystal_defaults(comp, role, table):
             if not words or not words <= description:
                 continue
         eligible.append(row)
+    references = reference_links(table, eligible)
+    if references:
+        comp.setdefault("electrode_lookup", {})["structure_references"] = references
     for field in CRYSTAL_FIELDS:
         if comp.get(field) is not None or not eligible:
             continue

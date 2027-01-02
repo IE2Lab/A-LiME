@@ -9,11 +9,32 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import zipfile
+
+from libs.structures import FORMATS as STRUCTURES
 
 from .manifest import checksum, combined_article_copies, locked, reusable, save
 from .models import normalize_doi, now
 
 VERSION = 5
+
+
+def _index_structures(directory, manifest, asset, options):
+    """Expose model IDs in the SI summary without creating measurement rows."""
+    fmt = asset['format']
+    from libs.structures.registry import Registry
+    root = options.get('structures_root') or directory.parent.parent / 'structures'
+    formats = manifest.get('policy', {}).get('formats', STRUCTURES)
+    try:
+        items = Registry(root).asset(directory, manifest['doi'], asset, formats=formats)
+    except zipfile.BadZipFile:
+        return {'status': 'unsupported_format', 'format': fmt}
+    if not items:
+        return {'status': 'unsupported_format', 'format': fmt}
+    ids = [r['structure_id'] for r in items if 'structure_id' in r]
+    errors = [r for r in items if 'error' in r]
+    return {'status': 'structures_indexed' if ids else 'failed', 'format': fmt,
+            'structure_ids': ids, 'diagnostics': errors}
 
 
 def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
@@ -56,6 +77,13 @@ def extract_documents(doi, summary, *, prepare_pdf, extract_pdf, options):
                 continue
             if asset['id'] in combined:
                 report['status'] = 'combined_article_copy'
+                continue
+            if asset.get('format') in (*STRUCTURES, 'zip'):
+                try:
+                    report.update(_index_structures(directory, manifest, asset, options))
+                except Exception as exc:
+                    report.update(status='failed', error=type(exc).__name__)
+                asset['extraction'] = {**report, 'at': now()}
                 continue
             # The same bytes held twice (a hand-imported file later downloaded,
             # or a mirror copy) are mined once, or every record would double.

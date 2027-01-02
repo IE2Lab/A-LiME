@@ -13,6 +13,8 @@ import uuid
 import zipfile
 from urllib.parse import unquote, urlsplit
 
+from libs.structures import structure_format
+
 from .adapters import parse_html, VERSION
 from .download import Transport
 from .manifest import locked, paper_directory, reusable, save
@@ -205,7 +207,7 @@ def _expand_bundle(manifest, parent, directory, policy, used):
             child = next((a for a in manifest["assets"] if a["id"] == child_id), None)
             if child is None:
                 member = labels.get(PurePosixPath(info.filename).name, {})
-                suffix = PurePosixPath(name).suffix.lower().lstrip(".")
+                suffix = structure_format(name) or PurePosixPath(name).suffix.lower().lstrip(".")
                 child = {"id": child_id, "publisher_id": f"{parent.get('publisher_id')}:{info.filename}",
                          "urls": [], "labels": [member.get("label") or name], "attempts": [],
                          "evidence": [{"bundle": parent["id"], "member": info.filename, "adapter": "bundle"}],
@@ -222,7 +224,7 @@ def _expand_bundle(manifest, parent, directory, policy, used):
             if held:
                 child.update(status="superseded", superseded_by=held["id"], eligible=False)
                 continue
-            if child.get("source_sha256") == parent["sha256"] and (
+            if child["status"] != "skipped_policy" and child.get("source_sha256") == parent["sha256"] and (
                     child["status"] != "downloaded" or reusable(directory, child)):
                 continue
             child["source_sha256"] = parent["sha256"]

@@ -35,10 +35,14 @@ from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
 
-# "TABLE 3", "Table 3.", "Table 3 |", "TABLE  3" — the start of a label block.
-# Group 3 is the separator after the number, group 4 the caption text.
+# I to XXXIX, in capitals: ECS, APS and IEEE journals number their tables so.
+# The lookbehind rejects the empty match the optional parts would allow.
+_ROMAN = r"X{0,3}(?:IX|IV|V?I{0,3})(?<=[IVX])"
+# "TABLE 3", "Table 3.", "Table 3 |", "TABLE  3", "Table II." — the start of a
+# label block. Group 3 is the separator after the number, group 4 the caption text.
 TABLE_LABEL_RE = re.compile(
-    r"^\s*(?i:Supplementary\s+)?(TABLE|Table|table)\s*([Ss]?\d+[A-Za-z]?)\b\s*([.:|]?)\s*(.*)", re.DOTALL)
+    r"^\s*(?i:Supplementary\s+)?(TABLE|Table|table)\s*([Ss]?\d+[A-Za-z]?|" + _ROMAN + r")\b\s*([.:|]?)\s*(.*)",
+    re.DOTALL)
 _OTHER_LABEL_RE = re.compile(r"^\s*(?:Supplementary\s+)?(FIGURE|Figure|fig\.|Fig\.|SCHEME|Scheme)\s*[Ss]?\d", re.IGNORECASE)
 # A line of a table of contents, which names tables without being one:
 # "Table S1-3 (page 52-59)", "Table S2 ........ 58". Matched after the number.
@@ -284,7 +288,10 @@ def tables_from_jats_xml(path) -> list[TableSource]:
 
 def _number_from_label(label: str) -> str:
     match = re.search(r"([Ss]?\d+[A-Za-z]?)", label or "")
-    return match.group(1) if match else (label or "?").strip()
+    if match:
+        return match.group(1)
+    match = TABLE_LABEL_RE.match(label or "")          # "Table IV"
+    return match.group(2) if match else (label or "?").strip()
 
 
 # ── PDF: locate the table region and render it ────────────────────────────
@@ -800,7 +807,12 @@ def _caption_match(text: str):
 
 def _sort_key(number: str):
     digits = re.match(r"(\d+)", number)
-    return (int(digits.group(1)) if digits else 10**6, number)
+    if digits:
+        return int(digits.group(1)), number
+    if re.fullmatch(_ROMAN, number):
+        values = [{"I": 1, "V": 5, "X": 10}[c] for c in number]
+        return sum(-v if v < after else v for v, after in zip(values, values[1:] + [0])), number
+    return 10**6, number
 
 
 def _page_columns(blocks, page_width: float):

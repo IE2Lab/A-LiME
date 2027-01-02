@@ -5,8 +5,10 @@ extraction. The DOI/search command-line entry points **download and extract
 SI PDFs and DOCX by default**. They download the main document and SI before
 mining, scan SI for supporting chemistry and experimental context, then extract
 the main manuscript followed by each SI document. Raw attachments and provenance
-are retained. Workbooks, CSV, legacy DOC and archive contents are not yet mined;
-those receive an explicit `unsupported_format` extraction outcome.
+are retained. Extraction also handles source-data XLSX workbooks and
+[electrode crystal structures](electrode_structures.md), including structure
+files in ZIP archives. Other unsupported attachments receive an explicit
+`unsupported_format` outcome.
 
 Supplementary files are discovered through these routes:
 
@@ -123,9 +125,9 @@ python download_and_extract.py --pdf paper.pdf --doi 10.1002/adma.74635 \
 It validates and copies files through the existing manual-import workflow,
 skips online SI discovery/downloads, and retains previously acquired SI.
 Import failures are printed and recorded in the supplementary summary without
-aborting main-paper extraction. PDF and DOCX SI are mined; other accepted formats
-are stored and reported as unsupported for extraction. Use `download` to only
-import the files. Without `--si`, online SI acquisition runs as usual.
+aborting main-paper extraction. PDF, DOCX, eligible source workbooks and
+structure files are processed. Use `download` to only import the files.
+Without `--si`, online SI acquisition runs as usual.
 
 Programmatic helper functions retain their backward-compatible `off` default;
 callers can pass `supplementary="extract"` and
@@ -253,7 +255,8 @@ incomplete enrichment.
 Default eligible roles are supplementary information, supplementary methods,
 supplementary data and source data. Peer-review files, reporting summaries,
 ambiguous attachments and media are recorded but excluded by default.
-Default formats are PDF, XLSX, XLSM, XLS, DOCX, DOC, CSV, TSV, TXT and ZIP.
+Default formats are PDF, XLSX, XLSM, XLS, DOCX, DOC, CSV, TSV, TXT, ZIP,
+CIF, VASP, POSCAR and CONTCAR.
 Archives remain intact and macros are never executed. Legacy DOC/XLS validation
 checks the compound-file signature, not full document semantics.
 

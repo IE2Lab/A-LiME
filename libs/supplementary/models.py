@@ -4,6 +4,8 @@ from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 import re
 
+from libs.structures import FORMATS as STRUCTURES
+
 SCHEMA_VERSION = 1
 MODES = ("off", "discover", "download")
 
@@ -24,7 +26,8 @@ def normalize_doi(value):
 class Policy:
     roles: tuple[str, ...] = ("supplementary_information", "supplementary_data",
                               "source_data", "supplementary_methods")
-    formats: tuple[str, ...] = ("pdf", "xlsx", "xlsm", "xls", "docx", "doc", "csv", "tsv", "txt", "zip")
+    formats: tuple[str, ...] = ("pdf", "xlsx", "xlsm", "xls", "docx", "doc", "csv", "tsv", "txt", "zip",
+                                *STRUCTURES)
     max_asset_bytes: int = 100 * 1024**2
     max_paper_bytes: int = 500 * 1024**2
     max_assets: int = 50

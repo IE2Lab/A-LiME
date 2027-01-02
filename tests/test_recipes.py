@@ -450,6 +450,15 @@ def test_a_record_quoting_either_ratio_joins_the_recipe(table, dmc, tfp, unit, r
     ('EC:EMC 3:7 by volume and by weight', {'volume', 'mass'}),  # one ratio, two bases: a conflict
     ('EC:EMC (3:7) with LiPF6 at 1.2 in mol L-1', set()),
     ('EC:EMC (3:7), filled in vol', set()),
+    ('EC:EMC (3:7 v/v)', {'volume'}),
+    ('EC:EMC (3:7 v:v)', {'volume'}),
+    ('EC:EMC (3:7 v:v, 5 wt% FEC was added)', {'volume'}),
+    ('EC:EMC = 3:7 (vol:vol)', {'volume'}),
+    ('EC:EMC (3:7 w:w)', {'mass'}),
+    ('EC:EMC (3:7 wt:wt)', {'mass'}),
+    ('EC:EMC=3:7(mol:mol)', {'mole'}),
+    ('EC:EMC (3:7 v:v) or EC:DMC (1:1 w:w)', {'volume'}),
+    ('EC:EMC (3:7) at 4.2 V: very stable', set()),
 ])
 def test_basis_of_a_ratio(quote, expected):
     assert recipes._bases(quote, [('EC', 3.0), ('EMC', 7.0)]) == expected
@@ -463,3 +472,27 @@ def test_basis_of_a_ratio(quote, expected):
 ])
 def test_only_a_restatement_is_an_equivalent_ratio(quote):
     assert recipes._equivalents(quote, [('EC', 3.0), ('EMC', 7.0)]) == []
+
+
+# Sentence of 10.1149/1945-7111/abf8d9 (J. Electrochem. Soc. 168, 040538): only
+# "1:1 v/v" was a stated basis, "1:1 v:v" was not, so the amounts were withheld
+# and the text records the recipe matched lost the ratio they had quoted.
+
+def test_a_basis_printed_with_a_colon_keeps_the_amounts(table):
+    quote = '1.5 M NaPF6 in EC:DEC (1:1 v:v)'
+    answer = [{'labels': ['1.5 M NaPF6'],
+               'components': [{'name': 'NaPF6', 'role': 'salt', 'amount': 1.5, 'unit': 'M'},
+                              {'name': 'EC', 'role': 'solvent', 'amount': 1, 'unit': None},
+                              {'name': 'DEC', 'role': 'solvent', 'amount': 1, 'unit': None}],
+               'evidence': [{'role': 'recipe', 'quote': quote}]}]
+    context = scan_formulations([f'The procedure is shown with an exemplary data set for {quote}.'],
+                                doi=DOI, llm=Model(answer))
+    definition, = context['definitions']
+    assert definition['basis'] == 'volume' and 'unresolved' not in definition
+    output = {'doi': DOI, 'graph_digitization': {'Figure1': {'series': [
+        series('1.5 M NaPF6', [item('EC', 1.0, 'v:v'), item('DEC', 1.0, 'v:v')],
+               [item('NaPF6', 1.5, 'M', 'salts')])]}}}
+    apply_formulations(output, context, table=table)
+    record = output['graph_digitization']['Figure1']['series'][0]
+    assert {i['name']: (i['amount'], i['unit']) for i in record['electrolyte']['solvents']} == {
+        'EC': (1.0, 'v:v'), 'DEC': (1.0, 'v:v')}

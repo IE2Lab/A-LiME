@@ -6,13 +6,15 @@ from urllib.parse import urlsplit, unquote
 
 from bs4 import BeautifulSoup
 
+from libs.structures import FORMATS as STRUCTURES, structure_format
+
 from ..models import normalize_doi
 from ..resolve import normalize_url
 
 VERSION = "2"
 ATTACHMENT = re.compile(r"supplement(?:ary|al)|supporting information|source\s*data|additional files?", re.I)
 ADMIN = re.compile(r"peer[ -]?review|reporting summary|editorial|review history", re.I)
-FORMATS = {"pdf", "xlsx", "xlsm", "xls", "doc", "docx", "zip", "csv", "tsv", "txt", "mp4", "mov", "avi", "cif"}
+FORMATS = {"pdf", "xlsx", "xlsm", "xls", "doc", "docx", "zip", "csv", "tsv", "txt", "mp4", "mov", "avi", *STRUCTURES}
 
 
 def publisher_for_host(host):
@@ -134,7 +136,7 @@ def parse_html(doi, url, html, *, inherited_identity=False):
         path = urlsplit(target).path
         if "/articles/" in path and not publisher_asset and not path.rstrip("/").endswith("supplementary-information"):
             continue
-        suffix = PurePosixPath(unquote(path)).suffix.lower().lstrip(".")
+        suffix = structure_format(unquote(path)) or PurePosixPath(unquote(path)).suffix.lower().lstrip(".")
         role = role_for(evidence)
         if role == "other_attachment" and section_label:
             role = role_for(section_label)
