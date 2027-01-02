@@ -229,11 +229,92 @@ def test_formula_label_is_kept_beside_the_full_name(tmp_path):
     for existing in ([],[{'name':name,'category':'salt','smiles':smiles}]):
         table=csv_table(tmp_path,existing)
         update_registry([salt],table=table,write=True)
-        assert [(r['abbr'],r['name']) for r in rows(table)]==[('Mg(CF3SO3)2',name)]
+        assert [(r['abbr'],r['name']) for r in rows(table) if r['category']=='salt']==[('Mg(CF3SO3)2',name)]
+        assert len(rows(table)) == (1 if existing else 3)
     # A formula whose composition differs from the structure is not its label.
     table=csv_table(tmp_path)
     update_registry([dict(salt,name='Mg(CF3SO3)3')],table=table,write=True)
     assert rows(table)[0]['abbr']==''
+
+
+def test_extracted_salt_registers_missing_ions_once_and_reuses_them(tmp_path, monkeypatch):
+    table = csv_table(tmp_path, [
+        {'abbr': 'Li', 'name': 'lithium ion', 'category': 'cation', 'smiles': '[Li+]'},
+        {'abbr': 'Cl', 'name': 'chloride', 'category': 'anion', 'smiles': '[Cl-]'}])
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE', str(table))
+    assert local_lookup.lookup_local_smiles('LiNO3') is None
+    salts = [
+        candidate('zinc nitrate hydrate', '[Zn+2].O.[O-][N+](=O)[O-].O=[N+]([O-])[O-]'),
+        candidate('lithium nitrate', '[Li+].[O-][N+]([O-])=O')]
+    output = {'doi': '10.test/new', 'text_measurements': {'electrolyte': {'salts': salts}}}
+    before = table.read_bytes()
+    preview = register_extracted(output, write=False)
+    assert table.read_bytes() == before and not identities_path(table).exists()
+    report = register_extracted(output, write=True)
+    assert report['decisions'] == preview['decisions']
+    assert report['counts'] == {'added': 2}
+    assert [i['abbr'] for i in report['decisions'][0]['ions_added']] == ['Zn', 'NO3']
+    assert 'ions_added' not in report['decisions'][1]
+    assert [(r['category'], r['smiles']) for r in rows(table)] == [
+        ('cation', '[Li+]'), ('anion', '[Cl-]'),
+        ('salt', standard(salts[0]['SMILES'])), ('salt', standard(salts[1]['SMILES'])),
+        ('cation', '[Zn+2]'), ('anion', 'O=[N+]([O-])[O-]')]
+    assert standard(local_lookup.lookup_local_smiles('zinc chloride')) == standard('[Zn+2].[Cl-].[Cl-]')
+    assert standard(local_lookup.lookup_local_smiles('LiNO3')) == standard(salts[1]['SMILES'])
+    state = json.loads(identities_path(table).read_text())['identities']
+    evidence, = state['[Zn+2]']['observations']
+    assert evidence['source'] == 'salt_fragment' and evidence['doi'] == '10.test/new'
+    assert evidence['parent_smiles'] == standard(salts[0]['SMILES'])
+    snapshot = table.read_bytes(), identities_path(table).read_bytes()
+    assert register_extracted(output, write=True)['counts'] == {'existing': 2}
+    assert snapshot == (table.read_bytes(), identities_path(table).read_bytes())
+
+
+def test_existing_ion_aliases_and_claimed_names_are_preserved(tmp_path):
+    table = csv_table(tmp_path, [
+        {'name': 'nitrate', 'category': 'anion', 'smiles': '[O-][N+](=O)[O-]'},
+        {'abbr': 'Na', 'category': 'solvent', 'smiles': 'CCO'}])
+    original = rows(table)
+    salt = dict(candidate('sodium nitrate', '[Na+:4].O=[N+]([O-])[O-]'), category='salt')
+    update_registry([salt], table=table, write=True)
+    assert rows(table)[:2] == original
+    assert [(r['category'], r['abbr'], r['smiles']) for r in rows(table)[2:]] == [
+        ('salt', '', standard(salt['SMILES'])), ('cation', '', '[Na+]')]
+
+
+def test_new_cation_with_two_charged_atoms_balances_another_salt(tmp_path, monkeypatch):
+    table = csv_table(tmp_path, [{'abbr': 'Br', 'name': 'bromide', 'category': 'anion', 'smiles': '[Br-]'}])
+    monkeypatch.setenv('A_LIME_CHEMICAL_TABLE', str(table))
+    cation = '[NH3+]CC[NH3+]'
+    salt = dict(candidate('ethylenediammonium dichloride', cation + '.[Cl-].[Cl-]'), category='salt')
+    update_registry([salt], table=table, write=True)
+    assert local_lookup.lookup_local_smiles('C2H10N2+2') == cation
+    assert local_lookup.lookup_local_smiles('C2H10N2+2 bromide') == cation + '.[Br-].[Br-]'
+
+
+@pytest.mark.parametrize('smiles, expected', [
+    ('[Li+].Cl[Al-](Cl)(Cl)Cl', {'[Li+]', '[Cl][Al-]([Cl])([Cl])[Cl]'}),
+    ('[Li+].[Na+].[Cl-].[Br-].O', {'[Li+]', '[Na+]', '[Cl-]', '[Br-]'}),
+    ('[Li]F', {'[Li+]', '[F-]'}),
+    ('NCC(=O)O.Cl', set()),   # neutral fragments
+    ('[Li+].O', set()),       # no counterion
+])
+def test_salt_ions_keep_connected_fragments_and_require_both_signs(tmp_path, smiles, expected):
+    table = csv_table(tmp_path)
+    salt = dict(candidate('test salt', smiles), category='salt')
+    update_registry([salt], table=table, write=True)
+    assert rows(table)[0]['category'] == 'salt'
+    assert {r['smiles'] for r in rows(table)[1:]} == expected
+
+
+def test_unaccepted_salts_and_ionic_solvents_do_not_register_ions(tmp_path):
+    table = csv_table(tmp_path)
+    salt = dict(candidate('sample salt', '[Na+].[Br-]'), category='salt')
+    report = update_registry([salt, dict(salt, SMILES='[Li+].[Cl-]'),
+                              dict(salt, name='unverified', smiles_unconfirmed=True),
+                              candidate('ionic solvent', '[K+].[I-]')], table=table, write=True)
+    assert report['counts'] == {'conflict': 2, 'skipped': 1, 'added': 1}
+    assert [r['category'] for r in rows(table)] == ['solvent']
 
 
 def test_conflicting_existing_or_same_batch_names_never_get_added(tmp_path):

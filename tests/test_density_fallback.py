@@ -179,6 +179,58 @@ def test_molar_conversion_passes_role_and_labels_prediction(tmp_path):
     assert any('estimated' in item and 'ethanol' in item for item in result.assumptions)
 
 
+VDE = 'C=CP(=O)(OC)OC'
+
+
+def vde(**extra):
+    return {**dict(name='VDE', category='solvent', smiles=VDE, density_g_mL='1.088',
+                   ref_density=EMPIRICAL_DENSITY_SOURCE), **extra}
+
+
+@pytest.mark.parametrize('category', ['additive', 'additives'])
+def test_additive_uses_the_saved_estimate_of_a_listed_solvent(category, tmp_path):
+    table = table_file(tmp_path, [vde()])
+    original = table.read_bytes()
+    lookup = lookup_for(table, online=False, write_back=True)
+    assert lookup.lookup('VDE', 'COP(=O)(C=C)OC', category=category) == (1.088, EMPIRICAL_DENSITY_SOURCE)
+    assert table.read_bytes() == original
+
+
+@pytest.mark.parametrize('row,smiles,category', [
+    (vde(), VDE, 'salt'), (vde(), VDE, 'fillers'), (vde(), VDE, None),   # other roles
+    (vde(category='salt'), VDE, 'additive'), (vde(category=''), VDE, 'additive'),  # not listed as a solvent
+    (vde(density_g_mL='', ref_density=''), VDE, 'additive'),             # no saved estimate
+    (vde(), ETHANOL, 'additive'), (vde(), None, 'additive'),             # only the name matches
+])
+def test_additive_estimate_needs_the_same_structure_listed_as_solvent(row, smiles, category, tmp_path):
+    lookup = lookup_for(table_file(tmp_path, [row]), online=False)
+    assert lookup.lookup('VDE', smiles, category=category) == (None, None)
+
+
+def test_additive_estimate_ranks_below_pubchem_and_can_be_disabled(tmp_path, monkeypatch):
+    table = table_file(tmp_path, [vde()])
+    assert lookup_for(table, online=False, empirical=False).lookup('VDE', VDE, category='additive') == (None, None)
+    lookup = lookup_for(table)
+    monkeypatch.setattr(lookup, '_fetch_pubchem', Mock(return_value=pubchem_hit(1.1, 25)))
+    assert lookup.lookup('VDE', VDE, category='additive') == (1.1, 'pubchem:702')
+
+
+def test_vol_percent_additive_with_estimated_density_resolves(tmp_path):
+    table = table_file(tmp_path, [vde(),
+        dict(name='EC', category='solvent', smiles='O=C1OCCO1', density_g_mL='1.321'),
+        dict(name='DEC', category='solvent', smiles='CCOC(=O)OCC', density_g_mL='0.975')])
+    result = convert_electrolyte(
+        {'solvents': [{'name': 'EC', 'amount': 1, 'unit': 'v:v', 'SMILES': 'O=C1OCCO1'},
+                      {'name': 'DEC', 'amount': 1, 'unit': 'v:v', 'SMILES': 'CCOC(=O)OCC'}],
+         'additives': [{'name': 'VDE', 'amount': 10, 'unit': 'vol%', 'SMILES': VDE}]},
+        densities=lookup_for(table, online=False))
+    fractions = {c.name: c.mol_fraction for c in result.components}
+    moles = {'EC': 45 * 1.321 / 88.062, 'DEC': 45 * .975 / 118.132, 'VDE': 10 * 1.088 / 136.087}
+    assert result.status == 'ok'
+    assert fractions == pytest.approx({k: v / sum(moles.values()) for k, v in moles.items()}, rel=1e-3)
+    assert any('VDE' in a and 'estimated' in a for a in result.assumptions)
+
+
 def test_disabled_predictor_returns_missing_density(tmp_path):
     lookup = lookup_for(table_file(tmp_path),online=False,empirical=False)
     assert lookup.lookup('ethanol',ETHANOL,category='solvent') == (None,None)

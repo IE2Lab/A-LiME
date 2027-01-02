@@ -1044,6 +1044,62 @@
    "verified_at": "2026-10-11T16:11:18+05:30"
   }
  },
+ "10.1016/j.electacta.2026.150715": {
+  "ACN": {
+   "evidence": {
+    "quote": "Conventional organic electrolytes, particularly tetraethylammonium tetrafluoroborate (TEABF4) diluted with acetonitrile (ACN) or propylene carbonate (PC), remain widely used in high-voltage EDLCs due to their relatively high ionic conductivity and practical operating voltage [ 10 ].",
+    "source": "main"
+   },
+   "full_name": "acetonitrile",
+   "method": "definition",
+   "resolver": "local",
+   "smiles": "CC#N",
+   "status": "resolved",
+   "verified_at": "2027-01-01T03:18:59+05:30"
+  },
+  "EMIM-BF4": {
+   "method": "manual",
+   "resolver": "local",
+   "smiles": "CCn1cc[n+](C)c1.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2027-01-02T14:20:00+05:30"
+  },
+  "Et4NBF4": {
+   "full_name": "tetraethylammonium tetrafluoroborate",
+   "method": "manual",
+   "resolver": "local",
+   "smiles": "CC[N+](CC)(CC)CC.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2027-01-02T14:40:00+05:30"
+  },
+  "TEABF4": {
+   "evidence": {
+    "quote": "Conventional organic electrolytes, particularly tetraethylammonium tetrafluoroborate (TEABF4) diluted with acetonitrile (ACN) or propylene carbonate (PC), remain widely used in high-voltage EDLCs due to their relatively high ionic conductivity and pract",
+    "source": "main"
+   },
+   "full_name": "tetraethylammonium tetrafluoroborate",
+   "method": "definition",
+   "pubchem_cid": 2724277,
+   "resolver": "pubchem:2724277",
+   "smiles": "CC[N+](CC)(CC)CC.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2027-01-01T03:18:59+05:30"
+  },
+  "[BMIM]BF4": {
+   "method": "manual",
+   "resolver": "local",
+   "smiles": "CCCCn1cc[n+](C)c1.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2027-01-02T14:20:00+05:30"
+  },
+  "[EMIM]BF4": {
+   "method": "manual",
+   "resolver": "local",
+   "smiles": "CCn1cc[n+](C)c1.F[B-](F)(F)F",
+   "status": "resolved",
+   "verified_at": "2027-01-02T14:20:00+05:30"
+  }
+ },
  "10.1016/j.esci.2026.100644": {
   "IC": {
    "evidence": {
@@ -1114,6 +1170,38 @@
    "smiles": "CCCCCCCCn1cc[n+](C)c1.[Cl-]",
    "status": "resolved",
    "verified_at": "2026-12-25T07:38:43+05:30"
+  }
+ },
+ "10.1016/j.jpowsour.2026.242211": {
+  "2-AB (anthranilamide)": {
+   "evidence": {
+    "quote": "Anthranilamide (2-AB, C7H8N2O, analytical grade) from Sahn Chemical Technology (Shanghai) Co., Ltd.",
+    "source": "si_alias"
+   },
+   "full_name": "Anthranilamide",
+   "method": "definition",
+   "pubchem_cid": 6942,
+   "resolver": "pubchem:6942",
+   "smiles": "NC(=O)c1ccccc1N",
+   "status": "resolved",
+   "verified_at": "2026-12-31T20:53:42+05:30"
+  },
+  "ZSO": {
+   "evidence": {
+    "quote": "The baseline electrolyte, denoted ZSO, was prepared by dissolving ZnSO4 in deionized water in a 100 mL volumetric flask to a concentration of 2 M.",
+    "source": "main"
+   },
+   "kind": "mixture",
+   "method": "agent",
+   "status": "non_molecular",
+   "verified_at": "2026-12-31T20:53:42+05:30"
+  },
+  "ZnSO4 (zinc sulfate)": {
+   "method": "current_lookup",
+   "resolver": "local",
+   "smiles": "O=S(=O)([O-])[O-].[Zn+2]",
+   "status": "resolved",
+   "verified_at": "2027-01-01T06:58:17+05:30"
   }
  },
  "10.1016/j.mtsust.2026.101457": {
@@ -1195,6 +1283,20 @@
    "smiles": "O.O.O.O.O.O.O=[N+]([O-])[O-].O=[N+]([O-])[O-].[Zn+2]",
    "status": "resolved",
    "verified_at": "2026-12-24T21:09:45+05:30"
+  }
+ },
+ "10.1016/j.tramat.2026.100473": {
+  "lithium salt": {
+   "evidence": {
+    "quote": "Then an appropriate amount of lithium salt (LiPF6) was introduced and mixed evenly to obtain the electrolyte with a concentration of 1 M, named as ED.",
+    "source": "si:0b551e271c2b4788"
+   },
+   "full_name": "LiPF6",
+   "method": "agent",
+   "resolver": "local",
+   "smiles": "F[P-](F)(F)(F)(F)F.[Li+]",
+   "status": "resolved",
+   "verified_at": "2027-01-01T00:31:25+05:30"
   }
  },
  "10.1021/acscentsci.5c01711": {
@@ -1385,6 +1487,21 @@
    "method": "agent",
    "status": "non_molecular",
    "verified_at": "2026-11-03T18:14:36+05:30"
+  }
+ },
+ "10.1021/jacs.6c24694": {
+  "DPC": {
+   "evidence": {
+    "quote": "Here, an amphiphilic zwitterion-based dynamic Janus network is introduced via molecular self-assembly of n-dodecylphosphocholine (DPC) to simultaneously stabilize both electrodes and thus enhance overall battery performance.",
+    "source": "main"
+   },
+   "full_name": "n-dodecylphosphocholine",
+   "method": "definition",
+   "pubchem_cid": 644308,
+   "resolver": "pubchem:644308",
+   "smiles": "CCCCCCCCCCCCOP(=O)([O-])OCC[N+](C)(C)C",
+   "status": "resolved",
+   "verified_at": "2026-12-31T19:08:07+05:30"
   }
  },
  "10.1038/ncomms14083": {
@@ -2374,6 +2491,20 @@
    "smiles": "O=S(=O)([O-])C(F)(F)F.O=S(=O)([O-])C(F)(F)F.[Mg+2]",
    "status": "resolved",
    "verified_at": "2026-12-24T23:02:32+05:30"
+  }
+ },
+ "10.26434/chemrxiv.15015124/v1": {
+  "1,2-DEE": {
+   "evidence": {
+    "quote": "0.5 M NaPF6 in 1,2-diethoxyethane (1,2-DEE)/diethyl ether (DEE) (1:1) was selected as a representative low-density electrolyte.",
+    "source": "main"
+   },
+   "full_name": "1,2-diethoxyethane",
+   "method": "manual",
+   "resolver": "local",
+   "smiles": "CCOCCOCC",
+   "status": "resolved",
+   "verified_at": "2027-01-02T15:24:04+05:30"
   }
  },
  "10.26599/cf.2026.9200087": {

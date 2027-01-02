@@ -1,5 +1,7 @@
 role,name,status,decision,table_name,table_product,n_papers,dois,where,quote
 conductive_additive,carbon black/binder composite,unknown,,carbon-black,,1,10.1149/1945-7111/aecdb6,Figure1; Figure3; Figure7; Figure8; Figure9,"The corresponding negative electrode was comprised of 95 wt.% hard carbon (BSG Chengdu, China) and 5 wt.% of a carbon black/binder composite."
+current_collector,AvCarbon,unknown,,,,1,10.1016/j.electacta.2026.150715,Table 3,The slurry was bath-sonicated for 30 min and then drop-cast onto the AvCarbon discs (ϕ ∼16 mm).
+current_collector,hydrophilic carbon paper,unknown,,carbon-paper,,1,10.1016/j.jpowsour.2026.242211,Table S8,"s Technology Co., Ltd.), poly(vinylidene fluoride) (PVDF, Arkema), N-methyl-2-pyrrolidone (NMP, Shanghai Macklin Biochemical Co., Ltd.) and hydrophilic carbon paper (Toray) were of battery grade, and anhydrous ethanol (analytical grade) was obtained from Sinopharm Chemical Reagent Co., Ltd."
 binder,bitumen/starch,unknown,paper_only,,,1,10.3390/catal16121090,Text,"Interestingly, despite utilizing the same bitumen/starch formu- lation and fabrication procedure, the electrical conductivity and MFC performance of the water-hyacinth-derived and activated-carbon"
 binder,CMC 2200,new_grade,add,CMC,CMC 2200,1,10.1038/s41467-026-81318-6,Figure5,
 binder,SBR 307,new_grade,add,SBR,SBR 307,1,10.1038/s41467-026-81318-6,Figure5,

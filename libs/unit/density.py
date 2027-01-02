@@ -18,7 +18,9 @@ fallback, consulted in order:
    25 °C by :func:`choose_density`;
 5. For solvent-role organic molecules only, the SI additive-volume model in
    ``ie6b03809_si_002.py`` (DOI: 10.1021/acs.iecr.6b03809). Saved predictions
-   keep this last priority, even when they are read back from the CSV.
+   keep this last priority, even when they are read back from the CSV. An
+   additive may use a saved prediction too, if the CSV lists the same
+   structure as a solvent; none is calculated for it.
 
 PubChem results and predictions fill missing CSV densities or append unseen
 structures. Curated densities and alias rows are preserved. Empirical values
@@ -283,7 +285,7 @@ class DensityLookup:
                     if _norm_name(label):
                         predicted_names.setdefault(_norm_name(label), (*entry, set()))[2].add(smiles)
                 key = _inchikey(smiles)
-                if key:
+                if key and (row.get('category') or '').strip().lower() == 'solvent':
                     predicted_keys.setdefault(key, entry)
                 continue
             entry = (value, f"table:{(row.get('source') or '').strip() or Path(path).name}")
@@ -345,10 +347,14 @@ class DensityLookup:
 
     def lookup(self, name: str | None, smiles: str | None = None, *,
                category: str | None = None) -> tuple[float | None, str | None]:
-        """Look up a pure component; empirical estimates require category='solvent'."""
+        """Look up a pure component.
+
+        Empirical estimates require category='solvent', or 'additive' for a
+        structure whose estimate the table already holds as a solvent's.
+        """
         with self._lock:
             self._refresh_table()
-            category = {'solvents': 'solvent', 'salts': 'salt'}.get(category, category)
+            category = {'solvents': 'solvent', 'salts': 'salt', 'additives': 'additive'}.get(category, category)
             return self._lookup(name, smiles, category)
 
     def _lookup(self, name, smiles, category):
@@ -395,6 +401,10 @@ class DensityLookup:
             if value is not None and _PLAUSIBLE[0] <= value <= _PLAUSIBLE[1]:
                 self._remember(name, smiles, category, value, EMPIRICAL_DENSITY_REFERENCE)
                 return value, EMPIRICAL_DENSITY_SOURCE
+        # A liquid the table lists as a solvent stays that liquid when a paper
+        # adds a few vol% of it. Matched by structure only, never by name.
+        if category == 'additive' and self.empirical and key in self._predicted_keys:
+            return self._predicted_keys[key]
         return None, None
 
     # PubChem ---------------------------------------------------------------

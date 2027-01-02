@@ -480,6 +480,25 @@ def test_an_image_that_opens_but_cannot_be_converted_is_only_reported(tmp_path, 
     assert [d['error'] for d in prepare_docx(path, tmp_path / 'out')] == ['OSError']
 
 
+@pytest.mark.parametrize('mode', ['RGBA', 'P'])
+def test_a_transparent_background_is_flattened_to_white(tmp_path, mode):
+    """Black axes on a transparent background came out black on black, unreadable."""
+    image = Image.new('RGBA', (40, 30), (0, 0, 0, 0))
+    image.putpixel((5, 5), (0, 0, 0, 255))
+    options = {}
+    if mode == 'P':
+        image = Image.new('P', (40, 30), 0)
+        image.putpalette([0, 0, 0, 0, 0, 0])
+        image.putpixel((5, 5), 1)
+        options = {'transparency': b'\x00\xff'}
+    stream = io.BytesIO()
+    image.save(stream, format='PNG', **options)
+    path = _docx_with(tmp_path / 'si.docx', _picture('a') + _p('Figure S1. Plot.'), {'a.png': stream.getvalue()})
+    assert prepare_docx(path, tmp_path / 'out') == []
+    with Image.open(tmp_path / 'out' / 'FigureS1.png') as flat:
+        assert flat.getpixel((0, 0)) == (255, 255, 255) and flat.getpixel((5, 5)) == (0, 0, 0)
+
+
 def test_docx_table_footnote_is_kept(tmp_path):
     from libs.table.extract import extract_tables
     table = f'<w:tbl><w:tr><w:tc>{_p("Cycles before failure1")}</w:tc></w:tr></w:tbl>'

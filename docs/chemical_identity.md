@@ -79,6 +79,27 @@ stereochemistry stay part of identity; no fragments are removed and nothing is
 neutralised. A complete salt can be stored as `category=salt` beside the ion
 rows; a shared ion alone is not a duplicate of the salt.
 
+**Ions from new salts.** When extraction or density lookup adds a salt, it also
+adds each missing cation and anion once. For example, zinc nitrate hexahydrate
+contributes one zinc ion and one nitrate ion. The water and both nitrate copies
+remain in the complete salt. The registry checks the net charge of each
+connected fragment, preserves complex ions and skips neutral fragments. If it
+cannot identify ions of both signs, it adds only the salt. Existing salts are
+not backfilled.
+
+The registry uses conventional labels for common ions and a charged formula
+when it has no reliable name. It preserves existing names and abbreviations.
+In `chemical_registry_update`, each new salt's `ions_added` lists any new ion
+rows. The counts still refer to extracted candidates. The identities JSON
+links each derived ion to the parent salt and paper.
+
+**Role check.** A new structure extracted as a salt is not added when its
+structure shows it is not one: a neutral molecule (anthranilamide), or an ionic
+liquid (EMIM-BF4). It is reported with `status: blocked` and the reason; add it
+by hand as `solvent` with `additional_role` `additive` or `ionic_liquid`. Metal
+compounds and supporting salts such as TEA-BF4 are not affected, and neither are
+rows already in the table. The rules are in `libs/SMILES/salt_check.py`.
+
 **What changes in the files.** Existing rows are kept in order, including
 aliases such as LiFSI and LiFSA that share a structure. Only unseen structures
 are appended. Extra names and the source DOI, CAS and CID evidence go to the

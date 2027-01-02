@@ -101,6 +101,18 @@ def read_docx(path):
         return blocks
 
 
+def _flatten(img):
+    """RGB copy on white: a bare convert('RGB') drops the alpha channel, which
+    turns a transparent plot's background as black as its axes and labels."""
+    from PIL import Image
+    if 'A' not in img.getbands() and 'transparency' not in img.info:
+        return img.convert('RGB')
+    rgba = img.convert('RGBA')
+    canvas = Image.new('RGB', rgba.size, 'white')
+    canvas.paste(rgba, mask=rgba.getchannel('A'))
+    return canvas
+
+
 def prepare_docx(path, directory):
     """Extract caption-associated raster figures and unlabelled structure images."""
     from PIL import Image
@@ -151,7 +163,7 @@ def prepare_docx(path, directory):
                     with Image.open(io.BytesIO(_read(archive, target))) as img:
                         if img.width * img.height > 40_000_000:
                             raise ValueError('Image exceeds pixel limit')
-                        converted = img.convert('RGB')
+                        converted = _flatten(img)
                     # Only once it is readable: Pillow opens an EMF but cannot
                     # convert it, and a figure without images has no size.
                     groups.setdefault(label, []).append(converted)

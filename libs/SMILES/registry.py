@@ -23,6 +23,8 @@ import tempfile
 from libs.SMILES.name_class import (ABBREVIATION, ELEMENTS, FORMULA, classify_name,
                                     composition_matches, normalize)
 from libs.SMILES.paper_resolutions import normalize_doi, lookup as paper_lookup
+from libs.SMILES.salt_check import not_a_salt
+from libs.SMILES.salt_ions import salt_ions
 from libs.SMILES.standardize import STANDARDIZATION, standardized_smiles
 
 DEFAULT_TABLE = Path(__file__).resolve().parents[2] / 'data/solvent_salt_list.csv'
@@ -207,6 +209,33 @@ def _add_observation(state, key, observation):
         entry['observations'].append(observation)
 
 
+def _append_salt_ions(smiles, rows, known, labels):
+    """Append missing ions under the parent's lock, preserving claimed labels."""
+    added = []
+    for key, ion in salt_ions(smiles):
+        if key in known:
+            continue
+        for field in ('abbr', 'name'):
+            if name_key(ion[field]) in labels:
+                ion[field] = ''
+        if not (ion['abbr'] or ion['name']) and name_key(ion['smiles']) not in labels:
+            ion['name'] = ion['smiles']
+        labels.update(name_key(ion[f]) for f in ('abbr', 'name') if ion[f])
+        known.add(key)
+        rows.append(ion)
+        added.append((key, ion))
+    return added
+
+
+def _claimed_labels(rows, state, known):
+    labels = {name_key(r[field]) for r in rows for field in ('name', 'abbr') if r.get(field)}
+    for key, entry in state['identities'].items():
+        if key in known:
+            for observation in entry['observations']:
+                labels.update(label for doi, label in _names(observation) if not doi)
+    return labels
+
+
 def _atomic_write(path, content):
     path = Path(path)
     tmp = None
@@ -320,10 +349,17 @@ def update_registry(candidates, *, table=None, write=False):
         # Prefer a full name when a batch also contains a paper-local alias for
         # the same new structure (e.g. a figure label and a substance table).
         prepared.sort(key=lambda item: not item[1]['global_name'])
+        new_salts = []
         for key, observation, row, decision in prepared:
             if len(role_claims[key]) > 1:
                 decision.update(status='conflict', reason='Solvent/salt category conflicts with lookup or batch roles')
                 continue
+            # Only new structures: one already in the CSV keeps its curated role.
+            if observation['category'] == 'salt' and key not in identities:
+                blocked = not_a_salt(key)
+                if blocked:
+                    decision.update(status='blocked', reason=blocked, standardized_smiles=key)
+                    continue
             if any(len(claims[token]) > 1 for token in _names(observation)):
                 decision.update(status='conflict', reason='Name/alias refers to different standardized structures')
                 continue
@@ -332,6 +368,8 @@ def update_registry(candidates, *, table=None, write=False):
             if key not in identities:
                 identities[key] = {h: row.get(h, '') for h in headers}
                 rows.append(identities[key])
+                if observation['category'] == 'salt':
+                    new_salts.append((key, observation, decision))
                 if row['abbr']:
                     abbreviated.add(key)
             elif observation['global_name']:
@@ -355,6 +393,20 @@ def update_registry(candidates, *, table=None, write=False):
                     identities[key]['abbr'] = decision['abbr_added'] = abbr
                     abbreviated.add(key)
             _add_observation(state, key, observation)
+        # Give all directly observed identities and names priority over derived
+        # ones. Keep the report's candidate counts independent of ion counts.
+        if new_salts:
+            known = set(identities)
+            labels = _claimed_labels(rows, state, known)
+            for parent, observation, decision in new_salts:
+                for key, ion in _append_salt_ions(observation['original_smiles'], rows, known, labels):
+                    decision.setdefault('ions_added', []).append(ion)
+                    _add_observation(state, key, {
+                        'source': 'salt_fragment', 'parent_smiles': parent,
+                        'doi': observation['doi'], 'location': observation.get('location'),
+                        'category': ion['category'], 'name': ion['name'], 'abbr': ion['abbr'],
+                        'original_smiles': ion['smiles'], 'global_name': True,
+                    })
         state['rdkit_version'] = rdBase.rdkitVersion
         if write:
             import io
@@ -439,6 +491,8 @@ def remember_density(name, smiles, category, value, reference, *, temperature_c=
         if matches and not eligible:
             return False
         if not matches:
+            if category == 'salt' and not_a_salt(key):
+                return False
             # The caller supplies a verified structure; retain its reported name.
             row = {h: '' for h in headers}
             is_abbr = classify_name(name) == ABBREVIATION
@@ -446,6 +500,10 @@ def remember_density(name, smiles, category, value, reference, *, temperature_c=
                        category=category, smiles=key)
             rows.append(row)
             eligible = [row]
+            if category == 'salt':
+                known = {standardized_smiles(r.get('smiles')) for r in rows}
+                labels = _claimed_labels(rows, read_identities(table), known)
+                _append_salt_ions(smiles, rows, known, labels)
         for field in HEADERS[4:]:
             if field not in headers:
                 headers.append(field)

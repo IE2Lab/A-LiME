@@ -113,21 +113,13 @@ def _load_table() -> dict:
     return table
 
 
-def _cation_charge(cation_smiles: str) -> int:
-    """Read the positive charge off a cation SMILES like ``[Zn+2]``."""
-    m = re.search(r"\+(\d*)", cation_smiles)
-    if not m:
-        return 1
-    return int(m.group(1)) if m.group(1) else 1
-
-
-def _anion_charge(anion_smiles: str) -> int:
-    """Net negative charge of an anion SMILES: oxalate is 2, nitrate (``[N+]``, two ``[O-]``) is 1."""
+def _ion_charge(smiles: str) -> int:
+    """Magnitude of the net charge, including ions with several charged atoms."""
     net = 0
-    for m in re.finditer(r"\[[^\]]*?([+-])(\d*)\]", anion_smiles):
+    for m in re.finditer(r"\[[^\]]*?([+-])(\d*)\]", smiles):
         charge = int(m.group(2)) if m.group(2) else 1
-        net += charge if m.group(1) == "-" else -charge
-    return net if net > 0 else 1
+        net += charge if m.group(1) == "+" else -charge
+    return abs(net) or 1
 
 
 def _join_salt(cat_smiles: str, anion_smiles: str, anion_count: int | None = None) -> str:
@@ -139,7 +131,7 @@ def _join_salt(cat_smiles: str, anion_smiles: str, anion_count: int | None = Non
     """
     if anion_count is not None:
         return ".".join([cat_smiles] + [anion_smiles] * anion_count)
-    q_cat, q_an = _cation_charge(cat_smiles), _anion_charge(anion_smiles)
+    q_cat, q_an = _ion_charge(cat_smiles), _ion_charge(anion_smiles)
     lcm = q_cat * q_an // math.gcd(q_cat, q_an)
     return ".".join([cat_smiles] * (lcm // q_cat) + [anion_smiles] * (lcm // q_an))
 

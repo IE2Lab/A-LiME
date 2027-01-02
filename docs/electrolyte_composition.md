@@ -129,6 +129,11 @@ single neutral carbon-containing molecule with supported atom and ring
 parameters, never for salts, ions, mixtures or whole electrolytes. Its
 estimates carry no invented temperature and stay labelled as estimates.
 
+An additive uses an estimate only when `data/solvent_salt_list.csv` lists the
+same structure as a `solvent` and already holds its estimated density (VDE,
+vinylphosphonic acid dimethyl ester, at 10 vol%). No estimate is calculated for a
+compound known only as an additive, which may be a solid.
+
 PubChem densities and estimates are written back to the CSV when the structure
 is missing there or its density is blank. `ref_density` names the PubChem CID
 and URL, or the empirical method. Curated densities are never replaced; a saved
